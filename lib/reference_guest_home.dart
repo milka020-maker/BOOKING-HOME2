@@ -173,12 +173,20 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
             child: SizedBox(
               height: wide ? 300 : 236,
               child: Stack(fit: StackFit.expand, children: [
-                Image.asset('assets/images/demo/demo_apartment_photo_04.jpeg', fit: BoxFit.cover, cacheWidth: 1600,
-                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF23334A))),
+                Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover, cacheWidth: 1600,
+                  errorBuilder: (_, __, ___) => const SizedBox.expand()),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topCenter, end: Alignment.bottomCenter,
                   colors: [Color(0x22071320), Color(0xE8071320)],
                 ))),
+                const DecoratedBox(decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.05,
+                    colors: [Color(0x00000000), Color(0x26000000), Color(0xC9000000)],
+                    stops: [0.40, 0.74, 1.0],
+                  ),
+                )),
                 Padding(
                   padding: EdgeInsets.all(wide ? 24 : 17),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -190,7 +198,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                       const Text('BOOKING HOME', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                     ]),
                     const Spacer(),
-                    Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.04, fontWeight: FontWeight.w800)),
+                    Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.08, fontWeight: FontWeight.w600, letterSpacing: -.45)),
                     const SizedBox(height: 6),
                     const Text('Приватные апартаменты в Узбекистане', style: TextStyle(fontSize: 11, color: Colors.white70)),
                     const SizedBox(height: 14),
@@ -227,7 +235,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
           const SizedBox(height: 22),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Luxury apartments', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+              Text('Luxury apartments', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, letterSpacing: -.25)),
               SizedBox(height: 3),
               Text('Частные апартаменты по всему Узбекистану', style: TextStyle(color: _muted, fontSize: 10)),
             ])),
