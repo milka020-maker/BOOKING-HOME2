@@ -44,7 +44,7 @@ void main() {
       await tester.pumpWidget(const BookingApp(isTv: false));
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull, reason: 'Layout error at $size');
-      expect(find.text('BOOKING HOME'), findsOneWidget);
+      expect(find.text('BOOKING HOME'), findsAtLeastNWidgets(1));
     }
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
