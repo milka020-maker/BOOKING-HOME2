@@ -430,6 +430,7 @@ const stays = [
   Stay('Old Town Courtyard', 'Бухара · Старый город', '480 000', '2 гостя · 1 спальня', Color(0xFF80664D), 'assets/images/demo/demo_apartment_photo_01.jpeg'),
   Stay('Silk Road Residence', 'Бухара · Центр', '620 000', 'До 4 гостей · 2 спальни', Color(0xFF536D60), 'assets/images/demo/demo_apartment_photo_02.jpeg'),
   Stay('The Minaret View', 'Бухара · Ляби-Хауз', '550 000', 'До 3 гостей · 1 спальня', Color(0xFF76675D), 'assets/images/demo/demo_apartment_photo_03.jpeg'),
+  Stay('Silk Garden Apartment', 'Бухара · Новый город', '590 000', 'До 4 гостей · 2 спальни', Color(0xFF657184), 'assets/images/demo/demo_apartment_photo_06.jpeg'),
 ];
 
 class HomePage extends StatefulWidget {
