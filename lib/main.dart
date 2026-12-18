@@ -206,6 +206,16 @@ class _WelcomeScreen extends StatelessWidget {
               begin: Alignment.center, end: Alignment.bottomCenter,
               colors: [Color(0x0010192B), Color(0xF20A1422)], stops: [0.12, 1],
             ))),
+            // Soft edge vignette keeps the single original background photo visible
+            // while protecting text contrast. No replacement image or generated art.
+            const DecoratedBox(decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.center,
+                radius: 1.05,
+                colors: [Color(0x00000000), Color(0x22000000), Color(0xB8000000)],
+                stops: [0.42, 0.76, 1.0],
+              ),
+            )),
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(isTv ? 64 : 26, compact ? 20 : 30, isTv ? 64 : 26, compact ? 22 : 30),
@@ -228,7 +238,7 @@ class _WelcomeScreen extends StatelessWidget {
                       child: Image.asset(
                         'assets/branding/booking_home_icon.png',
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.home_work_outlined, size: 64, color: Color(0xFFE1C99D)),
+                        // Never substitute or redraw the user's original logo.
                       ),
                     ),
                     const SizedBox(height: 15),
