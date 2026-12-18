@@ -212,7 +212,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
           ClipRRect(
             borderRadius: BorderRadius.circular(23),
             child: SizedBox(
-              height: wide ? 300 : 236,
+              height: wide ? 300 : 276,
               child: Stack(fit: StackFit.expand, children: [
                 Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover, cacheWidth: 1600,
                   errorBuilder: (_, __, ___) => const SizedBox.expand()),
