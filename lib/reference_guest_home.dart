@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'booking_backend.dart';
 import 'live_booking_pages.dart';
 
-const _navy = Color(0xFF0B1421);
 const _panel = Color(0xCC172333);
 const _gold = Color(0xFFD7C39A);
 const _muted = Color(0xFFC7CED8);
