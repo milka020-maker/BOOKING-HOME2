@@ -1,0 +1,30 @@
+name: Prune obsolete Booking Home releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/prune-old-releases.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the two newest releases and remove older APK bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          gh api --jq 'sort_by(.published_at // .created_at) | reverse | .[2:][] | [.id, .tag_name] | @tsv' "repos/$repo/releases?per_page=100" > /tmp/old-releases.tsv
+          while IFS=$'\t' read -r release_id tag_name; do
+            [[ -n "$release_id" ]] || continue
+            echo "Removing $tag_name ($release_id)"
+            gh api --silent --method DELETE "repos/$repo/releases/$release_id"
+            gh api --silent --method DELETE "repos/$repo/git/refs/tags/$tag_name" || true
+          done < /tmp/old-releases.tsv

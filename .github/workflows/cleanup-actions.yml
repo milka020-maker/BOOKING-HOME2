@@ -1,0 +1,109 @@
+name: Cleanup GitHub Actions storage
+
+on:
+  workflow_run:
+    workflows: ["Build Booking Home Android and iOS Apps"]
+    types: [completed]
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: booking-home-actions-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove obsolete workflow runs, artifacts, and stale caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_RUN_ID: ${{ github.event.workflow_run.id || 0 }}
+          BUILD_WORKFLOW_ID: "457617535"
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          now="$(date -u +%s)"
+          seven_days=$((7 * 24 * 60 * 60))
+
+          echo "Cleaning old runs from Booking Home APK workflow."
+          success_count=0
+          gh api --paginate --jq '.workflow_runs[] | [.id, .run_number, .status, (.conclusion // ""), .workflow_id] | @tsv' \
+            "repos/$repo/actions/runs?per_page=100" > /tmp/workflow-runs.tsv
+
+          while IFS=$'\t' read -r run_id run_number status conclusion workflow_id; do
+            [[ "$workflow_id" == "$BUILD_WORKFLOW_ID" ]] || continue
+            [[ "$run_id" != "$CURRENT_RUN_ID" ]] || continue
+            [[ "$run_number" != "20" ]] || { echo "Preserving requested run #20."; continue; }
+            [[ "$status" == "completed" ]] || continue
+
+            if [[ "$conclusion" == "success" ]]; then
+              success_count=$((success_count + 1))
+              if (( success_count <= 5 )); then
+                echo "Keeping successful run #$run_number."
+                continue
+              fi
+            elif [[ "$conclusion" == "failure" || "$conclusion" == "cancelled" || "$conclusion" == "timed_out" || "$conclusion" == "action_required" ]]; then
+              echo "Deleting obsolete $conclusion run #$run_number."
+            else
+              continue
+            fi
+
+            gh api --silent --method DELETE "repos/$repo/actions/runs/$run_id" \
+              && echo "Deleted run #$run_number." \
+              || echo "WARNING: could not delete run #$run_number."
+          done < /tmp/workflow-runs.tsv
+
+          echo "Removing Actions artifacts older than 7 days."
+          gh api --paginate --jq '.artifacts[] | [.id, .created_at, .expired] | @tsv' \
+            "repos/$repo/actions/artifacts?per_page=100" > /tmp/artifacts.tsv
+
+          while IFS=$'\t' read -r artifact_id created_at expired; do
+            [[ -n "$artifact_id" ]] || continue
+            created="$(date -u -d "$created_at" +%s)"
+            age=$((now - created))
+            if [[ "$expired" == "true" ]] || (( age > seven_days )); then
+              gh api --silent --method DELETE "repos/$repo/actions/artifacts/$artifact_id" \
+                && echo "Deleted artifact $artifact_id." \
+                || echo "WARNING: could not delete artifact $artifact_id."
+            fi
+          done < /tmp/artifacts.tsv
+
+          echo "Removing Actions caches not accessed in the last 7 days."
+          gh api --paginate --jq '.actions_caches[] | [.id, .last_accessed_at] | @tsv' \
+            "repos/$repo/actions/caches?per_page=100" > /tmp/caches.tsv
+
+          while IFS=$'\t' read -r cache_id last_accessed; do
+            [[ -n "$cache_id" ]] || continue
+            accessed="$(date -u -d "$last_accessed" +%s)"
+            age=$((now - accessed))
+            if (( age > seven_days )); then
+              gh api --silent --method DELETE "repos/$repo/actions/caches/$cache_id" \
+                && echo "Deleted stale cache $cache_id." \
+                || echo "WARNING: could not delete cache $cache_id."
+            fi
+          done < /tmp/caches.tsv
+
+          echo "Removing obsolete APK releases; keeping the two newest published releases."
+          gh api --jq 'sort_by(.published_at // .created_at) | reverse | .[2:][] | [.id, .tag_name] | @tsv' \
+            "repos/$repo/releases?per_page=100" > /tmp/old-releases.tsv
+
+          while IFS=
+\t' read -r release_id tag_name; do
+            [[ -n "$release_id" ]] || continue
+            echo "Deleting obsolete release $tag_name ($release_id)."
+            gh api --silent --method DELETE "repos/$repo/releases/$release_id" \
+              && echo "Deleted release assets for $tag_name." \
+              || { echo "WARNING: could not delete release $tag_name."; continue; }
+            gh api --silent --method DELETE "repos/$repo/git/refs/tags/$tag_name" \
+              && echo "Deleted obsolete tag $tag_name." \
+              || echo "WARNING: release removed; tag $tag_name may remain."
+          done < /tmp/old-releases.tsv
+
+          echo "Cleanup finished. Source files and the two newest APK releases are preserved."
