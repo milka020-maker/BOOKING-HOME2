@@ -22,6 +22,7 @@ flutter:
       fonts:
         - asset: "assets/fonts/Manrope[wght].ttf"
   assets:
+    - assets/branding/
     - assets/images/demo/
     - assets/images/welcome/
 
