@@ -1,0 +1,10 @@
+project_id = "booking-home"
+
+[functions.market-agent]
+verify_jwt = false
+
+[functions.payme-callback]
+verify_jwt = false
+
+[functions.met-weather]
+verify_jwt = true

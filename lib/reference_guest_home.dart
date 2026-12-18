@@ -1,0 +1,256 @@
+import 'package:flutter/material.dart';
+import 'booking_backend.dart';
+import 'live_booking_pages.dart';
+
+const _navy = Color(0xFF0B1421);
+const _panel = Color(0xCC172333);
+const _gold = Color(0xFFD7C39A);
+const _muted = Color(0xFFC7CED8);
+
+class ReferenceGuestHomePage extends StatefulWidget {
+  final bool wide;
+  const ReferenceGuestHomePage({super.key, required this.wide});
+
+  @override
+  State<ReferenceGuestHomePage> createState() => _ReferenceGuestHomePageState();
+}
+
+class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
+  bool _loading = false;
+  String? _error;
+  String _city = 'Все города';
+  DateTime _arrival = DateTime.now().add(const Duration(days: 1));
+  DateTime _departure = DateTime.now().add(const Duration(days: 3));
+  int _guests = 2;
+  List<Map<String, dynamic>> _apartments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.instance.configured) {
+      setState(() => _error = 'Каталог станет доступен после подключения сервера Booking Home.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      final rows = await BookingBackend.instance.apartments();
+      final stats = await BookingBackend.instance.apartmentReviewStats(
+        rows.map((item) => item['id'].toString()).toList(),
+      );
+      final byId = {for (final row in stats) row['apartment_id'].toString(): row};
+      for (final item in rows) {
+        final rating = byId[item['id'].toString()];
+        item['average_rating'] = rating?['average_rating'];
+        item['review_count'] = rating?['review_count'] ?? 0;
+      }
+      if (mounted) setState(() => _apartments = rows);
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Не удалось загрузить апартаменты. Проверьте соединение и повторите попытку.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  List<String> get _cities {
+    final values = _apartments.map((a) => (a['city'] ?? '').toString()).where((v) => v.isNotEmpty).toSet().toList()..sort();
+    return ['Все города', ...values];
+  }
+
+  List<Map<String, dynamic>> get _visible {
+    final rows = _city == 'Все города' ? _apartments : _apartments.where((a) => a['city'] == _city).toList();
+    return rows.where((a) => ((a['max_guests'] as num?)?.toInt() ?? 2) >= _guests).toList();
+  }
+
+  Future<void> _pickDate(bool arrival) async {
+    final now = DateTime.now();
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: arrival ? _arrival : _departure,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 365)),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(colorScheme: const ColorScheme.dark(primary: _gold, surface: _panel)),
+        child: child!,
+      ),
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      if (arrival) {
+        _arrival = selected;
+        if (!_departure.isAfter(_arrival)) _departure = _arrival.add(const Duration(days: 1));
+      } else if (selected.isAfter(_arrival)) {
+        _departure = selected;
+      }
+    });
+  }
+
+  String _date(DateTime value) => '${value.day.toString().padLeft(2, '0')}.${value.month.toString().padLeft(2, '0')}';
+
+  Widget _glass({required Widget child, EdgeInsets padding = const EdgeInsets.all(12)}) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _listing(Map<String, dynamic> apartment) {
+    final photos = (apartment['image_urls'] as List?) ?? const [];
+    final cover = photos.isNotEmpty ? photos.first.toString() : '';
+    final price = apartment['nightly_price'] ?? 0;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
+        apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests,
+      ))),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xCC182433),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+              if (cover.isNotEmpty)
+                Image.network(cover, fit: BoxFit.cover, cacheWidth: 900,
+                  errorBuilder: (_, __, ___) => Image.asset('assets/images/demo/demo_apartment_photo_01.jpeg', fit: BoxFit.cover, cacheWidth: 900))
+              else
+                Image.asset('assets/images/demo/demo_apartment_photo_01.jpeg', fit: BoxFit.cover, cacheWidth: 900),
+              if (photos.length > 1)
+                Positioned(right: 9, top: 9, child: _glass(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  child: Text('${photos.length} фото', style: const TextStyle(fontSize: 9)))),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text((apartment['title'] ?? 'Апартаменты').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text((apartment['city'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _muted, fontSize: 10)),
+              const SizedBox(height: 6),
+              Row(children: [
+                const Icon(Icons.star_rounded, color: _gold, size: 13),
+                const SizedBox(width: 3),
+                Text(apartment['average_rating'] == null ? 'Новый объект' : '${apartment['average_rating']} (${apartment['review_count'] ?? 0})',
+                  style: const TextStyle(color: _muted, fontSize: 9)),
+              ]),
+              const SizedBox(height: 6),
+              Text('$price ${apartment['currency'] ?? 'UZS'} / ночь',
+                style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = widget.wide || MediaQuery.sizeOf(context).width >= 760;
+    final items = _visible;
+    return Container(
+      decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF0A1422), Color(0xFF101B2A), Color(0xFF0A111C)],
+      )),
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(wide ? 30 : 16, wide ? 22 : 12, wide ? 30 : 16, 28),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(23),
+            child: SizedBox(
+              height: wide ? 300 : 236,
+              child: Stack(fit: StackFit.expand, children: [
+                Image.asset('assets/images/demo/demo_apartment_photo_04.jpeg', fit: BoxFit.cover, cacheWidth: 1600,
+                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF23334A))),
+                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Color(0x22071320), Color(0xE8071320)],
+                ))),
+                Padding(
+                  padding: EdgeInsets.all(wide ? 24 : 17),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      ClipRRect(borderRadius: BorderRadius.circular(7), child: Image.asset(
+                        'assets/branding/booking_home_icon.png', width: 30, height: 30, fit: BoxFit.cover,
+                      )),
+                      const SizedBox(width: 9),
+                      const Text('BOOKING HOME', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                    ]),
+                    const Spacer(),
+                    Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.04, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 6),
+                    const Text('Приватные апартаменты в Узбекистане', style: TextStyle(fontSize: 11, color: Colors.white70)),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(child: _glass(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _cities.contains(_city) ? _city : 'Все города',
+                          isExpanded: true, dropdownColor: const Color(0xFF172333), icon: const Icon(Icons.keyboard_arrow_down, color: _gold, size: 18),
+                          style: const TextStyle(color: Colors.white, fontSize: 10),
+                          items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city, overflow: TextOverflow.ellipsis))).toList(),
+                          onChanged: (value) { if (value != null) setState(() => _city = value); },
+                        ),
+                      ))),
+                      const SizedBox(width: 7),
+                      Expanded(child: InkWell(onTap: () => _pickDate(true), child: _glass(child: Row(children: [
+                        const Icon(Icons.calendar_today_outlined, color: _gold, size: 13), const SizedBox(width: 6),
+                        Expanded(child: Text('${_date(_arrival)} – ${_date(_departure)}', style: const TextStyle(fontSize: 9), maxLines: 1)),
+                      ])))),
+                    ]),
+                    const SizedBox(height: 7),
+                    Align(alignment: Alignment.centerLeft, child: _glass(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.people_outline, color: _gold, size: 14), const SizedBox(width: 6),
+                      Text('$_guests гостей', style: const TextStyle(fontSize: 10)),
+                      const SizedBox(width: 8),
+                      InkWell(onTap: _guests > 1 ? () => setState(() => _guests--) : null, child: const Icon(Icons.remove_circle_outline, size: 16, color: _gold)),
+                      const SizedBox(width: 7),
+                      InkWell(onTap: _guests < 12 ? () => setState(() => _guests++) : null, child: const Icon(Icons.add_circle_outline, size: 16, color: _gold)),
+                    ]))),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 22),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Luxury apartments', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+              SizedBox(height: 3),
+              Text('Частные апартаменты по всему Узбекистану', style: TextStyle(color: _muted, fontSize: 10)),
+            ])),
+            Text('${items.length} объектов', style: const TextStyle(color: _gold, fontSize: 10)),
+          ]),
+          const SizedBox(height: 13),
+          if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: _gold)))
+          else if (_error != null) _glass(child: Column(children: [
+            Text(_error!, style: const TextStyle(color: _muted, fontSize: 11)),
+            TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Повторить')),
+          ]))
+          else if (items.isEmpty) _glass(child: const Text('Опубликованных апартаментов пока нет.', style: TextStyle(color: _muted, fontSize: 11)))
+          else GridView.builder(
+            shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+            itemCount: items.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: wide ? 3 : 2, crossAxisSpacing: 10, mainAxisSpacing: 11,
+              childAspectRatio: wide ? .92 : .69,
+            ),
+            itemBuilder: (_, index) => _listing(items[index]),
+          ),
+        ],
+      ),
+    );
+  }
+}

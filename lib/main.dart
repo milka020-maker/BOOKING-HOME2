@@ -1,5 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
+import 'adaptive_layout.dart';
+import 'booking_backend.dart';
+import 'weather_service.dart';
+import 'market_agent.dart';
+import 'live_booking_pages.dart';
+import 'reference_guest_home.dart';
+import 'live_calendar_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
@@ -8,14 +13,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
 const bool isOwnerBuild = appRole == 'owner';
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 const diagnosticsEmail = 'dalida0852@gmail.com';
-const bg = Color(0xFF080D16), panel = Color(0xB81D2A3A), muted = Color(0xFFB8C4D4), lime = Color(0xFFE7C98A);
+const bg = Color(0xFF080B10), panel = Color(0x66131B27), muted = Color(0xFFCBD5E1), lime = Color(0xFFDCC7A0);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLog.init();
+  BookingBackend.onDiagnostic = AppLog.add;
+  AppLog.startSession();
+  await BookingBackend.instance.restore();
+  AppLog.setIntegration('Booking backend', BookingBackend.instance.configured ? 'SUPABASE CONFIGURED' : 'DEMO MODE', BookingBackend.instance.configured ? 'Shared backend client initialized' : 'Set SUPABASE_URL and SUPABASE_ANON_KEY to enable accounts and live data');
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     AppLog.add('FLUTTER UI ERROR', '${details.exceptionAsString()} | ${details.stack ?? ''}');
@@ -38,15 +49,364 @@ class BookingApp extends StatelessWidget {
   final bool isTv;
   const BookingApp({super.key, required this.isTv});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => TvRemoteShortcutLayer(child: MaterialApp(
     debugShowCheckedModeBanner: false, title: isOwnerBuild ? 'Booking Home Owner' : 'Booking Home Guest',
-    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
-      colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark),
-      focusColor: lime.withValues(alpha: .18), useMaterial3: true,
-      navigationRailTheme: NavigationRailThemeData(backgroundColor: bg, indicatorColor: const Color(0xFF29374A), selectedIconTheme: const IconThemeData(color: lime), unselectedIconTheme: const IconThemeData(color: muted), selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700), unselectedLabelTextStyle: const TextStyle(color: muted)),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xE6162232), indicatorColor: const Color(0xFF34475D), labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(color: states.contains(WidgetState.selected) ? lime : muted, fontSize: 11)))),
-    builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
-    home: HomePage(isTv: isTv),
+    navigatorObservers: [BookingDiagnosticsObserver()],
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      fontFamily: 'Manrope',
+      textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Manrope', bodyColor: Colors.white, displayColor: Colors.white),
+      scaffoldBackgroundColor: bg,
+      canvasColor: const Color(0xFF0B1018),
+      cardColor: panel,
+      dividerColor: Colors.white10,
+      colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark).copyWith(
+        surface: const Color(0xFF0B1018),
+        surfaceContainerHighest: const Color(0x661B2430),
+        outline: Colors.white24,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0x44131B27),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: .12))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: .12))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: lime.withValues(alpha: .65), width: 1.2)),
+        labelStyle: const TextStyle(color: muted),
+        hintStyle: TextStyle(color: muted.withValues(alpha: .62)),
+      ),
+      appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, centerTitle: false),
+      focusColor: lime.withValues(alpha: isTv ? .28 : .16),
+      useMaterial3: true,
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: const Color(0xAA0A0F16),
+        indicatorColor: const Color(0x554D5B6B),
+        selectedIconTheme: const IconThemeData(color: lime),
+        unselectedIconTheme: const IconThemeData(color: muted),
+        selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700),
+        unselectedLabelTextStyle: const TextStyle(color: muted),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: const Color(0xB80A0F16),
+        indicatorColor: const Color(0x554D5B6B),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+          color: states.contains(WidgetState.selected) ? lime : muted,
+          fontSize: 11,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+        )),
+      ),
+    ),
+    builder: (context, child) => DefaultTextStyle.merge(
+      style: const TextStyle(fontFamily: 'Manrope', fontFeatures: [ui.FontFeature.tabularFigures()]),
+      child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(),
+        child: GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
+      ),
+    ),
+    // Keep the owner flow unchanged; show onboarding only before the guest startup gate.
+    home: PopScope<void>(
+      // Also protect welcome/auth startup screens from accidental remote Back exit.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          AppLog.add('ПУЛЬТ · НАЗАД · КОРНЕВОЙ ЭКРАН', 'Закрытие Booking Home с корневого экрана предотвращено');
+        }
+      },
+      child: isOwnerBuild
+        ? StartupGate(isTv: isTv)
+        : WelcomeGate(isTv: isTv, child: StartupGate(isTv: isTv)),
+    ),
+  ));
+}
+
+
+
+/// First-launch introduction for guests. Owner workflow starts directly at its dashboard.
+class WelcomeGate extends StatefulWidget {
+  final bool isTv;
+  final Widget child;
+  const WelcomeGate({super.key, required this.isTv, required this.child});
+  @override
+  State<WelcomeGate> createState() => _WelcomeGateState();
+}
+
+class _WelcomeGateState extends State<WelcomeGate> {
+  static const _seenKey = 'booking_home_guest_welcome_seen_v1';
+  bool _loading = true;
+  bool _showWelcome = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreWelcomeState();
+  }
+
+  Future<void> _restoreWelcomeState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _showWelcome = !(prefs.getBool(_seenKey) ?? false);
+    } catch (e) {
+      AppLog.add('WELCOME PREFS ERROR', e.toString());
+      _showWelcome = true;
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _continue() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_seenKey, true);
+    } catch (e) {
+      AppLog.add('WELCOME SAVE ERROR', e.toString());
+    }
+    if (mounted) setState(() => _showWelcome = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: lime)));
+    }
+    if (!_showWelcome) return widget.child;
+    return _WelcomeScreen(isTv: widget.isTv, onContinue: _continue);
+  }
+}
+
+class _WelcomeScreen extends StatelessWidget {
+  final bool isTv;
+  final VoidCallback onContinue;
+  const _WelcomeScreen({required this.isTv, required this.onContinue});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.height < 700;
+    final markSize = isTv ? 150.0 : 112.0;
+    return Scaffold(
+      backgroundColor: const Color(0xFF101827),
+      body: SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/welcome/welcome_bg.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              errorBuilder: (_, __, ___) => const DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Color(0xFF52677D), Color(0xFF101827)],
+                )),
+              ),
+            ),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.center,
+              colors: [Color(0x3310192B), Color(0x0010192B)], stops: [0, 1],
+            ))),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.center, end: Alignment.bottomCenter,
+              colors: [Color(0x0010192B), Color(0xF20A1422)], stops: [0.12, 1],
+            ))),
+            SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(isTv ? 64 : 26, compact ? 20 : 30, isTv ? 64 : 26, compact ? 22 : 30),
+                child: Column(
+                  children: [
+                    const Spacer(flex: 3),
+                    Container(
+                      width: markSize,
+                      height: markSize,
+                      padding: EdgeInsets.all(isTv ? 22 : 17),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft, end: Alignment.bottomRight,
+                          colors: [Color(0xAA34465D), Color(0x66505A68)],
+                        ),
+                        borderRadius: BorderRadius.circular(isTv ? 24 : 19),
+                        border: Border.all(color: const Color(0x66FFFFFF), width: 1),
+                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 28, offset: Offset(0, 12))],
+                      ),
+                      child: Image.asset(
+                        'assets/branding/booking_home_icon.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.home_work_outlined, size: 64, color: Color(0xFFE1C99D)),
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    const Text('Booking Home', textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFFE4D0A8), fontSize: 23, height: 1.05, fontWeight: FontWeight.w700, letterSpacing: .15,
+                        shadows: [Shadow(color: Colors.black54, blurRadius: 16, offset: Offset(0, 2))])),
+                    const SizedBox(height: 8),
+                    const Text('Private Apartments\nin Uzbekistan', textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w500, letterSpacing: .35,
+                        shadows: [Shadow(color: const Color(0xB3000000), blurRadius: 12)])),
+                    const Spacer(flex: 4),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: const Text('Удобное бронирование квартир\nдля вашего путешествия', textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white, fontSize: 14, height: 1.35, fontWeight: FontWeight.w500,
+                          shadows: [Shadow(color: Colors.black87, blurRadius: 16)])),
+                    ),
+                    const SizedBox(height: 23),
+                    SizedBox(width: double.infinity, height: 52,
+                      child: FilledButton(
+                        onPressed: onContinue,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xB8FFFFFF),
+                          foregroundColor: const Color(0xFF17202C),
+                          shape: const StadiumBorder(),
+                          elevation: 0,
+                          side: BorderSide(color: Colors.white.withValues(alpha: .45), width: 1),
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
+                        child: const Text('Начать'),
+                      )),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StartupGate extends StatefulWidget {
+  final bool isTv;
+  const StartupGate({super.key, required this.isTv});
+  @override
+  State<StartupGate> createState() => _StartupGateState();
+}
+class _StartupGateState extends State<StartupGate> {
+  bool checking = true;
+  bool authenticated = false;
+  String? error;
+  @override
+  void initState() { super.initState(); _check(); }
+  Future<void> _check() async {
+    final backend = BookingBackend.instance;
+    if (!backend.configured) {
+      if (mounted) setState(() { checking = false; authenticated = true; });
+      return;
+    }
+    await backend.restore();
+    if (backend.signedIn) {
+      try {
+        final profile = await backend.profile();
+        final role = profile['role']?.toString();
+        final allowed = role == 'admin' || (isOwnerBuild ? role == 'owner' : role == 'guest');
+        if (!allowed) {
+          await backend.signOut();
+          error = isOwnerBuild
+            ? 'Аккаунт владельца ещё не подтверждён администратором.'
+            : 'У аккаунта нет доступа к приложению гостя.';
+        } else {
+          authenticated = true;
+        }
+      } catch (e) { error = e.toString(); }
+    }
+    if (mounted) setState(() { checking = false; });
+  }
+  @override
+  Widget build(BuildContext context) {
+    if (checking) return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: lime)));
+    if (!BookingBackend.instance.configured) return HomePage(isTv: widget.isTv);
+    if (authenticated) return HomePage(isTv: widget.isTv);
+    return AuthPage(isTv: widget.isTv, initialError: error, onAuthenticated: () {
+      if (mounted) setState(() { checking = true; error = null; });
+      _check();
+    });
+  }
+}
+
+class AuthPage extends StatefulWidget {
+  final bool isTv;
+  final String? initialError;
+  final VoidCallback onAuthenticated;
+  const AuthPage({super.key, required this.isTv, required this.onAuthenticated, this.initialError});
+  @override
+  State<AuthPage> createState() => _AuthPageState();
+}
+class _AuthPageState extends State<AuthPage> {
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final name = TextEditingController();
+  final phone = TextEditingController();
+  bool registering = false, busy = false;
+  String? message;
+  @override
+  void initState() { super.initState(); message = widget.initialError; }
+  @override
+  void dispose() { email.dispose(); password.dispose(); name.dispose(); phone.dispose(); super.dispose(); }
+  Future<void> submit() async {
+    if (busy) return;
+    setState(() { busy = true; message = null; });
+    try {
+      final api = BookingBackend.instance;
+      if (registering) {
+        await api.signUp(email.text, password.text, name.text, phone.text);
+        if (!api.signedIn) {
+          setState(() => message = 'Аккаунт создан. Подтвердите электронную почту, затем войдите.');
+          return;
+        }
+      } else {
+        await api.signIn(email.text, password.text);
+      }
+      final profile = await api.profile();
+      final role = profile['role']?.toString();
+      final allowed = role == 'admin' || (isOwnerBuild ? role == 'owner' : role == 'guest');
+      if (!allowed) {
+        await api.signOut();
+        throw Exception(isOwnerBuild ? 'Аккаунт владельца ожидает подтверждения администратором.' : 'Этот аккаунт не имеет роли гостя.');
+      }
+      widget.onAuthenticated();
+    } catch (e) {
+      if (mounted) setState(() => message = e.toString().replaceFirst('Exception: ', ''));
+    } finally { if (mounted) setState(() => busy = false); }
+  }
+  Widget field(TextEditingController controller, String label, {bool secret = false, TextInputType? type}) => Padding(
+    padding: const EdgeInsets.only(bottom: 11),
+    child: TextField(controller: controller, obscureText: secret, keyboardType: type,
+      style: const TextStyle(fontSize: 14),
+      decoration: InputDecoration(labelText: label, filled: true, fillColor: const Color(0x66101925),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Colors.white.withValues(alpha: .12)))),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: bg,
+    body: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: ListView(
+      shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
+        const Icon(Icons.apartment_rounded, color: lime, size: 42),
+        const SizedBox(height: 13),
+        const Text('BOOKING HOME', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 2)),
+        const SizedBox(height: 5),
+        Text(isOwnerBuild ? 'КАБИНЕТ ВЛАДЕЛЬЦА' : 'КАБИНЕТ ГОСТЯ', textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, letterSpacing: 1.5)),
+        const SizedBox(height: 24),
+        Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0x66151D29), Color(0x66101824)]),
+          borderRadius: BorderRadius.circular(23), border: Border.all(color: lime.withValues(alpha: .20))),
+          child: Column(children: [
+            Text(registering ? 'Создать аккаунт' : 'С возвращением', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            if (registering) field(name, 'Имя'),
+            if (registering) field(phone, 'Телефон', type: TextInputType.phone),
+            field(email, 'Электронная почта', type: TextInputType.emailAddress),
+            field(password, 'Пароль', secret: true),
+            if (message != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(message!, style: const TextStyle(color: terracotta, fontSize: 12))),
+            SizedBox(width: double.infinity, child: FilledButton(
+              onPressed: busy ? null : submit,
+              style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(vertical: 15)),
+              child: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: bg))
+                : Text(registering ? 'Зарегистрироваться' : 'Войти'),
+            )),
+            TextButton(onPressed: busy ? null : () => setState(() { registering = !registering; message = null; }),
+              child: Text(registering ? 'Уже есть аккаунт? Войти' : 'Создать новый аккаунт')),
+          ]),
+        ),
+      ],
+    ))),
   );
 }
 
@@ -75,15 +435,31 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 850;
+    final screenSize = MediaQuery.sizeOf(context);
+    final adaptive = BookingAdaptiveSpec.from(size: screenSize, isTv: widget.isTv);
+    final wide = adaptive.wideContent;
+    final useRail = adaptive.useNavigationRail;
     final pages = owner
-      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
-      : <Widget>[GuestPage(wide: wide, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
-    return FocusTraversalGroup(
+      ? <Widget>[const LiveOwnerDashboard(), const OwnerListingsPage(), const LiveCalendarPage(), const LiveServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
+      : <Widget>[ReferenceGuestHomePage(wide: wide), const WeatherPage(), const LiveBookingListPage(), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
+    return PopScope<void>(
+      // The root tab shell must not be closed by a single remote Back press.
+      // Nested pages/dialogs keep their normal Navigator back-stack behavior.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop || !mounted) return;
+        if (tab != 0) {
+          AppLog.add('ПУЛЬТ · НАЗАД', 'Возврат из раздела $tab на главный экран');
+          setState(() => tab = 0);
+        } else {
+          AppLog.add('ПУЛЬТ · НАЗАД · КОРЕНЬ', 'Выход на рабочий стол предотвращён; пользователь остаётся в Booking Home');
+        }
+      },
+      child: FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1421), Color(0xFF080D16), Color(0xFF111A28)])), child: SafeArea(child: Column(children: [
-          Padding(padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12), child: Row(children: [
+          Padding(padding: EdgeInsets.symmetric(horizontal: adaptive.horizontalPageInset, vertical: 12), child: Row(children: [
             ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFB99A62), Color(0xFF665238)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
             const SizedBox(width: 11),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -94,20 +470,21 @@ class _HomePageState extends State<HomePage> {
 
           ])),
           Expanded(child: Row(children: [
-            if (wide) NavigationRail(
-              selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-              backgroundColor: bg, indicatorColor: const Color(0xFF29374A),
+            if (useRail) NavigationRail(
+              selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('НАВИГАЦИЯ · УСПЕХ', 'Открыт раздел: ${owner ? const ['Обзор','Объекты','Календарь','Услуги','Погода','Рынок','Отчёты','Профиль','Диагностика'][v] : const ['Апартаменты','Погода','Брони','Профиль','Отчёты','Диагностика'][v]}'); setState(() => tab = v); },
+              backgroundColor: bg, indicatorColor: const Color(0x554D5B6B),
               labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : NavigationBar(
+        bottomNavigationBar: useRail ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-          selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xFF141D29), indicatorColor: const Color(0xFF29374A),
+          selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('НАВИГАЦИЯ · УСПЕХ', 'Открыт раздел: ${owner ? const ['Обзор','Объекты','Календарь','Услуги','Погода','Рынок','Отчёты','Профиль','Диагностика'][v] : const ['Апартаменты','Погода','Брони','Профиль','Отчёты','Диагностика'][v]}'); setState(() => tab = v); },
+          backgroundColor: const Color(0xFF141D29), indicatorColor: const Color(0x554D5B6B),
           destinations: owner ? const [
             NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
+            NavigationDestination(icon: Icon(Icons.apartment_outlined), label: 'Объекты'),
             NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Календарь'),
             NavigationDestination(icon: Icon(Icons.room_service_outlined), label: 'Услуги'),
             NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
@@ -116,7 +493,7 @@ class _HomePageState extends State<HomePage> {
             NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
             NavigationDestination(icon: Icon(Icons.build_circle_outlined), label: 'Диагностика'),
           ] : const [
-            NavigationDestination(icon: Icon(Icons.search), label: 'Поиск'),
+            NavigationDestination(icon: Icon(Icons.apartment_outlined), label: 'Апартаменты'),
             NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
             NavigationDestination(icon: Icon(Icons.luggage_outlined), label: 'Брони'),
             NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
@@ -125,11 +502,13 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
+      ),
     );
   }
 
   List<NavigationRailDestination> destinations(bool host) => host ? const [
     NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: Text('Обзор')),
+    NavigationRailDestination(icon: Icon(Icons.apartment_outlined), selectedIcon: Icon(Icons.apartment), label: Text('Объекты')),
     NavigationRailDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: Text('Календарь')),
     NavigationRailDestination(icon: Icon(Icons.room_service_outlined), selectedIcon: Icon(Icons.room_service), label: Text('Услуги')),
     NavigationRailDestination(icon: Icon(Icons.cloud_outlined), selectedIcon: Icon(Icons.cloud), label: Text('Погода')),
@@ -138,7 +517,7 @@ class _HomePageState extends State<HomePage> {
     NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
     NavigationRailDestination(icon: Icon(Icons.build_circle_outlined), label: Text('Диагностика')),
   ] : const [
-    NavigationRailDestination(icon: Icon(Icons.search), label: Text('Поиск')),
+    NavigationRailDestination(icon: Icon(Icons.apartment_outlined), label: Text('Апартаменты')),
     NavigationRailDestination(icon: Icon(Icons.cloud_outlined), label: Text('Погода')),
     NavigationRailDestination(icon: Icon(Icons.luggage_outlined), label: Text('Брони')),
     NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
@@ -156,7 +535,7 @@ class DemoTag extends StatelessWidget {
   const DemoTag({super.key});
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: const Color(0xFF34475D), border: Border.all(color: Colors.white24), borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: const Color(0x66515E70), border: Border.all(color: Colors.white24), borderRadius: BorderRadius.circular(20)),
     child: const Text('DEMO', style: TextStyle(color: lime, fontSize: 10, fontWeight: FontWeight.bold)));
 }
 
@@ -331,8 +710,32 @@ class MetricCard extends StatelessWidget {
 class InfoPanel extends StatelessWidget {
   final String title, body;
   const InfoPanel(this.title, this.body, {super.key});
+
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(19), child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xB8293B50), Color(0x88202C3B)]), borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white.withValues(alpha: .13)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 7), Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5))]))));
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(19),
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x66151D29), Color(0x55101824)],
+        ),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: Colors.white.withValues(alpha: .12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
+          Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
+        ],
+      ),
+    ),
+  );
 }
 
 class CalendarPage extends StatefulWidget {
@@ -382,94 +785,210 @@ class _ServicesPageState extends State<ServicesPage> {
 
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
-  @override
-  State<WeatherPage> createState() => _WeatherPageState();
+  @override State<WeatherPage> createState() => _WeatherPageState();
 }
-class _WeatherPageState extends State<WeatherPage> {
-  static const cities = <String, List<double>>{
-    'Бухара': [39.7747, 64.4286],
-    'Самарканд': [39.6542, 66.9597],
-    'Ташкент': [41.2995, 69.2401],
-  };
+class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
+  static const cities = OpenMeteoWeatherService.cities;
   String city = 'Бухара';
   bool loading = false;
   String? error;
-  List<Map<String, dynamic>> days = [];
-  int? currentTemp;
-  int? currentCode;
+  Map<String,dynamic>? fact;
+  List<Map<String,dynamic>> days = [];
+  DateTime? updatedAt;
+  Timer? _refreshTimer;
 
-  @override
-  void initState() { super.initState(); _load(); }
-
-  Future<void> _load() async {
-    setState(() { loading = true; error = null; });
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
-    try {
-      final coords = cities[city]!;
-      final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
-        'latitude': coords[0].toString(), 'longitude': coords[1].toString(),
-        'current': 'temperature_2m,weather_code',
-        'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-        'forecast_days': '7', 'timezone': 'auto',
-      });
-      final request = await client.getUrl(uri);
-      final response = await request.close();
-      if (response.statusCode != 200) throw Exception('Сервис погоды ответил кодом ${response.statusCode}');
-      final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
-      final current = data['current'] as Map<String, dynamic>;
-      final daily = data['daily'] as Map<String, dynamic>;
-      final dates = (daily['time'] as List).cast<String>();
-      final highs = (daily['temperature_2m_max'] as List);
-      final lows = (daily['temperature_2m_min'] as List);
-      final codes = (daily['weather_code'] as List);
-      final rain = (daily['precipitation_probability_max'] as List);
-      if (!mounted) return;
-      setState(() {
-        currentTemp = (current['temperature_2m'] as num).round();
-        currentCode = (current['weather_code'] as num).toInt();
-        days = List.generate(dates.length, (i) => {'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i], 'rain': rain[i]});
-        AppLog.setIntegration('Weather API', 'CONNECTED', 'Open-Meteo · $city · 7-day forecast');
-      });
-    } catch (e) {
-      if (mounted) setState(() { error = 'Не удалось загрузить прогноз. Проверьте интернет и повторите.'; AppLog.setIntegration('Weather API', 'ERROR', '$city | $e'); });
-      AppLog.add('Ошибка загрузки погоды', '$city | $e');
-    } finally {
-      client.close(force: true);
-      if (mounted) setState(() { loading = false; });
+  @override void initState(){
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+    _refreshTimer=Timer.periodic(const Duration(hours:3),(_)=>_load());
+  }
+  @override void dispose(){
+    _refreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+  @override void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed && (updatedAt==null || DateTime.now().difference(updatedAt!)>const Duration(hours:3))){
+      _load();
     }
   }
-
-  String _description(int code) {
-    if (code == 0) return 'Ясно';
-    if ([1, 2, 3].contains(code)) return 'Облачно';
-    if ([45, 48].contains(code)) return 'Туман';
-    if ([51, 53, 55, 56, 57].contains(code)) return 'Морось';
-    if ([61, 63, 65, 66, 67, 80, 81, 82].contains(code)) return 'Дождь';
-    if ([71, 73, 75, 77, 85, 86].contains(code)) return 'Снег';
-    if ([95, 96, 99].contains(code)) return 'Гроза';
-    return 'Переменная погода';
+  Future<void> _load()async{
+    if(mounted)setState((){
+      loading=fact==null;
+      error=null;
+    });
+    try{
+      final data=await OpenMeteoWeatherService.fetch(city);
+      if(!mounted)return;
+      setState((){
+        fact=Map<String,dynamic>.from(data['fact'] as Map);
+        days=(data['forecasts'] as List).map((x)=>Map<String,dynamic>.from(x as Map)).toList();
+        updatedAt=DateTime.now();
+        error=null;
+      });
+      AppLog.setIntegration('Weather API','CONNECTED','Open-Meteo · $city · ${days.length} days · refreshed ${updatedAt!.toIso8601String()}');
+      AppLog.add('Обновление погоды','$city · Open-Meteo · 7 дней');
+    }catch(e){
+      if(!mounted)return;
+      setState(()=>error='Не удалось получить актуальный прогноз. Проверьте подключение и повторите попытку.');
+      AppLog.setIntegration('Weather API','ERROR','$city | $e');
+      AppLog.add('Ошибка прогноза погоды','$city | $e');
+    }finally{
+      if(mounted)setState(()=>loading=false);
+    }
   }
+  String _condition(String? code){
+    const labels=<String,String>{
+      'clear':'Ясно','partly-cloudy':'Малооблачно','cloudy':'Облачно',
+      'overcast':'Пасмурно','drizzle':'Морось','light-rain':'Небольшой дождь',
+      'rain':'Дождь','heavy-rain':'Сильный дождь','showers':'Ливни',
+      'wet-snow':'Мокрый снег','light-snow':'Небольшой снег','snow':'Снег',
+      'snow-showers':'Снегопад','thunderstorm':'Гроза','fog':'Туман',
+    };
+    return labels[code]??'Переменная облачность';
+  }
+  IconData _weatherIcon(String? code){
+    if(code=='clear')return Icons.wb_sunny_rounded;
+    if(code=='thunderstorm')return Icons.thunderstorm_rounded;
+    if(code!=null&&(code.contains('rain')||code.contains('showers')||code=='drizzle'))return Icons.water_drop_rounded;
+    if(code!=null&&code.contains('snow'))return Icons.ac_unit_rounded;
+    if(code=='fog')return Icons.foggy;
+    if(code=='overcast'||code=='cloudy')return Icons.cloud_rounded;
+    return Icons.wb_cloudy_rounded;
+  }
+  String _dateLabel(String? value){
+    final date=DateTime.tryParse(value??'');
+    if(date==null)return value??'';
+    const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    return '${weekdays[date.weekday-1]}, ${date.day.toString().padLeft(2,'0')}.${date.month.toString().padLeft(2,'0')}';
+  }
+  String _updatedLabel(){
+    final value=updatedAt;
+    if(value==null)return 'Ещё не обновлялось';
+    final local=value.toLocal();
+    return 'Обновлено сегодня в ${local.hour.toString().padLeft(2,'0')}:${local.minute.toString().padLeft(2,'0')}';
+  }
+  @override Widget build(BuildContext context)=>Frame(child:ListView(
+    padding:const EdgeInsets.all(22),
+    children:[
+      Row(children:[
+        const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('Погода',style:TextStyle(fontSize:28,fontWeight:FontWeight.w700,letterSpacing:-.4)),
+          SizedBox(height:3),
+          Text('АКТУАЛЬНЫЕ ДАННЫЕ · ПРОГНОЗ НА 7 ДНЕЙ',style:TextStyle(color:muted,fontSize:9,letterSpacing:1.1)),
+        ])),
+        IconButton(onPressed:loading?null:()=>_load(),icon:const Icon(Icons.refresh_rounded),tooltip:'Обновить сейчас'),
+      ]),
+      const SizedBox(height:14),
+      Container(
+        padding:const EdgeInsets.symmetric(horizontal:15,vertical:5),
+        decoration:BoxDecoration(color:const Color(0x55131B27),borderRadius:BorderRadius.circular(17),border:Border.all(color:Colors.white.withValues(alpha:.12))),
+        child:DropdownButtonHideUnderline(child:DropdownButton<String>(
+          value:city,isExpanded:true,dropdownColor:const Color(0xFF111821),
+          icon:const Icon(Icons.keyboard_arrow_down_rounded,color:lime),
+          items:cities.keys.map((name)=>DropdownMenuItem(value:name,child:Text(name))).toList(),
+          onChanged:(value){
+            if(value==null)return;
+            setState((){city=value;fact=null;days=[];updatedAt=null;});
+            _load();
+          },
+        )),
+      ),
+      const SizedBox(height:8),
+      Text(_updatedLabel(),style:const TextStyle(color:muted,fontSize:10)),
+      if(error!=null&&fact!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text('Не удалось обновить данные. Показан последний успешный прогноз.',style:TextStyle(color:Colors.orangeAccent.withValues(alpha:.9),fontSize:11))),
+      const SizedBox(height:12),
+      if(loading&&fact==null)
+        const Padding(padding:EdgeInsets.all(35),child:Center(child:CircularProgressIndicator(color:lime)))
+      else if(fact==null)
+        _WeatherGlassCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const Icon(Icons.cloud_off_rounded,color:lime,size:30),
+          const SizedBox(height:12),
+          Text(city,style:const TextStyle(color:muted)),
+          const SizedBox(height:5),
+          Text(error??'Нет данных о погоде.',style:const TextStyle(fontSize:13,height:1.45)),
+          const SizedBox(height:12),
+          Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()=>_load(),icon:const Icon(Icons.refresh),label:const Text('Повторить'))),
+        ]))
+      else
+        _WeatherGlassCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(city.toUpperCase(),style:const TextStyle(color:muted,fontSize:10,letterSpacing:1.6)),
+              const SizedBox(height:8),
+              Text('${fact!['temp']??'—'}°',style:const TextStyle(fontSize:58,height:1,fontWeight:FontWeight.w300,letterSpacing:-2,fontFeatures:[ui.FontFeature.tabularFigures()])),
+              const SizedBox(height:7),
+              Text(_condition(fact!['condition']?.toString()),style:const TextStyle(fontSize:15,fontWeight:FontWeight.w600)),
+              if(fact!['feels_like']!=null)Text('Ощущается как ${fact!['feels_like']}°',style:const TextStyle(color:muted,fontSize:11)),
+            ])),
+            Container(width:82,height:82,decoration:BoxDecoration(
+              shape:BoxShape.circle,
+              gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[lime.withValues(alpha:.12),Colors.white.withValues(alpha:.03)]),
+              border:Border.all(color:Colors.white.withValues(alpha:.16)),
+            ),child:Icon(_weatherIcon(fact!['condition']?.toString()),size:42,color:lime)),
+          ]),
+          const SizedBox(height:20),
+          Divider(color:Colors.white.withValues(alpha:.10),height:1),
+          const SizedBox(height:13),
+          Wrap(spacing:22,runSpacing:10,children:[
+            _WeatherMetric(Icons.air_rounded,'Ветер',fact!['wind_speed']==null?'—':'${fact!['wind_speed']} м/с'),
+            _WeatherMetric(Icons.water_drop_outlined,'Влажность',fact!['humidity']==null?'—':'${fact!['humidity']}%'),
+            _WeatherMetric(Icons.speed_rounded,'Давление',fact!['pressure_mm']==null?'—':'${fact!['pressure_mm']} мм рт. ст.'),
+          ]),
+        ])),
+      const SizedBox(height:23),
+      const Text('ПРОГНОЗ ПО ДНЯМ',style:TextStyle(color:lime,fontSize:10,letterSpacing:1.7,fontWeight:FontWeight.bold)),
+      const SizedBox(height:10),
+      ...days.map((day)=>Container(
+        margin:const EdgeInsets.only(bottom:8),
+        padding:const EdgeInsets.symmetric(horizontal:14,vertical:13),
+        decoration:BoxDecoration(color:const Color(0x44131B27),borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white.withValues(alpha:.08))),
+        child:Row(children:[
+          Expanded(flex:4,child:Text(_dateLabel(day['date']?.toString()),style:const TextStyle(fontSize:12,fontWeight:FontWeight.w600))),
+          Icon(_weatherIcon(day['condition']?.toString()),color:lime,size:20),
+          const SizedBox(width:8),
+          Expanded(flex:5,child:Text(_condition(day['condition']?.toString()),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:11))),
+          Column(crossAxisAlignment:CrossAxisAlignment.end,children:[
+            Text('${day['temp_min']??'—'}° / ${day['temp_max']??'—'}°',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,fontFeatures:[ui.FontFeature.tabularFigures()])),
+            if(day['precipitation_mm']!=null)Text('${day['precipitation_mm']} мм осадков',style:const TextStyle(color:muted,fontSize:9)),
+          ]),
+        ]),
+      )),
+      const SizedBox(height:10),
+      const Text('Источник: Open-Meteo. Данные обновляются автоматически каждые 3 часа и при выборе города. Прогноз может меняться.',style:TextStyle(color:muted,fontSize:10,height:1.4)),
+    ],
+  ));
+}
 
+class _WeatherGlassCard extends StatelessWidget {
+  final Widget child;
+  const _WeatherGlassCard({required this.child});
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    Row(children: [const Expanded(child: Text('Погода', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold))), IconButton(onPressed: loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'Обновить прогноз')]),
-    const Text('Реальный прогноз Open-Meteo · 7 дней', style: TextStyle(color: muted)),
-    const SizedBox(height: 12),
-    DropdownButtonFormField<String>(value: city, decoration: const InputDecoration(labelText: 'Город', filled: true, fillColor: panel, border: OutlineInputBorder()), items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(), onChanged: (v) { if (v != null) setState(() { city = v; days = []; }); _load(); }),
-    const SizedBox(height: 16),
-    if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
-    else if (error != null) InfoPanel('Нет соединения', error!)
-    else if (currentTemp != null) Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF34465E), Color(0xFF1A2738)]), borderRadius: BorderRadius.circular(22)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(city, style: const TextStyle(color: Colors.white70)), Text('$currentTemp°', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700)), Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white70))])),
-    const SizedBox(height: 18),
-    const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: lime, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 9),
-    ...days.map((d) {
-      final date = DateTime.tryParse(d['date'] as String);
-      final label = date == null ? d['date'] as String : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}';
-      return Card(color: panel, child: ListTile(leading: const Icon(Icons.cloud_outlined, color: lime), title: Text('$label · ${_description((d['code'] as num).toInt())}'), subtitle: Text('Осадки: ${d['rain'] ?? '—'}%'), trailing: Text('${(d['low'] as num).round()}° / ${(d['high'] as num).round()}°', style: const TextStyle(fontWeight: FontWeight.bold))));
-    }),
-    const Text('Данные загружаются из Open-Meteo. Прогноз не является гарантией погодных условий.', style: TextStyle(color: muted, fontSize: 10)),
-  ]));
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: Container(
+      padding: const EdgeInsets.all(21),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x66151D29), Color(0x66101824), Color(0x55101620)]),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: lime.withValues(alpha: .24), width: 1),
+      ),
+      child: child,
+    ),
+  );
+}
+
+class _WeatherMetric extends StatelessWidget {
+  final IconData icon;
+  final String label, value;
+  const _WeatherMetric(this.icon, this.label, this.value);
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(icon, size: 15, color: lime), const SizedBox(width: 6),
+    Text('$label  ', style: const TextStyle(color: muted, fontSize: 10)),
+    Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+  ]);
 }
 
 class ReportsPage extends StatelessWidget {
@@ -478,16 +997,38 @@ class ReportsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final report = AppLog.report(isTv: size.width >= 850, size: size);
-    final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
+    final bookingAttempts = AppLog.events.where((e) => e.contains('БРОНИРОВАНИЕ · ПОПЫТКА')).length;
+    final bookings = AppLog.events.where((e) => e.contains('БРОНИРОВАНИЕ · УСПЕХ')).length;
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
       const Text('Отчёты', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
       const Text('Операционные сводки Booking Home', style: TextStyle(color: muted)),
       const SizedBox(height: 18),
-      InfoPanel('Бронирования', 'Локальных DEMO-заявок: $bookings. Серверная статистика появится после подключения backend.'),
+      InfoPanel('Бронирования', 'Успешно отправлено: $bookings · попыток в журнале: $bookingAttempts. Это локальная диагностическая статистика текущего устройства.'),
       const InfoPanel('Доход', 'Реальные платежи не подключены. Суммы тестовых заявок не считаются фактической выручкой.'),
       InfoPanel('Состояние сервисов', 'Погода: ${AppLog.integrations['Weather API'] ?? '—'} · Мониторинг рынка: ${AppLog.integrations['Hotel price monitoring'] ?? '—'}'),
       const SizedBox(height: 8),
-      FilledButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: report)); AppLog.add('Экспорт отчёта', 'Операционный отчёт скопирован'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован в буфер обмена'))); }, icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт')),
+      FilledButton.icon(
+        onPressed: () async {
+          try {
+            await Clipboard.setData(ClipboardData(text: report));
+            AppLog.add('Экспорт отчёта · УСПЕХ', 'Операционный отчёт скопирован в буфер обмена');
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Отчёт скопирован в буфер обмена')),
+              );
+            }
+          } catch (e) {
+            AppLog.add('Экспорт отчёта · ОШИБКА', e.toString());
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Не удалось скопировать отчёт: $e')),
+              );
+            }
+          }
+        },
+        icon: const Icon(Icons.copy),
+        label: const Text('Скопировать отчёт'),
+      ),
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: () async {
         try {
@@ -498,7 +1039,46 @@ class ReportsPage extends StatelessWidget {
           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
         }
       }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
-      OutlinedButton.icon(onPressed: () { AppLog.add('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
+      OutlinedButton.icon(
+        onPressed: () {
+          AppLog.add('Открыт отчёт', 'Раздел отчётов');
+          final events = AppLog.events;
+          final attempts = events.where((e) => e.contains('БРОНИРОВАНИЕ · ПОПЫТКА')).length;
+          final successes = events.where((e) => e.contains('БРОНИРОВАНИЕ · УСПЕХ')).length;
+          final failures = events.where((e) => e.contains('БРОНИРОВАНИЕ · НЕ УДАЛОСЬ')).length;
+          final backendErrors = events.where((e) => e.contains('BACKEND · ОШИБКА') || e.contains('BACKEND · СЕТЕВАЯ ОШИБКА')).length;
+          final validationErrors = events.where((e) => e.contains('ВАЛИДАЦИЯ · ОШИБКА')).length;
+          final serviceSelections = events.where((e) => e.contains('ВЫБОР УСЛУГИ')).length;
+          final summary = [
+            'Событий в локальном журнале: ${events.length}',
+            'Попытки бронирования: $attempts',
+            'Успешно отправлено: $successes',
+            'Ошибки бронирования: $failures',
+            'Ошибки backend / сети: $backendErrors',
+            'Ошибки проверки данных: $validationErrors',
+            'Выборы дополнительных услуг: $serviceSelections',
+            '',
+            'Состояние интеграций:',
+            ...AppLog.integrations.entries.map((e) => '${e.key}: ${e.value}'),
+            '',
+            'Платежи: демонстрационный режим, реальные платежи не подключены.',
+            'Это локальная техническая сводка, а не финансовый отчёт.',
+          ].join('\n');
+          showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              backgroundColor: panel,
+              title: const Text('Сводка Booking Home'),
+              content: SingleChildScrollView(child: SelectableText(summary)),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть')),
+              ],
+            ),
+          );
+        },
+        icon: const Icon(Icons.analytics_outlined),
+        label: const Text('Открыть сводку'),
+      ),
       const SizedBox(height: 10),
       const Text('Отчёт формируется из локального журнала устройства. Для финансовых и гостиничных отчётов потребуется серверная база и реальные источники данных.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
     ]));
@@ -507,17 +1087,14 @@ class ReportsPage extends StatelessWidget {
 
 class MarketMonitorPage extends StatelessWidget {
   const MarketMonitorPage({super.key});
+
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Мониторинг рынка', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-    const Text('Бухара · квартиры, гостиницы, отели и гостевые дома', style: TextStyle(color: muted)),
-    const SizedBox(height: 16),
-    const InfoPanel('Что сравниваем', 'Стоимость за сутки с одинаковыми датами, количеством гостей, категорией номера, питанием, условиями отмены и дополнительными сборами.'),
-    const InfoPanel('Источники и актуальность', 'Для автоматического мониторинга нужны подключённые источники бронирования или партнёрские API. Они пока не подключены, поэтому реальные цены здесь не подменяются выдуманными.'),
-    const InfoPanel('Аналитика владельца', 'После подключения источников здесь появятся минимальная, средняя и максимальная цена, динамика, дата проверки и ссылка на источник.'),
-    const InfoPanel('Рекомендации', 'Система сможет предложить повысить, снизить или оставить цену. Изменение тарифа всегда подтверждает владелец. Автоматически цены не меняются.'),
-    const Text('Следующий этап интеграции: подключение источников данных рынка и серверного расписания проверок.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
-  ]));
+  Widget build(BuildContext context) => Frame(
+    child: ListView(
+      padding: const EdgeInsets.all(22),
+      children: const [MarketAgentDashboard()],
+    ),
+  );
 }
 
 class BookingListPage extends StatelessWidget {
@@ -544,11 +1121,13 @@ class ProfilePage extends StatelessWidget {
 
 
 class AppLog {
-  static const _storageKey = 'booking_home_diagnostic_events_v1';
+  static const _storageKey = 'booking_home_diagnostic_events_v2';
+  static const maxEvents = 1000;
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
+  static String sessionId = '';
   static final Map<String, String> integrations = {
-    'Weather API': 'OPEN-METEO · LIVE FORECAST',
+    'Weather API': 'OPEN-METEO · FREE PUBLIC FORECAST · CHECK ON OPEN',
     'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
@@ -559,65 +1138,99 @@ class AppLog {
   static Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      events.addAll(prefs.getStringList(_storageKey) ?? const []);
-    } catch (_) {}
+      events.addAll(prefs.getStringList(_storageKey) ?? prefs.getStringList('booking_home_diagnostic_events_v1') ?? const []);
+    } catch (e) {
+      events.insert(0, '${DateTime.now().toIso8601String()} | STORAGE ERROR | Не удалось восстановить журнал');
+    }
+  }
+  static void startSession() {
+    sessionId = DateTime.now().microsecondsSinceEpoch.toString();
+    add('СЕАНС · НАЧАЛО', 'session=$sessionId; app=Booking Home; version=0.1.0+1; role=${isOwnerBuild ? 'owner' : 'guest'}');
+  }
+  static String safe(String value) {
+    var v = value.replaceAll(RegExp(r'(authorization|apikey|access_token|refresh_token|password|passwd|token)(\s*[:=]\s*)[^,;\s]+', caseSensitive: false), r'$1$2[REDACTED]');
+    v = v.replaceAll(RegExp(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}', caseSensitive: false), '[EMAIL]');
+    v = v.replaceAll(RegExp(r'\+?\d[\d ()-]{7,}\d'), '[PHONE]');
+    if (v.length > 500) v = '${v.substring(0,500)}…';
+    return v;
   }
   static void setIntegration(String name, String status, [String details = '']) {
     integrations[name] = status;
-    add('INTEGRATION STATUS', '$name = $status ${details.isEmpty ? '' : '| $details'}');
+    add('INTEGRATION STATUS', '$name = $status ${details.isEmpty ? '' : '| ${safe(details)}'}');
   }
   static Future<void> _persist() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_storageKey, events.take(1000).toList());
+      await prefs.setStringList(_storageKey, events.take(maxEvents).toList());
     } catch (_) {}
   }
   static void add(String action, String details) {
     final now = DateTime.now().toIso8601String();
-    events.insert(0, '$now | $action | $details');
-    if (events.length > 1000) events.removeLast();
+    events.insert(0, '$now | $action | ${safe(details)}');
+    if (events.length > maxEvents) events.removeRange(maxEvents, events.length);
     unawaited(_persist());
   }
   static String report({required bool isTv, required Size size}) {
     final b = StringBuffer()
       ..writeln('BOOKING HOME DIAGNOSTIC REPORT')
-      ..writeln('Email: $diagnosticsEmail')
-      ..writeln('Device mode: ${isTv ? 'Android TV / D-pad' : 'Android touch / adaptive'}')
+      ..writeln('Session: $sessionId')
+      ..writeln('App version: 0.1.0+1')
+      ..writeln('Build role: ${isOwnerBuild ? 'OWNER' : 'GUEST'}')
+      ..writeln('Device mode: ${isTv ? 'Android TV / D-pad' : size.shortestSide >= 600 ? 'Tablet / adaptive touch' : 'Phone / touch'}')
       ..writeln('Screen: ${size.width.toStringAsFixed(0)} x ${size.height.toStringAsFixed(0)}')
       ..writeln('Platform: Android / Flutter')
       ..writeln('Device details: $deviceInfo')
       ..writeln('Integration health:');
-    for (final entry in integrations.entries) {
-      b.writeln(' - ${entry.key}: ${entry.value}');
-    }
+    for (final entry in integrations.entries) { b.writeln(' - ${entry.key}: ${entry.value}'); }
     b
-      ..writeln('Payments: DEMO ONLY')
-      ..writeln('Visual QA: device-specific layout must be checked on real phone/tablet/TV')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
-      ..writeln('Persisted events: ${events.length} / 1000')
-      ..writeln('--- EVENT LOG ---');
-    for (final e in events) { b.writeln(e); }
+      ..writeln('Persisted events: ${events.length} / $maxEvents')
+      ..writeln('--- EVENT LOG (oldest to newest) ---');
+    for (final e in events.reversed) { b.writeln(e); }
     return b.toString();
   }
 }
 
-class GlobalDiagnosticsInput extends StatelessWidget {
+class BookingDiagnosticsObserver extends NavigatorObserver {
+  void _record(String action, Route<dynamic>? route) {
+    final name = route?.settings.name ?? route?.runtimeType.toString() ?? 'unknown';
+    AppLog.add(action, 'route=$name');
+  }
+  @override void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute); _record('ЭКРАН · ОТКРЫТ', route);
+  }
+  @override void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute); _record('ЭКРАН · ЗАКРЫТ / НАЗАД', route);
+  }
+  @override void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute); _record('ЭКРАН · ЗАМЕНЁН', newRoute);
+  }
+}
+class GlobalDiagnosticsInput extends StatefulWidget {
   final Widget child;
   const GlobalDiagnosticsInput({super.key, required this.child});
-  @override
-  Widget build(BuildContext context) => Focus(
+  @override State<GlobalDiagnosticsInput> createState() => _GlobalDiagnosticsInputState();
+}
+class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with WidgetsBindingObserver {
+  @override void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); }
+  @override void dispose() { WidgetsBinding.instance.removeObserver(this); AppLog.add('СЕАНС · ЗАВЕРШЕНИЕ', 'session=${AppLog.sessionId}'); super.dispose(); }
+  @override void didChangeAppLifecycleState(AppLifecycleState state) {
+    AppLog.add('ЖИЗНЕННЫЙ ЦИКЛ', 'Приложение: ${state.name}');
+  }
+  @override Widget build(BuildContext context) => Focus(
     onKeyEvent: (node, event) {
       if (event is KeyDownEvent) {
-        AppLog.add('REMOTE / KEYBOARD INPUT', '${event.logicalKey.keyLabel} (${event.logicalKey.keyId})');
+        AppLog.add(
+          'ВВОД · КЛАВИАТУРА / ПУЛЬТ',
+          'logical=${event.logicalKey.keyLabel}; physicalHid=${event.physicalKey.usbHidUsage}; keyId=${event.logicalKey.keyId}',
+        );
       }
       return KeyEventResult.ignored;
     },
     child: Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (event) {
-        AppLog.add('POINTER INPUT', 'kind=${event.kind.name}; x=${event.localPosition.dx.toStringAsFixed(0)}; y=${event.localPosition.dy.toStringAsFixed(0)}');
-      },
-      child: child,
+      onPointerDown: (event) => AppLog.add('ВВОД · СЕНСОР', 'kind=${event.kind.name}'),
+      child: widget.child,
     ),
   );
 }
@@ -632,20 +1245,39 @@ class DiagnosticsPage extends StatelessWidget {
       const Text('Отчёты и диагностика', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
       const Text('Технический журнал Booking Home · DEMO', style: TextStyle(color: muted)),
       const SizedBox(height: 16),
-      InfoPanel('Устройство', '${isTv ? 'Android TV / управление пультом' : 'Телефон или планшет / сенсор'}'),
+      InfoPanel('Устройство', '${isTv ? 'Android TV / управление пультом' : size.shortestSide >= 600 ? 'Планшет / адаптивный сенсорный режим' : 'Телефон / сенсорный режим'}'),
       InfoPanel('Экран', '${size.width.toStringAsFixed(0)} × ${size.height.toStringAsFixed(0)} px'),
       InfoPanel('События записаны', '${AppLog.events.length} · сохраняются между запусками, максимум 1000'),
       ...AppLog.integrations.entries.map((e) => InfoPanel(e.key, e.value)),
       const InfoPanel('Проверка дизайна', 'В журнал попадают Flutter-ошибки интерфейса, включая overflow и ошибки рендеринга. Визуальную кривизну шрифтов и отступов нужно дополнительно проверять на экране каждого типа устройства.'),
       const SizedBox(height: 12),
       FilledButton.icon(
-        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(isTv: isTv, size: size))); AppLog.add('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
+        onPressed: () async {
+          final report = AppLog.report(isTv: isTv, size: size);
+          try {
+            await Clipboard.setData(ClipboardData(text: report));
+            AppLog.add('Экспорт отчёта · УСПЕХ', 'Диагностический отчёт скопирован в буфер обмена');
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.')),
+              );
+            }
+          } catch (e) {
+            AppLog.add('Экспорт отчёта · ОШИБКА', e.toString());
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Не удалось скопировать отчёт: $e')),
+              );
+            }
+          }
+        },
         icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
       OutlinedButton.icon(
         onPressed: () async {
+          AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА', 'Подготовка диагностического письма на $diagnosticsEmail');
           final body = AppLog.report(isTv: isTv, size: size);
           try {
             await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
@@ -661,11 +1293,45 @@ class DiagnosticsPage extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       const Text('Важно: кнопка откроет почтовое приложение с уже заполненным адресом и отчётом. Письмо нужно отправить вручную. Автоматическая отправка в фоне появится после подключения защищённого серверного почтового сервиса.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
-      const SizedBox(height: 20),
-      const Text('Последние действия', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-      const SizedBox(height: 8),
-      if (AppLog.events.isEmpty) const Text('Событий пока нет.', style: TextStyle(color: muted))
-      else ...AppLog.events.take(40).map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(e, style: const TextStyle(color: muted, fontSize: 10)))),
+      const SizedBox(height: 16),
+      OutlinedButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticJournalPage())),
+        icon: const Icon(Icons.receipt_long_outlined),
+        label: const Text('Посмотреть полный отчёт'),
+      ),
     ]));
   }
+}
+
+
+class DiagnosticJournalPage extends StatefulWidget {
+  const DiagnosticJournalPage({super.key});
+  @override State<DiagnosticJournalPage> createState() => _DiagnosticJournalPageState();
+}
+class _DiagnosticJournalPageState extends State<DiagnosticJournalPage> {
+  @override Widget build(BuildContext context) => Scaffold(
+    backgroundColor: bg,
+    appBar: AppBar(title: const Text('Полный журнал отчёта'), actions: [
+      IconButton(tooltip: 'Обновить', onPressed: () => setState(() {}), icon: const Icon(Icons.refresh)),
+    ]),
+    body: Column(children: [
+      Padding(padding: const EdgeInsets.fromLTRB(18,8,18,12), child: Row(children: [
+        Expanded(child: Text('Событий: ${AppLog.events.length} / ${AppLog.maxEvents}', style: const TextStyle(color: muted))),
+        TextButton.icon(onPressed: () async {
+          final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+            backgroundColor: panel, title: const Text('Очистить журнал?'),
+            content: const Text('События будут удалены с этого устройства.'),
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx,false), child: const Text('Отмена')),
+              FilledButton(onPressed: () => Navigator.pop(ctx,true), child: const Text('Очистить'))],
+          ));
+          if (ok == true) { AppLog.events.clear(); AppLog.add('ЖУРНАЛ ОЧИЩЕН','Пользователь очистил локальный журнал'); if(mounted)setState((){}); }
+        }, icon: const Icon(Icons.delete_outline), label: const Text('Очистить')),
+      ])),
+      Expanded(child: AppLog.events.isEmpty
+        ? const Center(child: Text('Событий пока нет.', style: TextStyle(color: muted)))
+        : ListView.separated(padding: const EdgeInsets.fromLTRB(18,0,18,24), itemCount: AppLog.events.length,
+            separatorBuilder: (_,__) => const Divider(color: Colors.white10),
+            itemBuilder: (_,i) => SelectableText(AppLog.events[i], style: const TextStyle(color: muted,fontSize:11,height:1.45)))),
+    ]),
+  );
 }

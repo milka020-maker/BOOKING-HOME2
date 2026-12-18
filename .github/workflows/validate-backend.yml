@@ -1,0 +1,49 @@
+name: Validate Booking Home backend
+on:
+  push:
+    branches: [main, 'feature/**', 'work/**']
+    paths:
+      - 'supabase/**'
+      - 'docs/integrations/**'
+      - '.github/workflows/validate-backend.yml'
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "docs/integrations/**"
+      - ".github/workflows/validate-backend.yml"
+  workflow_dispatch:
+concurrency:
+  group: booking-home-backend-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  edge-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/market-agent/index.ts
+          deno check supabase/functions/market-monitor/index.ts
+          deno check supabase/functions/met-weather/index.ts
+          deno check supabase/functions/payme-checkout/index.ts
+          deno check supabase/functions/payme-callback/index.ts
+          deno check supabase/functions/payme-refund/index.ts
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase database
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Apply every migration from an empty database
+        run: supabase db reset --local
+      - name: Lint database schema and policies
+        run: supabase db lint --local --schema public --fail-on error
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

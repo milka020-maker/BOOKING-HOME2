@@ -8,6 +8,8 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.3
+  url_launcher: ^6.3.2
+  image_picker: ^1.1.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -15,6 +17,13 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: "assets/fonts/Manrope[wght].ttf"
+  assets:
+    - assets/images/demo/
+    - assets/images/welcome/
 
 flutter_launcher_icons:
   android: true
