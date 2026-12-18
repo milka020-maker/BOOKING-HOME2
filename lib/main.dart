@@ -498,6 +498,7 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ])),
+        ]),
         bottomNavigationBar: useRail ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
