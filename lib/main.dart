@@ -468,9 +468,19 @@ class _HomePageState extends State<HomePage> {
       child: FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1421), Color(0xFF080D16), Color(0xFF111A28)])), child: SafeArea(child: Column(children: [
+        body: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const ColoredBox(color: bg)),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0xA008101B), Color(0xD908101B)]))),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: RadialGradient(center: Alignment.center, radius: 1.05,
+              colors: [Color(0x00000000), Color(0x30000000), Color(0xD9000000)],
+              stops: [0.38, 0.74, 1.0]))),
+          SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: adaptive.horizontalPageInset, vertical: 12), child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFB99A62), Color(0xFF665238)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
+            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.contain)),
             const SizedBox(width: 11),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('BOOKING HOME', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2)),
@@ -486,7 +496,7 @@ class _HomePageState extends State<HomePage> {
               labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
             Expanded(child: pages[tab]),
           ])),
-        ]))),
+        ])),
         bottomNavigationBar: useRail ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
