@@ -161,10 +161,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
     final wide = widget.wide || MediaQuery.sizeOf(context).width >= 760;
     final items = _visible;
     return Container(
-      decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF0A1422), Color(0xFF101B2A), Color(0xFF0A111C)],
-      )),
+      color: Colors.transparent,
       child: ListView(
         padding: EdgeInsets.fromLTRB(wide ? 30 : 16, wide ? 22 : 12, wide ? 30 : 16, 28),
         children: [
