@@ -206,6 +206,16 @@ class _WelcomeScreen extends StatelessWidget {
               begin: Alignment.center, end: Alignment.bottomCenter,
               colors: [Color(0x0010192B), Color(0xF20A1422)], stops: [0.12, 1],
             ))),
+            // Soft edge vignette keeps the single original background photo visible
+            // while protecting text contrast. No replacement image or generated art.
+            const DecoratedBox(decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.center,
+                radius: 1.05,
+                colors: [Color(0x00000000), Color(0x22000000), Color(0xB8000000)],
+                stops: [0.42, 0.76, 1.0],
+              ),
+            )),
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(isTv ? 64 : 26, compact ? 20 : 30, isTv ? 64 : 26, compact ? 22 : 30),
@@ -228,7 +238,7 @@ class _WelcomeScreen extends StatelessWidget {
                       child: Image.asset(
                         'assets/branding/booking_home_icon.png',
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.home_work_outlined, size: 64, color: Color(0xFFE1C99D)),
+                        // Never substitute or redraw the user's original logo.
                       ),
                     ),
                     const SizedBox(height: 15),
@@ -417,9 +427,10 @@ class Stay {
   const Stay(this.title, this.place, this.price, this.details, this.color, this.imageUrl);
 }
 const stays = [
-  Stay('Old Town Courtyard', 'Бухара · Старый город', '480 000', '2 гостя · 1 спальня', Color(0xFF80664D), 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80'),
-  Stay('Silk Road Residence', 'Бухара · Центр', '620 000', 'До 4 гостей · 2 спальни', Color(0xFF536D60), 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'),
-  Stay('The Minaret View', 'Бухара · Ляби-Хауз', '550 000', 'До 3 гостей · 1 спальня', Color(0xFF76675D), 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80'),
+  Stay('Old Town Courtyard', 'Бухара · Старый город', '480 000', '2 гостя · 1 спальня', Color(0xFF80664D), 'assets/images/demo/demo_apartment_photo_01.jpeg'),
+  Stay('Silk Road Residence', 'Бухара · Центр', '620 000', 'До 4 гостей · 2 спальни', Color(0xFF536D60), 'assets/images/demo/demo_apartment_photo_02.jpeg'),
+  Stay('The Minaret View', 'Бухара · Ляби-Хауз', '550 000', 'До 3 гостей · 1 спальня', Color(0xFF76675D), 'assets/images/demo/demo_apartment_photo_03.jpeg'),
+  Stay('Silk Garden Apartment', 'Бухара · Новый город', '590 000', 'До 4 гостей · 2 спальни', Color(0xFF657184), 'assets/images/demo/demo_apartment_photo_06.jpeg'),
 ];
 
 class HomePage extends StatefulWidget {
@@ -458,9 +469,19 @@ class _HomePageState extends State<HomePage> {
       child: FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1421), Color(0xFF080D16), Color(0xFF111A28)])), child: SafeArea(child: Column(children: [
+        body: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const ColoredBox(color: bg)),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0xA008101B), Color(0xD908101B)]))),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: RadialGradient(center: Alignment.center, radius: 1.05,
+              colors: [Color(0x00000000), Color(0x30000000), Color(0xD9000000)],
+              stops: [0.38, 0.74, 1.0]))),
+          SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: adaptive.horizontalPageInset, vertical: 12), child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFB99A62), Color(0xFF665238)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
+            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.contain)),
             const SizedBox(width: 11),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('BOOKING HOME', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2)),
@@ -476,7 +497,7 @@ class _HomePageState extends State<HomePage> {
               labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
             Expanded(child: pages[tab]),
           ])),
-        ]))),
+        ])),
         bottomNavigationBar: useRail ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
@@ -557,7 +578,7 @@ class GuestPage extends StatelessWidget {
     const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
     const SizedBox(height: 20),
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
-      Image.network(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
+      Image.asset(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
       Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
     ]))),
@@ -616,7 +637,7 @@ class StayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(color: panel, clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Expanded(child: Stack(fit: StackFit.expand, children: [
-      Image.network(stay.imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
+      Image.asset(stay.imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .35)]))),
       const Positioned(left: 12, top: 12, child: DemoTag()), const Positioned(right: 12, bottom: 12, child: Icon(Icons.arrow_outward, color: Colors.white))
     ])),
@@ -687,7 +708,7 @@ class OwnerPage extends StatelessWidget {
     const Wrap(spacing: 12, runSpacing: 12, children: [MetricCard('Объекты', '3', Icons.apartment), MetricCard('Брони', '0', Icons.bookmark_added_outlined), MetricCard('Доход', '0', Icons.payments_outlined)]),
     const SizedBox(height: 24),
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: 190, child: Stack(fit: StackFit.expand, children: [
-      Image.network(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: panel)),
+      Image.asset(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: panel)),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .08), Colors.black.withValues(alpha: .78)]))),
       const Padding(padding: EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ВАШИ АПАРТАМЕНТЫ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)), SizedBox(height: 8), Text('Управление проживанием\nс комфортом', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w300, height: 1.1))])),
     ]))),

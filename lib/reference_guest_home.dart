@@ -23,6 +23,30 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
   DateTime _departure = DateTime.now().add(const Duration(days: 3));
   int _guests = 2;
   List<Map<String, dynamic>> _apartments = [];
+  bool _demoMode = false;
+
+  static const List<Map<String, dynamic>> _demoApartments = [
+    {
+      'id': 'demo-1', 'title': 'Old Town Courtyard', 'city': 'Бухара · Старый город',
+      'nightly_price': 480000, 'currency': 'UZS', 'max_guests': 2,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_01.jpeg',
+    },
+    {
+      'id': 'demo-2', 'title': 'Silk Road Residence', 'city': 'Бухара · Центр',
+      'nightly_price': 620000, 'currency': 'UZS', 'max_guests': 4,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_02.jpeg',
+    },
+    {
+      'id': 'demo-3', 'title': 'The Minaret View', 'city': 'Бухара · Ляби-Хауз',
+      'nightly_price': 550000, 'currency': 'UZS', 'max_guests': 3,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_03.jpeg',
+    },
+    {
+      'id': 'demo-4', 'title': 'Silk Garden Apartment', 'city': 'Бухара · Новый город',
+      'nightly_price': 590000, 'currency': 'UZS', 'max_guests': 4,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_06.jpeg',
+    },
+  ];
 
   @override
   void initState() {
@@ -32,7 +56,11 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
 
   Future<void> _load() async {
     if (!BookingBackend.instance.configured) {
-      setState(() => _error = 'Каталог станет доступен после подключения сервера Booking Home.');
+      setState(() {
+        _demoMode = true;
+        _apartments = _demoApartments.map((item) => Map<String, dynamic>.from(item)).toList();
+        _error = null;
+      });
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -47,7 +75,12 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
         item['average_rating'] = rating?['average_rating'];
         item['review_count'] = rating?['review_count'] ?? 0;
       }
-      if (mounted) setState(() => _apartments = rows);
+      if (mounted) setState(() {
+        _demoMode = rows.isEmpty;
+        _apartments = rows.isEmpty
+          ? _demoApartments.map((item) => Map<String, dynamic>.from(item)).toList()
+          : rows;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = 'Не удалось загрузить апартаменты. Проверьте соединение и повторите попытку.');
     } finally {
@@ -106,11 +139,20 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
     final photos = (apartment['image_urls'] as List?) ?? const [];
     final cover = photos.isNotEmpty ? photos.first.toString() : '';
     final price = apartment['nightly_price'] ?? 0;
+    final demoAsset = apartment['demo_asset']?.toString();
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
-        apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests,
-      ))),
+      onTap: () {
+        if (_demoMode) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Демо-объявление. Бронирование подключим после настройки каталога.'),
+          ));
+          return;
+        }
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
+          apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests,
+        )));
+      },
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xCC182433),
@@ -121,7 +163,9 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
-              if (cover.isNotEmpty)
+              if (demoAsset != null)
+                Image.asset(demoAsset, fit: BoxFit.cover, cacheWidth: 900)
+              else if (cover.isNotEmpty)
                 Image.network(cover, fit: BoxFit.cover, cacheWidth: 900,
                   errorBuilder: (_, __, ___) => Image.asset('assets/images/demo/demo_apartment_photo_01.jpeg', fit: BoxFit.cover, cacheWidth: 900))
               else
@@ -161,10 +205,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
     final wide = widget.wide || MediaQuery.sizeOf(context).width >= 760;
     final items = _visible;
     return Container(
-      decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF0A1422), Color(0xFF101B2A), Color(0xFF0A111C)],
-      )),
+      color: Colors.transparent,
       child: ListView(
         padding: EdgeInsets.fromLTRB(wide ? 30 : 16, wide ? 22 : 12, wide ? 30 : 16, 28),
         children: [
@@ -173,12 +214,20 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
             child: SizedBox(
               height: wide ? 300 : 236,
               child: Stack(fit: StackFit.expand, children: [
-                Image.asset('assets/images/demo/demo_apartment_photo_04.jpeg', fit: BoxFit.cover, cacheWidth: 1600,
-                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF23334A))),
+                Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover, cacheWidth: 1600,
+                  errorBuilder: (_, __, ___) => const SizedBox.expand()),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topCenter, end: Alignment.bottomCenter,
                   colors: [Color(0x22071320), Color(0xE8071320)],
                 ))),
+                const DecoratedBox(decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.05,
+                    colors: [Color(0x00000000), Color(0x26000000), Color(0xC9000000)],
+                    stops: [0.40, 0.74, 1.0],
+                  ),
+                )),
                 Padding(
                   padding: EdgeInsets.all(wide ? 24 : 17),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -190,7 +239,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                       const Text('BOOKING HOME', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                     ]),
                     const Spacer(),
-                    Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.04, fontWeight: FontWeight.w800)),
+                    Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.08, fontWeight: FontWeight.w600, letterSpacing: -.45)),
                     const SizedBox(height: 6),
                     const Text('Приватные апартаменты в Узбекистане', style: TextStyle(fontSize: 11, color: Colors.white70)),
                     const SizedBox(height: 14),
@@ -226,10 +275,10 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
           ),
           const SizedBox(height: 22),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Luxury apartments', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.3)),
-              SizedBox(height: 3),
-              Text('Частные апартаменты по всему Узбекистану', style: TextStyle(color: _muted, fontSize: 10)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Luxury apartments', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, letterSpacing: -.25)),
+              const SizedBox(height: 3),
+              Text(_demoMode ? 'Демонстрационные апартаменты' : 'Частные апартаменты по всему Узбекистану', style: const TextStyle(color: _muted, fontSize: 10)),
             ])),
             Text('${items.length} объектов', style: const TextStyle(color: _gold, fontSize: 10)),
           ]),
