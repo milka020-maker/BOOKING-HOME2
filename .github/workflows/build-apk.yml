@@ -62,9 +62,11 @@ jobs:
         run: |
           test -s assets/branding/booking_home_icon.png
           test -s assets/images/welcome/welcome_bg.jpg
-          count="$(find assets/images/demo -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) | wc -l)"
-          test "$count" -eq 13
-          echo "Verified welcome background and $count demo apartment photos."
+          test -s assets/images/demo/demo_apartment_photo_01.jpeg
+          test -s assets/images/demo/demo_apartment_photo_02.jpeg
+          test -s assets/images/demo/demo_apartment_photo_03.jpeg
+          test -s assets/images/demo/demo_apartment_photo_06.jpeg
+          echo "Verified original logo, one persistent background and four assigned demo apartment photos."
       - name: Resolve dependencies
         run: flutter pub get
       - name: Apply Android and iOS launcher icons
