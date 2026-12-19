@@ -27,11 +27,16 @@ serve(async(req)=>{
   const body=await req.json();
   const reservationId=String(body.reservation_id??"");
   if(!/^[0-9a-f-]{36}$/i.test(reservationId))return json({error:"Invalid reservation id"},400);
-  const reservations=await supabase(url,service,`/rest/v1/reservations?id=eq.${reservationId}&select=id,guest_id,status,total,currency,payment_status&limit=1`);
+  const reservations=await supabase(url,service,`/rest/v1/reservations?id=eq.${reservationId}&select=id,guest_id,status,total,currency,payment_status,payment_deadline&limit=1`);
   const reservation=reservations?.[0];
   if(!reservation||reservation.guest_id!==user.id)return json({error:"Reservation not found"},404);
   if(reservation.status!=="confirmed")return json({error:"The owner must confirm the reservation before payment"},409);
   if(reservation.payment_status==="paid")return json({error:"Reservation is already paid"},409);
+  const paymentDeadline=reservation.payment_deadline?new Date(reservation.payment_deadline).getTime():NaN;
+  const remainingSeconds=Math.floor((paymentDeadline-Date.now())/1000);
+  if(!Number.isFinite(paymentDeadline)||remainingSeconds<=0){
+   return json({error:"The 15-minute payment window has expired. Contact the owner to request a new reservation."},409);
+  }
   if(reservation.currency!=="UZS"||Number(reservation.total)<=0)return json({error:"Only positive UZS payments are supported"},400);
 
   // Checkout is forbidden until the guest has explicitly confirmed the latest
@@ -75,7 +80,7 @@ serve(async(req)=>{
    order_desc:`Booking Home reservation ${reservationId}`,
    amount:Number(reservation.total)*100,currency:"UZS",
    server_callback_url:callbackUrl,
-   lang:"ru",lifetime:36000
+   lang:"ru",lifetime:Math.min(900,remainingSeconds)
   };
   const responseUrl=Deno.env.get("PAYME_RESPONSE_URL");
   if(responseUrl)params.response_url=responseUrl;
