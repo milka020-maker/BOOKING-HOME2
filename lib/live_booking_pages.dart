@@ -561,11 +561,10 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
     else if(_items.isEmpty)const Text('Бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b)=>Card(color:_livePanel,child:ListTile(
       title:Text((b['apartments'] as Map?)?['title']?.toString()??'Бронирование'),
-      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load),if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
+      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
       isThreeLine:true,
       trailing:Column(mainAxisSize:MainAxisSize.min,children:[
         IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveGold),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
-        if(b['status']=='confirmed'&&b['payment_status']!='paid')TextButton(onPressed:()=>_pay(b['id'].toString()),child:const Text('Оплатить')),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:()=>_cancel(b['id'].toString()),child:const Text('Отменить')),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:()=>_missingItem(b['id'].toString()),child:const Text('Не нашли нужный товар?')),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:_supportContact,child:const Text('Связаться с Booking Home')),
@@ -729,7 +728,8 @@ class _GuestWishQuotePanelState extends State<GuestWishQuotePanel>{
 class GuestFinalOrderQuotePanel extends StatefulWidget {
   final String reservationId;
   final VoidCallback onChanged;
-  const GuestFinalOrderQuotePanel({super.key,required this.reservationId,required this.onChanged});
+  final VoidCallback onPay;
+  const GuestFinalOrderQuotePanel({super.key,required this.reservationId,required this.onChanged,required this.onPay});
   @override State<GuestFinalOrderQuotePanel> createState()=>_GuestFinalOrderQuotePanelState();
 }
 class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
@@ -787,7 +787,10 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
           if(pending>0)Padding(padding:const EdgeInsets.only(top:6),child:Text('Ожидают решения владельца или вашего подтверждения: '+pending.toString()+'. После согласования пересчитайте итог.',style:const TextStyle(color:_liveMuted,fontSize:10))),
           if(confirmed)const Padding(padding:EdgeInsets.only(top:6),child:Text('Итог подтверждён гостем · можно переходить к оплате после подтверждения бронирования.',style:TextStyle(color:Colors.greenAccent,fontSize:10))),
           if(!confirmed&&pending==0)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_confirm,child:const Text('Подтвердить итог перед оплатой'))),
-          if(confirmed)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Обновить расчёт'))),
+          if(confirmed)Wrap(alignment:WrapAlignment.end,spacing:8,children:[
+            TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Обновить расчёт')),
+            FilledButton.icon(onPressed:_loading?null:widget.onPay,icon:const Icon(Icons.lock_outline,size:16),label:const Text('Перейти к оплате')),
+          ]),
         ],
       ]),
     );
