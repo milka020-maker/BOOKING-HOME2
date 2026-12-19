@@ -144,6 +144,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
   late int _guests=widget.guests;
   List<Map<String,dynamic>> _services=[];
   final Set<String> _selected={};
+  final Set<String> _groceryPresets={};
   final _groceryItems=TextEditingController(),_groceryBudget=TextEditingController(),_guestWish=TextEditingController();
   bool _groceryEnabled=false;
   bool _driverPickup=false,_driverReturn=false,_cityDriver=false,_guide=false;
@@ -219,6 +220,10 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     final groceryItems=<Map<String,dynamic>>[];
     if(_groceryEnabled){
       try{
+        const presets={'Вода 0,5 л':'Вода 0,5 л','Чай':'Чай','Кофе':'Кофе','Сахар':'Сахар'};
+        for(final item in _groceryPresets){
+          groceryItems.add({'name':presets[item]??item,'quantity':1});
+        }
         for(final line in _groceryItems.text.split(RegExp(r'\r?\n'))){
           final row=line.trim();if(row.isEmpty)continue;
           final parts=row.split('|').map((v)=>v.trim()).toList();
@@ -325,7 +330,18 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
       const Text('ПРОДУКТЫ К ПРИЕЗДУ',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:11)),
       SwitchListTile(contentPadding:EdgeInsets.zero,value:_groceryEnabled,onChanged:(v){setState(()=>_groceryEnabled=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Продукты к приезду: $v');},activeColor:_liveGold,title:const Text('Подготовить продукты к приезду')),
       if(_groceryEnabled)...[
-        TextField(controller:_groceryItems,minLines:2,maxLines:5,decoration:const InputDecoration(hintText:'Молоко | 2\\nВода | 6\\nХлеб | 1',helperText:'Товар | количество. Проверка по каталогу OptoGo.')),
+        const Text('Быстрый выбор',style:TextStyle(color:_liveMuted,fontSize:11)),
+        Wrap(spacing:7,runSpacing:6,children:['Вода 0,5 л','Чай','Кофе','Сахар'].map((item)=>FilterChip(
+          label:Text(item),
+          selected:_groceryPresets.contains(item),
+          onSelected:(selected)=>setState(()=>selected?_groceryPresets.add(item):_groceryPresets.remove(item)),
+          selectedColor:_liveGold.withValues(alpha:.22),
+          checkmarkColor:_liveGold,
+          backgroundColor:_livePanel,
+          side:const BorderSide(color:Colors.white24),
+          labelStyle:TextStyle(color:_groceryPresets.contains(item)?_liveGold:Colors.white),
+        )).toList()),
+        TextField(controller:_groceryItems,minLines:2,maxLines:5,decoration:const InputDecoration(hintText:'Молоко | 2\\nХлеб | 1\\nЛюбой другой товар | количество',helperText:'Можно выбрать воду 0,5 л, чай, кофе, сахар выше и добавить любые товары ниже.')),
         TextField(controller:_groceryBudget,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Бюджет, UZS (необязательно)')),
         TextButton.icon(onPressed:_pickGroceryDeadline,icon:const Icon(Icons.schedule,color:_liveGold),label:Text('Подготовить к: ${_groceryDeadline==null?'время не задано':_groceryDeadline!.toString().substring(0,16)}')),
       ],
