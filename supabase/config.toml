@@ -25,3 +25,6 @@ minimum_password_length = 10
 
 [functions.send-diagnostic-report]
 verify_jwt = false
+
+[functions.expire-unpaid-reservations]
+verify_jwt = false
