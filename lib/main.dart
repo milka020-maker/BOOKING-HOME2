@@ -16,7 +16,7 @@ const bool isOwnerBuild = appRole == 'owner';
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
-const bg = Color(0xFF080B10), panel = Color(0x66131B27), muted = Color(0xFFCBD5E1), lime = Color(0xFFDCC7A0);
+const bg = Color(0xFF080B10), panel = Color(0x66131B27), muted = Color(0xFFCBD5E1), accent = Color(0xFFB9C8D8);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
@@ -59,7 +59,7 @@ class BookingApp extends StatelessWidget {
       canvasColor: const Color(0xFF0B1018),
       cardColor: panel,
       dividerColor: Colors.white10,
-      colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark).copyWith(
+      colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.dark).copyWith(
         surface: const Color(0xFF0B1018),
         surfaceContainerHighest: const Color(0x661B2430),
         outline: Colors.white24,
@@ -69,26 +69,26 @@ class BookingApp extends StatelessWidget {
         fillColor: const Color(0x44131B27),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: .12))),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: .12))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: lime.withValues(alpha: .65), width: 1.2)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: accent.withValues(alpha: .65), width: 1.2)),
         labelStyle: const TextStyle(color: muted),
         hintStyle: TextStyle(color: muted.withValues(alpha: .62)),
       ),
       appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, centerTitle: false),
-      focusColor: lime.withValues(alpha: isTv ? .28 : .16),
+      focusColor: accent.withValues(alpha: isTv ? .28 : .16),
       useMaterial3: true,
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: const Color(0xAA0A0F16),
         indicatorColor: const Color(0x554D5B6B),
-        selectedIconTheme: const IconThemeData(color: lime),
+        selectedIconTheme: const IconThemeData(color: accent),
         unselectedIconTheme: const IconThemeData(color: muted),
-        selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700),
+        selectedLabelTextStyle: const TextStyle(color: accent, fontWeight: FontWeight.w700),
         unselectedLabelTextStyle: const TextStyle(color: muted),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: const Color(0xB80A0F16),
         indicatorColor: const Color(0x554D5B6B),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-          color: states.contains(WidgetState.selected) ? lime : muted,
+          color: states.contains(WidgetState.selected) ? accent : muted,
           fontSize: 11,
           fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
         )),
@@ -163,7 +163,7 @@ class _WelcomeGateState extends State<WelcomeGate> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: lime)));
+      return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: accent)));
     }
     if (!_showWelcome) return widget.child;
     return _WelcomeScreen(isTv: widget.isTv, onContinue: _continue);
@@ -308,7 +308,7 @@ class _StartupGateState extends State<StartupGate> {
   }
   @override
   Widget build(BuildContext context) {
-    if (checking) return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: lime)));
+    if (checking) return const Scaffold(backgroundColor: bg, body: Center(child: CircularProgressIndicator(color: accent)));
     if (!BookingBackend.instance.configured) return HomePage(isTv: widget.isTv);
     if (authenticated) return HomePage(isTv: widget.isTv);
     return AuthPage(isTv: widget.isTv, initialError: error, onAuthenticated: () {
@@ -377,7 +377,7 @@ class _AuthPageState extends State<AuthPage> {
     backgroundColor: bg,
     body: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: ListView(
       shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
-        const Icon(Icons.apartment_rounded, color: lime, size: 42),
+        const Icon(Icons.apartment_rounded, color: accent, size: 42),
         const SizedBox(height: 13),
         const Text('BOOKING HOME', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 2)),
         const SizedBox(height: 5),
@@ -385,7 +385,7 @@ class _AuthPageState extends State<AuthPage> {
         const SizedBox(height: 24),
         Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Color(0x66151D29), Color(0x66101824)]),
-          borderRadius: BorderRadius.circular(23), border: Border.all(color: lime.withValues(alpha: .20))),
+          borderRadius: BorderRadius.circular(23), border: Border.all(color: accent.withValues(alpha: .20))),
           child: Column(children: [
             Text(registering ? 'Создать аккаунт' : 'С возвращением', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
@@ -396,7 +396,7 @@ class _AuthPageState extends State<AuthPage> {
             if (message != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(message!, style: const TextStyle(color: terracotta, fontSize: 12))),
             SizedBox(width: double.infinity, child: FilledButton(
               onPressed: busy ? null : submit,
-              style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(vertical: 15)),
+              style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: bg, padding: const EdgeInsets.symmetric(vertical: 15)),
               child: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: bg))
                 : Text(registering ? 'Зарегистрироваться' : 'Войти'),
             )),
@@ -470,13 +470,13 @@ class _HomePageState extends State<HomePage> {
               colors: [Color(0x00080D16), Color(0xCC080D16)]))),
           SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: adaptive.horizontalPageInset, vertical: 12), child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFB99A62), Color(0xFF665238)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
+            ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF73859B), Color(0xFF3C4B5F)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
             const SizedBox(width: 11),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('BOOKING HOME', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2)),
               Text('PRIVATE APARTMENTS IN UZBEKISTAN', style: TextStyle(fontSize: 9, color: muted, letterSpacing: 1)),
             ])),
-            if (widget.isTv) const Text('ANDROID TV  ·  D-PAD', style: TextStyle(color: lime, fontSize: 10)),
+            if (widget.isTv) const Text('ANDROID TV  ·  D-PAD', style: TextStyle(color: accent, fontSize: 10)),
 
           ])),
           Expanded(child: Row(children: [
@@ -547,7 +547,7 @@ class DemoTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(color: const Color(0x66515E70), border: Border.all(color: Colors.white24), borderRadius: BorderRadius.circular(20)),
-    child: const Text('DEMO', style: TextStyle(color: lime, fontSize: 10, fontWeight: FontWeight.bold)));
+    child: const Text('DEMO', style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)));
 }
 
 class Frame extends StatelessWidget {
@@ -570,10 +570,10 @@ class GuestPage extends StatelessWidget {
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
       Image.network(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
-      Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
+      Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
     ]))),
     const SizedBox(height: 22), const SearchPanel(), const SizedBox(height: 25),
-    const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: lime, fontSize: 10))]),
+    const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: accent, fontSize: 10))]),
     const SizedBox(height: 12),
     LayoutBuilder(builder: (context, c) {
       final cols = c.maxWidth > 820 ? 3 : (c.maxWidth > 530 ? 2 : 1);
@@ -592,7 +592,7 @@ class SearchPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white10)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
+      const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.6)),
       const SizedBox(height: 14),
       const SearchInfo(Icons.location_on_outlined, 'Город', 'Бухара, Узбекистан'),
       const Divider(color: Colors.white12, height: 24),
@@ -604,7 +604,7 @@ class SearchPanel extends StatelessWidget {
       const SizedBox(height: 15),
       FilledButton.icon(onPressed: () { AppLog.add('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
         icon: const Icon(Icons.search), label: const Text('Найти квартиру'),
-        style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
+        style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
     ]));
 }
 
@@ -613,7 +613,7 @@ class SearchInfo extends StatelessWidget {
   const SearchInfo(this.icon, this.title, this.value, {super.key});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(icon, color: lime, size: 19), const SizedBox(width: 9),
+    Icon(icon, color: accent, size: 19), const SizedBox(width: 9),
     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(color: muted, fontSize: 10)),
       Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -634,7 +634,7 @@ class StayCard extends StatelessWidget {
     Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(stay.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4), Text(stay.place, style: const TextStyle(color: muted, fontSize: 11)),
-      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text(stay.price + ' UZS', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
+      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text(stay.price + ' UZS', style: const TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 12))]),
     ])),
   ])));
 }
@@ -659,30 +659,30 @@ class _BookingPageState extends State<BookingPage> {
     body: Frame(child: ListView(padding: const EdgeInsets.all(20), children: [
       Text(widget.stay.title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
       Text(widget.stay.place, style: const TextStyle(color: muted)),
-      const SizedBox(height: 18), const Text('ПРОЖИВАНИЕ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
+      const SizedBox(height: 18), const Text('ПРОЖИВАНИЕ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)),
       Row(children: [const Text('Количество ночей'), const Spacer(), IconButton(onPressed: () => setState(() => nights = (nights - 1).clamp(1, 30)), icon: const Icon(Icons.remove_circle_outline)), Text('$nights'), IconButton(onPressed: () => setState(() => nights = (nights + 1).clamp(1, 30)), icon: const Icon(Icons.add_circle_outline))]),
       const Divider(color: Colors.white12), const SizedBox(height: 10),
-      const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
+      const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)),
       ...prices.entries.map((e) => CheckboxListTile(value: selected.contains(e.key), onChanged: (v) => setState(() => v == true ? selected.add(e.key) : selected.remove(e.key)),
-        activeColor: lime, checkColor: bg, contentPadding: EdgeInsets.zero, title: Text(e.key), subtitle: Text('${e.value} UZS', style: const TextStyle(color: muted, fontSize: 11)))),
+        activeColor: accent, checkColor: bg, contentPadding: EdgeInsets.zero, title: Text(e.key), subtitle: Text('${e.value} UZS', style: const TextStyle(color: muted, fontSize: 11)))),
       CheckboxListTile(value: selected.contains('Продукты к приезду'), onChanged: (v) => setState(() => v == true ? selected.add('Продукты к приезду') : selected.remove('Продукты к приезду')),
-        activeColor: lime, checkColor: bg, contentPadding: EdgeInsets.zero, title: const Text('Продукты к приезду'), subtitle: const Text('По запросу, после согласования')),
+        activeColor: accent, checkColor: bg, contentPadding: EdgeInsets.zero, title: const Text('Продукты к приезду'), subtitle: const Text('По запросу, после согласования')),
       if (selected.contains('Продукты к приезду')) TextField(controller: wishes, maxLines: 3, decoration: const InputDecoration(hintText: 'Молоко, яблоки, детский сок…', border: OutlineInputBorder())),
       const SizedBox(height: 14),
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel.withValues(alpha: .72), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .12))), child: Column(children: [
-        const Row(children: [Icon(Icons.local_drink_outlined, color: lime), SizedBox(width: 8), Expanded(child: Text('Вода, чай, кофе и сахар включены в проживание'))]),
+        const Row(children: [Icon(Icons.local_drink_outlined, color: accent), SizedBox(width: 8), Expanded(child: Text('Вода, чай, кофе и сахар включены в проживание'))]),
         const Divider(color: Colors.white12, height: 24),
         Row(children: [const Text('Проживание'), const Spacer(), Text('${int.parse(widget.stay.price.replaceAll(' ', '')) * nights} UZS')]),
         Row(children: [const Text('Дополнительные услуги'), const Spacer(), Text('$extra UZS')]),
         const Divider(color: Colors.white12, height: 22),
-        Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: lime, fontWeight: FontWeight.bold)), const Spacer(), Text('$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
+        Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: accent, fontWeight: FontWeight.bold)), const Spacer(), Text('$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
       ])),
       const SizedBox(height: 15),
       FilledButton(onPressed: () {
         AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
         widget.onSave('DEMO · ${widget.stay.title} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
         Navigator.pop(context);
-      }, style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(16)), child: const Text('Подтвердить DEMO-бронирование')),
+      }, style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: bg, padding: const EdgeInsets.all(16)), child: const Text('Подтвердить DEMO-бронирование')),
       const SizedBox(height: 8), const Text('Тестовая бронь. Реальная оплата не производится.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
     ])));
 }
@@ -700,9 +700,9 @@ class OwnerPage extends StatelessWidget {
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: 190, child: Stack(fit: StackFit.expand, children: [
       Image.network(stays[0].imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: panel)),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .08), Colors.black.withValues(alpha: .78)]))),
-      const Padding(padding: EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ВАШИ АПАРТАМЕНТЫ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)), SizedBox(height: 8), Text('Управление проживанием\nс комфортом', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w300, height: 1.1))])),
+      const Padding(padding: EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ВАШИ АПАРТАМЕНТЫ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)), SizedBox(height: 8), Text('Управление проживанием\nс комфортом', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w300, height: 1.1))])),
     ]))),
-    const SizedBox(height: 20), const Text('СЕГОДНЯ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
+    const SizedBox(height: 20), const Text('СЕГОДНЯ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.6)),
     const SizedBox(height: 10), const InfoPanel('Подготовка квартиры', 'Проверьте уборку, бельё, воду, чай, кофе и пожелания гостя.'),
     const SizedBox(height: 22), const Text('Последние бронирования', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
     const SizedBox(height: 10),
@@ -716,7 +716,7 @@ class MetricCard extends StatelessWidget {
   const MetricCard(this.title, this.value, this.icon, {super.key});
   @override
   Widget build(BuildContext context) => Container(width: 145, padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: lime), const SizedBox(height: 9), Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: muted, fontSize: 11))]));
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: accent), const SizedBox(height: 9), Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: muted, fontSize: 11))]));
 }
 class InfoPanel extends StatelessWidget {
   final String title, body;
@@ -787,7 +787,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.add('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.add('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeColor: accent, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: accent))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
@@ -897,7 +897,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         decoration:BoxDecoration(color:const Color(0x55131B27),borderRadius:BorderRadius.circular(17),border:Border.all(color:Colors.white.withValues(alpha:.12))),
         child:DropdownButtonHideUnderline(child:DropdownButton<String>(
           value:city,isExpanded:true,dropdownColor:const Color(0xFF111821),
-          icon:const Icon(Icons.keyboard_arrow_down_rounded,color:lime),
+          icon:const Icon(Icons.keyboard_arrow_down_rounded,color:accent),
           items:cities.keys.map((name)=>DropdownMenuItem(value:name,child:Text(name))).toList(),
           onChanged:(value){
             if(value==null)return;
@@ -911,10 +911,10 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       if(error!=null&&fact!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text('Не удалось обновить данные. Показан последний успешный прогноз.',style:TextStyle(color:Colors.orangeAccent.withValues(alpha:.9),fontSize:11))),
       const SizedBox(height:12),
       if(loading&&fact==null)
-        const Padding(padding:EdgeInsets.all(35),child:Center(child:CircularProgressIndicator(color:lime)))
+        const Padding(padding:EdgeInsets.all(35),child:Center(child:CircularProgressIndicator(color:accent)))
       else if(fact==null)
         _WeatherGlassCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Icon(Icons.cloud_off_rounded,color:lime,size:30),
+          const Icon(Icons.cloud_off_rounded,color:accent,size:30),
           const SizedBox(height:12),
           Text(city,style:const TextStyle(color:muted)),
           const SizedBox(height:5),
@@ -935,9 +935,9 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
             ])),
             Container(width:82,height:82,decoration:BoxDecoration(
               shape:BoxShape.circle,
-              gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[lime.withValues(alpha:.12),Colors.white.withValues(alpha:.03)]),
+              gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[accent.withValues(alpha:.12),Colors.white.withValues(alpha:.03)]),
               border:Border.all(color:Colors.white.withValues(alpha:.16)),
-            ),child:Icon(_weatherIcon(fact!['condition']?.toString()),size:42,color:lime)),
+            ),child:Icon(_weatherIcon(fact!['condition']?.toString()),size:42,color:accent)),
           ]),
           const SizedBox(height:20),
           Divider(color:Colors.white.withValues(alpha:.10),height:1),
@@ -949,7 +949,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
           ]),
         ])),
       const SizedBox(height:23),
-      const Text('ПРОГНОЗ ПО ДНЯМ',style:TextStyle(color:lime,fontSize:10,letterSpacing:1.7,fontWeight:FontWeight.bold)),
+      const Text('ПРОГНОЗ ПО ДНЯМ',style:TextStyle(color:accent,fontSize:10,letterSpacing:1.7,fontWeight:FontWeight.bold)),
       const SizedBox(height:10),
       ...days.map((day)=>Container(
         margin:const EdgeInsets.only(bottom:8),
@@ -957,7 +957,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         decoration:BoxDecoration(color:const Color(0x44131B27),borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white.withValues(alpha:.08))),
         child:Row(children:[
           Expanded(flex:4,child:Text(_dateLabel(day['date']?.toString()),style:const TextStyle(fontSize:12,fontWeight:FontWeight.w600))),
-          Icon(_weatherIcon(day['condition']?.toString()),color:lime,size:20),
+          Icon(_weatherIcon(day['condition']?.toString()),color:accent,size:20),
           const SizedBox(width:8),
           Expanded(flex:5,child:Text(_condition(day['condition']?.toString()),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:11))),
           Column(crossAxisAlignment:CrossAxisAlignment.end,children:[
@@ -983,7 +983,7 @@ class _WeatherGlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x66151D29), Color(0x66101824), Color(0x55101620)]),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: lime.withValues(alpha: .24), width: 1),
+        border: Border.all(color: accent.withValues(alpha: .24), width: 1),
       ),
       child: child,
     ),
@@ -996,7 +996,7 @@ class _WeatherMetric extends StatelessWidget {
   const _WeatherMetric(this.icon, this.label, this.value);
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(icon, size: 15, color: lime), const SizedBox(width: 6),
+    Icon(icon, size: 15, color: accent), const SizedBox(width: 6),
     Text('$label  ', style: const TextStyle(color: muted, fontSize: 10)),
     Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
   ]);
@@ -1212,7 +1212,7 @@ class _ProfilePageState extends State<ProfilePage> {
     const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
     const Text('Данные текущего аккаунта Booking Home', style: TextStyle(color: muted)),
     const SizedBox(height: 16),
-    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: lime))),
+    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: accent))),
     if (_error != null) InfoPanel('Профиль недоступен', _error!),
     if (_profile != null && _user != null) ...[
       InfoPanel('Имя', (_profile!['display_name'] ?? 'Не указано').toString()),
@@ -1443,16 +1443,16 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
           }
         },
         icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт'),
-        style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
+        style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
       SwitchListTile.adaptive(
         value: _sending,
         onChanged: _sending ? null : (enabled) { if (enabled) _sendOnce(); },
-        secondary: Icon(_sending ? Icons.sync : Icons.email_outlined, color: _sending ? lime : muted),
+        secondary: Icon(_sending ? Icons.sync : Icons.email_outlined, color: _sending ? accent : muted),
         title: const Text('Отправить отчёт на почту'),
         subtitle: Text(_sending ? 'Отправка через защищённый сервер…' : 'Однократная отправка текущего диагностического отчёта'),
-        activeColor: lime,
+        activeColor: accent,
         contentPadding: EdgeInsets.zero,
       ),
       const SizedBox(height: 12),
