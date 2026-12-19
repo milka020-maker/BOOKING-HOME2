@@ -12,7 +12,7 @@ The original four-screen render from the 18 December 2026 email and all later us
 - Row Level Security scopes private records to their owner/guest participants.
 - Booking creation and status transitions use server-side RPCs. A PostgreSQL exclusion constraint prevents overlapping live reservations.
 - Payment storage contains provider references and statuses only. Never store card numbers, CVV, PINs or bank credentials.
-- The mobile app reads current conditions and a 7-day forecast directly from Open-Meteo for Bukhara, Samarkand and Tashkent. No API key is required; the weather section displays the source and last refresh time.
+- The mobile app uses Yandex Weather as the primary source for current conditions and a 7-day forecast in Bukhara, Samarkand and Tashkent when `YANDEX_WEATHER_API_KEY` is configured. Open-Meteo is the automatic fallback; the weather section displays the active provider and last refresh time.
 - Competitor prices are recorded only when a public source exposes a verifiable structured price. A blocked/opaque page is reported as unavailable, never estimated.
 
 ## Supabase setup (required before live mode)
@@ -36,7 +36,7 @@ The original four-screen render from the 18 December 2026 email and all later us
 The mobile client uses the public Supabase REST/Auth endpoints. It includes sign-up/sign-in/session refresh, profile lookup, public listing retrieval, booking RPC, status RPC and reservation messaging. The UI remains in staged integration until the project URL/anon key are configured and the corresponding screens are wired to live records.
 
 ## Required provider onboarding
-- Open-Meteo weather data (no API key; show source attribution in the app).
+- Yandex Weather (server-side API key; Open-Meteo fallback when unavailable).
 - Uzbekistan payment provider merchant account and webhook credentials (select provider after legal entity/KYC onboarding).
 - Email/SMTP provider for confirmations and recovery.
 - Push notification credentials.
