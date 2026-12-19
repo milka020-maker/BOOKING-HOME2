@@ -200,10 +200,10 @@ class _HomePageState extends State<HomePage> {
             NavigationDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: 'Профиль'),
           ] : const [
             NavigationDestination(icon: GlassNavIcon(icon: Icons.search_rounded), selectedIcon: GlassNavIcon(icon: Icons.search_rounded, selected: true), label: 'Поиск'),
-            NavigationDestination(icon: GlassNavIcon(icon: Icons.cloud_outlined), selectedIcon: GlassNavIcon(icon: Icons.cloud_rounded, selected: true), label: 'Погода'),
-            NavigationDestination(icon: GlassNavIcon(icon: Icons.luggage_outlined), selectedIcon: GlassNavIcon(icon: Icons.luggage_rounded, selected: true), label: 'Брони'),
-            NavigationDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: 'Профиль'),
-            NavigationDestination(icon: GlassNavIcon(icon: Icons.assessment_outlined), selectedIcon: GlassNavIcon(icon: Icons.assessment_rounded, selected: true), label: 'Отчёты'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.wb_cloudy_outlined), selectedIcon: GlassNavIcon(icon: Icons.wb_cloudy_rounded, selected: true), label: 'Погода'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.calendar_month_outlined), selectedIcon: GlassNavIcon(icon: Icons.calendar_month_rounded, selected: true), label: 'Брони'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.account_circle_outlined), selectedIcon: GlassNavIcon(icon: Icons.account_circle_rounded, selected: true), label: 'Профиль'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.description_outlined), selectedIcon: GlassNavIcon(icon: Icons.description_rounded, selected: true), label: 'Отчёты'),
           ],
         ),
       ),
@@ -239,17 +239,25 @@ class GlassNavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 180),
-    width: 42,
-    height: 32,
+    duration: const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    width: 52,
+    height: 38,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: selected ? const Color(0x664E6680) : Colors.white.withValues(alpha: .035),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white.withValues(alpha: selected ? .22 : .075)),
-      boxShadow: selected ? [BoxShadow(color: const Color(0xFF9DB9D3).withValues(alpha: .12), blurRadius: 12, spreadRadius: 1)] : const [],
+      color: selected ? Colors.white.withValues(alpha: .13) : Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
     ),
-    child: Icon(icon, size: 19, color: selected ? const Color(0xFFE5EDF6) : const Color(0xFFB8C4D4)),
+    child: AnimatedScale(
+      scale: selected ? 1.08 : 1,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      child: Icon(
+        icon,
+        size: 23,
+        color: selected ? const Color(0xFFF4F7FB) : const Color(0xFFB8C4D4),
+      ),
+    ),
   );
 }
 
