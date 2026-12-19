@@ -112,7 +112,7 @@ class WelcomePage extends StatelessWidget {
         child: SizedBox(width: 420, child: FilledButton(
           autofocus: true,
           onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => HomePage(isTv: isTv))),
-          style: FilledButton.styleFrom(backgroundColor: const accent, foregroundColor: const Color(0xFF080D16), padding: EdgeInsets.symmetric(vertical: isTv ? 22 : 17)),
+          style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: const Color(0xFF080D16), padding: EdgeInsets.symmetric(vertical: isTv ? 22 : 17)),
           child: const Text('Продолжить', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         )),
       ))),
