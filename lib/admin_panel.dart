@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'booking_backend.dart';
 
-const _adminGold=Color(0xFFE7C98A),_adminMuted=Color(0xFFB8C4D4),_adminPanel=Color(0xB81D2A3A);
+const _adminAccent=Color(0xFFB9C8D8),_adminMuted=Color(0xFFB8C4D4),_adminPanel=Color(0xB81D2A3A);
 class AdminPanelPage extends StatefulWidget{
  const AdminPanelPage({super.key});
  @override State<AdminPanelPage> createState()=>_AdminPanelPageState();
@@ -92,24 +92,24 @@ class _AdminPanelPageState extends State<AdminPanelPage>{
   }
  }
  @override Widget build(BuildContext context)=>Scaffold(
-  appBar:AppBar(title:const Text('Администрирование Booking Home'),actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh,color:_adminGold))]),
-  body:_loading?const Center(child:CircularProgressIndicator(color:_adminGold)): _error!=null?Center(child:Padding(padding:const EdgeInsets.all(20),child:Text(_error!,style:const TextStyle(color:Colors.orangeAccent)))):DefaultTabController(length:6,child:Column(children:[
+  appBar:AppBar(title:const Text('Администрирование Booking Home'),actions:[IconButton(onPressed:_load,icon:const Icon(Icons.refresh,color:_adminAccent))]),
+  body:_loading?const Center(child:CircularProgressIndicator(color:_adminAccent)): _error!=null?Center(child:Padding(padding:const EdgeInsets.all(20),child:Text(_error!,style:const TextStyle(color:Colors.orangeAccent)))):DefaultTabController(length:6,child:Column(children:[
    const TabBar(isScrollable:true,tabs:[Tab(text:'Пользователи'),Tab(text:'Объявления'),Tab(text:'Жалобы'),Tab(text:'Выплаты'),Tab(text:'Платежи'),Tab(text:'Контакты и запросы')]),
    Expanded(child:TabBarView(children:[
     ListView(padding:const EdgeInsets.all(14),children:_profiles.map((p)=>Card(color:_adminPanel,child:ListTile(
      title:Text(p['display_name']?.toString().isNotEmpty==true?p['display_name'].toString():'Пользователь'),
      subtitle:Text('${p['phone']??'Телефон не указан'} · роль: ${p['role']}',style:const TextStyle(color:_adminMuted,fontSize:11)),
-     trailing:p['role']=='admin'?const Text('ADMIN',style:TextStyle(color:_adminGold,fontSize:10)):TextButton(onPressed:()=>_role(p),child:Text(p['role']=='owner'?'Сделать гостем':'Назначить владельцем'))
+     trailing:p['role']=='admin'?const Text('ADMIN',style:TextStyle(color:_adminAccent,fontSize:10)):TextButton(onPressed:()=>_role(p),child:Text(p['role']=='owner'?'Сделать гостем':'Назначить владельцем'))
     ))).toList()),
     ListView(padding:const EdgeInsets.all(14),children:_apartments.map((a)=>Card(color:_adminPanel,child:SwitchListTile(
-     value:a['active']==true,onChanged:(v)=>_active(a,v),activeColor:_adminGold,
+     value:a['active']==true,onChanged:(v)=>_active(a,v),activeColor:_adminAccent,
      title:Text(a['title']?.toString()??'Объект'),
      subtitle:Text('${a['city']} · ${a['nightly_price']} ${a['currency']} · owner ${a['owner_id']}',style:const TextStyle(color:_adminMuted,fontSize:10))
     ))).toList()),
     ListView(padding:const EdgeInsets.all(14),children:_reports.map((r)=>Card(color:_adminPanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      Text(r['title']?.toString()??'Объявление',style:const TextStyle(fontWeight:FontWeight.bold)),
      Text(r['reason']?.toString()??'',style:const TextStyle(color:_adminMuted,fontSize:11)),
-     Text('Статус: ${r['status']}',style:const TextStyle(color:_adminGold,fontSize:10)),
+     Text('Статус: ${r['status']}',style:const TextStyle(color:_adminAccent,fontSize:10)),
      Wrap(children:[
       TextButton(onPressed:()=>_report(r,'reviewing'),child:const Text('На проверке')),
       TextButton(onPressed:()=>_report(r,'resolved'),child:const Text('Решено')),
@@ -121,13 +121,13 @@ class _AdminPanelPageState extends State<AdminPanelPage>{
       const Text('Комиссия платформы',style:TextStyle(fontWeight:FontWeight.bold)),
       const Text('Укажите процент комиссии. Пока значение не задано, владельцы не могут запрашивать выплаты.',style:TextStyle(color:_adminMuted,fontSize:11)),
       TextField(controller:_commission,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'Комиссия, %')),
-      const SizedBox(height:8),FilledButton(onPressed:_saveCommission,style:FilledButton.styleFrom(backgroundColor:_adminGold,foregroundColor:Colors.black),child:const Text('Сохранить комиссию')),
+      const SizedBox(height:8),FilledButton(onPressed:_saveCommission,style:FilledButton.styleFrom(backgroundColor:_adminAccent,foregroundColor:Colors.black),child:const Text('Сохранить комиссию')),
      ]))),
      if(_payouts.isEmpty)const Text('Запросов на выплату пока нет.',style:TextStyle(color:_adminMuted))
      else ..._payouts.map((p)=>Card(color:_adminPanel,child:ListTile(
       title:Text('${p['net_amount']} ${p['currency']} к выплате'),
       subtitle:Text('Брутто: ${p['gross_amount']} · комиссия: ${p['commission_amount']} · статус: ${p['status']}',style:const TextStyle(color:_adminMuted,fontSize:10)),
-      trailing:p['status']=='paid'||p['status']=='failed'?const Icon(Icons.check_circle_outline,color:_adminGold):TextButton(onPressed:()=>_payout(p),child:Text(p['status']=='requested'?'Одобрить':'Отметить перевод'))
+      trailing:p['status']=='paid'||p['status']=='failed'?const Icon(Icons.check_circle_outline,color:_adminAccent):TextButton(onPressed:()=>_payout(p),child:Text(p['status']=='requested'?'Одобрить':'Отметить перевод'))
      )))
     ]),
     ListView(padding:const EdgeInsets.all(14),children:_payments.map((p)=>Card(color:_adminPanel,child:ListTile(
@@ -142,14 +142,14 @@ class _AdminPanelPageState extends State<AdminPanelPage>{
       TextField(controller:_supportPhone,keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Телефон Booking Home')),
       TextField(controller:_supportWhatsApp,decoration:const InputDecoration(labelText:'Ссылка WhatsApp')),
       TextField(controller:_supportTelegram,decoration:const InputDecoration(labelText:'Ссылка Telegram')),
-      const SizedBox(height:8),FilledButton(onPressed:_saveSupportContact,style:FilledButton.styleFrom(backgroundColor:_adminGold,foregroundColor:Colors.black),child:const Text('Сохранить контакты')),
+      const SizedBox(height:8),FilledButton(onPressed:_saveSupportContact,style:FilledButton.styleFrom(backgroundColor:_adminAccent,foregroundColor:Colors.black),child:const Text('Сохранить контакты')),
      ]))),
-     const Padding(padding:EdgeInsets.symmetric(vertical:12),child:Text('ЗАПРОСЫ ТОВАРОВ',style:TextStyle(color:_adminGold,fontWeight:FontWeight.bold))),
+     const Padding(padding:EdgeInsets.symmetric(vertical:12),child:Text('ЗАПРОСЫ ТОВАРОВ',style:TextStyle(color:_adminAccent,fontWeight:FontWeight.bold))),
      if(_supportRequests.isEmpty)const Text('Новых запросов нет.',style:TextStyle(color:_adminMuted))
      else ..._supportRequests.map((q)=>Card(color:_adminPanel,child:ListTile(
       title:Text('${q['product_name']} × ${q['quantity']}'),
       subtitle:Text('${q['details']??''} · ${q['status']}\\nОтвет владельца: ${q['owner_reply']??'нет'}',style:const TextStyle(color:_adminMuted,fontSize:10)),
-      trailing:IconButton(onPressed:()=>_replySupport(q),icon:const Icon(Icons.reply,color:_adminGold)),
+      trailing:IconButton(onPressed:()=>_replySupport(q),icon:const Icon(Icons.reply,color:_adminAccent)),
      )))
     ])
    ]))
