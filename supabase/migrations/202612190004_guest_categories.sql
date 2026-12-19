@@ -58,3 +58,28 @@ comment on column public.profiles.guest_category is
   'Regular/VIP classification assigned by Booking Home admin; guests cannot self-promote.';
 comment on column public.reservations.guest_category is
   'Snapshot of the guest classification at booking time, visible to the apartment owner.';
+
+-- Include the classification in the admin profile list without exposing it to guests.
+drop function if exists public.admin_list_profiles();
+create function public.admin_list_profiles()
+returns table(
+  id uuid,
+  role public.account_role,
+  display_name text,
+  phone text,
+  guest_category text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path=public
+as $$
+begin
+  if not public.is_current_user_admin() then raise exception 'Administrator access required'; end if;
+  return query
+    select p.id,p.role,p.display_name,p.phone,p.guest_category,p.created_at
+    from public.profiles p order by p.created_at desc;
+end;
+$$;
+revoke all on function public.admin_list_profiles() from public,anon;
+grant execute on function public.admin_list_profiles() to authenticated;
