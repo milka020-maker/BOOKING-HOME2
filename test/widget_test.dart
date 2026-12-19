@@ -14,6 +14,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const BookingApp(isTv: false));
       await tester.pumpAndSettle();
+      expect(find.text('Продолжить'), findsOneWidget);
+      await tester.tap(find.text('Продолжить'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'Layout error at $size');
       expect(find.text('BOOKING HOME'), findsOneWidget);
     }
@@ -25,6 +28,9 @@ void main() {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const BookingApp(isTv: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Продолжить'), findsOneWidget);
+    await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('ANDROID TV  ·  D-PAD'), findsOneWidget);
