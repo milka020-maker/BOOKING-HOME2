@@ -1271,7 +1271,7 @@ class AppLog {
   static Map<String, dynamic> deviceInfo = {};
   static String sessionId = '';
   static final Map<String, String> integrations = {
-    'Weather API': 'OPEN-METEO ACTIVE · YANDEX WEATHER NOT CONNECTED',
+    'Weather API': 'YANDEX WEATHER PRIMARY · OPEN-METEO FALLBACK',
     'Hotel price monitoring': 'PUBLIC COMPETITOR SOURCES · LIVE DATA NOT VERIFIED',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'PAYME CHECKOUT CODE PRESENT · LIVE CREDENTIALS UNVERIFIED',
