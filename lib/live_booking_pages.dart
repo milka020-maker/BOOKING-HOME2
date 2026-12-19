@@ -600,7 +600,7 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
     else if(_items.isEmpty)const Text('Бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b)=>Card(color:_livePanel,child:ListTile(
       title:Text((b['apartments'] as Map?)?['title']?.toString()??'Бронирование'),
-      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),if(b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveAccent,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveAccent,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
+      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),if(b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveAccent,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveAccent,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString()),canPay:b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null,isPaid:b['payment_status']=='paid',bookingStatus:b['status'].toString()), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
       isThreeLine:true,
       trailing:Column(mainAxisSize:MainAxisSize.min,children:[
         IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveAccent),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
@@ -768,7 +768,10 @@ class GuestFinalOrderQuotePanel extends StatefulWidget {
   final String reservationId;
   final VoidCallback onChanged;
   final VoidCallback onPay;
-  const GuestFinalOrderQuotePanel({super.key,required this.reservationId,required this.onChanged,required this.onPay});
+  final bool canPay;
+  final bool isPaid;
+  final String bookingStatus;
+  const GuestFinalOrderQuotePanel({super.key,required this.reservationId,required this.onChanged,required this.onPay,required this.canPay,required this.isPaid,required this.bookingStatus});
   @override State<GuestFinalOrderQuotePanel> createState()=>_GuestFinalOrderQuotePanelState();
 }
 class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
@@ -827,9 +830,18 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
           if(confirmed)const Padding(padding:EdgeInsets.only(top:6),child:Text('Итог подтверждён гостем · можно переходить к оплате после подтверждения бронирования.',style:TextStyle(color:Colors.greenAccent,fontSize:10))),
           if(!confirmed&&pending==0)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_confirm,child:const Text('Подтвердить итог перед оплатой'))),
           if(!confirmed)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Пересчитать итог'))),
+          if(confirmed)Padding(padding:const EdgeInsets.only(top:9),child:Text(
+            'Условие бронирования: если гость не заселяется после оплаты, возврат не предусмотрен. Изменение срока проживания согласовывается с владельцем.',
+            style:const TextStyle(color:_liveMuted,fontSize:10,height:1.4),
+          )),
           if(confirmed)Wrap(alignment:WrapAlignment.end,spacing:8,children:[
             TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Обновить расчёт')),
-            FilledButton.icon(onPressed:_loading?null:widget.onPay,icon:const Icon(Icons.lock_outline,size:16),label:const Text('Перейти к оплате')),
+            if(widget.isPaid)const Padding(padding:EdgeInsets.all(8),child:Text('Оплата подтверждена',style:TextStyle(color:Colors.greenAccent,fontSize:11,fontWeight:FontWeight.bold))),
+            if(widget.canPay&&!widget.isPaid)FilledButton.icon(onPressed:_loading?null:widget.onPay,icon:const Icon(Icons.lock_outline,size:16),label:const Text('Перейти к оплате')),
+            if(!widget.canPay&&!widget.isPaid)Padding(padding:const EdgeInsets.all(8),child:Text(
+              widget.bookingStatus=='confirmed'?'Срок оплаты не получен от сервера. Обратитесь к владельцу.':'Оплата станет доступна после подтверждения бронирования владельцем.',
+              style:const TextStyle(color:_liveMuted,fontSize:10),
+            )),
           ]),
         ],
       ]),
