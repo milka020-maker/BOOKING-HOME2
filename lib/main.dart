@@ -1192,17 +1192,30 @@ class AppLog {
     integrations[name] = status;
     add('INTEGRATION STATUS', '$name = $status ${details.isEmpty ? '' : '| ${safe(details)}'}');
   }
+  static Timer? _persistTimer;
   static Future<void> _persist() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_storageKey, events.take(maxEvents).toList());
     } catch (_) {}
   }
+  static void schedulePersist() {
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(milliseconds: 300), () {
+      _persistTimer = null;
+      unawaited(_persist());
+    });
+  }
+  static Future<void> flush() async {
+    _persistTimer?.cancel();
+    _persistTimer = null;
+    await _persist();
+  }
   static void add(String action, String details) {
     final now = DateTime.now().toIso8601String();
     events.insert(0, '$now | $action | ${safe(details)}');
     if (events.length > maxEvents) events.removeRange(maxEvents, events.length);
-    unawaited(_persist());
+    schedulePersist();
   }
   static String report({required bool isTv, required Size size}) {
     final b = StringBuffer()
@@ -1256,6 +1269,7 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
     FocusManager.instance.removeListener(_onFocusChanged);
     WidgetsBinding.instance.removeObserver(this);
     AppLog.add('СЕАНС · ЗАВЕРШЕНИЕ', 'session=${AppLog.sessionId}');
+    unawaited(AppLog.flush());
     super.dispose();
   }
   void _onFocusChanged() {
@@ -1268,6 +1282,7 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
   }
   @override void didChangeAppLifecycleState(AppLifecycleState state) {
     AppLog.add('ЖИЗНЕННЫЙ ЦИКЛ', 'Приложение: ${state.name}');
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) unawaited(AppLog.flush());
   }
   @override Widget build(BuildContext context) => Focus(
     onKeyEvent: (node, event) {
