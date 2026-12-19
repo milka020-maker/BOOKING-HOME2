@@ -59,6 +59,8 @@ jobs:
         run: flutter create . --platforms=android,ios --project-name=booking_home --org=com.bookinghome
       - name: Configure Android TV and app flavors
         run: python3 scripts/configure_android.py
+      - name: Restore exact original apartment photos
+        run: python3 scripts/restore_demo_images.py
       - name: Install image optimization dependency
         run: python3 -m pip install --user Pillow
       - name: Optimize bundled demo apartment photos
