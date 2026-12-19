@@ -1400,10 +1400,21 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
   @override Widget build(BuildContext context) => Focus(
     onKeyEvent: (node, event) {
       if (event is KeyDownEvent) {
-        AppLog.add(
-          'ВВОД · КЛАВИАТУРА / ПУЛЬТ',
-          'logical=${event.logicalKey.keyLabel}; physicalHid=${event.physicalKey.usbHidUsage}; keyId=${event.logicalKey.keyId}',
-        );
+        final key = event.logicalKey;
+        const controlKeys = {
+          LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight,
+          LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter,
+          LogicalKeyboardKey.escape, LogicalKeyboardKey.backspace,
+          LogicalKeyboardKey.tab, LogicalKeyboardKey.space,
+        };
+        // Never record character keys: text fields may contain passwords or personal data.
+        if (controlKeys.contains(key)) {
+          AppLog.add(
+            'ВВОД · КЛАВИАТУРА / ПУЛЬТ',
+            'controlKey=${key.keyLabel}; physicalHid=${event.physicalKey.usbHidUsage}',
+          );
+        }
       }
       return KeyEventResult.ignored;
     },
