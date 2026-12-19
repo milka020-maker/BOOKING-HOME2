@@ -202,3 +202,40 @@ end;
 $$;
 revoke all on function public.guest_confirm_final_order_quote(uuid) from public,anon;
 grant execute on function public.guest_confirm_final_order_quote(uuid) to authenticated;
+
+-- Guest must be able to explicitly decline a quoted wish so the unified quote
+-- can proceed only after every requested paid add-on is accepted or declined.
+create or replace function public.guest_decide_wish_quote(p_request_id uuid,p_accept boolean)
+returns void language plpgsql security definer set search_path=public
+as $
+declare
+  v_uid uuid:=auth.uid();
+  v_req public.reservation_wish_requests%rowtype;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  select * into v_req from public.reservation_wish_requests
+    where id=p_request_id for update;
+  if not found or v_req.guest_id<>v_uid then raise exception 'Запрос не найден'; end if;
+  if v_req.status<>'quoted' or v_req.quoted_price is null then
+    raise exception 'Нет предложения владельца для решения';
+  end if;
+  if not exists(select 1 from public.reservations r
+    where r.id=v_req.reservation_id and r.guest_id=v_uid
+      and r.status in ('requested','confirmed')
+      and coalesce(r.payment_status,'pending')<>'paid') then
+    raise exception 'Бронирование уже закрыто для изменения услуг';
+  end if;
+  if p_accept then
+    perform public.guest_select_wish_request(p_request_id,true);
+  else
+    update public.reservation_wish_requests set status='declined',selected=false,updated_at=now()
+      where id=p_request_id;
+    insert into public.reservation_events(reservation_id,actor_id,event_type,message)
+    values(v_req.reservation_id,v_uid,'wish_quote_declined','Гость отклонил предложенную цену дополнительной услуги');
+  end if;
+end;
+$;
+revoke all on function public.guest_decide_wish_quote(uuid,boolean) from public,anon;
+grant execute on function public.guest_decide_wish_quote(uuid,boolean) to authenticated;
+
+
