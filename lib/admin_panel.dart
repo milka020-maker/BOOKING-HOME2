@@ -36,6 +36,10 @@ class _AdminPanelPageState extends State<AdminPanelPage>{
   try{await BookingBackend.instance.adminSetUserRole(p['id'].toString(),next);await _load();}
   catch(e){setState(()=>_error='Не удалось изменить роль: $e');}
  }
+ Future<void> _guestCategory(Map<String,dynamic> p,String category)async{
+  try{await BookingBackend.instance.adminSetGuestCategory(p['id'].toString(),category);await _load();}
+  catch(e){if(mounted)setState(()=>_error='Не удалось изменить категорию гостя: $e');}
+ }
  Future<void> _active(Map<String,dynamic> a,bool value)async{
   try{await BookingBackend.instance.adminSetListingActive(a['id'].toString(),value);await _load();}
   catch(e){setState(()=>_error='Не удалось изменить публикацию: $e');}
@@ -98,8 +102,19 @@ class _AdminPanelPageState extends State<AdminPanelPage>{
    Expanded(child:TabBarView(children:[
     ListView(padding:const EdgeInsets.all(14),children:_profiles.map((p)=>Card(color:_adminPanel,child:ListTile(
      title:Text(p['display_name']?.toString().isNotEmpty==true?p['display_name'].toString():'Пользователь'),
-     subtitle:Text('${p['phone']??'Телефон не указан'} · роль: ${p['role']}',style:const TextStyle(color:_adminMuted,fontSize:11)),
-     trailing:p['role']=='admin'?const Text('ADMIN',style:TextStyle(color:_adminAccent,fontSize:10)):TextButton(onPressed:()=>_role(p),child:Text(p['role']=='owner'?'Сделать гостем':'Назначить владельцем'))
+     subtitle:Text('${p['phone']??'Телефон не указан'} · роль: ${p['role']} · категория: ${p['guest_category']??'regular'}',style:const TextStyle(color:_adminMuted,fontSize:11)),
+     trailing:p['role']=='admin'?const Text('ADMIN',style:TextStyle(color:_adminAccent,fontSize:10)):Row(mainAxisSize:MainAxisSize.min,children:[
+       if(p['role']=='guest')PopupMenuButton<String>(
+         tooltip:'Категория гостя',
+         onSelected:(value)=>_guestCategory(p,value),
+         itemBuilder:(_)=>const [
+           PopupMenuItem(value:'regular',child:Text('Regular')),
+           PopupMenuItem(value:'vip',child:Text('VIP')),
+         ],
+         child:Chip(label:Text(p['guest_category']=='vip'?'VIP':'Regular'),backgroundColor:_adminAccent.withValues(alpha:.12),side:BorderSide.none),
+       ),
+       IconButton(tooltip:p['role']=='owner'?'Сделать гостем':'Назначить владельцем',onPressed:()=>_role(p),icon:Icon(p['role']=='owner'?Icons.person_remove_alt_1:Icons.person_add_alt_1,color:_adminAccent)),
+     ])
     ))).toList()),
     ListView(padding:const EdgeInsets.all(14),children:_apartments.map((a)=>Card(color:_adminPanel,child:SwitchListTile(
      value:a['active']==true,onChanged:(v)=>_active(a,v),activeColor:_adminAccent,
