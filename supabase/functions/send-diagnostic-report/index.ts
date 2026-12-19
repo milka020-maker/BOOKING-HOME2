@@ -15,8 +15,9 @@ serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const resendKey = Deno.env.get("RESEND_API_KEY");
-  const recipient = Deno.env.get("DIAGNOSTICS_EMAIL");
-  if (!supabaseUrl || !anonKey || !resendKey || !recipient) {
+  const recipient = "dalida0852@gmail.com";
+  const sender = Deno.env.get("DIAGNOSTICS_FROM");
+  if (!supabaseUrl || !anonKey || !resendKey || !sender) {
     return json({ error: "Diagnostic email service is not configured on the server" }, 503);
   }
 
@@ -41,7 +42,7 @@ serve(async (req) => {
     method: "POST",
     headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: Deno.env.get("DIAGNOSTICS_FROM") ?? "Booking Home Reports <onboarding@resend.dev>",
+      from: sender,
       to: [recipient],
       subject: "Booking Home Reports.",
       text: report,
