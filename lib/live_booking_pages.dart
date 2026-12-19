@@ -787,6 +787,7 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
           if(pending>0)Padding(padding:const EdgeInsets.only(top:6),child:Text('Ожидают решения владельца или вашего подтверждения: '+pending.toString()+'. После согласования пересчитайте итог.',style:const TextStyle(color:_liveMuted,fontSize:10))),
           if(confirmed)const Padding(padding:EdgeInsets.only(top:6),child:Text('Итог подтверждён гостем · можно переходить к оплате после подтверждения бронирования.',style:TextStyle(color:Colors.greenAccent,fontSize:10))),
           if(!confirmed&&pending==0)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_confirm,child:const Text('Подтвердить итог перед оплатой'))),
+          if(!confirmed)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Пересчитать итог'))),
           if(confirmed)Wrap(alignment:WrapAlignment.end,spacing:8,children:[
             TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Обновить расчёт')),
             FilledButton.icon(onPressed:_loading?null:widget.onPay,icon:const Icon(Icons.lock_outline,size:16),label:const Text('Перейти к оплате')),
