@@ -151,7 +151,10 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
   String _pickupPoint='Аэропорт',_returnPoint='Аэропорт';
   DateTime _pickupDate=DateTime.now().add(const Duration(days:1)),_returnDate=DateTime.now().add(const Duration(days:3));
   TimeOfDay _pickupTime=const TimeOfDay(hour:12,minute:0),_returnTime=const TimeOfDay(hour:12,minute:0);
-  final _pickupFlight=TextEditingController(),_returnFlight=TextEditingController(),_cityRoute=TextEditingController(),_cityDuration=TextEditingController(text:'2');
+  final _pickupFlight=TextEditingController(),_cityRoute=TextEditingController(),_cityDuration=TextEditingController(text:'2');
+  final _pickupPassengers=TextEditingController(text:'1'),_pickupLuggage=TextEditingController(text:'0');
+  final _returnPassengers=TextEditingController(text:'1'),_returnLuggage=TextEditingController(text:'0');
+  String _guideGender='Неважно';
   DateTime? _groceryDeadline;
   bool _loading=true,_sending=false;
   bool _availabilityChecked=false,_availabilityConflict=false;
@@ -160,7 +163,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
   final _guideDuration=TextEditingController(text:'3'),_guideLanguage=TextEditingController(text:'Русский'),_guideWishes=TextEditingController();
   String? _message;
   @override void initState(){super.initState();_groceryDeadline=DateTime(_in.year,_in.month,_in.day,9);_load();}
-  @override void dispose(){_groceryItems.dispose();_groceryBudget.dispose();_guestWish.dispose();_pickupFlight.dispose();_returnFlight.dispose();_cityRoute.dispose();_cityDuration.dispose();_guideDuration.dispose();_guideLanguage.dispose();_guideWishes.dispose();super.dispose();}
+  @override void dispose(){_groceryItems.dispose();_groceryBudget.dispose();_guestWish.dispose();_pickupFlight.dispose();_pickupPassengers.dispose();_pickupLuggage.dispose();_returnPassengers.dispose();_returnLuggage.dispose();_cityRoute.dispose();_cityDuration.dispose();_guideDuration.dispose();_guideLanguage.dispose();_guideWishes.dispose();super.dispose();}
   Future<void> _pickGroceryDeadline()async{
     final t=await showTimePicker(context:context,initialTime:TimeOfDay.fromDateTime(_groceryDeadline??DateTime(_in.year,_in.month,_in.day,9)));
     if(t!=null&&mounted)setState(()=>_groceryDeadline=DateTime(_in.year,_in.month,_in.day,t.hour,t.minute));
@@ -215,6 +218,8 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     if(!_availabilityChecked){BookingBackend.diagnosticEvent('ДЕЙСТВИЕ · НЕ ВЫПОЛНЕНО','Бронирование: доступность не подтверждена');setState(()=>_message='Сначала необходимо успешно проверить доступность апартаментов.');return;}
     if(_availabilityConflict){BookingBackend.diagnosticEvent('ДЕЙСТВИЕ · НЕ ВЫПОЛНЕНО','Бронирование: даты заняты');setState(()=>_message='На выбранные даты есть занятый период. Выберите другие даты.');return;}
     if(_guests>(widget.apartment['max_guests'] as num? ?? 20).toInt()){BookingBackend.diagnosticEvent('ДЕЙСТВИЕ · НЕ ВЫПОЛНЕНО','Бронирование: превышена вместимость');setState(()=>_message='Количество гостей превышает вместимость апартаментов.');return;}
+    if(_driverPickup){final people=int.tryParse(_pickupPassengers.text),bags=int.tryParse(_pickupLuggage.text);if(people==null||people<1||people>20||bags==null||bags<0||bags>30){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Трансфер по прибытии: проверьте число пассажиров и багажа');setState(()=>_message='Для встречи укажите от 1 до 20 пассажиров и от 0 до 30 чемоданов.');return;}}
+    if(_driverReturn){final people=int.tryParse(_returnPassengers.text),bags=int.tryParse(_returnLuggage.text);if(people==null||people<1||people>20||bags==null||bags<0||bags>30){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Обратный трансфер: проверьте число пассажиров и багажа');setState(()=>_message='Для обратной поездки укажите от 1 до 20 пассажиров и от 0 до 30 чемоданов.');return;}}
     if(_cityDriver){final hours=int.tryParse(_cityDuration.text);if(_cityRoute.text.trim().isEmpty||hours==null||hours<1||hours>24){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Запрос городского водителя: маршрут или длительность не заполнены корректно');setState(()=>_message='Для поездки по городу укажите маршрут и продолжительность от 1 до 24 часов.');return;}}
     if(_guide){final hours=int.tryParse(_guideDuration.text);if(hours==null||hours<1||hours>12||_guideLanguage.text.trim().isEmpty){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Запрос гида: язык или длительность не заполнены корректно');setState(()=>_message='Укажите язык экскурсии и продолжительность от 1 до 12 часов.');return;}}
     final groceryItems=<Map<String,dynamic>>[];
@@ -245,10 +250,10 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         await BookingBackend.instance.createGroceryOrder(id,groceryItems,deadline:_groceryDeadline,budget:int.tryParse(_groceryBudget.text.replaceAll(' ','')));
       }
       final wishes=<Map<String,dynamic>>[];
-      if(_driverPickup)wishes.add({'category':'driver_transfer','details':{'direction':'pickup','point':_pickupPoint,'date':_date(_pickupDate),'time':_ampm(_pickupTime),'flight_or_train':_pickupFlight.text.trim()}});
-      if(_driverReturn)wishes.add({'category':'driver_transfer','details':{'direction':'return','point':_returnPoint,'date':_date(_returnDate),'time':_ampm(_returnTime),'flight_or_train':_returnFlight.text.trim()}});
+      if(_driverPickup)wishes.add({'category':'driver_transfer','details':{'direction':'pickup','point':_pickupPoint,'date':_date(_pickupDate),'time':_ampm(_pickupTime),'flight_or_train':_pickupFlight.text.trim(),'passengers':int.parse(_pickupPassengers.text),'luggage_count':int.parse(_pickupLuggage.text)}});
+      if(_driverReturn)wishes.add({'category':'driver_transfer','details':{'direction':'return','point':_returnPoint,'date':_date(_returnDate),'time':_ampm(_returnTime),'passengers':int.parse(_returnPassengers.text),'luggage_count':int.parse(_returnLuggage.text)}});
       if(_cityDriver)wishes.add({'category':'driver_city','details':{'route':_cityRoute.text.trim(),'duration_hours':int.tryParse(_cityDuration.text)??2,'date':_date(_pickupDate),'time':_ampm(_cityTime)}});
-      if(_guide)wishes.add({'category':'guide','details':{'date':_date(_guideDate),'time':_ampm(_guideTime),'duration_hours':int.tryParse(_guideDuration.text)??3,'language':_guideLanguage.text.trim(),'wishes':_guideWishes.text.trim()}});
+      if(_guide)wishes.add({'category':'guide','details':{'date':_date(_guideDate),'time':_ampm(_guideTime),'duration_hours':int.tryParse(_guideDuration.text)??3,'language':_guideLanguage.text.trim(),'gender_preference':_guideGender,'wishes':_guideWishes.text.trim()}});
       if(wishes.isNotEmpty)await BookingBackend.instance.createWishRequests(id,wishes);
       BookingBackend.diagnosticEvent('БРОНИРОВАНИЕ · УСПЕХ','Заявка создана; id=$id; extras=${_selected.length}; wishes=${wishes.length}; grocery=$_groceryEnabled');
       if(!mounted)return;
@@ -338,14 +343,17 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         DropdownButtonFormField<String>(value:_pickupPoint,decoration:const InputDecoration(labelText:'Место встречи'),items:['Аэропорт','Железнодорожный вокзал','Автовокзал'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_pickupPoint=v??'Аэропорт')),
         TextButton(onPressed:()=>_pickTransferDate(true),child:Text('Дата: ${_date(_pickupDate)}')),
         TextButton(onPressed:()=>_pickTransferTime(true),child:Text('Время: ${_ampm(_pickupTime)}')),
-        TextField(controller:_pickupFlight,decoration:const InputDecoration(labelText:'Номер рейса / поезда (необязательно)')),
+        TextField(controller:_pickupFlight,decoration:const InputDecoration(labelText:'Номер рейса и маршрут (например, 808 Москва — Бухара)')),
+        TextField(controller:_pickupPassengers,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Количество пассажиров')),
+        TextField(controller:_pickupLuggage,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Количество чемоданов')), 
       ],
       SwitchListTile(contentPadding:EdgeInsets.zero,value:_driverReturn,onChanged:(v){setState(()=>_driverReturn=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Обратный трансфер: $v');},title:const Text('Отвезти после окончания поездки')),
       if(_driverReturn)...[
         DropdownButtonFormField<String>(value:_returnPoint,decoration:const InputDecoration(labelText:'Куда отвезти'),items:['Аэропорт','Железнодорожный вокзал','Автовокзал'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_returnPoint=v??'Аэропорт')),
         TextButton(onPressed:()=>_pickTransferDate(false),child:Text('Дата: ${_date(_returnDate)}')),
         TextButton(onPressed:()=>_pickTransferTime(false),child:Text('Время: ${_ampm(_returnTime)}')),
-        TextField(controller:_returnFlight,decoration:const InputDecoration(labelText:'Номер рейса / поезда (необязательно)')),
+        TextField(controller:_returnPassengers,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Количество пассажиров')),
+        TextField(controller:_returnLuggage,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Количество чемоданов')), 
       ],
       SwitchListTile(contentPadding:EdgeInsets.zero,value:_cityDriver,onChanged:(v){setState(()=>_cityDriver=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Автомобиль с водителем: $v');},title:const Text('Автомобиль с водителем по городу')),
       if(_cityDriver)...[
@@ -361,7 +369,8 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         TextButton(onPressed:_pickGuideDate,child:Text('Дата экскурсии: ${_date(_guideDate)}')),
         TextButton(onPressed:()=>_pickExtraTime(city:false),child:Text('Время начала: ${_ampm(_guideTime)}')),
         TextField(controller:_guideDuration,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Продолжительность, часов')),
-        TextField(controller:_guideLanguage,decoration:const InputDecoration(labelText:'Язык экскурсии')),
+        DropdownButtonFormField<String>(value:_guideGender,decoration:const InputDecoration(labelText:'Предпочтение по полу гида'),items:['Неважно','Женщина','Мужчина'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_guideGender=v??'Неважно')),
+        TextField(controller:_guideLanguage,decoration:const InputDecoration(labelText:'Язык экскурсии')), 
         TextField(controller:_guideWishes,maxLines:2,decoration:const InputDecoration(labelText:'Пожелания к экскурсии')),
       ],
     ]))),
