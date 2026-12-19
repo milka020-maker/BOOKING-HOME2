@@ -277,3 +277,5 @@
 - [x] Admin user list can assign Regular/VIP and displays the current category.
 - [x] Guest profile and owner reservation cards display the appropriate category.
 - [ ] SQL migration reset/lint, RPC authorization test and real owner/guest UI smoke test remain required before release.
+
+- Точные отсутствующие файлы: demo_apartment_photo_04.jpeg, demo_apartment_photo_05.jpeg, demo_apartment_photo_07.jpeg, demo_apartment_photo_09.jpeg, demo_apartment_photo_10.jpeg, demo_apartment_photo_11.jpeg. Не дублировать и не генерировать замену.
