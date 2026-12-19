@@ -60,7 +60,7 @@ const stays = [
   Stay('Old Town Courtyard', 'Бухара · Старый город', '480 000', '2 гостя · 1 спальня', Color(0xFF80664D), 'assets/apartments/apartment-1-main.JPG', 'assets/apartments/apartment-1-interior.JPG'),
   Stay('Silk Road Residence', 'Бухара · Центр', '620 000', 'До 4 гостей · 2 спальни', Color(0xFF536D60), 'assets/apartments/apartment-2-main.JPG', 'assets/apartments/apartment-2-interior.JPG'),
   Stay('The Minaret View', 'Бухара · Ляби-Хауз', '550 000', 'До 3 гостей · 1 спальня', Color(0xFF76675D), 'assets/apartments/apartment-3-main.JPG', 'assets/apartments/apartment-3-interior.JPG'),
-  Stay('Bukhara Residence', 'Бухара · Исторический центр', '590 000', 'До 4 гостей · 2 спальни', Color(0xFF6B6258), 'assets/apartments/apartment-4-main.JPG', 'assets/apartments/apartment-4-interior.JPG'),
+  Stay('Апартаменты 4', 'Бухара · адрес уточняется', 'Уточняется', 'Вместимость уточняется', Color(0xFF6B6258), 'assets/apartments/apartment-4-main.JPG', 'assets/apartments/apartment-4-interior.JPG'),
 ];
 
 class WelcomePage extends StatelessWidget {
@@ -245,7 +245,7 @@ class StayCard extends StatelessWidget {
     Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(stay.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4), Text(stay.place, style: const TextStyle(color: muted, fontSize: 11)),
-      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text(stay.price + ' UZS', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
+      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text(stay.price == 'Уточняется' ? 'Цена уточняется' : '${stay.price} UZS', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
     ])),
   ])));
 }
@@ -262,7 +262,7 @@ class _BookingPageState extends State<BookingPage> {
   final wishes = TextEditingController();
   final prices = {'Встреча и трансфер': 80000, 'Обратный трансфер': 80000, 'Поиск гида': 150000, 'Автомобиль с водителем': 200000};
   int get extra => selected.fold(0, (sum, name) => sum + (prices[name] ?? 0));
-  int get total => int.parse(widget.stay.price.replaceAll(' ', '')) * nights + extra;
+  int get total => (int.tryParse(widget.stay.price.replaceAll(' ', '')) ?? 0) * nights + extra;
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
   @override
@@ -285,13 +285,13 @@ class _BookingPageState extends State<BookingPage> {
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel.withValues(alpha: .72), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .12))), child: Column(children: [
         const Row(children: [Icon(Icons.local_drink_outlined, color: lime), SizedBox(width: 8), Expanded(child: Text('Вода, чай, кофе и сахар включены в проживание'))]),
         const Divider(color: Colors.white12, height: 24),
-        Row(children: [const Text('Проживание'), const Spacer(), Text('${int.parse(widget.stay.price.replaceAll(' ', '')) * nights} UZS')]),
+        Row(children: [const Text('Проживание'), const Spacer(), Text(int.tryParse(widget.stay.price.replaceAll(' ', '')) == null ? 'Цена уточняется' : '${int.parse(widget.stay.price.replaceAll(' ', '')) * nights} UZS')]),
         Row(children: [const Text('Дополнительные услуги'), const Spacer(), Text('$extra UZS')]),
         const Divider(color: Colors.white12, height: 22),
-        Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: lime, fontWeight: FontWeight.bold)), const Spacer(), Text('$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
+        Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: lime, fontWeight: FontWeight.bold)), const Spacer(), Text(int.tryParse(widget.stay.price.replaceAll(' ', '')) == null ? 'Цена уточняется' : '$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
       ])),
       const SizedBox(height: 15),
-      FilledButton(onPressed: () {
+      FilledButton(onPressed: int.tryParse(widget.stay.price.replaceAll(' ', '')) == null ? null : () {
         AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
         widget.onSave('DEMO · ${widget.stay.title} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
         Navigator.pop(context);
