@@ -267,3 +267,13 @@
 - [x] Администратор может назначить категорию через панель пользователей; владелец видит категорию в карточке бронирования.
 - [x] Свободные пожелания гостя по конкретному проживанию передаются владельцу в разделе «Детали сервиса».
 - [ ] Проверить миграцию и RLS на чистой/актуальной Supabase базе; подтвердить, что guest PATCH guest_category отклоняется, а admin RPC проходит.
+
+
+### Guest classification — implementation review
+
+- [x] Regular/VIP category is stored on the guest profile and assigned only through an administrator RPC.
+- [x] Guests cannot self-promote; profile privilege trigger rejects direct category/role changes.
+- [x] New reservations receive a server-side category snapshot; changing a guest's category does not rewrite historical reservation snapshots.
+- [x] Admin user list can assign Regular/VIP and displays the current category.
+- [x] Guest profile and owner reservation cards display the appropriate category.
+- [ ] SQL migration reset/lint, RPC authorization test and real owner/guest UI smoke test remain required before release.
