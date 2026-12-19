@@ -470,7 +470,7 @@ class _HomePageState extends State<HomePage> {
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover,
+          Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover, cacheWidth: 1600,
             errorBuilder: (_, __, ___) => const ColoredBox(color: bg)),
           const DecoratedBox(decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
