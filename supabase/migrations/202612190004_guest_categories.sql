@@ -47,8 +47,7 @@ begin
   update public.profiles set guest_category=p_category
     where id=p_guest_id and role='guest';
   if not found then raise exception 'Guest profile not found'; end if;
-  update public.reservations set guest_category=p_category
-    where guest_id=p_guest_id and status in ('requested','confirmed','preparing','ready_for_arrival','checked_in');
+  -- Existing reservations retain the category snapshot captured at booking creation.
 end;
 $$;
 revoke all on function public.admin_set_guest_category(uuid,text) from public,anon;
