@@ -79,7 +79,7 @@ class BookingApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.dark),
       focusColor: accent.withValues(alpha: .18), useMaterial3: true,
       navigationRailTheme: NavigationRailThemeData(backgroundColor: bg, indicatorColor: const Color(0xFF29374A), selectedIconTheme: const IconThemeData(color: accent), unselectedIconTheme: const IconThemeData(color: muted), selectedLabelTextStyle: const TextStyle(color: accent, fontWeight: FontWeight.w700), unselectedLabelTextStyle: const TextStyle(color: muted)),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xE6162232), indicatorColor: const Color(0xFF34475D), labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(color: states.contains(WidgetState.selected) ? accent : muted, fontSize: 11)))),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xE6162232), indicatorColor: const Color(0x22FFFFFF), overlayColor: WidgetStateProperty.resolveWith((states) { if (states.contains(WidgetState.focused)) return Colors.white.withValues(alpha: .16); if (states.contains(WidgetState.pressed)) return Colors.white.withValues(alpha: .20); return Colors.transparent; }), labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(color: states.contains(WidgetState.selected) || states.contains(WidgetState.focused) ? const Color(0xFFF4F7FB) : muted, fontSize: 11, fontWeight: states.contains(WidgetState.focused) ? FontWeight.w700 : FontWeight.w500)))),
     builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
     home: WelcomePage(isTv: isTv),
   );
@@ -189,7 +189,7 @@ class _HomePageState extends State<HomePage> {
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xB8141D29), indicatorColor: const Color(0x663B536D),
+          backgroundColor: const Color(0xB8141D29), indicatorColor: const Color(0x22FFFFFF),
           destinations: owner ? const [
             NavigationDestination(icon: GlassNavIcon(icon: Icons.dashboard_outlined), selectedIcon: GlassNavIcon(icon: Icons.dashboard_rounded, selected: true), label: 'Обзор'),
             NavigationDestination(icon: GlassNavIcon(icon: Icons.calendar_month_outlined), selectedIcon: GlassNavIcon(icon: Icons.calendar_month_rounded, selected: true), label: 'Календарь'),
