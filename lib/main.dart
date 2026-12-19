@@ -845,7 +845,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         updatedAt=DateTime.now();
         error=null;
       });
-      AppLog.setIntegration('Weather API','CONNECTED','Open-Meteo · $city · ${days.length} days · refreshed ${updatedAt!.toIso8601String()}');
+      AppLog.setIntegration('Weather API','OPEN-METEO CONNECTED · YANDEX NOT CONFIGURED','$city · ${days.length} days · refreshed ${updatedAt!.toIso8601String()}');
       AppLog.add('Обновление погоды','$city · Open-Meteo · 7 дней');
     }catch(e){
       if(!mounted)return;
