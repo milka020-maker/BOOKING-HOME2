@@ -261,6 +261,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     final amenities=(widget.apartment['amenities'] as List?)??const [];
     final description=widget.apartment['description']?.toString().trim()??'';
     return Scaffold(
+      backgroundColor:Colors.transparent,
       appBar:AppBar(title:const Text('Бронирование'),backgroundColor:Colors.transparent),
       body:Center(child:ConstrainedBox(
         constraints:const BoxConstraints(maxWidth:980),
