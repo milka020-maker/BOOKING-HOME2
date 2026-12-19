@@ -212,7 +212,7 @@ grant execute on function public.guest_confirm_final_order_quote(uuid) to authen
 -- can proceed only after every requested paid add-on is accepted or declined.
 create or replace function public.guest_decide_wish_quote(p_request_id uuid,p_accept boolean)
 returns void language plpgsql security definer set search_path=public
-as $
+as $$
 declare
   v_uid uuid:=auth.uid();
   v_req public.reservation_wish_requests%rowtype;
