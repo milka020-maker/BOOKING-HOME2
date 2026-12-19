@@ -38,6 +38,7 @@ declare
   v_catalog bigint:=0;
   v_grocery bigint:=0;
   v_wishes bigint:=0;
+  v_pending integer:=0;
   v_total bigint;
   v_lines jsonb;
 begin
@@ -63,6 +64,16 @@ begin
   from public.reservation_wish_requests w
   where w.reservation_id=p_reservation_id
     and w.status='accepted' and w.selected=true and w.quoted_price is not null;
+
+  select
+    (select count(*) from public.reservation_grocery_orders go
+      where go.reservation_id=p_reservation_id
+        and go.quote_status not in ('accepted','declined','expired'))
+    +
+    (select count(*) from public.reservation_wish_requests w
+      where w.reservation_id=p_reservation_id
+        and w.status not in ('accepted','declined'))
+    into v_pending;
 
   v_total:=v_res.accommodation_total+v_catalog+v_grocery+v_wishes;
 
@@ -105,7 +116,8 @@ begin
     'reservation_id',v_res.id,'currency','UZS',
     'accommodation_total',v_res.accommodation_total,
     'services_total',v_catalog+v_grocery+v_wishes,
-    'total',v_total,'line_items',v_lines
+    'total',v_total,'pending_items',v_pending,'ready_for_payment',v_pending=0,
+    'line_items',v_lines
   );
 end;
 $$;
@@ -166,6 +178,10 @@ begin
   if not found then raise exception 'Бронирование закрыто для подтверждения суммы'; end if;
 
   v_current:=public.calculate_reservation_customer_quote(v_saved.reservation_id);
+  if coalesce((v_current->>'pending_items')::integer,0)>0 then
+    update public.reservation_final_quotes set status='expired' where id=p_quote_id;
+    raise exception 'Есть пожелания без согласованной цены или решения. Дождитесь ответов и запросите итог заново';
+  end if;
   if (v_current->>'total')::bigint<>v_saved.total
      or v_current->'line_items'<>v_saved.customer_line_items then
     update public.reservation_final_quotes set status='expired'
