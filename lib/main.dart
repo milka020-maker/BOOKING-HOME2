@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
 const bool isOwnerBuild = appRole == 'owner';
 
-const diagnosticsEmail = 'dalida0852@gmail.com';
+const diagnosticsEmail = 'amiran.khalilov@yandex.com';
 const bg = Color(0xFF080D16), panel = Color(0xB81D2A3A), muted = Color(0xFFB8C4D4), lime = Color(0xFFE7C98A);
 const terracotta = Color(0xFFF07862);
 
@@ -40,7 +40,7 @@ class BookingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false, title: isOwnerBuild ? 'Booking Home Owner' : 'Booking Home Guest',
-    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
+    theme: ThemeData(brightness: Brightness.dark, fontFamily: 'sans-serif-light', scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
       colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark),
       focusColor: lime.withValues(alpha: .18), useMaterial3: true,
       navigationRailTheme: NavigationRailThemeData(backgroundColor: bg, indicatorColor: const Color(0xFF29374A), selectedIconTheme: const IconThemeData(color: lime), unselectedIconTheme: const IconThemeData(color: muted), selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700), unselectedLabelTextStyle: const TextStyle(color: muted)),
@@ -69,8 +69,8 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Stack(fit: StackFit.expand, children: [
-      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover),
+    body: Container(color: const Color(0xFF080D16), child: Stack(fit: StackFit.expand, children: [
+      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: isTv ? BoxFit.contain : BoxFit.cover),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .10), Colors.black.withValues(alpha: .16), Colors.black.withValues(alpha: .68)]))),
       SafeArea(child: Align(alignment: Alignment.bottomCenter, child: Padding(
         padding: EdgeInsets.fromLTRB(isTv ? 64 : 24, 24, isTv ? 64 : 24, isTv ? 54 : 28),
@@ -81,7 +81,7 @@ class WelcomePage extends StatelessWidget {
           child: const Text('Продолжить', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         )),
       ))),
-    ]),
+    ])),
   );
 }
 
@@ -101,7 +101,7 @@ class _HomePageState extends State<HomePage> {
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = owner
       ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
-      : <Widget>[GuestPage(wide: wide, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
+      : <Widget>[GuestPage(wide: wide, isTv: widget.isTv, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
@@ -191,34 +191,82 @@ class Frame extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 1180), child: child));
 }
 
-class GuestPage extends StatelessWidget {
-  final bool wide; final ValueChanged<Stay> onBook;
-  const GuestPage({super.key, required this.wide, required this.onBook});
+class GuestPage extends StatefulWidget {
+  final bool wide;
+  final bool isTv;
+  final ValueChanged<Stay> onBook;
+  const GuestPage({super.key, required this.wide, required this.isTv, required this.onBook});
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: EdgeInsets.all(wide ? 30 : 18), children: [
-    Text('Ваш следующий\nадрес в Узбекистане.', style: TextStyle(fontSize: wide ? 38 : 30, height: 1.08, fontWeight: FontWeight.w700)),
-    const SizedBox(height: 9),
-    const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
-    const SizedBox(height: 20),
-    ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
-      Image.asset(stays[0].mainImage, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
-      DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
-      Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
-    ]))),
-    const SizedBox(height: 25),
-    const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: lime, fontSize: 10))]),
-    const SizedBox(height: 12),
-    LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth > 820 ? 3 : (c.maxWidth > 530 ? 2 : 1);
-      return GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: stays.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 13, mainAxisSpacing: 13, childAspectRatio: cols == 1 ? 1.65 : .95),
-        itemBuilder: (context, i) => StayCard(stay: stays[i], onTap: () { AppLog.add('Нажатие карточки квартиры', stays[i].title); onBook(stays[i]); }));
-    }),
-    const SizedBox(height: 12),
-    const Text('Тестовые объекты. Реальная оплата отключена.', style: TextStyle(color: muted, fontSize: 11)),
-  ]));
+  State<GuestPage> createState() => _GuestPageState();
 }
 
+class _GuestPageState extends State<GuestPage> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleRemoteKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || !_scrollController.hasClients) return KeyEventResult.ignored;
+    final position = _scrollController.position;
+    final step = (position.viewportDimension * 0.72).clamp(180.0, 720.0);
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown || event.logicalKey == LogicalKeyboardKey.pageDown) {
+      _scrollController.animateTo((position.pixels + step).clamp(0.0, position.maxScrollExtent), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      AppLog.add('TV SCROLL', 'Прокрутка каталога вниз');
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowUp || event.logicalKey == LogicalKeyboardKey.pageUp) {
+      _scrollController.animateTo((position.pixels - step).clamp(0.0, position.maxScrollExtent), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      AppLog.add('TV SCROLL', 'Прокрутка каталога вверх');
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.home) {
+      _scrollController.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+      AppLog.add('TV SCROLL', 'Возврат в начало общего кабинета');
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.end) {
+      _scrollController.animateTo(position.maxScrollExtent, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+      AppLog.add('TV SCROLL', 'Переход в конец каталога');
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = widget.wide;
+    return Frame(child: Focus(
+      onKeyEvent: _handleRemoteKey,
+      child: ListView(controller: _scrollController, padding: EdgeInsets.all(widget.isTv ? 24 : (wide ? 30 : 18)), children: [
+        Text('Ваш следующий\nадрес в Узбекистане.', style: TextStyle(fontSize: widget.isTv ? 30 : (wide ? 38 : 30), height: 1.08, fontWeight: FontWeight.w700, fontFamily: 'serif')),
+        const SizedBox(height: 9),
+        const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
+        SizedBox(height: widget.isTv ? 14 : 20),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: widget.isTv ? 150 : (wide ? 210 : 175), child: Stack(fit: StackFit.expand, children: [
+          Image.asset(stays[0].mainImage, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
+          DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
+          Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 7), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: widget.isTv ? 24 : (wide ? 30 : 23), height: 1.08, fontWeight: FontWeight.w700, fontFamily: 'serif')), const SizedBox(height: 6), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
+        ]))),
+        SizedBox(height: widget.isTv ? 16 : 25),
+        const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: lime, fontSize: 10))]),
+        const SizedBox(height: 12),
+        LayoutBuilder(builder: (context, c) {
+          final cols = widget.isTv && c.maxWidth > 1000 ? 4 : (c.maxWidth > 820 ? 3 : (c.maxWidth > 530 ? 2 : 1));
+          final ratio = widget.isTv ? 1.32 : (cols == 1 ? 1.9 : (cols == 2 ? 1.12 : 1.05));
+          return GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: stays.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: ratio),
+            itemBuilder: (context, i) => StayCard(stay: stays[i], onTap: () { AppLog.add('Нажатие карточки квартиры', stays[i].title); widget.onBook(stays[i]); }));
+        }),
+        const SizedBox(height: 12),
+        const Text('Тестовые объекты. Реальная оплата отключена.', style: TextStyle(color: muted, fontSize: 11)),
+      ]),
+    ));
+  }
+}
 class SearchInfo extends StatelessWidget {
   final IconData icon; final String title, value;
   const SearchInfo(this.icon, this.title, this.value, {super.key});
