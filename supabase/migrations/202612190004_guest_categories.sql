@@ -83,3 +83,28 @@ end;
 $$;
 revoke all on function public.admin_list_profiles() from public,anon;
 grant execute on function public.admin_list_profiles() to authenticated;
+
+-- Guests may update their own profile, but cannot self-promote to VIP.
+create or replace function public.protect_profile_privileges()
+returns trigger
+language plpgsql
+set search_path=public
+as $$
+begin
+  if new.role is distinct from old.role
+    and coalesce(auth.role(), '') <> 'service_role'
+    and not public.is_current_user_admin() then
+    raise exception 'Only trusted administrators may change account roles';
+  end if;
+  if new.guest_category is distinct from old.guest_category
+    and coalesce(auth.role(), '') <> 'service_role'
+    and not public.is_current_user_admin() then
+    raise exception 'Only Booking Home administrators may change guest category';
+  end if;
+  if new.id is distinct from old.id then
+    raise exception 'Profile identity cannot be changed';
+  end if;
+  new.updated_at:=now();
+  return new;
+end;
+$$;
