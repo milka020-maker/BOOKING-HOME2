@@ -143,9 +143,51 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
       borderRadius: BorderRadius.circular(18),
       onTap: () {
         if (_demoMode) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Демо-объявление. Бронирование подключим после настройки каталога.'),
-          ));
+          showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: const Color(0xF20B1420),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+            builder: (sheetContext) => DraggableScrollableSheet(
+              expand: false, initialChildSize: .82, minChildSize: .55, maxChildSize: .96,
+              builder: (context, scrollController) => SingleChildScrollView(
+                controller: scrollController,
+                padding: EdgeInsets.fromLTRB(20, 22, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+                  const SizedBox(height: 18),
+                  Text((apartment['title'] ?? 'Апартаменты').toString(), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 5),
+                  Text((apartment['city'] ?? 'Узбекистан').toString(), style: const TextStyle(color: _muted)),
+                  const SizedBox(height: 8),
+                  Text('$price UZS / ночь', style: const TextStyle(color: _gold, fontWeight: FontWeight.w700, fontSize: 16)),
+                  const SizedBox(height: 20),
+                  const Text('ДЕТАЛИ СЕРВИСА', style: TextStyle(color: _gold, fontWeight: FontWeight.w800, fontSize: 13, letterSpacing: 1)),
+                  const SizedBox(height: 7),
+                  const Text('Расскажите владельцу, что поможет подготовить апартаменты к вашему приезду. Ваши пожелания будут учтены при подтверждении бронирования.', style: TextStyle(color: _muted, fontSize: 12, height: 1.45)),
+                  const SizedBox(height: 10),
+                  TextField(
+                    minLines: 3, maxLines: 5, maxLength: 1000,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: 'Например: подготовить рабочее место, дополнительное одеяло или раннее заселение...',
+                      filled: true, fillColor: const Color(0x33131B27),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: _gold, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1)),
+                  const SizedBox(height: 8),
+                  ...['Трансфер при прибытии','Обратный трансфер','Автомобиль с водителем','Экскурсионный гид','Продукты к приезду'].map((label) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(children: [const Icon(Icons.circle_outlined, size: 15, color: _gold), const SizedBox(width: 9), Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)))]),
+                  )),
+                  const SizedBox(height: 14),
+                  SizedBox(width: double.infinity, child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: const Text('Закрыть'))),
+                ]),
+              ),
+            ),
+          );
           return;
         }
         Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
