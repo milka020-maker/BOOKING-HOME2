@@ -79,3 +79,4 @@ jobs:
           MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
         run: |
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v project_url="$SUPABASE_URL" -v market_agent_cron_secret="$MARKET_AGENT_CRON_SECRET" -f supabase/cron/market-agent-daily.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/cron/payment-deadlines.sql
