@@ -52,3 +52,6 @@ Working Russian drafts are in `docs/legal/`: terms, privacy, cancellation/refund
 GitHub Actions builds separate Guest and Owner Android APKs for ARM32 (`armeabi-v7a`) for the current Android TV Box target and stores them as workflow artifacts. GitHub Release publishing is a separate manual opt-in (`publish_release=true`); normal builds do not publish releases. iOS builds are a manual opt-in and unsigned; they are stored as workflow artifacts and still require a valid signing/distribution route for installation on iPhone. iOS builds are a manual opt-in and unsigned; they still require a valid signing and distribution route for installation on iPhone.
 
 Do not describe a build as a live booking service until the Supabase project, secrets, migrations, Edge Functions, payment provider, legal texts and real-world booking tests are completed.
+
+
+Guest accounts support admin-assigned Regular/VIP classification; the category is snapshotted on reservations and shown to owners. Guests cannot self-promote.
