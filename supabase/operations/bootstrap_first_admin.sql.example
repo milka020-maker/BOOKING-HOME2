@@ -1,0 +1,7 @@
+-- One-time bootstrap only, after the first trusted administrator has registered.
+-- Replace the UUID with that account's auth.users.id from Supabase Dashboard.
+-- Run as the database owner in SQL Editor. Never expose this operation to the app.
+
+update public.profiles
+set role = 'admin', updated_at = now()
+where id = 'REPLACE_WITH_FIRST_ADMIN_AUTH_USER_UUID'::uuid;
