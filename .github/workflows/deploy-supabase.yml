@@ -19,9 +19,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
           MET_WEATHER_USER_AGENT: ${{ secrets.MET_WEATHER_USER_AGENT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIAGNOSTICS_EMAIL: ${{ secrets.DIAGNOSTICS_EMAIL }}
+          DIAGNOSTICS_FROM: ${{ secrets.DIAGNOSTICS_FROM }}
         run: |
           set -euo pipefail
-          for key in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT; do
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT RESEND_API_KEY DIAGNOSTICS_EMAIL; do
             if [ -z "${!key}" ]; then echo "Missing required GitHub Actions secret: $key"; exit 1; fi
           done
       - name: Link Supabase project
@@ -39,6 +42,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
           MET_WEATHER_USER_AGENT: ${{ secrets.MET_WEATHER_USER_AGENT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIAGNOSTICS_EMAIL: ${{ secrets.DIAGNOSTICS_EMAIL }}
+          DIAGNOSTICS_FROM: ${{ secrets.DIAGNOSTICS_FROM }}
           BOOKING_API_TOKEN: ${{ secrets.BOOKING_API_TOKEN }}
           BOOKING_AFFILIATE_ID: ${{ secrets.BOOKING_AFFILIATE_ID }}
           BOOKING_API_ENV: ${{ secrets.BOOKING_API_ENV }}
@@ -52,7 +58,7 @@ jobs:
           set -euo pipefail
           file="$(mktemp)"
           trap 'rm -f "$file"' EXIT
-          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT BOOKING_API_TOKEN BOOKING_AFFILIATE_ID BOOKING_API_ENV PAYME_MERCHANT_ID PAYME_SECRET_KEY PAYME_CHECKOUT_ENDPOINT PAYME_CALLBACK_URL PAYME_RESPONSE_URL PAYME_REVERSE_ENDPOINT; do
+          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT RESEND_API_KEY DIAGNOSTICS_EMAIL DIAGNOSTICS_FROM BOOKING_API_TOKEN BOOKING_AFFILIATE_ID BOOKING_API_ENV PAYME_MERCHANT_ID PAYME_SECRET_KEY PAYME_CHECKOUT_ENDPOINT PAYME_CALLBACK_URL PAYME_RESPONSE_URL PAYME_REVERSE_ENDPOINT; do
             value="${!key:-}"
             if [ -n "$value" ]; then printf '%s=%s\n' "$key" "$value" >> "$file"; fi
           done
@@ -68,6 +74,7 @@ jobs:
           supabase functions deploy payme-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy payme-callback --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy payme-refund --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy send-diagnostic-report --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Install daily market-agent schedule
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
