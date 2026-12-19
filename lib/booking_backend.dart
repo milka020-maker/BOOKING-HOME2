@@ -379,6 +379,13 @@ class BookingBackend {
     final d=await _request('POST','/rest/v1/rpc/guest_list_wish_requests',body:{'p_reservation_id':reservationId});
     return (d as List).map((e)=>Map<String,dynamic>.from(e)).toList();
   }
+  /// Explicit guest decision for a price quoted by the apartment owner.
+  Future<void> guestDecideWishQuote(String id,bool accept) async {
+    await _request('POST','/rest/v1/rpc/guest_decide_wish_quote',body:{
+      'p_request_id':id,'p_accept':accept
+    });
+  }
+
   Future<void> guestSelectWishRequest(String id,bool selected) async {
     await _request('POST','/rest/v1/rpc/guest_select_wish_request',body:{'p_request_id':id,'p_selected':selected});
   }
