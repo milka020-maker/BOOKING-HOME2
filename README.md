@@ -18,7 +18,7 @@ Two separate Flutter apps (Guest and Owner) share one Supabase/PostgreSQL backen
    - `supabase/migrations/202612170001_booking_home_shared_backend.sql`
    - `supabase/migrations/202612170002_market_price_observations.sql`
    - `supabase/migrations/202612170003_booking_security_messaging_payments.sql`
-   - Apply every subsequent migration in timestamp order through `supabase/migrations/202612190002_diagnostic_reports.sql`, including the unified final-order quote and private diagnostic delivery journal.
+   - Apply every subsequent migration in timestamp order through `supabase/migrations/202612190003_payment_deadline_15m.sql`, including the unified final-order quote, private diagnostic delivery journal and 15-minute payment deadline.
 3. Deploy Edge Functions:
    - `supabase/functions/market-agent`
    - `supabase/functions/market-monitor`
