@@ -28,7 +28,12 @@ on:
   workflow_dispatch:
     inputs:
       build_ios:
-        description: 'Also build iOS IPAs (leave false for Android-only release)'
+        description: 'Also build unsigned iOS IPAs'
+        required: false
+        type: boolean
+        default: false
+      publish_release:
+        description: 'Publish built APKs as a GitHub prerelease (requires separate approval)'
         required: false
         type: boolean
         default: false
@@ -36,7 +41,7 @@ concurrency:
   group: booking-home-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -85,9 +90,28 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-guest-release.apk dist/Booking-Home-Guest-Android.apk
           cp build/app/outputs/flutter-apk/app-owner-release.apk dist/Booking-Home-Owner-Android.apk
-      # Pull requests run validation only. APK builds and releases wait for an explicit launch.
-      - name: Publish Android APKs as GitHub Release assets
+      # Build artifacts are private workflow outputs by default; publishing is a separate opt-in.
+      - name: Upload Android APK artifacts
         if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Booking-Home-Android-APKs
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish Android prerelease (explicit opt-in only)
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Booking-Home-Android-APKs
+          path: dist
+      - name: Publish Android APKs as GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -128,9 +152,9 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app owner/Payload/BookingHomeOwner.app
           /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.owner" owner/Payload/BookingHomeOwner.app/Info.plist
           cd owner && zip -qry ../Booking-Home-Owner-iOS.ipa Payload
-      - name: Attach iOS IPAs to the Android-created release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="booking-home-demo-${GITHUB_RUN_NUMBER}"
-          gh release upload "$tag" Booking-Home-Guest-iOS.ipa Booking-Home-Owner-iOS.ipa --clobber
+      - name: Upload unsigned iOS IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Booking-Home-iOS-IPAs
+          path: Booking-Home-*.ipa
+          if-no-files-found: error
