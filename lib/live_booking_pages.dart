@@ -1018,7 +1018,8 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
     const SizedBox(height:14),if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))else if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent))else if(_items.isEmpty)const Text('Новых бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b){final s=b['status']?.toString()??'';final id=b['id'].toString();final apt=(b['apartments'] as Map?)??{};final actions=<Widget>[];
       if(s=='requested'){actions.add(TextButton(onPressed:()=>_status(id,'confirmed'),child:const Text('Подтвердить')));actions.add(TextButton(onPressed:()=>_status(id,'declined'),child:const Text('Отклонить')));}
-      if(s=='confirmed')actions.add(TextButton(onPressed:()=>_status(id,'preparing'),child:const Text('Подготовка')));
+      if(s=='confirmed'&&b['payment_status']=='paid')actions.add(TextButton(onPressed:()=>_status(id,'preparing'),child:const Text('Подготовка')));
+      if(s=='confirmed'&&b['payment_status']!='paid')actions.add(const Padding(padding:EdgeInsets.all(8),child:Text('Ожидает оплаты гостя',style:TextStyle(color:_liveMuted,fontSize:11))));
       if(s=='preparing')actions.add(TextButton(onPressed:()=>_status(id,'ready_for_arrival'),child:const Text('Готово к заезду')));
       if(s=='ready_for_arrival')actions.add(TextButton(onPressed:()=>_status(id,'checked_in'),child:const Text('Заселён')));
       if(s=='checked_in')actions.add(TextButton(onPressed:()=>_status(id,'checked_out'),child:const Text('Выезд завершён')));
@@ -1027,6 +1028,7 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
         Text(apt['title']?.toString()??'Объект',style:const TextStyle(fontWeight:FontWeight.bold)),
         Text('${b['check_in']} → ${b['check_out']} · ${b['guest_count']} гостей · ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),
         Text('Статус: $s',style:const TextStyle(color:_liveGold,fontSize:11)),
+        if(s=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),
         Wrap(children:actions),
         Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:id))),icon:const Icon(Icons.chat_bubble_outline,color:_liveGold)))
       ])));
