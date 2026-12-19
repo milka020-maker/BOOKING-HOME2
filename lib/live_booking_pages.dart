@@ -1040,6 +1040,7 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
       return Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(apt['title']?.toString()??'Объект',style:const TextStyle(fontWeight:FontWeight.bold)),
         Text('${b['check_in']} → ${b['check_out']} · ${b['guest_count']} гостей · ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),
+        Text('Гость: ${b['guest_category']=='vip'?'VIP':'Regular'}',style:const TextStyle(color:_liveAccent,fontSize:11,fontWeight:FontWeight.w600)),
         Text('Статус: $s',style:const TextStyle(color:_liveAccent,fontSize:11)),
         if(s=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),
         Wrap(children:actions),
