@@ -16,6 +16,7 @@ serve(async(req)=>{
   const expected=await sign(secret,payload);
   if(!received||!equal(received,expected))return json({error:"Invalid Payme signature"},401);
   if(String(payload.merchant_id)!==merchant)return json({error:"Invalid merchant"},403);
+  if(String(payload.response_status??"")!=="success")return json({error:"Payme did not report successful callback processing"},400);
   if(String(payload.currency??"").toUpperCase()!=="UZS")return json({error:"Unsupported payment currency"},400);
   if(!["purchase","reverse"].includes(String(payload.tran_type??"")))return json({error:"Unsupported transaction type"},400);
   const transactionId=String(payload.order_id??"");
