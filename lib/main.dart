@@ -439,8 +439,8 @@ class _HomePageState extends State<HomePage> {
     final wide = adaptive.wideContent;
     final useRail = adaptive.useNavigationRail;
     final pages = owner
-      ? <Widget>[const LiveOwnerDashboard(), const OwnerListingsPage(), const LiveCalendarPage(), const LiveServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
-      : <Widget>[ReferenceGuestHomePage(wide: wide), const WeatherPage(), const LiveBookingListPage(), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
+      ? <Widget>[const LiveOwnerDashboard(), const OwnerListingsPage(), const LiveCalendarPage(), const LiveServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), ProfilePage(isTv: widget.isTv), DiagnosticsPage(isTv: widget.isTv)]
+      : <Widget>[ReferenceGuestHomePage(wide: wide), const WeatherPage(), const LiveBookingListPage(), ProfilePage(isTv: widget.isTv), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
     return PopScope<void>(
       // The root tab shell must not be closed by a single remote Back press.
       // Nested pages/dialogs keep their normal Navigator back-stack behavior.
@@ -1154,14 +1154,86 @@ class BookingListPage extends StatelessWidget {
     else ...items.map((e) => InfoPanel('Бронирование DEMO', e)),
   ]));
 }
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-  @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
+class ProfilePage extends StatefulWidget {
+  final bool isTv;
+  const ProfilePage({super.key, required this.isTv});
+  @override State<ProfilePage> createState() => _ProfilePageState();
+}
+class _ProfilePageState extends State<ProfilePage> {
+  Map<String,dynamic>? _profile;
+  Map<String,dynamic>? _user;
+  bool _loading = true;
+  bool _signingOut = false;
+  String? _error;
+  @override void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    if (!BookingBackend.instance.configured) {
+      if (mounted) setState(() {
+        _loading = false;
+        _error = 'Сервер Booking Home не подключён. Сейчас доступен только просмотр четырёх демо-квартир; личный кабинет требует серверной авторизации.';
+      });
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      final values = await Future.wait([
+        BookingBackend.instance.profile(),
+        BookingBackend.instance.authUser(),
+      ]);
+      if (mounted) setState(() {
+        _profile = Map<String,dynamic>.from(values[0] as Map);
+        _user = Map<String,dynamic>.from(values[1] as Map);
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Не удалось загрузить профиль: $error');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    setState(() => _signingOut = true);
+    try {
+      await BookingBackend.instance.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => StartupGate(isTv: widget.isTv)),
+        (route) => false,
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось завершить сеанс: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
+  @override Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 16), const InfoPanel('Гость DEMO', 'Тестовый профиль Booking Home'),
-    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(onTap: () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(backgroundColor: panel, title: Text(e), content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Тема оформления' ? 'Используется тёмная тема Booking Home.' : e == 'Избранные квартиры' ? 'Добавляйте квартиры в избранное после подключения личного аккаунта.' : e == 'Личные данные' ? 'Редактирование личных данных станет доступно после подключения авторизации.' : e == 'Уведомления' ? 'Уведомления появятся после подключения серверной части.' : 'Связь с поддержкой будет доступна после настройки сервиса.'), actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])), title: Text(e), trailing: const Icon(Icons.chevron_right, color: muted)))),
-    const Text('Booking Home · версия 0.1.0 · DEMO', style: TextStyle(color: muted, fontSize: 10)),
+    const Text('Данные текущего аккаунта Booking Home', style: TextStyle(color: muted)),
+    const SizedBox(height: 16),
+    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: lime))),
+    if (_error != null) InfoPanel('Профиль недоступен', _error!),
+    if (_profile != null && _user != null) ...[
+      InfoPanel('Имя', (_profile!['display_name'] ?? 'Не указано').toString()),
+      InfoPanel('Электронная почта', (_user!['email'] ?? 'Не указана').toString()),
+      InfoPanel('Телефон', (_profile!['phone'] ?? 'Не указан').toString()),
+      InfoPanel('Тип аккаунта', _profile!['role'] == 'owner' ? 'Владелец апартаментов' : _profile!['role'] == 'admin' ? 'Администратор' : 'Гость'),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        onPressed: _loading ? null : _load,
+        icon: const Icon(Icons.refresh), label: const Text('Обновить данные'),
+      ),
+      const SizedBox(height: 8),
+      FilledButton.icon(
+        onPressed: _signingOut ? null : _signOut,
+        icon: _signingOut ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.logout),
+        label: const Text('Выйти из аккаунта'),
+        style: FilledButton.styleFrom(backgroundColor: terracotta, foregroundColor: Colors.white),
+      ),
+    ],
+    const SizedBox(height: 12),
+    const Text('Отчёты, диагностика и журнал действий доступны в отдельных разделах нижней навигации.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
   ]));
 }
 
