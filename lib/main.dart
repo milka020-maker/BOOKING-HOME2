@@ -18,15 +18,8 @@ Future<void> _preloadBookingImages() async {
     'assets/backgrounds/welcome-screen.JPG',
     'assets/backgrounds/booking-home-background.jpg',
     'assets/apartments/apartment-1-main.JPG',
-    'assets/apartments/apartment-1-interior.JPG',
-    'assets/apartments/apartment-2-main.JPG',
-    'assets/apartments/apartment-2-interior.JPG',
-    'assets/apartments/apartment-3-main.JPG',
-    'assets/apartments/apartment-3-interior.JPG',
-    'assets/apartments/apartment-4-main.JPG',
-    'assets/apartments/apartment-4-interior.JPG',
   ];
-  for (final asset in assets) {
+  await Future.wait(assets.map((asset) async {
     try {
       final stream = AssetImage(asset).resolve(const ImageConfiguration());
       final completer = Completer<void>();
@@ -50,8 +43,8 @@ Future<void> _preloadBookingImages() async {
     } catch (e) {
       AppLog.add('Ошибка предварительной загрузки изображения', '$asset | $e');
     }
-  }
-  AppLog.add('Предзагрузка изображений', 'Фон и фотографии квартир подготовлены до отображения интерфейса');
+  }));
+  AppLog.add('Предзагрузка изображений', 'Стартовый фон, общий фон и первое фото квартиры загружены до отображения интерфейса');
 }
 
 Future<void> main() async {
