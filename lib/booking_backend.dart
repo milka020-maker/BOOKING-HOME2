@@ -82,7 +82,7 @@ class BookingBackend {
     accessToken=null;refreshToken=null;final p=await SharedPreferences.getInstance();await p.remove(accessKey);await p.remove(refreshKey);
   }
   Future<Map<String,dynamic>> profile() async {
-    final d=await _request('GET','/rest/v1/profiles?select=id,role,display_name,phone&limit=1');
+    final d=await _request('GET','/rest/v1/profiles?select=id,role,display_name,phone,guest_category&limit=1');
     if(d is! List||d.isEmpty) throw Exception('Профиль не найден');return Map<String,dynamic>.from(d.first);
   }
   Future<Map<String,dynamic>> authUser() async {
