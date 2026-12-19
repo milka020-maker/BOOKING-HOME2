@@ -2,7 +2,7 @@ name: Build Booking Home Android and iOS Apps
 # Android-only build is triggered on main updates; iOS remains manual opt-in.
 on:
   push:
-    branches: [main, work/booking-home-complete-audit, work/booking-home-ui-fixes]
+    branches: [main, work/booking-home-complete-audit, work/booking-home-ui-fixes, experiment/guest-top-banner-layout]
     paths-ignore:
       - 'downloads/**'
   workflow_dispatch:
