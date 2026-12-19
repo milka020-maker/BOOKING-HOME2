@@ -206,5 +206,72 @@ $;
 revoke all on function public.update_booking_status(uuid,public.reservation_status,text) from public,anon;
 grant execute on function public.update_booking_status(uuid,public.reservation_status,text) to authenticated;
 
+-- Atomic checkout preparation: lock the reservation, validate the latest confirmed quote,
+-- and create/reuse one pending Payme transaction in the same database transaction.
+create or replace function public.guest_prepare_payme_checkout(
+  p_reservation_id uuid,
+  p_guest_id uuid
+) returns table(
+  payment_transaction_id uuid,
+  amount bigint,
+  currency text,
+  payment_deadline timestamptz
+)
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+  v_res public.reservations%rowtype;
+  v_quote public.reservation_final_quotes%rowtype;
+  v_current jsonb;
+  v_payment public.payment_transactions%rowtype;
+begin
+  if coalesce(auth.role(),'')<>'service_role' then raise exception 'Service role required'; end if;
+  select * into v_res from public.reservations
+    where id=p_reservation_id and guest_id=p_guest_id for update;
+  if not found then raise exception 'Reservation not found'; end if;
+  if v_res.status<>'confirmed' then raise exception 'The owner must confirm the reservation before payment'; end if;
+  if v_res.payment_status='paid' then raise exception 'Reservation is already paid'; end if;
+  if v_res.currency<>'UZS' or v_res.total<=0 then raise exception 'Only positive UZS payments are supported'; end if;
+  if v_res.payment_deadline is null or v_res.payment_deadline<=now() then
+    raise exception 'The 15-minute payment window has expired';
+  end if;
+
+  select * into v_quote from public.reservation_final_quotes
+    where reservation_id=p_reservation_id and guest_id=p_guest_id and status='confirmed'
+      and confirmed_at is not null
+    order by confirmed_at desc limit 1;
+  if not found then raise exception 'Confirm the final order total before payment'; end if;
+
+  v_current:=public.calculate_reservation_customer_quote(p_reservation_id);
+  if coalesce((v_current->>'pending_items')::integer,-1)<>0
+    or coalesce((v_current->>'total')::bigint,-1)<>v_quote.total
+    or coalesce((v_current->>'total')::bigint,-1)<>v_res.total
+    or v_quote.currency<>'UZS'
+    or (v_current->'line_items') is distinct from v_quote.customer_line_items then
+    raise exception 'The order changed after confirmation. Request and confirm a new final total.';
+  end if;
+
+  select * into v_payment from public.payment_transactions
+    where reservation_id=p_reservation_id and provider='payme'
+      and status in ('created','pending')
+    order by created_at desc limit 1 for update;
+  if found then
+    if v_payment.amount<>v_res.total then raise exception 'Pending payment amount does not match the reservation'; end if;
+  else
+    insert into public.payment_transactions(
+      reservation_id,guest_id,provider,amount,currency,status,idempotency_key
+    ) values(
+      p_reservation_id,p_guest_id,'payme',v_res.total,'UZS','pending',gen_random_uuid()::text
+    ) returning * into v_payment;
+  end if;
+
+  return query select v_payment.id,v_payment.amount,v_payment.currency,v_res.payment_deadline;
+end;
+$;
+revoke all on function public.guest_prepare_payme_checkout(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.guest_prepare_payme_checkout(uuid,uuid) to service_role;
+
 comment on column public.reservations.payment_deadline is
   'Server-enforced 15-minute deadline starting when owner confirms an unpaid reservation.';
