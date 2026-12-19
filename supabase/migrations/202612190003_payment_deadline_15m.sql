@@ -273,5 +273,79 @@ $;
 revoke all on function public.guest_prepare_payme_checkout(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.guest_prepare_payme_checkout(uuid,uuid) to service_role;
 
+-- Freeze quote-affecting rows while a Payme transaction is pending. This prevents
+-- the amount shown in Payme from drifting after the checkout URL has been issued.
+create or replace function public.prevent_order_changes_during_pending_payment()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+  v_reservation_id uuid;
+begin
+  if tg_op='DELETE' then
+    v_reservation_id:=old.reservation_id;
+  else
+    v_reservation_id:=new.reservation_id;
+  end if;
+  if exists(
+    select 1 from public.payment_transactions pt
+    where pt.reservation_id=v_reservation_id and pt.provider='payme'
+      and pt.status in ('created','pending')
+  ) then
+    raise exception 'Оплата уже начата. Сначала дождитесь результата Payme.';
+  end if;
+  if tg_op='DELETE' then return old; else return new; end if;
+end;
+$;
+revoke all on function public.prevent_order_changes_during_pending_payment() from public,anon,authenticated;
+
+drop trigger if exists reservation_services_pending_payment_guard on public.reservation_services;
+create trigger reservation_services_pending_payment_guard
+before insert or update or delete on public.reservation_services
+for each row execute function public.prevent_order_changes_during_pending_payment();
+
+drop trigger if exists grocery_orders_pending_payment_guard on public.reservation_grocery_orders;
+create trigger grocery_orders_pending_payment_guard
+before insert or update or delete on public.reservation_grocery_orders
+for each row execute function public.prevent_order_changes_during_pending_payment();
+
+drop trigger if exists wish_requests_pending_payment_guard on public.reservation_wish_requests;
+create trigger wish_requests_pending_payment_guard
+before insert or update or delete on public.reservation_wish_requests
+for each row execute function public.prevent_order_changes_during_pending_payment();
+
+drop trigger if exists final_quotes_pending_payment_guard on public.reservation_final_quotes;
+create trigger final_quotes_pending_payment_guard
+before insert or update or delete on public.reservation_final_quotes
+for each row execute function public.prevent_order_changes_during_pending_payment();
+
+create or replace function public.prevent_reservation_total_change_during_pending_payment()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $
+begin
+  if (new.total is distinct from old.total
+      or new.services_total is distinct from old.services_total
+      or new.accommodation_total is distinct from old.accommodation_total)
+    and exists(
+      select 1 from public.payment_transactions pt
+      where pt.reservation_id=new.id and pt.provider='payme'
+        and pt.status in ('created','pending')
+    ) then
+    raise exception 'Оплата уже начата. Итог бронирования нельзя менять.';
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.prevent_reservation_total_change_during_pending_payment() from public,anon,authenticated;
+drop trigger if exists reservation_total_pending_payment_guard on public.reservations;
+create trigger reservation_total_pending_payment_guard
+before update of total,services_total,accommodation_total on public.reservations
+for each row execute function public.prevent_reservation_total_change_during_pending_payment();
+
 comment on column public.reservations.payment_deadline is
   'Server-enforced 15-minute deadline starting when owner confirms an unpaid reservation.';
