@@ -130,7 +130,8 @@ begin
   perform public.refresh_owner_booking_prep_notifications(
     case when tg_op='DELETE' then old.reservation_id else new.reservation_id end
   );
-  return case when tg_op='DELETE' then old else new end;
+  if tg_op='DELETE' then return old; end if;
+  return new;
 end;
 $$;
 revoke all on function public.refresh_owner_prep_from_addon() from public,anon,authenticated;
