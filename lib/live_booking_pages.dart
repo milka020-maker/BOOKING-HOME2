@@ -371,8 +371,18 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     const Divider(color:Colors.white12,height:25),
     ApartmentReviewsSection(apartmentId:widget.apartment['id'].toString()),
     const Divider(color:Colors.white12,height:25),
-    _sum('Проживание','$_base UZS'),_sum('Услуги','$_extras UZS'),
-    _sum('Итого','${_base+_extras} UZS',strong:true),
+    _sum('Проживание · предварительно','$_base UZS',strong:true),
+    if(_selected.isNotEmpty)
+      Padding(
+        padding:const EdgeInsets.only(top:8),
+        child:Text('Дополнительные услуги: ${_selected.length} запрос(а). Владелец подтвердит возможность и назначит цену отдельно.',
+          style:const TextStyle(color:_liveMuted,fontSize:11)),
+      ),
+    const Padding(
+      padding:EdgeInsets.only(top:8),
+      child:Text('Итоговая сумма появится после ответа владельца и вашего согласия с каждой предложенной ценой. Непринятые услуги в оплату не войдут.',
+        style:TextStyle(color:_liveMuted,fontSize:11)),
+    ),
     if(_message!=null)Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Text(_message!,style:const TextStyle(color:Colors.orangeAccent))),
     const SizedBox(height:12),
     FilledButton(onPressed:_sending||_loading?null:_submit,style:FilledButton.styleFrom(backgroundColor:_liveGold,foregroundColor:_liveBg,padding:const EdgeInsets.all(15)),child:_sending?const CircularProgressIndicator(color:_liveBg):const Text('Отправить запрос владельцу')),
