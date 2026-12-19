@@ -89,6 +89,12 @@ class BookingBackend {
     final d=await _request('GET','/auth/v1/user');
     return Map<String,dynamic>.from(d as Map);
   }
+  Future<Map<String,dynamic>> yandexWeather(String city,{required double latitude,required double longitude}) async {
+    final d=await _request('POST','/functions/v1/yandex-weather',body:{
+      'city':city,'lat':latitude,'lon':longitude,
+    });
+    return Map<String,dynamic>.from(d as Map);
+  }
   Future<List<Map<String,dynamic>>> apartments({String? city}) async {
     var path='/rest/v1/apartments?select=*&active=eq.true&demo_listing=eq.false&archived=eq.false&order=created_at.desc';
     if(city!=null&&city.isNotEmpty) path+='&city=ilike.*${Uri.encodeQueryComponent(city)}*';
