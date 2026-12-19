@@ -933,6 +933,23 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
     ]));
     reply.dispose();
   }
+  String _formatWishDetails(Map details){
+    const labels={
+      'direction':'Направление','point':'Точка встречи','date':'Дата','time':'Время',
+      'flight_or_train':'Рейс и маршрут','passengers':'Пассажиры','luggage_count':'Чемоданы',
+      'route':'Маршрут','duration_hours':'Продолжительность, ч.','hours':'Часы',
+      'gender_preference':'Предпочтение по гиду','language':'Язык','wishes':'Пожелания'
+    };
+    const values={'pickup':'По прибытии','return':'Обратно','airport':'Аэропорт',
+      'railway':'Железнодорожный вокзал','bus_station':'Автовокзал',
+      'Женщина':'Женщина','Мужчина':'Мужчина','Неважно':'Без предпочтения'};
+    return details.entries.map((e){
+      final key=labels[e.key]??e.key;
+      final raw=e.value;
+      final value=values[raw?.toString()]??raw?.toString()??'';
+      return '$key: $value';
+    }).where((s)=>!s.endsWith(': ')).join(' · ');
+  }
   Future<void> _quoteWish(Map<String,dynamic> request)async{
     final price=TextEditingController();
     final details=(request['details'] as Map?)??{};
@@ -1007,7 +1024,7 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
       const SizedBox(height:16),const Text('ЖЕЛАНИЯ ГОСТЕЙ: ВОДИТЕЛЬ И ГИД',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._wishRequests.map((w){final d=(w['details'] as Map?)??{};final category=w['category']=='guide'?'Гид':w['category']=='driver_city'?'Водитель по городу':'Трансфер';return Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('${w['apartment_title']??'Бронирование'} · $category',style:const TextStyle(fontWeight:FontWeight.bold)),
-        Text(d.entries.map((e)=>'${e.key}: ${e.value}').join(' · '),style:const TextStyle(color:_liveMuted,fontSize:11)),
+        Text(_formatWishDetails(d),style:const TextStyle(color:_liveMuted,fontSize:11)),
         Text('Статус: ${w['status']}',style:const TextStyle(color:_liveAccent,fontSize:11)),
         if(w['status']=='requested'||w['status']=='quoted')Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>_quoteWish(w),child:const Text('Указать / изменить цену'))),
       ])));})
