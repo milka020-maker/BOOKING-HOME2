@@ -146,6 +146,10 @@ begin
   end if;
   select owner_id into v_owner from public.apartments where id=v_res.apartment_id;
   v_quote:=public.calculate_reservation_customer_quote(p_reservation_id);
+  update public.reservation_final_quotes
+    set status='expired'
+    where reservation_id=p_reservation_id and guest_id=v_uid
+      and status='pending_confirmation';
   insert into public.reservation_final_quotes(
     reservation_id,guest_id,owner_id,currency,accommodation_total,services_total,total,customer_line_items
   ) values(
