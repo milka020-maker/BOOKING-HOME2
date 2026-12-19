@@ -374,8 +374,14 @@ class _AuthPageState extends State<AuthPage> {
   );
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: bg,
-    body: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: ListView(
+    backgroundColor: Colors.transparent,
+    body: Stack(fit: StackFit.expand, children: [
+      Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const ColoredBox(color: bg)),
+      const DecoratedBox(decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Color(0x77080D16), Color(0xAA080D16)]))),
+      Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: ListView(
       shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
         const Icon(Icons.apartment_rounded, color: accent, size: 42),
         const SizedBox(height: 13),
@@ -406,6 +412,7 @@ class _AuthPageState extends State<AuthPage> {
         ),
       ],
     ))),
+    ]),
   );
 }
 
