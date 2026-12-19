@@ -212,14 +212,14 @@ class _GuestPageState extends State<GuestPage> {
   KeyEventResult _handleRemoteKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent || !_scrollController.hasClients) return KeyEventResult.ignored;
     final position = _scrollController.position;
-    final step = (position.viewportDimension * 0.72).clamp(180.0, 720.0);
+    final step = (position.viewportDimension * 0.72).clamp(180.0, 720.0).toDouble();
     if (event.logicalKey == LogicalKeyboardKey.arrowDown || event.logicalKey == LogicalKeyboardKey.pageDown) {
-      _scrollController.animateTo((position.pixels + step).clamp(0.0, position.maxScrollExtent), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      _scrollController.animateTo((position.pixels + step).clamp(0.0, position.maxScrollExtent).toDouble(), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
       AppLog.add('TV SCROLL', 'Прокрутка каталога вниз');
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowUp || event.logicalKey == LogicalKeyboardKey.pageUp) {
-      _scrollController.animateTo((position.pixels - step).clamp(0.0, position.maxScrollExtent), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      _scrollController.animateTo((position.pixels - step).clamp(0.0, position.maxScrollExtent).toDouble(), duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
       AppLog.add('TV SCROLL', 'Прокрутка каталога вверх');
       return KeyEventResult.handled;
     }
