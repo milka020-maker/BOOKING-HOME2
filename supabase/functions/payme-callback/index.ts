@@ -22,7 +22,9 @@ serve(async(req)=>{
   if(!/^[0-9a-f-]{36}$/i.test(transactionId))return json({error:"Invalid order id"},400);
   const amount=Number(payload.amount);
   if(!Number.isSafeInteger(amount)||amount<=0)return json({error:"Invalid amount"},400);
-  const status=Number(payload.reversal_amount??0)>0||String(payload.tran_type)==="reverse"?"reversed":String(payload.order_status??"");
+  const orderStatus=String(payload.order_status??"");
+  if(orderStatus==="created"||orderStatus==="processing")return json({status:"pending"});
+  const status=Number(payload.reversal_amount??0)>0||String(payload.tran_type)==="reverse"?"reversed":orderStatus;
   if(!["approved","declined","expired","reversed"].includes(status))return json({error:"Unsupported payment status"},400);
   const rpc=await fetch(`${url}/rest/v1/rpc/apply_payme_payment_status`,{
    method:"POST",headers:{"apikey":service,"Authorization":`Bearer ${service}`,"Content-Type":"application/json"},
