@@ -208,7 +208,6 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
   String _date(DateTime d)=>d.toIso8601String().substring(0,10);
   int get _nights=>_out.difference(_in).inDays;
   int get _base=>(widget.apartment['nightly_price'] as num? ?? 0).toInt()*_nights;
-  int get _extras=>_services.where((s)=>_selected.contains(s['id'].toString())).fold(0,(sum,s)=>sum+((s['price'] as num? ?? 0).toInt()));
   Future<void> _submit()async{
     BookingBackend.diagnosticEvent('БРОНИРОВАНИЕ · ПОПЫТКА', 'apartment_id=${widget.apartment['id']}; guests=$_guests; nights=$_nights; extras=${_selected.length}; grocery=$_groceryEnabled; pickup=$_driverPickup; return=$_driverReturn; city_driver=$_cityDriver; guide=$_guide');
     if(_out.isBefore(_in)||_out.isAtSameMomentAs(_in)){BookingBackend.diagnosticEvent('ДЕЙСТВИЕ · НЕ ВЫПОЛНЕНО','Бронирование: неверный диапазон дат');setState(()=>_message='Проверьте даты проживания.');return;}
@@ -237,7 +236,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         final budgetText=_groceryBudget.text.trim().replaceAll(' ','');
         if(budgetText.isNotEmpty){
           groceryBudget=int.tryParse(budgetText);
-          if(groceryBudget==null||groceryBudget!<=0)throw Exception('Бюджет должен быть целым положительным числом в UZS.');
+          if(groceryBudget==null||groceryBudget<=0)throw Exception('Бюджет должен быть целым положительным числом в UZS.');
         }
       }catch(e){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Список продуктов: ${e.runtimeType}');setState(()=>_message=e.toString().replaceFirst('Exception: ',''));return;}
     }
