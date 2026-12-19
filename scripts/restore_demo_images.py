@@ -45,7 +45,7 @@ EXPECTED = {
 
 
 def git_blob_sha(data: bytes) -> str:
-    header = b"blob " + str(len(data)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -67,7 +67,7 @@ def main() -> None:
             raise SystemExit(
                 f"{filename}: expected {expected['size']} bytes, found {len(data)}"
             )
-        if not data.startswith(b"\\xff\\xd8\\xff"):
+        if not data.startswith(b"\xff\xd8\xff"):
             raise SystemExit(f"{filename}: reconstructed data is not a JPEG")
         actual_sha = git_blob_sha(data)
         if actual_sha != expected["git_blob_sha"]:
