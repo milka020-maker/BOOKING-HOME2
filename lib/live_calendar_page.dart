@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'booking_backend.dart';
 
-const _calendarGold=Color(0xFFE7C98A),_calendarMuted=Color(0xFFB8C4D4),_calendarPanel=Color(0xB81D2A3A);
+const _calendarAccent=Color(0xFFB9C8D8),_calendarMuted=Color(0xFFB8C4D4),_calendarPanel=Color(0xB81D2A3A);
 class LiveCalendarPage extends StatefulWidget{
  const LiveCalendarPage({super.key});
  @override State<LiveCalendarPage> createState()=>_LiveCalendarPageState();
@@ -60,15 +60,15 @@ class _LiveCalendarPageState extends State<LiveCalendarPage>{
   const Text('Свободные даты, блокировки и индивидуальная цена за ночь',style:TextStyle(color:_calendarMuted,fontSize:11)),
   const SizedBox(height:12),
   if(_apartments.isNotEmpty)DropdownButtonFormField<String>(value:_selected,decoration:const InputDecoration(labelText:'Объект'),dropdownColor:const Color(0xFF172333),items:_apartments.map((a)=>DropdownMenuItem(value:a['id'].toString(),child:Text(a['title']?.toString()??'Объект'))).toList(),onChanged:(v)async{setState(()=>_selected=v);await _loadCalendar();}),
-  if(_message!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Text(_message!,style:const TextStyle(color:_calendarGold,fontSize:11))),
-  if(_loading)const Center(child:CircularProgressIndicator(color:_calendarGold))
+  if(_message!=null)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Text(_message!,style:const TextStyle(color:_calendarAccent,fontSize:11))),
+  if(_loading)const Center(child:CircularProgressIndicator(color:_calendarAccent))
   else if(_selected==null)const Text('Сначала создайте объект.',style:TextStyle(color:_calendarMuted))
   else ...List.generate(30,(i){final day=DateTime(_start.year,_start.month,_start.day+i);final blocked=_isBlocked(day);final busy=_isBusy(day);final rate=_rate(day);
    return Container(margin:const EdgeInsets.only(bottom:7),padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:_calendarPanel,borderRadius:BorderRadius.circular(13),border:Border.all(color:Colors.white10)),child:Row(children:[
     Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${day.day.toString().padLeft(2,'0')}.${day.month.toString().padLeft(2,'0')}.${day.year}',style:const TextStyle(fontWeight:FontWeight.bold)),Text(busy?(blocked?'Закрыто владельцем':'Занято бронированием'):'Свободно',style:TextStyle(color:busy?const Color(0xFFE58A7E):blocked?_calendarMuted:Colors.greenAccent,fontSize:10))])),
-    if(rate!=null)Text('${rate['nightly_price']} UZS',style:const TextStyle(color:_calendarGold,fontSize:10)),
-    IconButton(onPressed:()=>_editRate(day),icon:const Icon(Icons.sell_outlined,color:_calendarGold,size:18),tooltip:'Цена'),
-    IconButton(onPressed:busy&&!blocked?null:()=>_toggle(day),icon:Icon(blocked?Icons.lock_open:Icons.lock_outline,color:busy&&!blocked?_calendarMuted:_calendarGold,size:18),tooltip:blocked?'Открыть':'Закрыть'),
+    if(rate!=null)Text('${rate['nightly_price']} UZS',style:const TextStyle(color:_calendarAccent,fontSize:10)),
+    IconButton(onPressed:()=>_editRate(day),icon:const Icon(Icons.sell_outlined,color:_calendarAccent,size:18),tooltip:'Цена'),
+    IconButton(onPressed:busy&&!blocked?null:()=>_toggle(day),icon:Icon(blocked?Icons.lock_open:Icons.lock_outline,color:busy&&!blocked?_calendarMuted:_calendarAccent,size:18),tooltip:blocked?'Открыть':'Закрыть'),
    ]));
   }),
   const SizedBox(height:10),
