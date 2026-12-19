@@ -192,6 +192,25 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
               const SizedBox(height: 6),
               Text('$price ${apartment['currency'] ?? 'UZS'} / ночь',
                 style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 7),
+              SizedBox(width: double.infinity, child: TextButton.icon(
+                onPressed: () {
+                  AppLog.add('АПАРТАМЕНТЫ · ДЕЙСТВИЕ', 'Выбран объект ${(apartment['title'] ?? 'Апартаменты').toString()}');
+                  if (_demoMode) {
+                    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xEE0B1420), builder: (sheetContext) => SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text((apartment['title'] ?? 'Апартаменты').toString(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 8), Text((apartment['city'] ?? '').toString(), style: const TextStyle(color: _muted)),
+                      const SizedBox(height: 10), Text('$price ${apartment['currency'] ?? 'UZS'} / ночь', style: const TextStyle(color: _gold, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 14), const Text('Демо-объявление: карточка открывается для просмотра. Бронирование требует подключения серверной части.', style: TextStyle(color: _muted)),
+                      const SizedBox(height: 12), Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => Navigator.pop(sheetContext), child: const Text('Закрыть'))),
+                    ]))));
+                  } else {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests)));
+                  }
+                },
+                icon: const Icon(Icons.arrow_forward, size: 14), label: const Text('Выбрать / подробнее', style: TextStyle(fontSize: 10)),
+                style: TextButton.styleFrom(foregroundColor: _gold, padding: const EdgeInsets.symmetric(vertical: 4)),
+              )),
             ]),
           ),
         ]),
