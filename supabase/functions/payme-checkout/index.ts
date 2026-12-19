@@ -80,7 +80,7 @@ serve(async(req)=>{
    order_desc:`Booking Home reservation ${reservationId}`,
    amount:Number(reservation.total)*100,currency:"UZS",
    server_callback_url:callbackUrl,
-   lang:"ru",lifetime:Math.min(900,remainingSeconds)
+   lang:"ru",delayed:"Y",lifetime:Math.min(900,remainingSeconds)
   };
   const responseUrl=Deno.env.get("PAYME_RESPONSE_URL");
   if(responseUrl)params.response_url=responseUrl;
