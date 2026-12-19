@@ -4,7 +4,7 @@ import 'live_booking_pages.dart';
 
 const _navy = Color(0xFF0B1421);
 const _panel = Color(0xCC172333);
-const _gold = Color(0xFFD7C39A);
+const _accent = Color(0xFFB9C8D8);
 const _muted = Color(0xFFC7CED8);
 
 class ReferenceGuestHomePage extends StatefulWidget {
@@ -106,7 +106,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 365)),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(colorScheme: const ColorScheme.dark(primary: _gold, surface: _panel)),
+        data: Theme.of(context).copyWith(colorScheme: const ColorScheme.dark(primary: _accent, surface: _panel)),
         child: child!,
       ),
     );
@@ -185,14 +185,14 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                 style: const TextStyle(color: _muted, fontSize: 10)),
               const SizedBox(height: 6),
               Row(children: [
-                const Icon(Icons.star_rounded, color: _gold, size: 13),
+                const Icon(Icons.star_rounded, color: _accent, size: 13),
                 const SizedBox(width: 3),
                 Text(apartment['average_rating'] == null ? 'Новый объект' : '${apartment['average_rating']} (${apartment['review_count'] ?? 0})',
                   style: const TextStyle(color: _muted, fontSize: 9)),
               ]),
               const SizedBox(height: 6),
               Text('$price ${apartment['currency'] ?? 'UZS'} / ночь',
-                style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w700)),
+                style: const TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.w700)),
             ]),
           ),
         ]),
@@ -228,7 +228,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                         'assets/branding/booking_home_icon.png', width: 30, height: 30, fit: BoxFit.cover,
                       )),
                       const SizedBox(width: 9),
-                      const Text('BOOKING HOME', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                      const Text('BOOKING HOME', style: TextStyle(color: _accent, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                     ]),
                     const Spacer(),
                     Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontSize: wide ? 35 : 29, height: 1.04, fontWeight: FontWeight.w800)),
@@ -239,7 +239,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                       Expanded(child: _glass(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _cities.contains(_city) ? _city : 'Все города',
-                          isExpanded: true, dropdownColor: const Color(0xFF172333), icon: const Icon(Icons.keyboard_arrow_down, color: _gold, size: 18),
+                          isExpanded: true, dropdownColor: const Color(0xFF172333), icon: const Icon(Icons.keyboard_arrow_down, color: _accent, size: 18),
                           style: const TextStyle(color: Colors.white, fontSize: 10),
                           items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city, overflow: TextOverflow.ellipsis))).toList(),
                           onChanged: (value) { if (value != null) setState(() => _city = value); },
@@ -247,18 +247,18 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
                       ))),
                       const SizedBox(width: 7),
                       Expanded(child: InkWell(onTap: () => _pickDate(true), child: _glass(child: Row(children: [
-                        const Icon(Icons.calendar_today_outlined, color: _gold, size: 13), const SizedBox(width: 6),
+                        const Icon(Icons.calendar_today_outlined, color: _accent, size: 13), const SizedBox(width: 6),
                         Expanded(child: Text('${_date(_arrival)} – ${_date(_departure)}', style: const TextStyle(fontSize: 9), maxLines: 1)),
                       ])))),
                     ]),
                     const SizedBox(height: 7),
                     Align(alignment: Alignment.centerLeft, child: _glass(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.people_outline, color: _gold, size: 14), const SizedBox(width: 6),
+                      const Icon(Icons.people_outline, color: _accent, size: 14), const SizedBox(width: 6),
                       Text('$_guests гостей', style: const TextStyle(fontSize: 10)),
                       const SizedBox(width: 8),
-                      InkWell(onTap: _guests > 1 ? () => setState(() => _guests--) : null, child: const Icon(Icons.remove_circle_outline, size: 16, color: _gold)),
+                      InkWell(onTap: _guests > 1 ? () => setState(() => _guests--) : null, child: const Icon(Icons.remove_circle_outline, size: 16, color: _accent)),
                       const SizedBox(width: 7),
-                      InkWell(onTap: _guests < 12 ? () => setState(() => _guests++) : null, child: const Icon(Icons.add_circle_outline, size: 16, color: _gold)),
+                      InkWell(onTap: _guests < 12 ? () => setState(() => _guests++) : null, child: const Icon(Icons.add_circle_outline, size: 16, color: _accent)),
                     ]))),
                   ]),
                 ),
@@ -272,10 +272,10 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
               SizedBox(height: 3),
               Text('Частные апартаменты по всему Узбекистану', style: TextStyle(color: _muted, fontSize: 10)),
             ])),
-            Text('${items.length} объектов', style: const TextStyle(color: _gold, fontSize: 10)),
+            Text('${items.length} объектов', style: const TextStyle(color: _accent, fontSize: 10)),
           ]),
           const SizedBox(height: 13),
-          if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: _gold)))
+          if (_loading) const Center(child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator(color: _accent)))
           else if (_error != null) _glass(child: Column(children: [
             Text(_error!, style: const TextStyle(color: _muted, fontSize: 11)),
             TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Повторить')),
