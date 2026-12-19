@@ -51,6 +51,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           BOOKING_HOME_REPORTS_TO: ${{ secrets.BOOKING_HOME_REPORTS_TO }}
           BOOKING_HOME_REPORTS_FROM: ${{ secrets.BOOKING_HOME_REPORTS_FROM }}
+      YANDEX_WEATHER_API_KEY: ${{ secrets.YANDEX_WEATHER_API_KEY }}
         run: |
           set -euo pipefail
           file="$(mktemp)"
@@ -71,7 +72,8 @@ jobs:
           supabase functions deploy payme-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy payme-callback --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy payme-refund --project-ref "$SUPABASE_PROJECT_REF" --yes
-          supabase functions deploy send-diagnostic-report --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy send-diagnostic-report --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy yandex-weather --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Install daily market-agent schedule
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
