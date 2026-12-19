@@ -16,7 +16,6 @@ const bool isOwnerBuild = appRole == 'owner';
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
-const diagnosticsEmail = 'dalida0852@gmail.com';
 const bg = Color(0xFF080B10), panel = Color(0x66131B27), muted = Color(0xFFCBD5E1), lime = Color(0xFFDCC7A0);
 const terracotta = Color(0xFFF07862);
 
@@ -991,6 +990,45 @@ class _WeatherMetric extends StatelessWidget {
   ]);
 }
 
+Future<void> _sendDiagnosticReport(
+  BuildContext context, {
+  required bool isTv,
+  required Size size,
+}) async {
+  AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА',
+    'session=${AppLog.sessionId}; role=${isOwnerBuild ? 'owner' : 'guest'}');
+  try {
+    final result = await BookingBackend.instance.sendDiagnosticReport(
+      report: AppLog.report(isTv: isTv, size: size),
+      sessionId: AppLog.sessionId,
+      appRole: isOwnerBuild ? 'owner' : 'guest',
+      deviceContext: {
+        ...AppLog.deviceInfo,
+        'screenWidth': size.width,
+        'screenHeight': size.height,
+        'isTv': isTv,
+      },
+    );
+    AppLog.setIntegration('Email delivery', 'SENT',
+      'report_id=${result['report_id'] ?? 'unknown'}; provider=Resend');
+    AppLog.add('ОТЧЁТ · ОТПРАВЛЕН',
+      'report_id=${result['report_id'] ?? 'unknown'}; provider=Resend');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Диагностический отчёт отправлен на почту Booking Home.')),
+      );
+    }
+  } catch (error) {
+    AppLog.setIntegration('Email delivery', 'ERROR', error.toString());
+    AppLog.add('ОТЧЁТ · ОШИБКА ОТПРАВКИ', error.toString());
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось отправить отчёт: ${error.toString().replaceFirst('Exception: ', '')}')),
+      );
+    }
+  }
+}
+
 class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
   @override
@@ -1030,15 +1068,11 @@ class ReportsPage extends StatelessWidget {
         label: const Text('Скопировать отчёт'),
       ),
       const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: () async {
-        try {
-          await const MethodChannel('booking_home/device').invokeMethod('emailReport', {'to': diagnosticsEmail, 'subject': '[BOOKING HOME] Операционный отчёт', 'body': report});
-          AppLog.add('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
-        } catch (e) {
-          AppLog.add('Ошибка почты', e.toString());
-          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
-        }
-      }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
+      OutlinedButton.icon(
+        onPressed: () => _sendDiagnosticReport(context, isTv: size.width >= 850, size: size),
+        icon: const Icon(Icons.email_outlined),
+        label: const Text('Автоматически отправить отчёт на почту'),
+      ),
       OutlinedButton.icon(
         onPressed: () {
           AppLog.add('Открыт отчёт', 'Раздел отчётов');
@@ -1132,7 +1166,7 @@ class AppLog {
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
     'Push notifications': 'NOT CONNECTED',
-    'Email delivery': 'EMAIL COMPOSER ONLY',
+    'Email delivery': 'SERVER DELIVERY · NOT CONFIGURED',
     'Identity / E-mehmon': 'NOT CONNECTED',
   };
   static Future<void> init() async {
@@ -1276,23 +1310,12 @@ class DiagnosticsPage extends StatelessWidget {
       ),
       const SizedBox(height: 9),
       OutlinedButton.icon(
-        onPressed: () async {
-          AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА', 'Подготовка диагностического письма на $diagnosticsEmail');
-          final body = AppLog.report(isTv: isTv, size: size);
-          try {
-            await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
-              'to': diagnosticsEmail, 'subject': '[BOOKING HOME REPORT] Diagnostic report', 'body': body,
-            });
-            AppLog.add('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
-          } catch (e) {
-            AppLog.add('Ошибка почты', e.toString());
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
-          }
-        },
-        icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту'),
+        onPressed: () => _sendDiagnosticReport(context, isTv: isTv, size: size),
+        icon: const Icon(Icons.email_outlined),
+        label: const Text('Автоматически отправить отчёт на почту'),
       ),
       const SizedBox(height: 12),
-      const Text('Важно: кнопка откроет почтовое приложение с уже заполненным адресом и отчётом. Письмо нужно отправить вручную. Автоматическая отправка в фоне появится после подключения защищённого серверного почтового сервиса.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+      const Text('Отчёт отправляется через защищённый серверный сервис. Статус доставки фиксируется в журнале; если серверная почта не настроена, приложение покажет причину ошибки.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 16),
       OutlinedButton.icon(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticJournalPage())),
