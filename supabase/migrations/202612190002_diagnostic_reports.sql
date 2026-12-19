@@ -22,5 +22,6 @@ for select to authenticated
 using (user_id=auth.uid() or public.is_current_user_admin());
 revoke all on public.diagnostic_reports from anon,authenticated;
 grant select on public.diagnostic_reports to authenticated;
+grant all on public.diagnostic_reports to service_role;
 comment on table public.diagnostic_reports is
   'Private diagnostic reports. Only the owning user/admin may read; Edge Function service role writes delivery records.';
