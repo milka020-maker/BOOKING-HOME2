@@ -142,5 +142,57 @@ $$;
 revoke all on function public.apply_payme_payment_status(uuid,text,text,bigint) from public,anon,authenticated;
 grant execute on function public.apply_payme_payment_status(uuid,text,text,bigint) to service_role;
 
+-- Owner cannot start preparation or progress a stay before the guest payment is confirmed.
+create or replace function public.update_booking_status(
+  p_reservation_id uuid,
+  p_new_status public.reservation_status,
+  p_note text default ''
+) returns void
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+  v_uid uuid:=auth.uid();
+  v_res public.reservations%rowtype;
+  v_owner uuid;
+  v_allowed boolean:=false;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  select r.* into v_res from public.reservations r
+    where r.id=p_reservation_id for update;
+  if not found then raise exception 'Booking not found'; end if;
+  select a.owner_id into v_owner from public.apartments a where a.id=v_res.apartment_id;
+
+  if v_uid=v_owner and exists(select 1 from public.profiles p where p.id=v_uid and p.role in ('owner','admin')) then
+    v_allowed:=(v_res.status='requested' and p_new_status in ('confirmed','declined'))
+      or (v_res.status='confirmed' and p_new_status in ('preparing','cancelled'))
+      or (v_res.status='preparing' and p_new_status in ('ready_for_arrival','cancelled'))
+      or (v_res.status='ready_for_arrival' and p_new_status in ('checked_in','cancelled'))
+      or (v_res.status='checked_in' and p_new_status='checked_out');
+    if p_new_status in ('preparing','ready_for_arrival','checked_in','checked_out')
+      and v_res.payment_status<>'paid' then
+      raise exception 'Оплата гостя ещё не подтверждена';
+    end if;
+  elsif v_uid=v_res.guest_id then
+    v_allowed:=p_new_status='cancelled' and v_res.status in ('requested','confirmed');
+  end if;
+
+  if not v_allowed then raise exception 'This account cannot make the requested status transition'; end if;
+  if length(coalesce(p_note,''))>1000 then raise exception 'Note is too long'; end if;
+
+  update public.reservations
+    set status=p_new_status,
+        owner_note=case when v_uid=v_owner then coalesce(p_note,'') else owner_note end,
+        updated_at=now()
+    where id=p_reservation_id;
+
+  insert into public.reservation_events(reservation_id,actor_id,event_type,message)
+  values(p_reservation_id,v_uid,'status_'||p_new_status::text,coalesce(nullif(p_note,''),p_new_status::text));
+end;
+$;
+revoke all on function public.update_booking_status(uuid,public.reservation_status,text) from public,anon;
+grant execute on function public.update_booking_status(uuid,public.reservation_status,text) to authenticated;
+
 comment on column public.reservations.payment_deadline is
   'Server-enforced 15-minute deadline starting when owner confirms an unpaid reservation.';
