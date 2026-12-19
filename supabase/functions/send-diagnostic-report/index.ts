@@ -76,6 +76,16 @@ serve(async (request) => {
     }
 
     const report = sanitizeReport(rawReport);
+    const rawContext = body.device_context && typeof body.device_context === "object" ? body.device_context : {};
+    const allowedContextKeys = [
+      "manufacturer", "model", "androidVersion", "sdkInt", "supportedAbis",
+      "screenWidthPx", "screenHeightPx", "density", "isTv", "screenWidth", "screenHeight",
+    ];
+    const deviceContext = Object.fromEntries(allowedContextKeys
+      .filter((key) => rawContext[key] !== undefined)
+      .map((key) => [key, typeof rawContext[key] === "string"
+        ? sanitizeReport(String(rawContext[key])).slice(0, 120)
+        : rawContext[key]]));
     const inserted = await db(supabaseUrl, serviceKey, "/rest/v1/diagnostic_reports?select=id", {
       method: "POST",
       headers: { "Content-Type": "application/json", Prefer: "return=representation" },
@@ -83,7 +93,7 @@ serve(async (request) => {
         user_id: user.id,
         user_role: role,
         session_id: sessionId,
-        device_context: body.device_context && typeof body.device_context === "object" ? body.device_context : {},
+        device_context: deviceContext,
         report_text: report,
         delivery_status: "queued",
       }),
@@ -127,7 +137,7 @@ serve(async (request) => {
       try {
         await db(supabaseUrl, serviceKey, `/rest/v1/diagnostic_reports?id=eq.${reportId}`, {
           method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ delivery_status: "failed", error_summary: String(error).slice(0, 220) }),
+          body: JSON.stringify({ delivery_status: "failed", error_summary: sanitizeReport(String(error)).slice(0, 220) }),
         });
       } catch { /* Keep the original delivery failure. */ }
     }
