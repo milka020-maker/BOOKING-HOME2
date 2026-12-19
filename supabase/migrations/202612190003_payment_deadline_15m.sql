@@ -17,7 +17,9 @@ begin
   if new.payment_status in ('paid','refunded') then
     new.payment_deadline:=null;
   elsif new.status='confirmed' and coalesce(new.payment_status,'pending')='pending' then
-    if tg_op='INSERT' or old.status is distinct from new.status then
+    if tg_op='INSERT' then
+      new.payment_deadline:=coalesce(new.payment_deadline,now()+interval '15 minutes');
+    elsif old.status is distinct from new.status then
       new.payment_deadline:=coalesce(new.payment_deadline,now()+interval '15 minutes');
     end if;
   elsif new.status in ('declined','cancelled','checked_out','completed')
