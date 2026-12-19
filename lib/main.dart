@@ -1245,6 +1245,7 @@ class _ProfilePageState extends State<ProfilePage> {
       InfoPanel('Электронная почта', (_user!['email'] ?? 'Не указана').toString()),
       InfoPanel('Телефон', (_profile!['phone'] ?? 'Не указан').toString()),
       InfoPanel('Тип аккаунта', _profile!['role'] == 'owner' ? 'Владелец апартаментов' : _profile!['role'] == 'admin' ? 'Администратор' : 'Гость'),
+      if (_profile!['role'] == 'guest') InfoPanel('Категория гостя', _profile!['guest_category'] == 'vip' ? 'VIP' : 'Regular'),
       const SizedBox(height: 12),
       OutlinedButton.icon(
         onPressed: _loading ? null : _load,
