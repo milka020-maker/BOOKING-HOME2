@@ -100,8 +100,8 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = owner
-      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
-      : <Widget>[GuestPage(wide: wide, isTv: widget.isTv, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
+      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage()]
+      : <Widget>[GuestPage(wide: wide, isTv: widget.isTv, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage()];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
@@ -128,23 +128,21 @@ class _HomePageState extends State<HomePage> {
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xFF141D29), indicatorColor: const Color(0xFF29374A),
+          backgroundColor: const Color(0xB8141D29), indicatorColor: const Color(0x663B536D),
           destinations: owner ? const [
-            NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
-            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Календарь'),
-            NavigationDestination(icon: Icon(Icons.room_service_outlined), label: 'Услуги'),
-            NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
-            NavigationDestination(icon: Icon(Icons.insights_outlined), label: 'Рынок'),
-            NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
-            NavigationDestination(icon: Icon(Icons.build_circle_outlined), label: 'Диагностика'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.dashboard_outlined), selectedIcon: GlassNavIcon(icon: Icons.dashboard_rounded, selected: true), label: 'Обзор'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.calendar_month_outlined), selectedIcon: GlassNavIcon(icon: Icons.calendar_month_rounded, selected: true), label: 'Календарь'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.room_service_outlined), selectedIcon: GlassNavIcon(icon: Icons.room_service_rounded, selected: true), label: 'Услуги'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.cloud_outlined), selectedIcon: GlassNavIcon(icon: Icons.cloud_rounded, selected: true), label: 'Погода'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.insights_outlined), selectedIcon: GlassNavIcon(icon: Icons.insights_rounded, selected: true), label: 'Рынок'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.assessment_outlined), selectedIcon: GlassNavIcon(icon: Icons.assessment_rounded, selected: true), label: 'Отчёты'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: 'Профиль'),
           ] : const [
-            NavigationDestination(icon: Icon(Icons.search), label: 'Поиск'),
-            NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
-            NavigationDestination(icon: Icon(Icons.luggage_outlined), label: 'Брони'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
-            NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
-            NavigationDestination(icon: Icon(Icons.build_circle_outlined), label: 'Диагностика'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.search_rounded), selectedIcon: GlassNavIcon(icon: Icons.search_rounded, selected: true), label: 'Поиск'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.cloud_outlined), selectedIcon: GlassNavIcon(icon: Icons.cloud_rounded, selected: true), label: 'Погода'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.luggage_outlined), selectedIcon: GlassNavIcon(icon: Icons.luggage_rounded, selected: true), label: 'Брони'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: 'Профиль'),
+            NavigationDestination(icon: GlassNavIcon(icon: Icons.assessment_outlined), selectedIcon: GlassNavIcon(icon: Icons.assessment_rounded, selected: true), label: 'Отчёты'),
           ],
         ),
       ),
@@ -152,27 +150,46 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<NavigationRailDestination> destinations(bool host) => host ? const [
-    NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: Text('Обзор')),
-    NavigationRailDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: Text('Календарь')),
-    NavigationRailDestination(icon: Icon(Icons.room_service_outlined), selectedIcon: Icon(Icons.room_service), label: Text('Услуги')),
-    NavigationRailDestination(icon: Icon(Icons.cloud_outlined), selectedIcon: Icon(Icons.cloud), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: Text('Рынок')),
-    NavigationRailDestination(icon: Icon(Icons.assessment_outlined), selectedIcon: Icon(Icons.assessment), label: Text('Отчёты')),
-    NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
-    NavigationRailDestination(icon: Icon(Icons.build_circle_outlined), label: Text('Диагностика')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.dashboard_outlined), selectedIcon: GlassNavIcon(icon: Icons.dashboard_rounded, selected: true), label: Text('Обзор')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.calendar_month_outlined), selectedIcon: GlassNavIcon(icon: Icons.calendar_month_rounded, selected: true), label: Text('Календарь')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.room_service_outlined), selectedIcon: GlassNavIcon(icon: Icons.room_service_rounded, selected: true), label: Text('Услуги')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.cloud_outlined), selectedIcon: GlassNavIcon(icon: Icons.cloud_rounded, selected: true), label: Text('Погода')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.insights_outlined), selectedIcon: GlassNavIcon(icon: Icons.insights_rounded, selected: true), label: Text('Рынок')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.assessment_outlined), selectedIcon: GlassNavIcon(icon: Icons.assessment_rounded, selected: true), label: Text('Отчёты')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: Text('Профиль')),
   ] : const [
-    NavigationRailDestination(icon: Icon(Icons.search), label: Text('Поиск')),
-    NavigationRailDestination(icon: Icon(Icons.cloud_outlined), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(Icons.luggage_outlined), label: Text('Брони')),
-    NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
-    NavigationRailDestination(icon: Icon(Icons.assessment_outlined), label: Text('Отчёты')),
-    NavigationRailDestination(icon: Icon(Icons.build_circle_outlined), label: Text('Диагностика')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.search_rounded), selectedIcon: GlassNavIcon(icon: Icons.search_rounded, selected: true), label: Text('Поиск')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.cloud_outlined), selectedIcon: GlassNavIcon(icon: Icons.cloud_rounded, selected: true), label: Text('Погода')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.luggage_outlined), selectedIcon: GlassNavIcon(icon: Icons.luggage_rounded, selected: true), label: Text('Брони')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.person_outline_rounded), selectedIcon: GlassNavIcon(icon: Icons.person_rounded, selected: true), label: Text('Профиль')),
+    NavigationRailDestination(icon: GlassNavIcon(icon: Icons.assessment_outlined), selectedIcon: GlassNavIcon(icon: Icons.assessment_rounded, selected: true), label: Text('Отчёты')),
   ];
 
   void book(Stay stay) {
     AppLog.add('Открытие квартиры', stay.title);
     Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(stay: stay, onSave: (v) => setState(() => reservations.add(v)))));
   }
+}
+
+class GlassNavIcon extends StatelessWidget {
+  final IconData icon;
+  final bool selected;
+  const GlassNavIcon({super.key, required this.icon, this.selected = false});
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 180),
+    width: 42,
+    height: 32,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: selected ? const Color(0x664E6680) : Colors.white.withValues(alpha: .035),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Colors.white.withValues(alpha: selected ? .22 : .075)),
+      boxShadow: selected ? [BoxShadow(color: const Color(0xFF9DB9D3).withValues(alpha: .12), blurRadius: 12, spreadRadius: 1)] : const [],
+    ),
+    child: Icon(icon, size: 19, color: selected ? const Color(0xFFE5EDF6) : const Color(0xFFB8C4D4)),
+  );
 }
 
 class DemoTag extends StatelessWidget {
