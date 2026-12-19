@@ -140,7 +140,7 @@ class _HomePageState extends State<HomePage> {
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/booking-home-background.jpg'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
+        body: Container(color: bg, child: SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12), child: Row(children: [
             ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/IMG_1190.PNG', width: 42, height: 42, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF60758D), Color(0xFF26394E)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
             const SizedBox(width: 11),
@@ -342,16 +342,18 @@ class _GuestPageState extends State<GuestPage> {
       autofocus: true,
       onKeyEvent: _handleRemoteKey,
       child: ListView(controller: _scrollController, padding: EdgeInsets.all(widget.isTv ? 24 : (wide ? 30 : 18)), children: [
-        Text('Ваш следующий\nадрес в Узбекистане.', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: widget.isTv ? 30 : (wide ? 38 : 30), height: 1.08, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 9),
-        const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
-        SizedBox(height: widget.isTv ? 14 : 20),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: widget.isTv ? 150 : (wide ? 210 : 175), child: Stack(fit: StackFit.expand, children: [
-          Image.asset(stays[0].mainImage, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
-          DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
-          Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(fontFamily: 'Manrope', color: accent, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 7), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: widget.isTv ? 24 : (wide ? 30 : 23), height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 6), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
+        ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(height: widget.isTv ? 210 : (wide ? 300 : 245), child: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xD9080D16), Color(0x55080D16), Color(0x12080D16)]))),
+          Padding(padding: EdgeInsets.all(widget.isTv ? 26 : 20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(fontFamily: 'Manrope', color: accent, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            Text('Заселяйся.\nВыдыхай.', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: widget.isTv ? 34 : (wide ? 42 : 34), height: 1.04, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 9),
+            const Text('Приватные апартаменты в Узбекистане', style: TextStyle(color: Colors.white.withValues(alpha: .88), fontSize: 13, fontWeight: FontWeight.w500)),
+          ])),
         ]))),
-        SizedBox(height: widget.isTv ? 16 : 25),
+        SizedBox(height: widget.isTv ? 20 : 26),
         const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontFamily: 'Manrope', fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: accent, fontSize: 10))]),
         const SizedBox(height: 12),
         LayoutBuilder(builder: (context, c) {
