@@ -31,6 +31,7 @@ jobs:
           deno check supabase/functions/payme-checkout/index.ts
           deno check supabase/functions/payme-callback/index.ts
           deno check supabase/functions/payme-refund/index.ts
+          deno check supabase/functions/send-diagnostic-report/index.ts
   database:
     runs-on: ubuntu-latest
     steps:
