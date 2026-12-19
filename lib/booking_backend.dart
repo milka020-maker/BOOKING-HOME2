@@ -256,6 +256,11 @@ class BookingBackend {
   Future<void> adminSetUserRole(String userId,String role) async {
     await _request('POST','/rest/v1/rpc/admin_set_user_role',body:{'p_user_id':userId,'p_role':role});
   }
+  Future<void> adminSetGuestCategory(String userId,String category) async {
+    await _request('POST','/rest/v1/rpc/admin_set_guest_category',body:{
+      'p_guest_id':userId,'p_category':category,
+    });
+  }
   Future<List<Map<String,dynamic>>> adminApartments() async {
     final d=await _request('POST','/rest/v1/rpc/admin_list_apartments',body:{});
     return (d as List).map((e)=>Map<String,dynamic>.from(e)).toList();
