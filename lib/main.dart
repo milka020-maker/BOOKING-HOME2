@@ -16,7 +16,6 @@ const bool isOwnerBuild = appRole == 'owner';
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
-const diagnosticsEmail = 'dalida0852@gmail.com';
 const bg = Color(0xFF080B10), panel = Color(0x66131B27), muted = Color(0xFFCBD5E1), lime = Color(0xFFDCC7A0);
 const terracotta = Color(0xFFF07862);
 
