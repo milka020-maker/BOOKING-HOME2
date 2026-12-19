@@ -34,6 +34,30 @@ serve(async(req)=>{
   if(reservation.payment_status==="paid")return json({error:"Reservation is already paid"},409);
   if(reservation.currency!=="UZS"||Number(reservation.total)<=0)return json({error:"Only positive UZS payments are supported"},400);
 
+  // Checkout is forbidden until the guest has explicitly confirmed the latest
+  // server-generated quote. Recalculate on the server to catch stale snapshots,
+  // newly requested services, or changed accepted prices.
+  const quotes=await supabase(url,service,
+   `/rest/v1/reservation_final_quotes?reservation_id=eq.${reservationId}&guest_id=eq.${user.id}&status=eq.confirmed&select=id,total,currency,customer_line_items,confirmed_at&order=confirmed_at.desc.nullslast&limit=1`);
+  const confirmedQuote=quotes?.[0];
+  if(!confirmedQuote?.id||!confirmedQuote.confirmed_at){
+   return json({error:"Confirm the final order total before payment"},409);
+  }
+  const currentQuote=await supabase(url,service,"/rest/v1/rpc/calculate_reservation_customer_quote",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({p_reservation_id:reservationId})
+  });
+  const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):
+   value&&typeof value==="object"?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+  const sameLines=JSON.stringify(canonical(currentQuote?.line_items))===
+   JSON.stringify(canonical(confirmedQuote.customer_line_items));
+  if(Number(currentQuote?.pending_items??-1)!==0||
+     Number(currentQuote?.total)!==Number(confirmedQuote.total)||
+     Number(currentQuote?.total)!==Number(reservation.total)||
+     confirmedQuote.currency!=="UZS"||!sameLines){
+   return json({error:"The order changed after confirmation. Request and confirm a new final total."},409);
+  }
+
   let rows=await supabase(url,service,`/rest/v1/payment_transactions?reservation_id=eq.${reservationId}&provider=eq.payme&status=in.(created,pending)&select=id,amount&limit=1`);
   let payment=rows?.[0];
   if(payment&&Number(payment.amount)!==Number(reservation.total))return json({error:"Pending payment amount does not match the reservation"},409);
