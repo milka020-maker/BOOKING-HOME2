@@ -432,6 +432,11 @@ class _BookingPageState extends State<BookingPage> {
       const SizedBox(height: 18), const Text('ПРОЖИВАНИЕ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)),
       Row(children: [const Text('Количество ночей'), const Spacer(), IconButton(onPressed: () => setState(() => nights = (nights - 1).clamp(1, 30)), icon: const Icon(Icons.remove_circle_outline)), Text('$nights'), IconButton(onPressed: () => setState(() => nights = (nights + 1).clamp(1, 30)), icon: const Icon(Icons.add_circle_outline))]),
       const Divider(color: Colors.white12), const SizedBox(height: 10),
+      const Text('ДЕТАЛИ СЕРВИСА', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)),
+      const SizedBox(height: 8),
+      const InfoPanel('Включено', 'Вода, чай, кофе и сахар. Подготовка апартаментов к заезду и базовая поддержка во время проживания.'),
+      const InfoPanel('Дополнительно по запросу', 'Трансфер, обратный трансфер, услуги гида, автомобиль с водителем и продукты к приезду. Стоимость дополнительных услуг показывается отдельно.'),
+      const SizedBox(height: 8),
       const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1.5)),
 ...prices.entries.map((e) {
         final isSelected = selected.contains(e.key);
@@ -493,7 +498,34 @@ class InfoPanel extends StatelessWidget {
   final String title, body;
   const InfoPanel(this.title, this.body, {super.key});
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(19), child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xB8293B50), Color(0x88202C3B)]), borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white.withValues(alpha: .13)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)), const SizedBox(height: 7), Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5))]))));
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(19),
+    child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0x80293B50), Color(0x60202C3B)],
+          ),
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: Colors.white.withValues(alpha: .16)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 16, offset: const Offset(0, 7))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)),
+            const SizedBox(height: 7),
+            Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class CalendarPage extends StatefulWidget {
@@ -680,6 +712,36 @@ class ReportsPage extends StatelessWidget {
         }
       }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
       OutlinedButton.icon(onPressed: () { AppLog.add('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () {
+          AppLog.add('Открыт журнал диагностики', 'Пользователь открыл полный журнал событий');
+          showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              backgroundColor: panel,
+              title: const Text('Журнал Booking Home'),
+              content: SizedBox(
+                width: 640,
+                height: 420,
+                child: AppLog.events.isEmpty
+                    ? const Center(child: Text('Событий пока нет.', style: TextStyle(color: muted)))
+                    : ListView.separated(
+                        itemCount: AppLog.events.length,
+                        separatorBuilder: (_, __) => const Divider(color: Colors.white12),
+                        itemBuilder: (_, index) => SelectableText(
+                          AppLog.events[index],
+                          style: const TextStyle(color: muted, fontSize: 11, height: 1.4),
+                        ),
+                      ),
+              ),
+              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))],
+            ),
+          );
+        },
+        icon: const Icon(Icons.receipt_long_outlined),
+        label: const Text('Посмотреть отчёт'),
+      ),
       const SizedBox(height: 10),
       const Text('Отчёт формируется из локального журнала устройства. Для финансовых и гостиничных отчётов потребуется серверная база и реальные источники данных.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
     ]));
