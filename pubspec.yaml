@@ -21,6 +21,7 @@ flutter:
     - family: Manrope
       fonts:
         - asset: "assets/fonts/Manrope[wght].ttf"
+          weight: 400
   assets:
     - assets/branding/
     - assets/images/demo/
