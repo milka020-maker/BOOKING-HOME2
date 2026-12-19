@@ -59,3 +59,19 @@ The first admin account must be promoted once by a trusted operator through the 
 ## External partner credentials
 
 The backend and mobile code can be deployed without Booking.com or Payme credentials, but those integrations remain dormant until the relevant partner/merchant onboarding is approved and secrets are supplied. MET Norway weather data is free for commercial use under CC BY 4.0. The app identifies the source and the API client must provide valid contact information in its User-Agent. No production credentials are committed to Git.
+
+## Diagnostic report email delivery
+
+Deploy `supabase/functions/send-diagnostic-report` after applying
+`supabase/migrations/202612190002_diagnostic_reports.sql`.
+
+Configure these Edge Function secrets in the dedicated Booking Home Supabase project:
+
+- `RESEND_API_KEY` — Resend API key for the verified sender domain.
+- `BOOKING_HOME_REPORTS_TO` — destination mailbox for Booking Home diagnostic reports.
+- `BOOKING_HOME_REPORTS_FROM` — verified sender address, for example `Booking Home Reports <reports@your-verified-domain>`.
+
+The endpoint requires an authenticated Booking Home account, stores a private delivery record,
+limits each account to five reports per 15 minutes, sanitizes contact details and tokens, and
+returns the provider delivery status. Do not put these secrets in the Flutter app or GitHub client build variables.
+
