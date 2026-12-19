@@ -3,6 +3,9 @@ Private Apartments in Uzbekistan.
 
 Two separate Flutter apps (Guest and Owner) share one Supabase/PostgreSQL backend. The interface keeps the Booking Home dark-glass visual system and adapts to phones, tablets and Android TV.
 
+## Approved visual reference
+The original four-screen render from the 18 December 2026 email and all later user-approved exclusions are recorded in `docs/design/approved-render-reference.md`. This document is the visual review baseline; its presence does not mean the current UI has passed pixel-by-pixel comparison.
+
 ## Backend architecture
 - Supabase Auth creates a guest profile automatically. Owner/admin roles are assigned only by a trusted operator.
 - PostgreSQL stores profiles, apartments, service catalog, reservations, selected add-ons, reservation events, private messages, payment ledger and market price observations.
