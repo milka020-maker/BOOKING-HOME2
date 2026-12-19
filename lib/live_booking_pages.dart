@@ -955,7 +955,7 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
     final details=(request['details'] as Map?)??{};
     final category=request['category']=='guide'?'Гид':request['category']=='driver_city'?'Водитель по городу':'Трансфер';
     await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:_livePanel,title:Text('Цена: $category'),content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(details.entries.map((e)=>'${e.key}: ${e.value}').join('\\n'),style:const TextStyle(color:_liveMuted,fontSize:11)),
+      Text(_formatWishDetails(Map<String,dynamic>.from(details)),style:const TextStyle(color:_liveMuted,fontSize:11)),
       TextField(controller:price,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Цена для гостя, UZS')),
     ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Отмена')),FilledButton(onPressed:()async{try{
       final amount=int.tryParse(price.text.replaceAll(' ',''));
