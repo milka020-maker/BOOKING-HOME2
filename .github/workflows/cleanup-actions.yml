@@ -2,7 +2,7 @@ name: Cleanup GitHub Actions storage
 
 on:
   workflow_run:
-    workflows: ["Build Booking Home Android and iOS Apps"]
+    workflows: ["Build Booking Home APK"]
     types: [completed]
   schedule:
     - cron: "0 22 * * *"
@@ -95,6 +95,17 @@ jobs:
             "repos/$repo/releases?per_page=100" > /tmp/old-releases.tsv
 
           while IFS=
+            [[ -n "$release_id" ]] || continue
+            echo "Deleting obsolete release $tag_name ($release_id)."
+            gh api --silent --method DELETE "repos/$repo/releases/$release_id" \
+              && echo "Deleted release assets for $tag_name." \
+              || { echo "WARNING: could not delete release $tag_name."; continue; }
+            gh api --silent --method DELETE "repos/$repo/git/refs/tags/$tag_name" \
+              && echo "Deleted obsolete tag $tag_name." \
+              || echo "WARNING: release removed; tag $tag_name may remain."
+          done < /tmp/old-releases.tsv
+
+          echo "Cleanup finished. Source files and the two newest APK releases are preserved."
 \t' read -r release_id tag_name; do
             [[ -n "$release_id" ]] || continue
             echo "Deleting obsolete release $tag_name ($release_id)."

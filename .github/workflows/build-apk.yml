@@ -2,27 +2,53 @@ name: Build Booking Home Android and iOS Apps
 # Android-only build is triggered on main updates; iOS remains manual opt-in.
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      - 'downloads/**'
+    branches: [main, 'feature/**', 'work/**']
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/build-apk.yml'
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
     inputs:
       build_ios:
-        description: 'Also build iOS IPAs (leave false for Android-only release)'
+        description: 'Also build unsigned iOS IPAs'
+        required: false
+        type: boolean
+        default: false
+      publish_release:
+        description: 'Publish built APKs as a GitHub prerelease (requires separate approval)'
         required: false
         type: boolean
         default: false
 concurrency:
-  group: booking-home-four-builds
+  group: booking-home-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
   android:
     name: Android APKs (Guest + Owner)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -33,10 +59,19 @@ jobs:
         run: flutter create . --platforms=android,ios --project-name=booking_home --org=com.bookinghome
       - name: Configure Android TV and app flavors
         run: python3 scripts/configure_android.py
-      - name: Generate Booking Home app icon
+      - name: Restore exact original apartment photos
+        run: python3 scripts/restore_demo_images.py
+      - name: Install image optimization dependency
+        run: python3 -m pip install --user Pillow
+      - name: Optimize bundled demo apartment photos
+        run: python3 scripts/optimize_demo_images.py
+      - name: Verify original brand, welcome and demo assets
         run: |
-          python3 -m pip install --quiet Pillow
-          python3 scripts/generate_app_icon.py
+          test -s assets/branding/booking_home_icon.png
+          test -s assets/images/welcome/welcome_bg.jpg
+          count="$(find assets/images/demo -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) | wc -l)"
+          test "$count" -eq 13
+          echo "Verified welcome background and $count demo apartment photos."
       - name: Resolve dependencies
         run: flutter pub get
       - name: Apply Android and iOS launcher icons
@@ -45,23 +80,48 @@ jobs:
         run: flutter test
       - name: Analyze Dart source
         run: flutter analyze lib --no-fatal-infos
-      - name: Build Guest APK (ARM32 + ARM64)
-        run: flutter build apk --release --flavor guest --target-platform android-arm,android-arm64 --dart-define=APP_ROLE=guest
-      - name: Build Owner APK (ARM32 + ARM64)
-        run: flutter build apk --release --flavor owner --target-platform android-arm,android-arm64 --dart-define=APP_ROLE=owner
+      - name: Build Guest APK (ARM32)
+        if: github.event_name != 'pull_request'
+        run: flutter build apk --release --flavor guest --target-platform android-arm --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Build Owner APK (ARM32)
+        if: github.event_name != 'pull_request'
+        run: flutter build apk --release --flavor owner --target-platform android-arm --dart-define=APP_ROLE=owner --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
       - name: Stage Android packages
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-guest-release.apk dist/Booking-Home-Guest-Android.apk
           cp build/app/outputs/flutter-apk/app-owner-release.apk dist/Booking-Home-Owner-Android.apk
+      # Build artifacts are private workflow outputs by default; publishing is a separate opt-in.
+      - name: Upload Android APK artifacts
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Booking-Home-Android-APKs
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish Android prerelease (explicit opt-in only)
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Booking-Home-Android-APKs
+          path: dist
       - name: Publish Android APKs as GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          tag="booking-home-demo-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
-            --title "Booking Home Four Apps #${GITHUB_RUN_NUMBER}" \
-            --notes "Guest and Owner demo apps. Android APKs include ARM32 and ARM64. iOS IPAs will be attached after the iOS build. Demo only; shared backend is not yet connected." \
+          tag="booking-home-arm32-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" --target "$GITHUB_SHA" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
+            --title "Booking Home Guest + Owner Android #${GITHUB_RUN_NUMBER}" \
+            --notes "Booking Home Guest and Owner Android apps. Each APK targets ARM32 (armeabi-v7a) for Android TV boxes. This is a CI build for verification; it is not a production deployment." \
             --prerelease
 
   ios:
@@ -95,9 +155,9 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app owner/Payload/BookingHomeOwner.app
           /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.owner" owner/Payload/BookingHomeOwner.app/Info.plist
           cd owner && zip -qry ../Booking-Home-Owner-iOS.ipa Payload
-      - name: Attach iOS IPAs to the Android-created release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="booking-home-demo-${GITHUB_RUN_NUMBER}"
-          gh release upload "$tag" Booking-Home-Guest-iOS.ipa Booking-Home-Owner-iOS.ipa --clobber
+      - name: Upload unsigned iOS IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Booking-Home-iOS-IPAs
+          path: Booking-Home-*.ipa
+          if-no-files-found: error

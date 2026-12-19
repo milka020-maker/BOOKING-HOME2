@@ -1,0 +1,84 @@
+name: Deploy Booking Home backend
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Verify deployment secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
+          MET_WEATHER_USER_AGENT: ${{ secrets.MET_WEATHER_USER_AGENT }}
+        run: |
+          set -euo pipefail
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT; do
+            if [ -z "${!key}" ]; then echo "Missing required GitHub Actions secret: $key"; exit 1; fi
+          done
+      - name: Link Supabase project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply database migrations
+        run: supabase db push --remote --yes
+      - name: Configure Edge Function secrets
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
+          MET_WEATHER_USER_AGENT: ${{ secrets.MET_WEATHER_USER_AGENT }}
+          BOOKING_API_TOKEN: ${{ secrets.BOOKING_API_TOKEN }}
+          BOOKING_AFFILIATE_ID: ${{ secrets.BOOKING_AFFILIATE_ID }}
+          BOOKING_API_ENV: ${{ secrets.BOOKING_API_ENV }}
+          PAYME_MERCHANT_ID: ${{ secrets.PAYME_MERCHANT_ID }}
+          PAYME_SECRET_KEY: ${{ secrets.PAYME_SECRET_KEY }}
+          PAYME_CHECKOUT_ENDPOINT: ${{ secrets.PAYME_CHECKOUT_ENDPOINT }}
+          PAYME_CALLBACK_URL: ${{ secrets.PAYME_CALLBACK_URL }}
+          PAYME_RESPONSE_URL: ${{ secrets.PAYME_RESPONSE_URL }}
+          PAYME_REVERSE_ENDPOINT: ${{ secrets.PAYME_REVERSE_ENDPOINT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BOOKING_HOME_REPORTS_TO: ${{ secrets.BOOKING_HOME_REPORTS_TO }}
+          BOOKING_HOME_REPORTS_FROM: ${{ secrets.BOOKING_HOME_REPORTS_FROM }}
+      YANDEX_WEATHER_API_KEY: ${{ secrets.YANDEX_WEATHER_API_KEY }}
+        run: |
+          set -euo pipefail
+          file="$(mktemp)"
+          trap 'rm -f "$file"' EXIT
+          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT BOOKING_API_TOKEN BOOKING_AFFILIATE_ID BOOKING_API_ENV PAYME_MERCHANT_ID PAYME_SECRET_KEY PAYME_CHECKOUT_ENDPOINT PAYME_CALLBACK_URL PAYME_RESPONSE_URL PAYME_REVERSE_ENDPOINT RESEND_API_KEY BOOKING_HOME_REPORTS_TO BOOKING_HOME_REPORTS_FROM YANDEX_WEATHER_API_KEY; do
+            value="${!key:-}"
+            if [ -n "$value" ]; then printf '%s=%s\n' "$key" "$value" >> "$file"; fi
+          done
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file "$file" --yes
+      - name: Deploy Edge Functions
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          supabase functions deploy market-agent --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy market-monitor --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy met-weather --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy payme-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy payme-callback --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy payme-refund --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy send-diagnostic-report --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy yandex-weather --project-ref "$SUPABASE_PROJECT_REF" --yes
+      - name: Install daily market-agent schedule
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          MARKET_AGENT_CRON_SECRET: ${{ secrets.MARKET_AGENT_CRON_SECRET }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v project_url="$SUPABASE_URL" -v market_agent_cron_secret="$MARKET_AGENT_CRON_SECRET" -f supabase/cron/market-agent-daily.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/cron/payment-deadlines.sql
