@@ -28,6 +28,7 @@ jobs:
           deno check supabase/functions/market-agent/index.ts
           deno check supabase/functions/market-monitor/index.ts
           deno check supabase/functions/met-weather/index.ts
+          deno check supabase/functions/yandex-weather/index.ts
           deno check supabase/functions/payme-checkout/index.ts
           deno check supabase/functions/payme-callback/index.ts
           deno check supabase/functions/payme-refund/index.ts
