@@ -126,6 +126,7 @@ begin
 end;
 $$;
 revoke all on function public.calculate_reservation_customer_quote(uuid) from public,anon,authenticated;
+grant execute on function public.calculate_reservation_customer_quote(uuid) to service_role;
 
 create or replace function public.guest_get_final_order_quote(p_reservation_id uuid)
 returns jsonb language plpgsql security definer set search_path=public
