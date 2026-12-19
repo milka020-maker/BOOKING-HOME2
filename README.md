@@ -18,10 +18,13 @@ Two separate Flutter apps (Guest and Owner) share one Supabase/PostgreSQL backen
    - `supabase/migrations/202612170001_booking_home_shared_backend.sql`
    - `supabase/migrations/202612170002_market_price_observations.sql`
    - `supabase/migrations/202612170003_booking_security_messaging_payments.sql`
-   - Apply all subsequent migrations in timestamp order, including `supabase/migrations/202612180009_guest_freeform_wishes.sql` and `supabase/migrations/202612180010_apartment_reviews_ratings.sql`.
+   - Apply every subsequent migration in timestamp order through `supabase/migrations/202612190002_diagnostic_reports.sql`, including the unified final-order quote and private diagnostic delivery journal.
 3. Deploy Edge Functions:
+   - `supabase/functions/market-agent`
    - `supabase/functions/market-monitor`
-4. Set Edge Function secrets required by the deployed server functions, including `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Never put the service-role key in the app or GitHub client build variables.
+   - `supabase/functions/payme-checkout`, `payme-callback` and `payme-refund` (after Payme merchant onboarding)
+   - `supabase/functions/send-diagnostic-report` (after configuring the Resend secrets documented below)
+4. Set Edge Function secrets required by the deployed server functions, including `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and the Resend report-delivery secrets `RESEND_API_KEY`, `BOOKING_HOME_REPORTS_TO`, and `BOOKING_HOME_REPORTS_FROM`. Never put service-role, Resend, or payment secrets in the app or GitHub client build variables.
 5. Add GitHub Actions repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The anon key is public client configuration; RLS is the security boundary.
 6. Promote approved host accounts to role `owner` using a trusted admin process. Never allow client-side role selection.
 7. Configure Auth email templates, SMTP, allowed redirect URLs, password policy and rate limits.
@@ -43,6 +46,6 @@ The app bundles the Manrope variable font for Cyrillic and Latin text. The SIL O
 Working Russian drafts are in `docs/legal/`: terms, privacy, cancellation/refunds and owner agreement. They contain placeholders and are NOT ready for publication or signature. Fill operator details, fees, tax/commission model, data-retention and complaint contacts, then obtain Uzbekistan legal review.
 
 ## Build
-GitHub Actions builds separate Guest and Owner Android APKs for ARM32 + ARM64. iOS builds are a manual opt-in and unsigned; they still require a valid signing and distribution route for installation on iPhone.
+GitHub Actions builds separate Guest and Owner Android APKs for ARM32 (`armeabi-v7a`) for the current Android TV Box target. iOS builds are a manual opt-in and unsigned; they still require a valid signing and distribution route for installation on iPhone. iOS builds are a manual opt-in and unsigned; they still require a valid signing and distribution route for installation on iPhone.
 
 Do not describe a build as a live booking service until the Supabase project, secrets, migrations, Edge Functions, payment provider, legal texts and real-world booking tests are completed.
