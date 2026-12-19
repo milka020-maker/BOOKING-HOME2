@@ -91,11 +91,15 @@ declare
   v_new_status text;
 begin
   if coalesce(auth.role(),'')<>'service_role' then raise exception 'Service role required'; end if;
+  -- Lock reservation before payment row, matching the expiry worker's lock order.
   select * into v_payment from public.payment_transactions
-    where id=p_payment_transaction_id and provider='payme' for update;
+    where id=p_payment_transaction_id and provider='payme';
   if not found then raise exception 'Payment transaction not found'; end if;
   select * into v_res from public.reservations where id=v_payment.reservation_id for update;
   if not found then raise exception 'Reservation not found'; end if;
+  select * into v_payment from public.payment_transactions
+    where id=p_payment_transaction_id and provider='payme' for update;
+  if not found then raise exception 'Payment transaction not found'; end if;
   if v_payment.currency<>'UZS' or p_amount_tiyin<>v_payment.amount*100 then
     raise exception 'Payment amount mismatch';
   end if;
