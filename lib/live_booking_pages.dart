@@ -218,6 +218,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     if(_cityDriver){final hours=int.tryParse(_cityDuration.text);if(_cityRoute.text.trim().isEmpty||hours==null||hours<1||hours>24){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Запрос городского водителя: маршрут или длительность не заполнены корректно');setState(()=>_message='Для поездки по городу укажите маршрут и продолжительность от 1 до 24 часов.');return;}}
     if(_guide){final hours=int.tryParse(_guideDuration.text);if(hours==null||hours<1||hours>12||_guideLanguage.text.trim().isEmpty){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Запрос гида: язык или длительность не заполнены корректно');setState(()=>_message='Укажите язык экскурсии и продолжительность от 1 до 12 часов.');return;}}
     final groceryItems=<Map<String,dynamic>>[];
+    int? groceryBudget;
     if(_groceryEnabled){
       try{
         const presets={'Вода 0,5 л':'Вода 0,5 л','Чай':'Чай','Кофе':'Кофе','Сахар':'Сахар'};
@@ -228,11 +229,16 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
           final row=line.trim();if(row.isEmpty)continue;
           final parts=row.split('|').map((v)=>v.trim()).toList();
           if(parts.isEmpty||parts[0].isEmpty)throw Exception('Укажите название товара');
-          final qty=parts.length>1?double.tryParse(parts[1].replaceAll(',','.'))??1:1;
-          if(qty<=0||qty>100)throw Exception('Проверьте количество товаров');
+          final qty=parts.length>1?double.tryParse(parts[1].replaceAll(',','.')):1.0;
+          if(qty==null||qty<=0||qty>100)throw Exception('Количество товара должно быть числом от 0 до 100.');
           groceryItems.add({'name':parts[0],'quantity':qty});
         }
         if(groceryItems.isEmpty)throw Exception('Добавьте хотя бы один товар в список продуктов');
+        final budgetText=_groceryBudget.text.trim().replaceAll(' ','');
+        if(budgetText.isNotEmpty){
+          groceryBudget=int.tryParse(budgetText);
+          if(groceryBudget==null||groceryBudget!<=0)throw Exception('Бюджет должен быть целым положительным числом в UZS.');
+        }
       }catch(e){BookingBackend.diagnosticEvent('ВАЛИДАЦИЯ · ОШИБКА','Список продуктов: ${e.runtimeType}');setState(()=>_message=e.toString().replaceFirst('Exception: ',''));return;}
     }
     BookingBackend.diagnosticEvent('БРОНИРОВАНИЕ · ОТПРАВКА','Все проверки пройдены; отправка заявки владельцу');
@@ -246,7 +252,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         await BookingBackend.instance.addReservationService(id,service['id'].toString());
       }
       if(_groceryEnabled){
-        await BookingBackend.instance.createGroceryOrder(id,groceryItems,deadline:_groceryDeadline,budget:int.tryParse(_groceryBudget.text.replaceAll(' ','')));
+        await BookingBackend.instance.createGroceryOrder(id,groceryItems,deadline:_groceryDeadline,budget:groceryBudget);
       }
       final wishes=<Map<String,dynamic>>[];
       if(_driverPickup)wishes.add({'category':'driver_transfer','details':{'direction':'pickup','point':_pickupPoint,'date':_date(_pickupDate),'time':_ampm(_pickupTime),'flight_or_train':_pickupFlight.text.trim()}});
