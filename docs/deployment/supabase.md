@@ -17,12 +17,13 @@ Add these GitHub Actions repository secrets:
 - `SUPABASE_URL` — project API URL.
 - `SUPABASE_SERVICE_ROLE_KEY` — service-role key; server-side only.
 - `MARKET_AGENT_CRON_SECRET` — long random secret for scheduled agent calls.
-- `MET_WEATHER_USER_AGENT` — a descriptive User-Agent containing Booking Home and a real public support contact email, required by MET Norway. No paid weather API key is required.
 
 ### Required for live mobile app builds
 - `SUPABASE_ANON_KEY` — public anon key. It is passed to the Flutter apps as a build-time define; RLS remains the security boundary.
 
 ### Optional integrations
+- `YANDEX_WEATHER_API_KEY` — primary weather source. If absent or unavailable, the app falls back to Open-Meteo.
+- `MET_WEATHER_USER_AGENT` — only for the legacy MET Norway Edge Function; it is not the active client weather path.
 - `BOOKING_API_TOKEN` and `BOOKING_AFFILIATE_ID` — only after Booking.com Managed Affiliate Partner approval.
 - `BOOKING_API_ENV` — set to `sandbox` for sandbox access; omit for production.
 - `PAYME_MERCHANT_ID` and `PAYME_SECRET_KEY` — after Payme merchant onboarding.
@@ -47,7 +48,7 @@ The deployment workflow is intentionally manual. It must not deploy to a product
 ## What the deployment performs
 
 - Applies migrations in timestamp order, including the Market Agent, owner calendar/rates, admin moderation and payment ledger.
-- Deploys `market-agent`, `market-monitor`, `met-weather`, `payme-checkout`, `payme-callback`, `payme-refund` and `send-diagnostic-report`.
+- Deploys `market-agent`, `market-monitor`, `met-weather` (legacy), `yandex-weather`, `payme-checkout`, `payme-callback`, `payme-refund` and `send-diagnostic-report`.
 - Configures JWT verification per `supabase/config.toml`.
 - Creates the two Vault secrets needed by pg_cron, schedules the daily market-agent run at 01:00 UTC (06:00 Uzbekistan time), and runs unpaid-reservation expiry checks every minute.
 
@@ -59,7 +60,7 @@ The first admin account must be promoted once by a trusted operator through the 
 
 ## External partner credentials
 
-The backend and mobile code can be deployed without Booking.com or Payme credentials, but those integrations remain dormant until the relevant partner/merchant onboarding is approved and secrets are supplied. MET Norway weather data is free for commercial use under CC BY 4.0. The app identifies the source and the API client must provide valid contact information in its User-Agent. No production credentials are committed to Git.
+The backend and mobile code can be deployed without Booking.com or Payme credentials, but those integrations remain dormant until the relevant partner/merchant onboarding is approved and secrets are supplied. Yandex Weather is the primary weather source when its server-side key is configured; Open-Meteo is the no-key fallback. The legacy MET Norway function remains available but is not used by the active client flow. No production credentials are committed to Git.
 
 ## Diagnostic report email delivery
 
