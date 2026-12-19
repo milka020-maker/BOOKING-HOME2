@@ -183,15 +183,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          Expanded(child: Row(children: [
-            if (wide) NavigationRail(
-              selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-              backgroundColor: bg, indicatorColor: const Color(0xFF29374A),
-              labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
-            Expanded(child: pages[tab]),
-          ])),
+          Expanded(child: pages[tab]),
         ]))),
-        bottomNavigationBar: wide ? null : NavigationBar(
+        bottomNavigationBar: NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
