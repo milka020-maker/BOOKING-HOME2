@@ -85,14 +85,16 @@ class MainActivity : FlutterActivity() {
      val to = call.argument<String>("to") ?: "dalida0852@gmail.com"
      val subject = call.argument<String>("subject") ?: "Booking Home diagnostic report"
      val body = call.argument<String>("body") ?: ""
-     val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-      data = android.net.Uri.parse("mailto:")
+     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+      type = "message/rfc822"
       putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(to))
       putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
       putExtra(android.content.Intent.EXTRA_TEXT, body)
      }
-     try { startActivity(intent); result.success(true) }
-     catch (e: Exception) { result.error("EMAIL_APP_NOT_FOUND", e.message, null) }
+     try {
+      startActivity(android.content.Intent.createChooser(intent, "Отправить отчёт через почту"))
+      result.success(true)
+     } catch (e: Exception) { result.error("EMAIL_APP_NOT_FOUND", e.message, null) }
     }
     else -> result.notImplemented()
    }
