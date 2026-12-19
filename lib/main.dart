@@ -1319,7 +1319,7 @@ class DiagnosticsPage extends StatelessWidget {
       OutlinedButton.icon(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticJournalPage())),
         icon: const Icon(Icons.receipt_long_outlined),
-        label: const Text('Посмотреть полный отчёт'),
+        label: const Text('Посмотреть отчёт'),
       ),
     ]));
   }
@@ -1333,7 +1333,7 @@ class DiagnosticJournalPage extends StatefulWidget {
 class _DiagnosticJournalPageState extends State<DiagnosticJournalPage> {
   @override Widget build(BuildContext context) => Scaffold(
     backgroundColor: bg,
-    appBar: AppBar(title: const Text('Полный журнал отчёта'), actions: [
+    appBar: AppBar(title: const Text('Посмотреть отчёт'), actions: [
       IconButton(tooltip: 'Обновить', onPressed: () => setState(() {}), icon: const Icon(Icons.refresh)),
     ]),
     body: Column(children: [
