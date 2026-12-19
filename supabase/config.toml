@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.met-weather]
 verify_jwt = true
+
+[functions.send-diagnostic-report]
+verify_jwt = true
