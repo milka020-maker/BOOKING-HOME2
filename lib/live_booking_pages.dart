@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'booking_backend.dart';
 import 'admin_panel.dart';
 
-const _liveGold = Color(0xFFDCC7A0);
+const _liveAccent = Color(0xFFB9C8D8);
 const _liveMuted = Color(0xFFCBD5E1);
 const _livePanel = Color(0x66131B27);
 const _liveBg = Color(0xFF080B10);
@@ -75,9 +75,9 @@ class _LiveGuestPageState extends State<LiveGuestPage> {
           AspectRatio(
             aspectRatio:widget.wide?1.9:1.75,
             child:cover.isEmpty
-              ?Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.apartment_rounded,size:52,color:_liveGold)))
+              ?Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.apartment_rounded,size:52,color:_liveAccent)))
               :Image.network(cover,fit:BoxFit.cover,cacheWidth:1600,filterQuality:FilterQuality.high,
-                errorBuilder:(_,__,___)=>Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.apartment_rounded,size:48,color:_liveGold)))),
+                errorBuilder:(_,__,___)=>Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.apartment_rounded,size:48,color:_liveAccent)))),
           ),
           Padding(padding:const EdgeInsets.fromLTRB(15,13,15,12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(apartment['title']?.toString()??'Апартаменты',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:16,fontWeight:FontWeight.w700)),
@@ -86,7 +86,7 @@ class _LiveGuestPageState extends State<LiveGuestPage> {
             const SizedBox(height:5),
             _ApartmentRatingLine(average:apartment['average_rating'],count:apartment['review_count']),
             const SizedBox(height:7),
-            Text('$price ${apartment['currency']??'UZS'} / ночь',style:const TextStyle(color:_liveGold,fontSize:14,fontWeight:FontWeight.w700)),
+            Text('$price ${apartment['currency']??'UZS'} / ночь',style:const TextStyle(color:_liveAccent,fontSize:14,fontWeight:FontWeight.w700)),
             if(photos.length>1)Padding(padding:const EdgeInsets.only(top:5),child:Text('${photos.length} фотографий · открыть галерею',style:const TextStyle(color:_liveMuted,fontSize:10))),
             Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>_report(apartment),child:const Text('Пожаловаться',style:TextStyle(color:_liveMuted,fontSize:10)))),
           ])),
@@ -121,10 +121,10 @@ class _LiveGuestPageState extends State<LiveGuestPage> {
           Text('Апартаменты',style:TextStyle(fontSize:widget.wide?36:28,fontWeight:FontWeight.w700,letterSpacing:-.5)),
           const SizedBox(height:5),const Text('Частные апартаменты по всему Узбекистану',style:TextStyle(color:_liveMuted,fontSize:12)),
         ])),
-        if(_items.isNotEmpty)Text(_items.length.toString()+' объекта',style:const TextStyle(color:_liveGold,fontSize:10)),
+        if(_items.isNotEmpty)Text(_items.length.toString()+' объекта',style:const TextStyle(color:_liveAccent,fontSize:10)),
       ]),
       const SizedBox(height:19),
-      if(_loading)const Center(child:Padding(padding:EdgeInsets.all(30),child:CircularProgressIndicator(color:_liveGold)))
+      if(_loading)const Center(child:Padding(padding:EdgeInsets.all(30),child:CircularProgressIndicator(color:_liveAccent)))
       else if(_error!=null)Column(children:[Text(_error!,style:const TextStyle(color:_liveMuted)),const SizedBox(height:10),OutlinedButton.icon(onPressed:_load,icon:const Icon(Icons.refresh),label:const Text('Повторить'))])
       else if(_items.isEmpty)const Text('Опубликованных апартаментов пока нет.',style:TextStyle(color:_liveMuted))
       else GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:_items.length,
@@ -274,7 +274,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
                 itemCount:photos.length,
                 itemBuilder:(context,index)=>Image.network(
                   photos[index].toString(),fit:BoxFit.cover,cacheWidth:1800,filterQuality:FilterQuality.high,
-                  errorBuilder:(_,__,___)=>Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.broken_image_outlined,color:_liveGold,size:42))),
+                  errorBuilder:(_,__,___)=>Container(color:const Color(0xFF171E29),child:const Center(child:Icon(Icons.broken_image_outlined,color:_liveAccent,size:42))),
                 ),
               ),
             ),
@@ -300,14 +300,14 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
             const Divider(color:Colors.white12,height:22),
             Row(children:[
               const Expanded(child:Text('Количество гостей',style:TextStyle(color:_liveMuted))),
-              IconButton(onPressed:_guests>1?()=>setState(()=>_guests--):null,icon:const Icon(Icons.remove_circle_outline,color:_liveGold)),
+              IconButton(onPressed:_guests>1?()=>setState(()=>_guests--):null,icon:const Icon(Icons.remove_circle_outline,color:_liveAccent)),
               Text('$_guests',style:const TextStyle(fontWeight:FontWeight.w700,fontSize:16)),
-              IconButton(onPressed:_guests<(widget.apartment['max_guests'] as num? ?? 20).toInt()?()=>setState(()=>_guests++):null,icon:const Icon(Icons.add_circle_outline,color:_liveGold)),
+              IconButton(onPressed:_guests<(widget.apartment['max_guests'] as num? ?? 20).toInt()?()=>setState(()=>_guests++):null,icon:const Icon(Icons.add_circle_outline,color:_liveAccent)),
             ]),
             Text('$_nights ночей',style:const TextStyle(color:_liveMuted,fontSize:11)),
           ]))),
           const SizedBox(height:14),
-          const Text('ДЕТАЛИ СЕРВИСА',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
+          const Text('ДЕТАЛИ СЕРВИСА',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
           const SizedBox(height:5),
           const Text('Укажите детали, которые помогут подготовить апартаменты к вашему приезду. Владелец увидит ваши пожелания.',style:TextStyle(color:_liveMuted,fontSize:11)),
           const SizedBox(height:8),
@@ -320,19 +320,19 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
             ),
           ),
           const SizedBox(height:12),
-          const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
+          const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
           const Text('Магазин, водитель, гид и услуги владельца. Это отдельные запросы, не заменяющие ваши личные пожелания.',style:TextStyle(color:_liveMuted,fontSize:11)),
 
     Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('ПРОДУКТЫ К ПРИЕЗДУ',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:11)),
-      SwitchListTile(contentPadding:EdgeInsets.zero,value:_groceryEnabled,onChanged:(v){setState(()=>_groceryEnabled=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Продукты к приезду: $v');},activeColor:_liveGold,title:const Text('Подготовить продукты к приезду')),
+      const Text('ПРОДУКТЫ К ПРИЕЗДУ',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:11)),
+      SwitchListTile(contentPadding:EdgeInsets.zero,value:_groceryEnabled,onChanged:(v){setState(()=>_groceryEnabled=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Продукты к приезду: $v');},activeColor:_liveAccent,title:const Text('Подготовить продукты к приезду')),
       if(_groceryEnabled)...[
         TextField(controller:_groceryItems,minLines:2,maxLines:5,decoration:const InputDecoration(hintText:'Молоко | 2\\nВода | 6\\nХлеб | 1',helperText:'Товар | количество. Проверка по каталогу OptoGo.')),
         TextField(controller:_groceryBudget,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Бюджет, UZS (необязательно)')),
-        TextButton.icon(onPressed:_pickGroceryDeadline,icon:const Icon(Icons.schedule,color:_liveGold),label:Text('Подготовить к: ${_groceryDeadline==null?'время не задано':_groceryDeadline!.toString().substring(0,16)}')),
+        TextButton.icon(onPressed:_pickGroceryDeadline,icon:const Icon(Icons.schedule,color:_liveAccent),label:Text('Подготовить к: ${_groceryDeadline==null?'время не задано':_groceryDeadline!.toString().substring(0,16)}')),
       ],
       const Divider(color:Colors.white12),
-      const Text('ВОДИТЕЛЬ',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:11)),
+      const Text('ВОДИТЕЛЬ',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:11)),
       SwitchListTile(contentPadding:EdgeInsets.zero,value:_driverPickup,onChanged:(v){setState(()=>_driverPickup=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Встреча по прибытии: $v');},title:const Text('Встретить по прибытии')),
       if(_driverPickup)...[
         DropdownButtonFormField<String>(value:_pickupPoint,decoration:const InputDecoration(labelText:'Место встречи'),items:['Аэропорт','Железнодорожный вокзал','Автовокзал'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>_pickupPoint=v??'Аэропорт')),
@@ -355,7 +355,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         TextField(controller:_cityDuration,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Продолжительность, часов')),
       ],
       const Divider(color:Colors.white12),
-      const Text('ГИД',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:11)),
+      const Text('ГИД',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:11)),
       SwitchListTile(contentPadding:EdgeInsets.zero,value:_guide,onChanged:(v){setState(()=>_guide=v);BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ','Гид: $v');},title:const Text('Заказать гида')),
       if(_guide)...[
         TextButton(onPressed:_pickGuideDate,child:Text('Дата экскурсии: ${_date(_guideDate)}')),
@@ -365,10 +365,10 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
         TextField(controller:_guideWishes,maxLines:2,decoration:const InputDecoration(labelText:'Пожелания к экскурсии')),
       ],
     ]))),
-    const SizedBox(height:8),const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ ВЛАДЕЛЬЦА',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:10,letterSpacing:1)),
-    if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))
+    const SizedBox(height:8),const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ ВЛАДЕЛЬЦА',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:10,letterSpacing:1)),
+    if(_loading)const Center(child:CircularProgressIndicator(color:_liveAccent))
     else if(_services.isEmpty)const Text('Дополнительные услуги пока не опубликованы владельцем.',style:TextStyle(color:_liveMuted))
-    else ..._services.map((s)=>CheckboxListTile(value:_selected.contains(s['id'].toString()),onChanged:(v){setState(()=>v==true?_selected.add(s['id'].toString()):_selected.remove(s['id'].toString()));BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ ВЛАДЕЛЬЦА','service_id=${s['id']}; selected=${v==true}');},activeColor:_liveGold,title:Text(s['name']?.toString()??'Услуга'),subtitle:Text('${s['price']} ${s['currency']??'UZS'}',style:const TextStyle(color:_liveMuted)),contentPadding:EdgeInsets.zero)),
+    else ..._services.map((s)=>CheckboxListTile(value:_selected.contains(s['id'].toString()),onChanged:(v){setState(()=>v==true?_selected.add(s['id'].toString()):_selected.remove(s['id'].toString()));BookingBackend.diagnosticEvent('ВЫБОР УСЛУГИ ВЛАДЕЛЬЦА','service_id=${s['id']}; selected=${v==true}');},activeColor:_liveAccent,title:Text(s['name']?.toString()??'Услуга'),subtitle:Text('${s['price']} ${s['currency']??'UZS'}',style:const TextStyle(color:_liveMuted)),contentPadding:EdgeInsets.zero)),
     const Divider(color:Colors.white12,height:25),
     const Divider(color:Colors.white12,height:25),
     ApartmentReviewsSection(apartmentId:widget.apartment['id'].toString()),
@@ -377,13 +377,13 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     _sum('Итого','${_base+_extras} UZS',strong:true),
     if(_message!=null)Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Text(_message!,style:const TextStyle(color:Colors.orangeAccent))),
     const SizedBox(height:12),
-    FilledButton(onPressed:_sending||_loading?null:_submit,style:FilledButton.styleFrom(backgroundColor:_liveGold,foregroundColor:_liveBg,padding:const EdgeInsets.all(15)),child:_sending?const CircularProgressIndicator(color:_liveBg):const Text('Отправить запрос владельцу')),
+    FilledButton(onPressed:_sending||_loading?null:_submit,style:FilledButton.styleFrom(backgroundColor:_liveAccent,foregroundColor:_liveBg,padding:const EdgeInsets.all(15)),child:_sending?const CircularProgressIndicator(color:_liveBg):const Text('Отправить запрос владельцу')),
     const Text('Бронирование подтверждается владельцем. После подтверждения действует 15-минутный срок оплаты.',textAlign:TextAlign.center,style:TextStyle(color:_liveMuted,fontSize:10)),
         ]),
       )),
     );
   }
-  Widget _sum(String title,String value,{bool strong=false})=>Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Row(children:[Text(title,style:TextStyle(fontWeight:strong?FontWeight.bold:FontWeight.normal,color:strong?_liveGold:null)),const Spacer(),Text(value,style:TextStyle(fontWeight:FontWeight.bold,color:strong?_liveGold:null))]));
+  Widget _sum(String title,String value,{bool strong=false})=>Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Row(children:[Text(title,style:TextStyle(fontWeight:strong?FontWeight.bold:FontWeight.normal,color:strong?_liveAccent:null)),const Spacer(),Text(value,style:TextStyle(fontWeight:FontWeight.bold,color:strong?_liveAccent:null))]));
 }
 
 class OwnerListingsPage extends StatefulWidget {
@@ -426,9 +426,9 @@ class _OwnerListingsPageState extends State<OwnerListingsPage>{
       TextField(controller:guests,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Максимум гостей')),
       TextField(controller:amenities,maxLines:2,decoration:const InputDecoration(labelText:'Удобства через запятую (Wi-Fi, кондиционер, кухня...)')),
       const SizedBox(height:8),
-      Align(alignment:Alignment.centerLeft,child:Text('Фотографии: ${photos.length}',style:const TextStyle(color:_liveGold,fontWeight:FontWeight.bold))),
+      Align(alignment:Alignment.centerLeft,child:Text('Фотографии: ${photos.length}',style:const TextStyle(color:_liveAccent,fontWeight:FontWeight.bold))),
       Wrap(spacing:6,runSpacing:6,children:photos.asMap().entries.map((entry)=>SizedBox(width:92,child:Column(children:[ClipRRect(borderRadius:BorderRadius.circular(8),child:Image.network(entry.value,width:88,height:66,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(width:88,height:66,child:Icon(Icons.broken_image)))),Row(mainAxisAlignment:MainAxisAlignment.center,children:[IconButton(visualDensity:VisualDensity.compact,onPressed:entry.key==0?null:(){setDialog((){final x=photos.removeAt(entry.key);photos.insert(entry.key-1,x);});},icon:const Icon(Icons.arrow_back,size:16)),IconButton(visualDensity:VisualDensity.compact,onPressed:()async{final url=photos[entry.key];try{await BookingBackend.instance.deleteApartmentPhoto(url);}catch(_){}if(ctx.mounted)setDialog(()=>photos.remove(url));},icon:const Icon(Icons.delete_outline,size:16,color:Colors.redAccent)),IconButton(visualDensity:VisualDensity.compact,onPressed:entry.key==photos.length-1?null:(){setDialog((){final x=photos.removeAt(entry.key);photos.insert(entry.key+1,x);});},icon:const Icon(Icons.arrow_forward,size:16))])]))).toList()),
-      Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()async{try{final picked=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:84,maxWidth:1920);if(picked==null)return;final url=await BookingBackend.instance.uploadApartmentPhoto(a['id'].toString(),await picked.readAsBytes(),picked.name);if(ctx.mounted)setDialog(()=>photos.add(url));}catch(e){if(mounted)setState(()=>_message='Не удалось загрузить фото: $e');}},icon:const Icon(Icons.add_a_photo_outlined,color:_liveGold),label:const Text('Добавить фото'))),
+      Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()async{try{final picked=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:84,maxWidth:1920);if(picked==null)return;final url=await BookingBackend.instance.uploadApartmentPhoto(a['id'].toString(),await picked.readAsBytes(),picked.name);if(ctx.mounted)setDialog(()=>photos.add(url));}catch(e){if(mounted)setState(()=>_message='Не удалось загрузить фото: $e');}},icon:const Icon(Icons.add_a_photo_outlined,color:_liveAccent),label:const Text('Добавить фото'))),
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Отмена')),FilledButton(onPressed:()async{
       final p=int.tryParse(price.text),g=int.tryParse(guests.text);
       if(title.text.trim().isEmpty||city.text.trim().isEmpty||p==null||p<1||g==null||g<1)return;
@@ -449,17 +449,17 @@ class _OwnerListingsPageState extends State<OwnerListingsPage>{
     const SizedBox(height:14),
     Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:_livePanel,borderRadius:BorderRadius.circular(18)),child:Column(children:[
       _field(_title,'Название объекта'),_field(_city,'Город'),_field(_address,'Адрес'),_field(_description,'Описание',lines:3),_field(_price,'Цена за ночь, UZS'),_field(_guests,'Максимум гостей'),_field(_photos,'HTTPS-ссылки на фотографии, каждая с новой строки',lines:2),_field(_amenities,'Удобства через запятую',lines:2),
-      SizedBox(width:double.infinity,child:FilledButton(onPressed:_loading?null:_create,style:FilledButton.styleFrom(backgroundColor:_liveGold,foregroundColor:_liveBg),child:const Text('Сохранить объект'))),
+      SizedBox(width:double.infinity,child:FilledButton(onPressed:_loading?null:_create,style:FilledButton.styleFrom(backgroundColor:_liveAccent,foregroundColor:_liveBg),child:const Text('Сохранить объект'))),
     ])),
-    if(_message!=null)Padding(padding:const EdgeInsets.all(8),child:Text(_message!,style:const TextStyle(color:_liveGold,fontSize:11))),
+    if(_message!=null)Padding(padding:const EdgeInsets.all(8),child:Text(_message!,style:const TextStyle(color:_liveAccent,fontSize:11))),
     const SizedBox(height:12),
-    if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))
+    if(_loading)const Center(child:CircularProgressIndicator(color:_liveAccent))
     else if(_items.isEmpty)const Text('Объявлений пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((a)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:_livePanel,borderRadius:BorderRadius.circular(15),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(a['title']?.toString()??'Объект',style:const TextStyle(fontWeight:FontWeight.bold)),
       Text('${a['city']} · ${a['nightly_price']} ${a['currency']} / ночь',style:const TextStyle(color:_liveMuted,fontSize:11)),
       _ApartmentRatingLine(average:a['average_rating'],count:a['review_count']),
-      Text(a['active']==true?'Опубликовано':(a['review_status']=='pending_review'?'На проверке':(a['review_status']=='rejected'?'Отклонено':'Черновик')),style:TextStyle(color:a['active']==true?Colors.greenAccent:_liveGold,fontSize:10)),
+      Text(a['active']==true?'Опубликовано':(a['review_status']=='pending_review'?'На проверке':(a['review_status']=='rejected'?'Отклонено':'Черновик')),style:TextStyle(color:a['active']==true?Colors.greenAccent:_liveAccent,fontSize:10)),
       Wrap(children:[TextButton(onPressed:()=>_edit(a),child:const Text('Изменить')),TextButton(onPressed:()=>_preview(a),child:const Text('Предпросмотр')),TextButton(onPressed:()=>_publish(a,a['active']!=true),child:Text(a['active']==true?'Снять с публикации':'Отправить на проверку')),TextButton(onPressed:()=>_delete(a),child:const Text('Удалить',style:TextStyle(color:Colors.redAccent)))])
     ]))),
   ]);
@@ -494,11 +494,11 @@ class _LiveServicesPageState extends State<LiveServicesPage>{
     const Text('Дополнительные услуги',style:TextStyle(fontSize:26,fontWeight:FontWeight.bold)),
     const Text('Каждая услуга имеет отдельную цену и доступность.',style:TextStyle(color:_liveMuted,fontSize:11)),
     const SizedBox(height:12),
-    ...['Встреча и трансфер из аэропорта или вокзала','Отвоз в аэропорт или на вокзал','Поиск экскурсионного гида','Автомобиль с водителем для поездок по городу'].map((s)=>Padding(padding:const EdgeInsets.only(bottom:7),child:OutlinedButton.icon(onPressed:()=>_edit(preset:s),icon:const Icon(Icons.add,color:_liveGold),label:Text('Добавить: $s')))),
-    FilledButton.icon(onPressed:()=>_edit(),icon:const Icon(Icons.add),label:const Text('Добавить другую услугу'),style:FilledButton.styleFrom(backgroundColor:_liveGold,foregroundColor:_liveBg)),
+    ...['Встреча и трансфер из аэропорта или вокзала','Отвоз в аэропорт или на вокзал','Поиск экскурсионного гида','Автомобиль с водителем для поездок по городу'].map((s)=>Padding(padding:const EdgeInsets.only(bottom:7),child:OutlinedButton.icon(onPressed:()=>_edit(preset:s),icon:const Icon(Icons.add,color:_liveAccent),label:Text('Добавить: $s')))),
+    FilledButton.icon(onPressed:()=>_edit(),icon:const Icon(Icons.add),label:const Text('Добавить другую услугу'),style:FilledButton.styleFrom(backgroundColor:_liveAccent,foregroundColor:_liveBg)),
     if(_message!=null)Text(_message!,style:const TextStyle(color:Colors.orangeAccent)),
-    if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))
-    else ..._items.map((s)=>Card(color:_livePanel,child:ListTile(title:Text(s['name']?.toString()??''),subtitle:Text('${s['price']} ${s['currency']??'UZS'} · ${s['enabled']==true?'доступна':'выключена'}',style:const TextStyle(color:_liveMuted)),trailing:Wrap(children:[IconButton(onPressed:()=>_edit(item:s),icon:const Icon(Icons.edit_outlined,color:_liveGold)),IconButton(onPressed:()async{try{await BookingBackend.instance.deleteService(s['id'].toString());await _load();}catch(e){setState(()=>_message='Не удалось удалить услугу: $e');}},icon:const Icon(Icons.delete_outline,color:Colors.redAccent))]))))
+    if(_loading)const Center(child:CircularProgressIndicator(color:_liveAccent))
+    else ..._items.map((s)=>Card(color:_livePanel,child:ListTile(title:Text(s['name']?.toString()??''),subtitle:Text('${s['price']} ${s['currency']??'UZS'} · ${s['enabled']==true?'доступна':'выключена'}',style:const TextStyle(color:_liveMuted)),trailing:Wrap(children:[IconButton(onPressed:()=>_edit(item:s),icon:const Icon(Icons.edit_outlined,color:_liveAccent)),IconButton(onPressed:()async{try{await BookingBackend.instance.deleteService(s['id'].toString());await _load();}catch(e){setState(()=>_message='Не удалось удалить услугу: $e');}},icon:const Icon(Icons.delete_outline,color:Colors.redAccent))]))))
   ]);
 }
 
@@ -531,9 +531,9 @@ class _PaymentDeadlineCountdownState extends State<PaymentDeadlineCountdown>{
     return Padding(
       padding:const EdgeInsets.only(top:5),
       child:Row(children:[
-        Icon(Icons.timer_outlined,size:14,color:urgent?Colors.orangeAccent:_liveGold),
+        Icon(Icons.timer_outlined,size:14,color:urgent?Colors.orangeAccent:_liveAccent),
         const SizedBox(width:5),
-        Text('Оплатить в течение $minutes:$seconds',style:TextStyle(color:urgent?Colors.orangeAccent:_liveGold,fontSize:11,fontWeight:FontWeight.w700)),
+        Text('Оплатить в течение $minutes:$seconds',style:TextStyle(color:urgent?Colors.orangeAccent:_liveAccent,fontSize:11,fontWeight:FontWeight.w700)),
       ]),
     );
   }
@@ -573,9 +573,9 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
       if(phone.isEmpty&&wa.isEmpty&&tg.isEmpty){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Контакт Booking Home пока настраивается. Запрос можно отправить через форму.')));return;}
       if(!mounted)return;
       showDialog<void>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:_livePanel,title:const Text('Связаться с Booking Home'),content:Column(mainAxisSize:MainAxisSize.min,children:[
-        if(phone.isNotEmpty)ListTile(leading:const Icon(Icons.call,color:_liveGold),title:Text(phone),onTap:()async{await launchUrl(Uri(scheme:'tel',path:phone));}),
-        if(wa.isNotEmpty)ListTile(leading:const Icon(Icons.chat,color:_liveGold),title:const Text('WhatsApp'),onTap:()async{final u=Uri.tryParse(wa);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);}),
-        if(tg.isNotEmpty)ListTile(leading:const Icon(Icons.send,color:_liveGold),title:const Text('Telegram'),onTap:()async{final u=Uri.tryParse(tg);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);}),
+        if(phone.isNotEmpty)ListTile(leading:const Icon(Icons.call,color:_liveAccent),title:Text(phone),onTap:()async{await launchUrl(Uri(scheme:'tel',path:phone));}),
+        if(wa.isNotEmpty)ListTile(leading:const Icon(Icons.chat,color:_liveAccent),title:const Text('WhatsApp'),onTap:()async{final u=Uri.tryParse(wa);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);}),
+        if(tg.isNotEmpty)ListTile(leading:const Icon(Icons.send,color:_liveAccent),title:const Text('Telegram'),onTap:()async{final u=Uri.tryParse(tg);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);}),
       ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Закрыть'))]));
     }catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Не удалось загрузить контакты Booking Home.')));}
   }
@@ -594,16 +594,16 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
   }
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(18),children:[
     const Text('Мои бронирования',style:TextStyle(fontSize:26,fontWeight:FontWeight.bold)),
-    IconButton(alignment:Alignment.centerLeft,onPressed:_load,icon:const Icon(Icons.refresh,color:_liveGold)),
-    if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))
+    IconButton(alignment:Alignment.centerLeft,onPressed:_load,icon:const Icon(Icons.refresh,color:_liveAccent)),
+    if(_loading)const Center(child:CircularProgressIndicator(color:_liveAccent))
     else if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent))
     else if(_items.isEmpty)const Text('Бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b)=>Card(color:_livePanel,child:ListTile(
       title:Text((b['apartments'] as Map?)?['title']?.toString()??'Бронирование'),
-      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),if(b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
+      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),if(b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveAccent,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveAccent,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
       isThreeLine:true,
       trailing:Column(mainAxisSize:MainAxisSize.min,children:[
-        IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveGold),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
+        IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveAccent),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:()=>_cancel(b['id'].toString()),child:const Text('Отменить')),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:()=>_missingItem(b['id'].toString()),child:const Text('Не нашли нужный товар?')),
         if(b['status']=='requested'||b['status']=='confirmed')TextButton(onPressed:_supportContact,child:const Text('Связаться с Booking Home')),
@@ -638,7 +638,7 @@ class _ApartmentReviewsSectionState extends State<ApartmentReviewsSection>{
     finally{if(mounted)setState(()=>_loading=false);}
   }
   @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    const Text('ОТЗЫВЫ ГОСТЕЙ',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
+    const Text('ОТЗЫВЫ ГОСТЕЙ',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:13,letterSpacing:1)),
     const SizedBox(height:8),
     if(_loading)const LinearProgressIndicator()
     else if(_error!=null)Text('Отзывы временно недоступны: $_error',style:const TextStyle(color:_liveMuted,fontSize:11))
@@ -646,7 +646,7 @@ class _ApartmentReviewsSectionState extends State<ApartmentReviewsSection>{
     else ..._reviews.map((r)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:_livePanel,borderRadius:BorderRadius.circular(14),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[...List.generate(5,(i)=>Icon(Icons.star_rounded,size:16,color:i<(r['rating'] as num? ?? 0).toInt()?const Color(0xFFD6A84B):Colors.white24)),const Spacer(),Text((r['created_at']?.toString()??'').split('T').first,style:const TextStyle(color:_liveMuted,fontSize:9))]),
       const SizedBox(height:6),Text(r['body']?.toString()??'',style:const TextStyle(fontSize:12,height:1.4)),
-      if((r['owner_reply']?.toString()??'').isNotEmpty)Container(margin:const EdgeInsets.only(top:9),padding:const EdgeInsets.all(9),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.04),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ОТВЕТ ВЛАДЕЛЬЦА',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold)),Text(r['owner_reply'].toString(),style:const TextStyle(color:_liveMuted,fontSize:11))]))
+      if((r['owner_reply']?.toString()??'').isNotEmpty)Container(margin:const EdgeInsets.only(top:9),padding:const EdgeInsets.all(9),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.04),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ОТВЕТ ВЛАДЕЛЬЦА',style:TextStyle(color:_liveAccent,fontSize:9,fontWeight:FontWeight.bold)),Text(r['owner_reply'].toString(),style:const TextStyle(color:_liveMuted,fontSize:11))]))
     ]))),
   ]);
 }
@@ -678,8 +678,8 @@ class _GuestReviewPromptState extends State<GuestReviewPrompt>{
   @override Widget build(BuildContext context){
     if(_loading)return const SizedBox.shrink();
     if(_error!=null)return Text('Не удалось проверить отзыв: $_error',style:const TextStyle(color:_liveMuted,fontSize:10));
-    if(_reviewId!=null)return const Padding(padding:EdgeInsets.only(top:6),child:Text('★ Отзыв оставлен. Спасибо за вашу оценку!',style:TextStyle(color:_liveGold,fontSize:11)));
-    return Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_write,icon:const Icon(Icons.star_outline,color:_liveGold),label:const Text('Оставить отзыв о квартире')));
+    if(_reviewId!=null)return const Padding(padding:EdgeInsets.only(top:6),child:Text('★ Отзыв оставлен. Спасибо за вашу оценку!',style:TextStyle(color:_liveAccent,fontSize:11)));
+    return Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_write,icon:const Icon(Icons.star_outline,color:_liveAccent),label:const Text('Оставить отзыв о квартире')));
   }
 }
 class GuestGrocerySelectionPanel extends StatefulWidget {
@@ -704,9 +704,9 @@ class _GuestGrocerySelectionPanelState extends State<GuestGrocerySelectionPanel>
         Icon(x['matched']==true?Icons.check_circle:Icons.cancel,color:x['matched']==true?Colors.greenAccent:Colors.redAccent,size:14),
         const SizedBox(width:6),Expanded(child:Text('${x['name']} × ${x['quantity']}',style:const TextStyle(color:_liveMuted,fontSize:10))),
       ])).toList())),
-      if(order['quote_status']=='pending_guest')Text('Итоговая цена магазина: ${order['customer_quote_total']} UZS · требуется подтверждение',style:const TextStyle(color:_liveGold,fontSize:10)),
+      if(order['quote_status']=='pending_guest')Text('Итоговая цена магазина: ${order['customer_quote_total']} UZS · требуется подтверждение',style:const TextStyle(color:_liveAccent,fontSize:10)),
       if(accepted)CheckboxListTile(
-        dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveGold,
+        dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveAccent,
         value:order['included_in_booking']==true,onChanged:_busy?null:(v)=>_select(v==true),
         title:Text('Добавить магазин в бронирование · ${order['customer_quote_total']} UZS',style:const TextStyle(fontSize:11)),
       ),
@@ -744,14 +744,14 @@ class _GuestWishQuotePanelState extends State<GuestWishQuotePanel>{
     if(_error!=null)return Text('Не удалось загрузить желания: $_error',style:const TextStyle(color:Colors.orangeAccent,fontSize:10));
     if(_items.isEmpty)return const SizedBox.shrink();
     return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('ЖЕЛАНИЯ И ИХ СТОИМОСТЬ',style:TextStyle(color:_liveGold,fontSize:10,fontWeight:FontWeight.bold)),
+      const Text('ЖЕЛАНИЯ И ИХ СТОИМОСТЬ',style:TextStyle(color:_liveAccent,fontSize:10,fontWeight:FontWeight.bold)),
       ..._items.map((item){
         final category=item['category']=='guide'?'Гид':item['category']=='driver_city'?'Водитель по городу':'Трансфер';
         final canSelect=(item['status']=='quoted'||item['status']=='accepted')&&item['quoted_price']!=null;
         final d=(item['details'] as Map?)??{};
         return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           CheckboxListTile(
-            dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveGold,
+            dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveAccent,
             value:item['selected']==true,
             onChanged:canSelect?(v)=>_select(item,v==true):null,
             title:Text(category+' · '+(item['quoted_price']==null?'цена ожидается':item['quoted_price'].toString()+' UZS'),style:const TextStyle(fontSize:11)),
@@ -812,9 +812,9 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
       padding:const EdgeInsets.all(11),
       decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white12)),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('ЕДИНЫЙ ИТОГ ВСЕХ ПОЖЕЛАНИЙ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),
-        if(q==null)TextButton.icon(onPressed:_loading?null:_loadQuote,icon:const Icon(Icons.calculate_outlined,color:_liveGold),label:const Text('Рассчитать общий итог')),
-        if(_loading)const Padding(padding:EdgeInsets.all(5),child:LinearProgressIndicator(color:_liveGold)),
+        const Text('ЕДИНЫЙ ИТОГ ВСЕХ ПОЖЕЛАНИЙ',style:TextStyle(color:_liveAccent,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),
+        if(q==null)TextButton.icon(onPressed:_loading?null:_loadQuote,icon:const Icon(Icons.calculate_outlined,color:_liveAccent),label:const Text('Рассчитать общий итог')),
+        if(_loading)const Padding(padding:EdgeInsets.all(5),child:LinearProgressIndicator(color:_liveAccent)),
         if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent,fontSize:10)),
         if(q!=null)...[
           ...lines.map((line)=>Padding(padding:const EdgeInsets.only(top:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -822,7 +822,7 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
             Text((line['amount']??0).toString()+' UZS',style:const TextStyle(fontSize:10,fontWeight:FontWeight.w600)),
           ]))),
           const Divider(color:Colors.white12,height:16),
-          Row(children:[const Expanded(child:Text('ИТОГО',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold))),Text((q['total']??0).toString()+' UZS',style:const TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:14))]),
+          Row(children:[const Expanded(child:Text('ИТОГО',style:TextStyle(color:_liveAccent,fontWeight:FontWeight.bold))),Text((q['total']??0).toString()+' UZS',style:const TextStyle(color:_liveAccent,fontWeight:FontWeight.bold,fontSize:14))]),
           if(pending>0)Padding(padding:const EdgeInsets.only(top:6),child:Text('Ожидают решения владельца или вашего подтверждения: '+pending.toString()+'. После согласования пересчитайте итог.',style:const TextStyle(color:_liveMuted,fontSize:10))),
           if(confirmed)const Padding(padding:EdgeInsets.only(top:6),child:Text('Итог подтверждён гостем · можно переходить к оплате после подтверждения бронирования.',style:TextStyle(color:Colors.greenAccent,fontSize:10))),
           if(!confirmed&&pending==0)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_confirm,child:const Text('Подтвердить итог перед оплатой'))),
@@ -941,7 +941,7 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
     padding:const EdgeInsets.all(15),
     decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xAA273344),Color(0x66131B27)]),borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white.withValues(alpha:.10))),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[Icon(icon,color:_liveGold,size:17),const SizedBox(width:7),Expanded(child:Text(title,style:const TextStyle(color:_liveMuted,fontSize:10))) ]),
+      Row(children:[Icon(icon,color:_liveAccent,size:17),const SizedBox(width:7),Expanded(child:Text(title,style:const TextStyle(color:_liveMuted,fontSize:10))) ]),
       const SizedBox(height:12),Text(value,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800,letterSpacing:-.5)),
       if(subtitle!=null)Padding(padding:const EdgeInsets.only(top:4),child:Text(subtitle,style:const TextStyle(color:_liveMuted,fontSize:9))),
     ]),
@@ -949,30 +949,30 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(18),children:[
     const Text('Кабинет владельца',style:TextStyle(fontSize:27,fontWeight:FontWeight.bold)),
     const Text('Заявки гостей и управление проживанием',style:TextStyle(color:_liveMuted,fontSize:11)),
-    if(_isAdmin)FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminPanelPage())),icon:const Icon(Icons.admin_panel_settings),label:const Text('Администрирование'),style:FilledButton.styleFrom(backgroundColor:_livePanel,foregroundColor:_liveGold)),
+    if(_isAdmin)FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminPanelPage())),icon:const Icon(Icons.admin_panel_settings),label:const Text('Администрирование'),style:FilledButton.styleFrom(backgroundColor:_livePanel,foregroundColor:_liveAccent)),
     const SizedBox(height:12),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,crossAxisSpacing:10,mainAxisSpacing:10,childAspectRatio:1.38,children:[_premiumOwnerMetric('Заезды сегодня',_todayCheckIns.toString(),Icons.login_rounded,subtitle:'По действующим заявкам'),_premiumOwnerMetric('Оплаченная выручка',_paidRevenue.toString()+' UZS',Icons.account_balance_wallet_outlined,subtitle:'Фактически оплачено'),_premiumOwnerMetric('Всего заявок',_items.length.toString(),Icons.calendar_month_outlined),_premiumOwnerMetric('Ожидают ответа',_items.where((b)=>b['status']=='requested').length.toString(),Icons.notifications_active_outlined)]),
     if(_payouts.isNotEmpty) ...[
-      const SizedBox(height:12),const Text('ВЫПЛАТЫ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const SizedBox(height:12),const Text('ВЫПЛАТЫ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._payouts.take(5).map((p)=>Padding(padding:const EdgeInsets.only(top:6),child:Text('${p['net_amount']} ${p['currency']} · ${p['status']}',style:const TextStyle(color:_liveMuted,fontSize:11))))
     ],
     if(_notifications.isNotEmpty)...[
-      const SizedBox(height:16),const Text('УВЕДОМЛЕНИЯ И НАПОМИНАНИЯ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
-      ..._notifications.map((n)=>Card(color:_livePanel,child:ListTile(title:Text(n['title']?.toString()??'Напоминание'),subtitle:Text(n['body']?.toString()??'',style:const TextStyle(color:_liveMuted,fontSize:11)),trailing:IconButton(onPressed:()=>_acknowledge(n['id'].toString()),icon:const Icon(Icons.done,color:_liveGold),tooltip:'Подтвердить получение'))))
+      const SizedBox(height:16),const Text('УВЕДОМЛЕНИЯ И НАПОМИНАНИЯ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
+      ..._notifications.map((n)=>Card(color:_livePanel,child:ListTile(title:Text(n['title']?.toString()??'Напоминание'),subtitle:Text(n['body']?.toString()??'',style:const TextStyle(color:_liveMuted,fontSize:11)),trailing:IconButton(onPressed:()=>_acknowledge(n['id'].toString()),icon:const Icon(Icons.done,color:_liveAccent),tooltip:'Подтвердить получение'))))
     ],
     if(_supportRequests.isNotEmpty)...[
-      const SizedBox(height:16),const Text('ЗАПРОСЫ ТОВАРОВ ЧЕРЕЗ BOOKING HOME',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const SizedBox(height:16),const Text('ЗАПРОСЫ ТОВАРОВ ЧЕРЕЗ BOOKING HOME',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._supportRequests.map((q)=>Card(color:_livePanel,child:ListTile(
         title:Text('${q['product_name']} × ${q['quantity']}'),
         subtitle:Text('${q['details']??''} · ${q['status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),
-        trailing:IconButton(onPressed:()=>_replySupportRequest(q),icon:const Icon(Icons.reply,color:_liveGold),tooltip:'Ответить Booking Home'),
+        trailing:IconButton(onPressed:()=>_replySupportRequest(q),icon:const Icon(Icons.reply,color:_liveAccent),tooltip:'Ответить Booking Home'),
       )))
     ],
     if(_tasks.isNotEmpty)...[
-      const SizedBox(height:16),const Text('ПОДГОТОВКА КВАРТИРЫ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
-      ..._tasks.map((t)=>Card(color:_livePanel,child:ListTile(title:Text(t['title']?.toString()??'Задача'),subtitle:Text(t['details']?.toString()??'',style:const TextStyle(color:_liveMuted,fontSize:11)),trailing:IconButton(onPressed:()=>_completeTask(t['id'].toString()),icon:const Icon(Icons.check_circle_outline,color:_liveGold),tooltip:'Отметить выполненной'))))
+      const SizedBox(height:16),const Text('ПОДГОТОВКА КВАРТИРЫ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
+      ..._tasks.map((t)=>Card(color:_livePanel,child:ListTile(title:Text(t['title']?.toString()??'Задача'),subtitle:Text(t['details']?.toString()??'',style:const TextStyle(color:_liveMuted,fontSize:11)),trailing:IconButton(onPressed:()=>_completeTask(t['id'].toString()),icon:const Icon(Icons.check_circle_outline,color:_liveAccent),tooltip:'Отметить выполненной'))))
     ],
     if(_reviews.isNotEmpty)...[
-      const SizedBox(height:16),const Text('ОТЗЫВЫ ГОСТЕЙ ПО ВАШИМ КВАРТИРАМ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const SizedBox(height:16),const Text('ОТЗЫВЫ ГОСТЕЙ ПО ВАШИМ КВАРТИРАМ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._reviews.map((r)=>Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(r['apartment_title']?.toString()??'Квартира',style:const TextStyle(fontWeight:FontWeight.bold)),
         Row(children:[...List.generate(5,(i)=>Icon(Icons.star_rounded,size:15,color:i<(r['rating'] as num? ?? 0).toInt()?const Color(0xFFD6A84B):Colors.white24)),const Spacer(),Text((r['created_at']?.toString()??'').split('T').first,style:const TextStyle(color:_liveMuted,fontSize:9))]),
@@ -982,17 +982,17 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
       ])))),
     ],
     if(_wishRequests.isNotEmpty)...[
-      const SizedBox(height:16),const Text('ЖЕЛАНИЯ ГОСТЕЙ: ВОДИТЕЛЬ И ГИД',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const SizedBox(height:16),const Text('ЖЕЛАНИЯ ГОСТЕЙ: ВОДИТЕЛЬ И ГИД',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._wishRequests.map((w){final d=(w['details'] as Map?)??{};final category=w['category']=='guide'?'Гид':w['category']=='driver_city'?'Водитель по городу':'Трансфер';return Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('${w['apartment_title']??'Бронирование'} · $category',style:const TextStyle(fontWeight:FontWeight.bold)),
         Text(d.entries.map((e)=>'${e.key}: ${e.value}').join(' · '),style:const TextStyle(color:_liveMuted,fontSize:11)),
-        Text('Статус: ${w['status']}',style:const TextStyle(color:_liveGold,fontSize:11)),
+        Text('Статус: ${w['status']}',style:const TextStyle(color:_liveAccent,fontSize:11)),
         if(w['status']=='requested'||w['status']=='quoted')Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>_quoteWish(w),child:const Text('Указать / изменить цену'))),
       ])));})
     ],
     if(_generalWishes.isNotEmpty)...[
       const SizedBox(height:16),
-      const Text('ДЕТАЛИ СЕРВИСА ОТ ГОСТЕЙ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const Text('ДЕТАЛИ СЕРВИСА ОТ ГОСТЕЙ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._generalWishes.map((w)=>Card(
         color:_livePanel,
         child:Padding(padding:const EdgeInsets.all(13),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -1005,18 +1005,18 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
       )),
     ],
     if(_groceryOrders.isNotEmpty)...[
-      const SizedBox(height:16),const Text('ЗАКАЗЫ ПРОДУКТОВ',style:TextStyle(color:_liveGold,fontSize:10,letterSpacing:1)),
+      const SizedBox(height:16),const Text('ЗАКАЗЫ ПРОДУКТОВ',style:TextStyle(color:_liveAccent,fontSize:10,letterSpacing:1)),
       ..._groceryOrders.map((o){final items=(o['items'] as List? ?? const []).map((x)=>'• ${x['name']} × ${x['quantity']}').join('\n');final st=o['status']?.toString()??'';return Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text((o['apartments'] as Map?)?['title']?.toString()??'Квартира',style:const TextStyle(fontWeight:FontWeight.bold)),
         Text(items,style:const TextStyle(color:_liveMuted,fontSize:11)),
-        Text('Статус: $st · Источник цены: OptoGo',style:const TextStyle(color:_liveGold,fontSize:11)),
+        Text('Статус: $st · Источник цены: OptoGo',style:const TextStyle(color:_liveAccent,fontSize:11)),
         if(o['deadline']!=null)Text('Срок: ${o['deadline']}',style:const TextStyle(color:_liveMuted,fontSize:10)),
         if((o['quote_status']=='not_sent'||o['quote_status']=='declined'||o['quote_status']=='expired')&&st=='requested')TextButton(onPressed:()=>_submitGroceryQuote(o),child:const Text('Проверить OptoGo и отправить цену')),
         if(o['quote_status']=='accepted'&&st=='accepted')TextButton(onPressed:()=>_advanceGrocery(o,'preparing'),child:const Text('Начать сбор')),
         if(st=='preparing')TextButton(onPressed:()=>_advanceGrocery(o,'ready'),child:const Text('Продукты готовы')),
       ])));})
     ],
-    const SizedBox(height:14),if(_loading)const Center(child:CircularProgressIndicator(color:_liveGold))else if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent))else if(_items.isEmpty)const Text('Новых бронирований пока нет.',style:TextStyle(color:_liveMuted))
+    const SizedBox(height:14),if(_loading)const Center(child:CircularProgressIndicator(color:_liveAccent))else if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent))else if(_items.isEmpty)const Text('Новых бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b){final s=b['status']?.toString()??'';final id=b['id'].toString();final apt=(b['apartments'] as Map?)??{};final actions=<Widget>[];
       if(s=='requested'){actions.add(TextButton(onPressed:()=>_status(id,'confirmed'),child:const Text('Подтвердить')));actions.add(TextButton(onPressed:()=>_status(id,'declined'),child:const Text('Отклонить')));}
       if(s=='confirmed'&&b['payment_status']=='paid')actions.add(TextButton(onPressed:()=>_status(id,'preparing'),child:const Text('Подготовка')));
@@ -1028,10 +1028,10 @@ class _LiveOwnerDashboardState extends State<LiveOwnerDashboard>{
       return Card(color:_livePanel,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(apt['title']?.toString()??'Объект',style:const TextStyle(fontWeight:FontWeight.bold)),
         Text('${b['check_in']} → ${b['check_out']} · ${b['guest_count']} гостей · ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),
-        Text('Статус: $s',style:const TextStyle(color:_liveGold,fontSize:11)),
+        Text('Статус: $s',style:const TextStyle(color:_liveAccent,fontSize:11)),
         if(s=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),
         Wrap(children:actions),
-        Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:id))),icon:const Icon(Icons.chat_bubble_outline,color:_liveGold)))
+        Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:id))),icon:const Icon(Icons.chat_bubble_outline,color:_liveAccent)))
       ])));
     })
   ]);
@@ -1049,7 +1049,7 @@ class _LiveConversationPageState extends State<LiveConversationPage>{
   Future<void> _load()async{setState(()=>_loading=true);try{final values=await Future.wait([BookingBackend.instance.messages(widget.reservationId),BookingBackend.instance.profile()]);if(mounted)setState(()=>_messages=values[0] as List<Map<String,dynamic>>);_sender=(values[1] as Map<String,dynamic>)['id'].toString();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ошибка сообщений: $e')));}finally{if(mounted)setState(()=>_loading=false);}}
   Future<void> _send()async{final body=_text.text.trim();if(body.isEmpty||_sender==null)return;try{await BookingBackend.instance.sendMessage(widget.reservationId,_sender!,body);_text.clear();await _load();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Не удалось отправить сообщение: $e')));}}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Переписка по бронированию')),body:Column(children:[
-    Expanded(child:_loading?const Center(child:CircularProgressIndicator(color:_liveGold)):ListView(padding:const EdgeInsets.all(14),children:_messages.map((m)=>Align(alignment:m['sender_id']==_sender?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:320),decoration:BoxDecoration(color:_livePanel,borderRadius:BorderRadius.circular(14)),child:Text(m['body']?.toString()??'')))).toList())),
-    SafeArea(child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[Expanded(child:TextField(controller:_text,decoration:const InputDecoration(hintText:'Сообщение'))),IconButton(onPressed:_send,icon:const Icon(Icons.send,color:_liveGold))])))
+    Expanded(child:_loading?const Center(child:CircularProgressIndicator(color:_liveAccent)):ListView(padding:const EdgeInsets.all(14),children:_messages.map((m)=>Align(alignment:m['sender_id']==_sender?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:320),decoration:BoxDecoration(color:_livePanel,borderRadius:BorderRadius.circular(14)),child:Text(m['body']?.toString()??'')))).toList())),
+    SafeArea(child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[Expanded(child:TextField(controller:_text,decoration:const InputDecoration(hintText:'Сообщение'))),IconButton(onPressed:_send,icon:const Icon(Icons.send,color:_liveAccent))])))
   ]));
 }
