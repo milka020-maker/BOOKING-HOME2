@@ -48,11 +48,14 @@ jobs:
           PAYME_CALLBACK_URL: ${{ secrets.PAYME_CALLBACK_URL }}
           PAYME_RESPONSE_URL: ${{ secrets.PAYME_RESPONSE_URL }}
           PAYME_REVERSE_ENDPOINT: ${{ secrets.PAYME_REVERSE_ENDPOINT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BOOKING_HOME_REPORTS_TO: ${{ secrets.BOOKING_HOME_REPORTS_TO }}
+          BOOKING_HOME_REPORTS_FROM: ${{ secrets.BOOKING_HOME_REPORTS_FROM }}
         run: |
           set -euo pipefail
           file="$(mktemp)"
           trap 'rm -f "$file"' EXIT
-          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT BOOKING_API_TOKEN BOOKING_AFFILIATE_ID BOOKING_API_ENV PAYME_MERCHANT_ID PAYME_SECRET_KEY PAYME_CHECKOUT_ENDPOINT PAYME_CALLBACK_URL PAYME_RESPONSE_URL PAYME_REVERSE_ENDPOINT; do
+          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY MARKET_AGENT_CRON_SECRET MET_WEATHER_USER_AGENT BOOKING_API_TOKEN BOOKING_AFFILIATE_ID BOOKING_API_ENV PAYME_MERCHANT_ID PAYME_SECRET_KEY PAYME_CHECKOUT_ENDPOINT PAYME_CALLBACK_URL PAYME_RESPONSE_URL PAYME_REVERSE_ENDPOINT RESEND_API_KEY BOOKING_HOME_REPORTS_TO BOOKING_HOME_REPORTS_FROM; do
             value="${!key:-}"
             if [ -n "$value" ]; then printf '%s=%s\n' "$key" "$value" >> "$file"; fi
           done
@@ -68,6 +71,7 @@ jobs:
           supabase functions deploy payme-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy payme-callback --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy payme-refund --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy send-diagnostic-report --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Install daily market-agent schedule
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
