@@ -239,7 +239,7 @@ begin
     values(v_req.reservation_id,v_uid,'wish_quote_declined','Гость отклонил предложенную цену дополнительной услуги');
   end if;
 end;
-$;
+$$;
 revoke all on function public.guest_decide_wish_quote(uuid,boolean) from public,anon;
 grant execute on function public.guest_decide_wish_quote(uuid,boolean) to authenticated;
 
