@@ -1303,7 +1303,7 @@ class DiagnosticsPage extends StatelessWidget {
           final body = AppLog.report(isTv: isTv, size: size);
           try {
             await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
-              'to': diagnosticsEmail, 'subject': '[BOOKING HOME REPORT] Diagnostic report', 'body': body,
+              'to': diagnosticsEmail, 'subject': 'Booking Home Reports.', 'body': body,
             });
             AppLog.add('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
           } catch (e) {
