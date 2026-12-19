@@ -561,7 +561,7 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
     else if(_items.isEmpty)const Text('Бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b)=>Card(color:_livePanel,child:ListTile(
       title:Text((b['apartments'] as Map?)?['title']?.toString()??'Бронирование'),
-      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
+      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load),if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
       isThreeLine:true,
       trailing:Column(mainAxisSize:MainAxisSize.min,children:[
         IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveGold),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
@@ -713,6 +713,74 @@ class _GuestWishQuotePanelState extends State<GuestWishQuotePanel>{
         );
       })
     ]);
+  }
+}
+
+class GuestFinalOrderQuotePanel extends StatefulWidget {
+  final String reservationId;
+  final VoidCallback onChanged;
+  const GuestFinalOrderQuotePanel({super.key,required this.reservationId,required this.onChanged});
+  @override State<GuestFinalOrderQuotePanel> createState()=>_GuestFinalOrderQuotePanelState();
+}
+class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
+  Map<String,dynamic>? _quote;
+  bool _loading=false;
+  String? _error;
+  Future<void> _loadQuote()async{
+    setState(()=>_loading=true);_error=null;
+    try{
+      final quote=await BookingBackend.instance.guestGetFinalOrderQuote(widget.reservationId);
+      if(mounted)setState(()=>_quote=quote);
+      BookingBackend.diagnosticEvent('ИТОГОВЫЙ ЗАКАЗ · РАСЧЁТ','reservation='+widget.reservationId+'; total='+quote['total'].toString()+'; pending='+quote['pending_items'].toString());
+    }catch(e){
+      _error=e.toString();
+      BookingBackend.diagnosticEvent('ИТОГОВЫЙ ЗАКАЗ · ОШИБКА РАСЧЁТА','reservation='+widget.reservationId+'; error='+e.toString());
+    }finally{if(mounted)setState(()=>_loading=false);}
+  }
+  Future<void> _confirm()async{
+    final id=_quote?['quote_id']?.toString();
+    if(id==null||id.isEmpty)return;
+    setState(()=>_loading=true);
+    try{
+      final result=await BookingBackend.instance.guestConfirmFinalOrderQuote(id);
+      if(mounted)setState(()=>_quote=result);
+      BookingBackend.diagnosticEvent('ИТОГОВЫЙ ЗАКАЗ · ПОДТВЕРЖДЁН','reservation='+widget.reservationId+'; total='+result['total'].toString()+'; quote='+id);
+      widget.onChanged();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Единая сумма заказа подтверждена.')));
+    }catch(e){
+      _error=e.toString();
+      BookingBackend.diagnosticEvent('ИТОГОВЫЙ ЗАКАЗ · НЕ ПОДТВЕРЖДЁН','reservation='+widget.reservationId+'; quote='+id+'; error='+e.toString());
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Не удалось подтвердить итог: '+e.toString())));
+    }finally{if(mounted)setState(()=>_loading=false);}
+  }
+  @override Widget build(BuildContext context){
+    final q=_quote;
+    final lines=(q?['line_items'] as List? ?? const []);
+    final pending=(q?['pending_items'] as num? ?? 0).toInt();
+    final confirmed=q?['status']=='confirmed';
+    return Container(
+      margin:const EdgeInsets.only(top:9),
+      padding:const EdgeInsets.all(11),
+      decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white12)),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const Text('ЕДИНЫЙ ИТОГ ВСЕХ ПОЖЕЛАНИЙ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),
+        if(q==null)TextButton.icon(onPressed:_loading?null:_loadQuote,icon:const Icon(Icons.calculate_outlined,color:_liveGold),label:const Text('Рассчитать общий итог')),
+        if(_loading)const Padding(padding:EdgeInsets.all(5),child:LinearProgressIndicator(color:_liveGold)),
+        if(_error!=null)Text(_error!,style:const TextStyle(color:Colors.orangeAccent,fontSize:10)),
+        if(q!=null)...[
+          ...lines.map((line)=>Padding(padding:const EdgeInsets.only(top:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Expanded(child:Text((line['label']??line['type']??'Позиция').toString()+(line['quantity']==null?'':' × '+line['quantity'].toString()),style:const TextStyle(color:_liveMuted,fontSize:10))),
+            Text((line['amount']??0).toString()+' UZS',style:const TextStyle(fontSize:10,fontWeight:FontWeight.w600)),
+          ]))),
+          const Divider(color:Colors.white12,height:16),
+          Row(children:[const Expanded(child:Text('ИТОГО',style:TextStyle(color:_liveGold,fontWeight:FontWeight.bold))),Text((q['total']??0).toString()+' UZS',style:const TextStyle(color:_liveGold,fontWeight:FontWeight.bold,fontSize:14))]),
+          if(pending>0)Padding(padding:const EdgeInsets.only(top:6),child:Text('Ожидают решения владельца или вашего подтверждения: '+pending.toString()+'. После согласования пересчитайте итог.',style:const TextStyle(color:_liveMuted,fontSize:10))),
+          if(confirmed)const Padding(padding:EdgeInsets.only(top:6),child:Text('Итог подтверждён гостем · можно переходить к оплате после подтверждения бронирования.',style:TextStyle(color:Colors.greenAccent,fontSize:10))),
+          if(!confirmed&&pending==0)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_confirm,child:const Text('Подтвердить итог перед оплатой'))),
+          if(confirmed)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:_loading?null:_loadQuote,child:const Text('Обновить расчёт'))),
+        ],
+      ]),
+    );
   }
 }
 
