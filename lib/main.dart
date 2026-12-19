@@ -1250,6 +1250,8 @@ class _ProfilePageState extends State<ProfilePage> {
         onPressed: _loading ? null : _load,
         icon: const Icon(Icons.refresh), label: const Text('Обновить данные'),
       ),
+    ],
+    if (BookingBackend.instance.signedIn) ...[
       const SizedBox(height: 8),
       FilledButton.icon(
         onPressed: _signingOut ? null : _signOut,
