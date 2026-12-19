@@ -82,7 +82,7 @@ class MainActivity : FlutterActivity() {
      ))
     }
     "emailReport" -> {
-     val to = call.argument<String>("to") ?: "dalida0852@gmail.com"
+     val to = call.argument<String>("to") ?: "amiran.khalilov@yandex.com"
      val subject = call.argument<String>("subject") ?: "Booking Home diagnostic report"
      val body = call.argument<String>("body") ?: ""
      val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
