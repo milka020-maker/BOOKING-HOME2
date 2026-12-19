@@ -49,7 +49,7 @@ begin
   select coalesce(sum(rs.unit_price*rs.quantity),0)::bigint
     into v_catalog
   from public.reservation_services rs
-  where rs.reservation_id=p_reservation_id and rs.approval_status='approved';
+  where rs.reservation_id=p_reservation_id and rs.approval_status in ('approved','completed');
 
   select coalesce(sum(go.customer_quote_total),0)::bigint
     into v_grocery
@@ -66,6 +66,10 @@ begin
     and w.status='accepted' and w.selected=true and w.quoted_price is not null;
 
   select
+    (select count(*) from public.reservation_services rs
+      where rs.reservation_id=p_reservation_id
+        and rs.approval_status not in ('approved','declined','completed'))
+    +
     (select count(*) from public.reservation_grocery_orders go
       where go.reservation_id=p_reservation_id
         and go.quote_status not in ('accepted','declined','expired'))
@@ -86,7 +90,7 @@ begin
       'amount',rs.unit_price*rs.quantity,'currency',rs.currency
     ) order by rs.created_at)
     from public.reservation_services rs
-    where rs.reservation_id=p_reservation_id and rs.approval_status='approved'
+    where rs.reservation_id=p_reservation_id and rs.approval_status in ('approved','completed')
   ),'[]'::jsonb)
   || coalesce((
     select jsonb_agg(jsonb_build_object(
