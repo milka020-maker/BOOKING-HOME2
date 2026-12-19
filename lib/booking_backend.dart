@@ -264,6 +264,21 @@ class BookingBackend {
     final d=await _request('POST','/functions/v1/payme-checkout',body:{'reservation_id':reservationId});
     return Map<String,dynamic>.from(d as Map);
   }
+
+  Future<Map<String,dynamic>> sendDiagnosticReport({
+    required String report,
+    required String sessionId,
+    required String appRole,
+    required Map<String,dynamic> deviceContext,
+  }) async {
+    final d=await _request('POST','/functions/v1/send-diagnostic-report',body:{
+      'report':report,
+      'session_id':sessionId,
+      'app_role':appRole,
+      'device_context':deviceContext,
+    });
+    return Map<String,dynamic>.from(d as Map);
+  }
   Future<void> setMarketRecommendationStatus(String id,String status) async {
     await _request('POST','/rest/v1/rpc/set_market_recommendation_status',body:{'p_recommendation_id':id,'p_status':status});
   }
