@@ -1161,11 +1161,11 @@ class AppLog {
   static Map<String, dynamic> deviceInfo = {};
   static String sessionId = '';
   static final Map<String, String> integrations = {
-    'Weather API': 'OPEN-METEO · FREE PUBLIC FORECAST · CHECK ON OPEN',
-    'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
+    'Weather API': 'OPEN-METEO ACTIVE · YANDEX WEATHER NOT CONNECTED',
+    'Hotel price monitoring': 'PUBLIC COMPETITOR SOURCES · LIVE DATA NOT VERIFIED',
     'Booking backend': 'DEMO / LOCAL',
-    'Payments': 'DEMO ONLY',
-    'Push notifications': 'NOT CONNECTED',
+    'Payments': 'PAYME CHECKOUT CODE PRESENT · LIVE CREDENTIALS UNVERIFIED',
+    'Push notifications': 'IN-APP REMINDERS · PUSH NOT CONNECTED',
     'Email delivery': 'SERVER DELIVERY · NOT CONFIGURED',
     'Identity / E-mehmon': 'NOT CONNECTED',
   };
@@ -1246,8 +1246,26 @@ class GlobalDiagnosticsInput extends StatefulWidget {
   @override State<GlobalDiagnosticsInput> createState() => _GlobalDiagnosticsInputState();
 }
 class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with WidgetsBindingObserver {
-  @override void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); }
-  @override void dispose() { WidgetsBinding.instance.removeObserver(this); AppLog.add('СЕАНС · ЗАВЕРШЕНИЕ', 'session=${AppLog.sessionId}'); super.dispose(); }
+  FocusNode? _lastPrimaryFocus;
+  @override void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    FocusManager.instance.addListener(_onFocusChanged);
+  }
+  @override void dispose() {
+    FocusManager.instance.removeListener(_onFocusChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    AppLog.add('СЕАНС · ЗАВЕРШЕНИЕ', 'session=${AppLog.sessionId}');
+    super.dispose();
+  }
+  void _onFocusChanged() {
+    final current = FocusManager.instance.primaryFocus;
+    if (identical(current, _lastPrimaryFocus)) return;
+    _lastPrimaryFocus = current;
+    final target = current?.context?.widget;
+    AppLog.add('ФОКУС · ИЗМЕНЕНИЕ',
+      'widget=${target?.runtimeType ?? 'none'}; label=${current?.debugLabel ?? ''}; hasFocus=${current?.hasFocus ?? false}');
+  }
   @override void didChangeAppLifecycleState(AppLifecycleState state) {
     AppLog.add('ЖИЗНЕННЫЙ ЦИКЛ', 'Приложение: ${state.name}');
   }
@@ -1263,7 +1281,12 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
     },
     child: Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (event) => AppLog.add('ВВОД · СЕНСОР', 'kind=${event.kind.name}'),
+      onPointerDown: (event) => AppLog.add('ВВОД · СЕНСОР · НАЖАТИЕ',
+        'kind=${event.kind.name}; x=${event.position.dx.toStringAsFixed(0)}; y=${event.position.dy.toStringAsFixed(0)}; buttons=${event.buttons}'),
+      onPointerUp: (event) => AppLog.add('ВВОД · СЕНСОР · ОТПУСКАНИЕ',
+        'kind=${event.kind.name}; x=${event.position.dx.toStringAsFixed(0)}; y=${event.position.dy.toStringAsFixed(0)}'),
+      onPointerCancel: (event) => AppLog.add('ВВОД · СЕНСОР · ОТМЕНА',
+        'kind=${event.kind.name}; x=${event.position.dx.toStringAsFixed(0)}; y=${event.position.dy.toStringAsFixed(0)}'),
       child: widget.child,
     ),
   );
