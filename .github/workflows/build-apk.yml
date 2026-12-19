@@ -2,7 +2,7 @@ name: Build Booking Home Android and iOS Apps
 # Android-only build is triggered on main updates; iOS remains manual opt-in.
 on:
   push:
-    branches: [main, work/booking-home-complete-audit]
+    branches: [main, work/booking-home-complete-audit, work/booking-home-ui-fixes]
     paths-ignore:
       - 'downloads/**'
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
 concurrency:
-  group: booking-home-four-builds
+  group: booking-home-guest-android
   cancel-in-progress: true
 permissions:
   contents: read
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APKs (Guest + Owner)
+    name: Android APK (Guest only)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,20 +47,16 @@ jobs:
         run: flutter analyze lib --no-fatal-infos
       - name: Build Guest APK (ARM32 + ARM64)
         run: flutter build apk --release --flavor guest --target-platform android-arm,android-arm64 --dart-define=APP_ROLE=guest
-      - name: Build Owner APK (ARM32 + ARM64)
-        run: flutter build apk --release --flavor owner --target-platform android-arm,android-arm64 --dart-define=APP_ROLE=owner
       - name: Stage Android packages
         run: |
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-guest-release.apk dist/Booking-Home-Guest-Android.apk
-          cp build/app/outputs/flutter-apk/app-owner-release.apk dist/Booking-Home-Owner-Android.apk
-      - name: Upload Android APKs as private workflow artifacts
+      - name: Upload Guest APK as private workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-android-apks
+          name: booking-home-guest-android-apk
           path: |
             dist/Booking-Home-Guest-Android.apk
-            dist/Booking-Home-Owner-Android.apk
           if-no-files-found: error
           retention-days: 14
 
