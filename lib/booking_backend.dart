@@ -170,6 +170,13 @@ class BookingBackend {
   Future<void> removeCompetitorSource(String id) async {
     await _request('DELETE','/rest/v1/market_competitor_sources?id=eq.${Uri.encodeQueryComponent(id)}');
   }
+  Future<Map<String,dynamic>> sendDiagnosticReport(String report) async {
+    if (!signedIn) throw Exception('Для автоматической отправки отчёта войдите в аккаунт Booking Home');
+    if (report.trim().isEmpty) throw Exception('Диагностический отчёт пуст');
+    final d = await _request('POST','/functions/v1/send-diagnostic-report',body:{'report':report});
+    if (d is! Map) throw Exception('Почтовый сервис вернул некорректный ответ');
+    return Map<String,dynamic>.from(d);
+  }
   Future<Map<String,dynamic>> runMarketAgent({String? city,DateTime? checkIn,DateTime? checkOut,int guests=2}) async {
     final d=await _request('POST','/functions/v1/market-agent',body:{
       if(city!=null)'city':city,
