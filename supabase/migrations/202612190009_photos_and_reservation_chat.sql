@@ -152,7 +152,7 @@ begin
   insert into public.reservation_conversations(reservation_id, guest_id, owner_id)
   values (p_reservation_id, v_guest, v_owner)
   on conflict (reservation_id) do update
-    set updated_at = public.reservation_conversations.updated_at
+    set updated_at = now()
   returning id into v_conversation_id;
 
   return v_conversation_id;
