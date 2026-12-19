@@ -85,6 +85,10 @@ class BookingBackend {
     final d=await _request('GET','/rest/v1/profiles?select=id,role,display_name,phone&limit=1');
     if(d is! List||d.isEmpty) throw Exception('Профиль не найден');return Map<String,dynamic>.from(d.first);
   }
+  Future<Map<String,dynamic>> authUser() async {
+    final d=await _request('GET','/auth/v1/user');
+    return Map<String,dynamic>.from(d as Map);
+  }
   Future<List<Map<String,dynamic>>> apartments({String? city}) async {
     var path='/rest/v1/apartments?select=*&active=eq.true&demo_listing=eq.false&archived=eq.false&order=created_at.desc';
     if(city!=null&&city.isNotEmpty) path+='&city=ilike.*${Uri.encodeQueryComponent(city)}*';
