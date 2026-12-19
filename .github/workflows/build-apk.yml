@@ -16,7 +16,7 @@ concurrency:
   group: booking-home-four-builds
   cancel-in-progress: true
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -54,15 +54,15 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-guest-release.apk dist/Booking-Home-Guest-Android.apk
           cp build/app/outputs/flutter-apk/app-owner-release.apk dist/Booking-Home-Owner-Android.apk
-      - name: Publish Android APKs as GitHub Release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="booking-home-demo-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
-            --title "Booking Home Four Apps #${GITHUB_RUN_NUMBER}" \
-            --notes "Guest and Owner demo apps. Android APKs include ARM32 and ARM64. iOS IPAs will be attached after the iOS build. Demo only; shared backend is not yet connected." \
-            --prerelease
+      - name: Upload Android APKs as private workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-home-android-apks
+          path: |
+            dist/Booking-Home-Guest-Android.apk
+            dist/Booking-Home-Owner-Android.apk
+          if-no-files-found: error
+          retention-days: 14
 
   ios:
     if: github.event_name == 'workflow_dispatch' && inputs.build_ios == true
@@ -95,9 +95,12 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app owner/Payload/BookingHomeOwner.app
           /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.owner" owner/Payload/BookingHomeOwner.app/Info.plist
           cd owner && zip -qry ../Booking-Home-Owner-iOS.ipa Payload
-      - name: Attach iOS IPAs to the Android-created release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="booking-home-demo-${GITHUB_RUN_NUMBER}"
-          gh release upload "$tag" Booking-Home-Guest-iOS.ipa Booking-Home-Owner-iOS.ipa --clobber
+      - name: Upload iOS IPAs as private workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-home-ios-ipas
+          path: |
+            Booking-Home-Guest-iOS.ipa
+            Booking-Home-Owner-iOS.ipa
+          if-no-files-found: error
+          retention-days: 14
