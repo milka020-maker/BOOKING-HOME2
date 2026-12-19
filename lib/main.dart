@@ -837,7 +837,24 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       error=null;
     });
     try{
-      final data=await OpenMeteoWeatherService.fetch(city);
+      Map<String,dynamic> data;
+      String provider;
+      String providerDetails='';
+      if(BookingBackend.instance.configured){
+        try{
+          final coordinates=OpenMeteoWeatherService.cities[city]!;
+          data=await BookingBackend.instance.yandexWeather(city,latitude:coordinates[0],longitude:coordinates[1]);
+          provider='Yandex Weather';
+        }catch(yandexError){
+          data=await OpenMeteoWeatherService.fetch(city);
+          provider='Open-Meteo fallback';
+          providerDetails='Yandex unavailable: $yandexError';
+        }
+      }else{
+        data=await OpenMeteoWeatherService.fetch(city);
+        provider='Open-Meteo fallback';
+        providerDetails='Supabase/Yandex server not configured';
+      }
       if(!mounted)return;
       setState((){
         fact=Map<String,dynamic>.from(data['fact'] as Map);
@@ -845,8 +862,9 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         updatedAt=DateTime.now();
         error=null;
       });
-      AppLog.setIntegration('Weather API','OPEN-METEO CONNECTED · YANDEX NOT CONFIGURED','$city · ${days.length} days · refreshed ${updatedAt!.toIso8601String()}');
-      AppLog.add('Обновление погоды','$city · Open-Meteo · 7 дней');
+      AppLog.setIntegration('Weather API',provider=='Yandex Weather'?'YANDEX WEATHER CONNECTED':'OPEN-METEO FALLBACK',
+        '$city · ${days.length} days · $providerDetails · refreshed ${updatedAt!.toIso8601String()}');
+      AppLog.add('Обновление погоды','$city · $provider · ${days.length} дней');
     }catch(e){
       if(!mounted)return;
       setState(()=>error='Не удалось получить актуальный прогноз. Проверьте подключение и повторите попытку.');
@@ -859,16 +877,17 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   String _condition(String? code){
     const labels=<String,String>{
       'clear':'Ясно','partly-cloudy':'Малооблачно','cloudy':'Облачно',
-      'overcast':'Пасмурно','drizzle':'Морось','light-rain':'Небольшой дождь',
-      'rain':'Дождь','heavy-rain':'Сильный дождь','showers':'Ливни',
+      'overcast':'Пасмурно','drizzle':'Морось','light-rain':'Небольшой дождь','moderate-rain':'Дождь',
+      'rain':'Дождь','heavy-rain':'Сильный дождь','continuous-heavy-rain':'Сильный дождь','showers':'Ливни','hail':'Град',
       'wet-snow':'Мокрый снег','light-snow':'Небольшой снег','snow':'Снег',
-      'snow-showers':'Снегопад','thunderstorm':'Гроза','fog':'Туман',
+      'snow-showers':'Снегопад','thunderstorm':'Гроза','thunderstorm-with-hail':'Гроза с градом','fog':'Туман',
     };
     return labels[code]??'Переменная облачность';
   }
   IconData _weatherIcon(String? code){
     if(code=='clear')return Icons.wb_sunny_rounded;
-    if(code=='thunderstorm')return Icons.thunderstorm_rounded;
+    if(code!=null&&code.contains('thunderstorm'))return Icons.thunderstorm_rounded;
+    if(code=='hail')return Icons.ac_unit_rounded;
     if(code!=null&&(code.contains('rain')||code.contains('showers')||code=='drizzle'))return Icons.water_drop_rounded;
     if(code!=null&&code.contains('snow'))return Icons.ac_unit_rounded;
     if(code=='fog')return Icons.foggy;
