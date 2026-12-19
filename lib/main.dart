@@ -1256,6 +1256,7 @@ class AppLog {
     'Hotel price monitoring': 'PUBLIC COMPETITOR SOURCES · LIVE DATA NOT VERIFIED',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'PAYME CHECKOUT CODE PRESENT · LIVE CREDENTIALS UNVERIFIED',
+    'Grocery pricing': 'OPTOGO MANUAL OWNER CHECK · API NOT CONNECTED',
     'Push notifications': 'IN-APP REMINDERS · PUSH NOT CONNECTED',
     'Email delivery': 'SERVER DELIVERY · NOT CONFIGURED',
     'Identity / E-mehmon': 'NOT CONNECTED',
