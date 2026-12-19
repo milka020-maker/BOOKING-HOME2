@@ -1,0 +1,71 @@
+-- Booking Home scheduled jobs template.
+-- Run manually in Supabase SQL Editor only after:
+-- 1) the project exists and all migrations are applied;
+-- 2) both Edge Functions have been deployed;
+-- 3) scheduler secrets have been configured in Edge Function secrets.
+-- Replace every placeholder before running. Do not commit real secrets.
+
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
+
+-- Store the project URL and scheduler secrets in Vault, never in app code.
+select vault.create_secret(
+  'https://YOUR_PROJECT_REF.supabase.co',
+  'booking_home_supabase_url'
+);
+select vault.create_secret(
+  'REPLACE_WITH_REPORT_SCHEDULER_SECRET',
+  'booking_home_report_scheduler_secret'
+);
+select vault.create_secret(
+  'REPLACE_WITH_RESERVATION_SCHEDULER_SECRET',
+  'booking_home_reservation_scheduler_secret'
+);
+
+-- Avoid duplicate schedules if this script is intentionally re-run.
+select cron.unschedule(jobid)
+from cron.job
+where jobname in (
+  'booking-home-expire-unpaid-reservations',
+  'booking-home-daily-diagnostic-report'
+);
+
+-- Run every minute: cancel reservations whose 15-minute payment deadline expired.
+select cron.schedule(
+  'booking-home-expire-unpaid-reservations',
+  '* * * * *',
+  $job$
+    select net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets
+              where name = 'booking_home_supabase_url')
+             || '/functions/v1/expire-unpaid-reservations',
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'x-reservation-scheduler-secret',
+        (select decrypted_secret from vault.decrypted_secrets
+         where name = 'booking_home_reservation_scheduler_secret')
+      ),
+      body := '{}'::jsonb
+    );
+  $job$
+);
+
+-- Send the previous 24 hours of diagnostics once daily at 03:00 UTC.
+select cron.schedule(
+  'booking-home-daily-diagnostic-report',
+  '0 3 * * *',
+  $job$
+    select net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets
+              where name = 'booking_home_supabase_url')
+             || '/functions/v1/send-diagnostic-report',
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'x-report-scheduler-secret',
+        (select decrypted_secret from vault.decrypted_secrets
+         where name = 'booking_home_report_scheduler_secret')
+      ),
+      body := '{}'::jsonb
+    );
+  $job$
+);
