@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'booking_backend.dart';
 import 'live_booking_pages.dart';
 
-const _panel = Color(0xCC172333);
+const _panel = Color(0x55131B27); // translucent glass; do not duplicate the hero wallpaper in the filter panel
 const _gold = Color(0xFFD7C39A);
 const _muted = Color(0xFFC7CED8);
 
@@ -205,8 +205,12 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
     final items = _visible;
     return Container(
       color: Colors.transparent,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(wide ? 30 : 16, wide ? 22 : 12, wide ? 30 : 16, 28),
+      child: ScrollConfiguration(
+        behavior: const _BookingScrollBehavior(),
+        child: ListView(
+        physics: const ClampingScrollPhysics(),
+        cacheExtent: 480,
+        padding: EdgeInsets.fromLTRB(wide ? 30 : 16, wide ? 22 : 12, wide ? 30 : 16, 36),
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(23),
@@ -298,7 +302,13 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
             itemBuilder: (_, index) => _listing(items[index]),
           ),
         ],
-      ),
+      )),
     );
   }
+}
+
+class _BookingScrollBehavior extends ScrollBehavior {
+  const _BookingScrollBehavior();
+  @override ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
+  @override Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
 }
