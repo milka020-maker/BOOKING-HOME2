@@ -114,6 +114,7 @@ jobs:
       - name: Publish Android APKs as GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           tag="booking-home-arm32-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
