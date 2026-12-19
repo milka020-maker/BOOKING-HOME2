@@ -12,7 +12,7 @@ void main() {
     for (final size in sizes) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const BookingApp(isTv: false));
+      await tester.pumpWidget(BookingApp(key: ValueKey(size), isTv: false));
       await tester.pumpAndSettle();
       expect(find.text('Продолжить'), findsOneWidget);
       await tester.tap(find.text('Продолжить'));
