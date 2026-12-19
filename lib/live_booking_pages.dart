@@ -690,6 +690,13 @@ class _GuestWishQuotePanelState extends State<GuestWishQuotePanel>{
     catch(e){if(mounted)setState(()=>_error=e.toString());}
     finally{if(mounted)setState(()=>_loading=false);}
   }
+  Future<void> _decide(Map<String,dynamic> item,bool accept)async{
+    try{
+      await BookingBackend.instance.guestDecideWishQuote(item['id'].toString(),accept);
+      await _load();widget.onChanged();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(accept?'Услуга добавлена в общий заказ.':'Предложение владельца отклонено.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Не удалось принять решение по услуге: '+e.toString())));}
+  }
   Future<void> _select(Map<String,dynamic> item,bool selected)async{
     try{await BookingBackend.instance.guestSelectWishRequest(item['id'].toString(),selected);await _load();widget.onChanged();}
     catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Не удалось изменить выбор: $e')));}
@@ -704,13 +711,16 @@ class _GuestWishQuotePanelState extends State<GuestWishQuotePanel>{
         final category=item['category']=='guide'?'Гид':item['category']=='driver_city'?'Водитель по городу':'Трансфер';
         final canSelect=(item['status']=='quoted'||item['status']=='accepted')&&item['quoted_price']!=null;
         final d=(item['details'] as Map?)??{};
-        return CheckboxListTile(
-          dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveGold,
-          value:item['selected']==true,
-          onChanged:canSelect?(v)=>_select(item,v==true):null,
-          title:Text('$category · ${item['quoted_price']==null?'цена ожидается':'${item['quoted_price']} UZS'}',style:const TextStyle(fontSize:11)),
-          subtitle:Text(d.entries.map((e)=>'${e.key}: ${e.value}').join(' · '),style:const TextStyle(color:_liveMuted,fontSize:9)),
-        );
+        return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          CheckboxListTile(
+            dense:true,contentPadding:EdgeInsets.zero,activeColor:_liveGold,
+            value:item['selected']==true,
+            onChanged:canSelect?(v)=>_select(item,v==true):null,
+            title:Text(category+' · '+(item['quoted_price']==null?'цена ожидается':item['quoted_price'].toString()+' UZS'),style:const TextStyle(fontSize:11)),
+            subtitle:Text(d.entries.map((e)=>e.key.toString()+': '+e.value.toString()).join(' · '),style:const TextStyle(color:_liveMuted,fontSize:9)),
+          ),
+          if(item['status']=='quoted')Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>_decide(item,false),child:const Text('Отклонить предложение'))),
+        ]);
       })
     ]);
   }
