@@ -141,16 +141,48 @@ class _HomePageState extends State<HomePage> {
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Container(color: bg, child: SafeArea(child: Column(children: [
-          Padding(padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12), child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset('assets/branding/IMG_1190.PNG', width: 60, height: 60, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Container(width: 60, height: 60, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF60758D), Color(0xFF26394E)]), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.apartment_rounded, color: Colors.white, size: 30)))),
-            const SizedBox(width: 14),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 2)),
-              Text('PRIVATE APARTMENTS IN UZBEKISTAN', style: TextStyle(fontSize: 10, color: muted, letterSpacing: 1)),
-            ])),
-            if (widget.isTv) const Text('ANDROID TV  ·  D-PAD', style: TextStyle(color: accent, fontSize: 10)),
-
-          ])),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12),
+            child: SizedBox(
+              height: 68,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/branding/IMG_1190.PNG',
+                        width: 60, height: 60, fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 60, height: 60,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFF60758D), Color(0xFF26394E)]),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(Icons.apartment_rounded, color: Colors.white, size: 30),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 2)),
+                        Text('PRIVATE APARTMENTS IN UZBEKISTAN', style: TextStyle(fontSize: 10, color: muted, letterSpacing: 1)),
+                      ],
+                    ),
+                  ]),
+                  if (widget.isTv)
+                    const Positioned(
+                      right: 0,
+                      child: Text('ANDROID TV  ·  D-PAD', style: TextStyle(color: accent, fontSize: 10)),
+                    ),
+                ],
+              ),
+            ),
+          ),
           Expanded(child: Row(children: [
             if (wide) NavigationRail(
               selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
