@@ -283,13 +283,13 @@ class _GuestPageState extends State<GuestPage> {
     } else if (key == LogicalKeyboardKey.arrowUp) {
       target = index - _cardColumns;
       if (target < 0) {
-        if (_scrollController.hasClients) _scrollController.animateTo((_scrollController.offset - 220).clamp(0.0, _scrollController.position.maxScrollExtent), duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+        if (_scrollController.hasClients) _scrollController.animateTo((_scrollController.offset - 220).clamp(0.0, _scrollController.position.maxScrollExtent).toDouble(), duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
         return KeyEventResult.handled;
       }
     } else if (key == LogicalKeyboardKey.arrowDown) {
       target = index + _cardColumns;
       if (target >= stays.length) {
-        if (_scrollController.hasClients) _scrollController.animateTo((_scrollController.offset + 260).clamp(0.0, _scrollController.position.maxScrollExtent), duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+        if (_scrollController.hasClients) _scrollController.animateTo((_scrollController.offset + 260).clamp(0.0, _scrollController.position.maxScrollExtent).toDouble(), duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
         return KeyEventResult.handled;
       }
     } else {
