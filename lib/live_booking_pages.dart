@@ -839,7 +839,7 @@ class _GuestFinalOrderQuotePanelState extends State<GuestFinalOrderQuotePanel>{
             if(widget.isPaid)const Padding(padding:EdgeInsets.all(8),child:Text('Оплата подтверждена',style:TextStyle(color:Colors.greenAccent,fontSize:11,fontWeight:FontWeight.bold))),
             if(widget.canPay&&!widget.isPaid)FilledButton.icon(onPressed:_loading?null:widget.onPay,icon:const Icon(Icons.lock_outline,size:16),label:const Text('Перейти к оплате')),
             if(!widget.canPay&&!widget.isPaid)Padding(padding:const EdgeInsets.all(8),child:Text(
-              widget.bookingStatus=='confirmed'?'Срок оплаты не получен от сервера. Обратитесь к владельцу.':'Оплата станет доступна после подтверждения бронирования владельцем.',
+              widget.bookingStatus=='requested'?'Оплата станет доступна после подтверждения бронирования владельцем.':(widget.bookingStatus=='cancelled'||widget.bookingStatus=='declined')?'Бронирование отменено. Свяжитесь с владельцем.':'Срок оплаты не получен от сервера. Обратитесь к владельцу.',
               style:const TextStyle(color:_liveMuted,fontSize:10),
             )),
           ]),
