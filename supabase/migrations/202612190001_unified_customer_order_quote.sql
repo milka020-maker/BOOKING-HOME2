@@ -87,7 +87,7 @@ begin
   || coalesce((
     select jsonb_agg(jsonb_build_object(
       'type','catalog_service','label',rs.service_name,'quantity',rs.quantity,
-      'amount',rs.unit_price*rs.quantity,'currency',rs.currency
+      'amount',rs.unit_price*rs.quantity,'currency','UZS'
     ) order by rs.created_at)
     from public.reservation_services rs
     where rs.reservation_id=p_reservation_id and rs.approval_status in ('approved','completed')
