@@ -1,0 +1,60 @@
+-- Regular/VIP guest classification is assigned by an administrator and snapshotted on bookings.
+alter table public.profiles
+  add column if not exists guest_category text not null default 'regular'
+  check (guest_category in ('regular','vip'));
+
+alter table public.reservations
+  add column if not exists guest_category text not null default 'regular'
+  check (guest_category in ('regular','vip'));
+
+update public.reservations r
+set guest_category=p.guest_category
+from public.profiles p
+where p.id=r.guest_id and r.guest_category is distinct from p.guest_category;
+
+create or replace function public.set_reservation_guest_category()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $$
+declare
+  v_category text;
+begin
+  select guest_category into v_category from public.profiles where id=new.guest_id;
+  if v_category in ('regular','vip') then new.guest_category:=v_category; end if;
+  return new;
+end;
+$$;
+revoke all on function public.set_reservation_guest_category() from public,anon,authenticated;
+
+drop trigger if exists reservation_guest_category_snapshot on public.reservations;
+create trigger reservation_guest_category_snapshot
+before insert on public.reservations
+for each row execute function public.set_reservation_guest_category();
+
+create or replace function public.admin_set_guest_category(
+  p_guest_id uuid,
+  p_category text
+) returns void
+language plpgsql
+security definer
+set search_path=public
+as $$
+begin
+  if not public.is_current_user_admin() then raise exception 'Admin access required'; end if;
+  if p_category not in ('regular','vip') then raise exception 'Unsupported guest category'; end if;
+  update public.profiles set guest_category=p_category
+    where id=p_guest_id and role='guest';
+  if not found then raise exception 'Guest profile not found'; end if;
+  update public.reservations set guest_category=p_category
+    where guest_id=p_guest_id and status in ('requested','confirmed','preparing','ready_for_arrival','checked_in');
+end;
+$$;
+revoke all on function public.admin_set_guest_category(uuid,text) from public,anon;
+grant execute on function public.admin_set_guest_category(uuid,text) to authenticated;
+
+comment on column public.profiles.guest_category is
+  'Regular/VIP classification assigned by Booking Home admin; guests cannot self-promote.';
+comment on column public.reservations.guest_category is
+  'Snapshot of the guest classification at booking time, visible to the apartment owner.';
