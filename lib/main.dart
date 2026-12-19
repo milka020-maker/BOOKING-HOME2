@@ -352,7 +352,7 @@ class _GuestPageState extends State<GuestPage> {
             )),
             const Spacer(),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(child: Text('Ваш следующий\\nадрес в Узбекистане', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: widget.isTv ? 36 : (wide ? 40 : 27), height: 1.04, fontWeight: FontWeight.w800, color: Colors.white))),
+              Expanded(child: Text('Ваш следующий\nадрес в Узбекистане', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: widget.isTv ? 36 : (wide ? 40 : 27), height: 1.04, fontWeight: FontWeight.w800, color: Colors.white))),
               SizedBox(width: widget.isTv || wide ? 24 : 12),
               Flexible(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: widget.isTv || wide ? 230 : 112), child: Text('Почувствуй атмосферу дома', textAlign: TextAlign.right, style: TextStyle(fontFamily: 'Manrope', color: Colors.white.withValues(alpha: .94), fontSize: widget.isTv || wide ? 16 : 12, height: 1.25, fontWeight: FontWeight.w600)))),
             ]),
