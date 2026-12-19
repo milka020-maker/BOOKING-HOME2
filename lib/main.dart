@@ -1053,12 +1053,16 @@ class ReportsPage extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: () async {
+        AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА', 'Серверная отправка операционного отчёта');
         try {
-          await const MethodChannel('booking_home/device').invokeMethod('emailReport', {'to': diagnosticsEmail, 'subject': '[BOOKING HOME] Операционный отчёт', 'body': report});
-          AppLog.add('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
+          final result = await BookingBackend.instance.sendDiagnosticReport(report);
+          AppLog.setIntegration('Email delivery', 'SERVER ACCEPTED', 'provider_id=${result['provider_id'] ?? 'n/a'}');
+          AppLog.add('ОТЧЁТ · ОТПРАВЛЕН', 'Почтовый провайдер принял операционный отчёт');
+          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт передан почтовому сервису')));
         } catch (e) {
-          AppLog.add('Ошибка почты', e.toString());
-          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
+          AppLog.setIntegration('Email delivery', 'SEND FAILED', e.toString());
+          AppLog.add('ОТЧЁТ · ОШИБКА ОТПРАВКИ', e.toString());
+          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Отчёт не отправлен: $e')));
         }
       }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
       OutlinedButton.icon(
@@ -1154,7 +1158,7 @@ class AppLog {
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
     'Push notifications': 'NOT CONNECTED',
-    'Email delivery': 'EMAIL COMPOSER ONLY',
+    'Email delivery': 'SERVER DELIVERY · RESEND CONFIG REQUIRED',
     'Identity / E-mehmon': 'NOT CONNECTED',
   };
   static Future<void> init() async {
@@ -1299,22 +1303,23 @@ class DiagnosticsPage extends StatelessWidget {
       const SizedBox(height: 9),
       OutlinedButton.icon(
         onPressed: () async {
-          AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА', 'Подготовка диагностического письма на $diagnosticsEmail');
+          AppLog.add('ОТЧЁТ · ОТПРАВКА ПОПЫТКА', 'Серверная отправка диагностического отчёта');
           final body = AppLog.report(isTv: isTv, size: size);
           try {
-            await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
-              'to': diagnosticsEmail, 'subject': 'Booking Home Reports.', 'body': body,
-            });
-            AppLog.add('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
+            final result = await BookingBackend.instance.sendDiagnosticReport(body);
+            AppLog.setIntegration('Email delivery', 'SERVER ACCEPTED', 'provider_id=${result['provider_id'] ?? 'n/a'}');
+            AppLog.add('ОТЧЁТ · ОТПРАВЛЕН', 'Почтовый провайдер принял диагностический отчёт');
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт передан почтовому сервису')));
           } catch (e) {
-            AppLog.add('Ошибка почты', e.toString());
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
+            AppLog.setIntegration('Email delivery', 'SEND FAILED', e.toString());
+            AppLog.add('ОТЧЁТ · ОШИБКА ОТПРАВКИ', e.toString());
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Отчёт не отправлен: $e')));
           }
         },
         icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту'),
       ),
       const SizedBox(height: 12),
-      const Text('Важно: кнопка откроет почтовое приложение с уже заполненным адресом и отчётом. Письмо нужно отправить вручную. Автоматическая отправка в фоне появится после подключения защищённого серверного почтового сервиса.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+      const Text('Отчёт отправляется через защищённую серверную функцию. Требуются активная учётная запись и настроенные секреты почтового сервиса. После ответа провайдера результат фиксируется в журнале.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 16),
       OutlinedButton.icon(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticJournalPage())),
