@@ -23,6 +23,30 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
   DateTime _departure = DateTime.now().add(const Duration(days: 3));
   int _guests = 2;
   List<Map<String, dynamic>> _apartments = [];
+  bool _demoMode = false;
+
+  static const List<Map<String, dynamic>> _demoApartments = [
+    {
+      'id': 'demo-1', 'title': 'Old Town Courtyard', 'city': 'Бухара · Старый город',
+      'nightly_price': 480000, 'currency': 'UZS', 'max_guests': 2,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_01.jpeg',
+    },
+    {
+      'id': 'demo-2', 'title': 'Silk Road Residence', 'city': 'Бухара · Центр',
+      'nightly_price': 620000, 'currency': 'UZS', 'max_guests': 4,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_02.jpeg',
+    },
+    {
+      'id': 'demo-3', 'title': 'The Minaret View', 'city': 'Бухара · Ляби-Хауз',
+      'nightly_price': 550000, 'currency': 'UZS', 'max_guests': 3,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_03.jpeg',
+    },
+    {
+      'id': 'demo-4', 'title': 'Silk Garden Apartment', 'city': 'Бухара · Новый город',
+      'nightly_price': 590000, 'currency': 'UZS', 'max_guests': 4,
+      'demo_asset': 'assets/images/demo/demo_apartment_photo_06.jpeg',
+    },
+  ];
 
   @override
   void initState() {
@@ -32,7 +56,11 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
 
   Future<void> _load() async {
     if (!BookingBackend.instance.configured) {
-      setState(() => _error = 'Каталог станет доступен после подключения сервера Booking Home.');
+      setState(() {
+        _demoMode = true;
+        _apartments = _demoApartments.map((item) => Map<String, dynamic>.from(item)).toList();
+        _error = null;
+      });
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -47,7 +75,12 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
         item['average_rating'] = rating?['average_rating'];
         item['review_count'] = rating?['review_count'] ?? 0;
       }
-      if (mounted) setState(() => _apartments = rows);
+      if (mounted) setState(() {
+        _demoMode = rows.isEmpty;
+        _apartments = rows.isEmpty
+          ? _demoApartments.map((item) => Map<String, dynamic>.from(item)).toList()
+          : rows;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = 'Не удалось загрузить апартаменты. Проверьте соединение и повторите попытку.');
     } finally {
@@ -105,12 +138,21 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
   Widget _listing(Map<String, dynamic> apartment) {
     final photos = (apartment['image_urls'] as List?) ?? const [];
     final cover = photos.isNotEmpty ? photos.first.toString() : '';
+    final demoAsset = apartment['demo_asset']?.toString();
     final price = apartment['nightly_price'] ?? 0;
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
-        apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests,
-      ))),
+      onTap: () {
+        if (_demoMode) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Демо-объявление. Бронирование станет доступно после подключения сервера Booking Home.'),
+          ));
+          return;
+        }
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LiveBookingPage(
+          apartment: apartment, arrival: _arrival, departure: _departure, guests: _guests,
+        )));
+      },
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xCC182433),
@@ -121,7 +163,9 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
-              if (cover.isNotEmpty)
+              if (demoAsset != null)
+                Image.asset(demoAsset, fit: BoxFit.cover, cacheWidth: 900)
+              else if (cover.isNotEmpty)
                 Image.network(cover, fit: BoxFit.cover, cacheWidth: 900,
                   errorBuilder: (_, __, ___) => Image.asset('assets/images/demo/demo_apartment_photo_01.jpeg', fit: BoxFit.cover, cacheWidth: 900))
               else
@@ -173,7 +217,7 @@ class _ReferenceGuestHomePageState extends State<ReferenceGuestHomePage> {
             child: SizedBox(
               height: wide ? 300 : 236,
               child: Stack(fit: StackFit.expand, children: [
-                Image.asset('assets/images/demo/demo_apartment_photo_04.jpeg', fit: BoxFit.cover, cacheWidth: 1600,
+                Image.asset('assets/images/demo/demo_apartment_photo_06.jpeg', fit: BoxFit.cover, cacheWidth: 1600,
                   errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF23334A))),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topCenter, end: Alignment.bottomCenter,
