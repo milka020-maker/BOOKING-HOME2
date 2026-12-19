@@ -1269,15 +1269,30 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
   );
 }
 
-class DiagnosticsPage extends StatelessWidget {
+class DiagnosticsPage extends StatefulWidget {
   final bool isTv;
   const DiagnosticsPage({super.key, required this.isTv});
+  @override State<DiagnosticsPage> createState() => _DiagnosticsPageState();
+}
+class _DiagnosticsPageState extends State<DiagnosticsPage> {
+  bool _sending = false;
+  Future<void> _sendOnce() async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      final size = MediaQuery.sizeOf(context);
+      await _sendDiagnosticReport(context, isTv: widget.isTv, size: size);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
   @override
   Widget build(BuildContext context) {
+    final isTv = widget.isTv;
     final size = MediaQuery.sizeOf(context);
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
       const Text('Отчёты и диагностика', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-      const Text('Технический журнал Booking Home · DEMO', style: TextStyle(color: muted)),
+      const Text('Технический журнал Booking Home', style: TextStyle(color: muted)),
       const SizedBox(height: 16),
       InfoPanel('Устройство', '${isTv ? 'Android TV / управление пультом' : size.shortestSide >= 600 ? 'Планшет / адаптивный сенсорный режим' : 'Телефон / сенсорный режим'}'),
       InfoPanel('Экран', '${size.width.toStringAsFixed(0)} × ${size.height.toStringAsFixed(0)} px'),
@@ -1309,10 +1324,14 @@ class DiagnosticsPage extends StatelessWidget {
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
-      OutlinedButton.icon(
-        onPressed: () => _sendDiagnosticReport(context, isTv: isTv, size: size),
-        icon: const Icon(Icons.email_outlined),
-        label: const Text('Автоматически отправить отчёт на почту'),
+      SwitchListTile.adaptive(
+        value: _sending,
+        onChanged: _sending ? null : (enabled) { if (enabled) _sendOnce(); },
+        secondary: Icon(_sending ? Icons.sync : Icons.email_outlined, color: _sending ? lime : muted),
+        title: const Text('Отправить отчёт на почту'),
+        subtitle: Text(_sending ? 'Отправка через защищённый сервер…' : 'Однократная отправка текущего диагностического отчёта'),
+        activeColor: lime,
+        contentPadding: EdgeInsets.zero,
       ),
       const SizedBox(height: 12),
       const Text('Отчёт отправляется через защищённый серверный сервис. Статус доставки фиксируется в журнале; если серверная почта не настроена, приложение покажет причину ошибки.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
