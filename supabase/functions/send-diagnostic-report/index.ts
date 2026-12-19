@@ -27,9 +27,9 @@ async function db(url: string, key: string, path: string, init: RequestInit = {}
 
 function sanitizeReport(value: string) {
   return value
-    .replace(/(authorization|apikey|access_token|refresh_token|password|passwd|token)(\\s*[:=]\\s*)[^,;\\s]+/gi, "$1$2[REDACTED]")
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[EMAIL]")
-    .replace(/\\+?\\d[\\d ()-]{7,}\\d/g, "[PHONE]");
+    .replace(/(authorization|apikey|access_token|refresh_token|password|passwd|token)(\s*[:=]\s*)[^,;\s]+/gi, "$1$2[REDACTED]")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL]")
+    .replace(/\+?\d[\d ()-]{7,}\d/g, "[PHONE]");
 }
 
 serve(async (request) => {
@@ -47,7 +47,7 @@ serve(async (request) => {
 
   let reportId: string | null = null;
   try {
-    const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "");
+    const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const anonKey = request.headers.get("apikey") ?? "";
     if (!token || !anonKey) return json({ error: "Authentication required" }, 401);
     const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
