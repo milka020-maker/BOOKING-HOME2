@@ -27,10 +27,11 @@ Add these GitHub Actions repository secrets:
 - `BOOKING_API_ENV` — set to `sandbox` for sandbox access; omit for production.
 - `PAYME_MERCHANT_ID` and `PAYME_SECRET_KEY` — after Payme merchant onboarding.
 - `PAYME_CHECKOUT_ENDPOINT`, `PAYME_CALLBACK_URL`, `PAYME_RESPONSE_URL`, `PAYME_REVERSE_ENDPOINT` — optional Payme overrides.
+- `RESEND_API_KEY`, `BOOKING_HOME_REPORTS_TO`, `BOOKING_HOME_REPORTS_FROM` — required for automatic diagnostic report email delivery.
 
 ## Deploy
 
-Apply every SQL migration in timestamp order through `202612180010_apartment_reviews_ratings.sql` before enabling the updated Guest and Owner apps. This includes the OptoGo quote workflow, private procurement records, Booking Home support requests, guest quote approval, the Wishes (driver/guide) request and quote workflow, guest controls for including or removing accepted extras from the booking total, and verified per-apartment guest reviews with automatic star averages.
+Apply every SQL migration in timestamp order through `202612190002_diagnostic_reports.sql` before enabling the updated Guest and Owner apps. This includes the unified customer-facing order quote and private diagnostic report journal. This includes the OptoGo quote workflow, private procurement records, Booking Home support requests, guest quote approval, the Wishes (driver/guide) request and quote workflow, guest controls for including or removing accepted extras from the booking total, and verified per-apartment guest reviews with automatic star averages.
 
 OptoGo pricing is currently an operator-verified workflow, not a live API integration. The owner/admin checks each requested product in the OptoGo catalog, marks whether it has a catalog entry and listed price, and enters its unit price. Stock checks are not required. The database applies the 30% markup to matched items only. The guest sees item match indicators and one final amount, never individual prices or procurement totals. Do not claim live catalog sync until authorized OptoGo API access is implemented.
 
@@ -46,7 +47,7 @@ The deployment workflow is intentionally manual. It must not deploy to a product
 ## What the deployment performs
 
 - Applies migrations in timestamp order, including the Market Agent, owner calendar/rates, admin moderation and payment ledger.
-- Deploys `market-agent`, `market-monitor`, `met-weather`, `payme-checkout`, `payme-callback` and `payme-refund`.
+- Deploys `market-agent`, `market-monitor`, `met-weather`, `payme-checkout`, `payme-callback`, `payme-refund` and `send-diagnostic-report`.
 - Configures JWT verification per `supabase/config.toml`.
 - Creates the two Vault secrets needed by pg_cron and schedules a daily run at 01:00 UTC (06:00 Uzbekistan time).
 
