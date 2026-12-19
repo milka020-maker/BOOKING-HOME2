@@ -22,7 +22,7 @@ begin
     elsif old.status is distinct from new.status then
       new.payment_deadline:=coalesce(new.payment_deadline,now()+interval '15 minutes');
     end if;
-  elsif new.status in ('declined','cancelled','checked_out','completed')
+  elsif new.status in ('declined','cancelled','checked_out')
     and coalesce(new.owner_note,'')<>'PAYMENT_DEADLINE_EXPIRED' then
     new.payment_deadline:=null;
   end if;
