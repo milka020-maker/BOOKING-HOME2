@@ -40,7 +40,7 @@ class BookingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false, title: isOwnerBuild ? 'Booking Home Owner' : 'Booking Home Guest',
-    theme: ThemeData(brightness: Brightness.dark, fontFamily: 'sans-serif-light', scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
+    theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Manrope', scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
       colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark),
       focusColor: lime.withValues(alpha: .18), useMaterial3: true,
       navigationRailTheme: NavigationRailThemeData(backgroundColor: bg, indicatorColor: const Color(0xFF29374A), selectedIconTheme: const IconThemeData(color: lime), unselectedIconTheme: const IconThemeData(color: muted), selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700), unselectedLabelTextStyle: const TextStyle(color: muted)),
@@ -242,14 +242,14 @@ class _GuestPageState extends State<GuestPage> {
     return Frame(child: Focus(
       onKeyEvent: _handleRemoteKey,
       child: ListView(controller: _scrollController, padding: EdgeInsets.all(widget.isTv ? 24 : (wide ? 30 : 18)), children: [
-        Text('Ваш следующий\nадрес в Узбекистане.', style: TextStyle(fontSize: widget.isTv ? 30 : (wide ? 38 : 30), height: 1.08, fontWeight: FontWeight.w700, fontFamily: 'serif')),
+        Text('Ваш следующий\nадрес в Узбекистане.', style: TextStyle(fontSize: widget.isTv ? 30 : (wide ? 38 : 30), height: 1.08, fontWeight: FontWeight.w700)),
         const SizedBox(height: 9),
         const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
         SizedBox(height: widget.isTv ? 14 : 20),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: widget.isTv ? 150 : (wide ? 210 : 175), child: Stack(fit: StackFit.expand, children: [
           Image.asset(stays[0].mainImage, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
           DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
-          Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 7), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: widget.isTv ? 24 : (wide ? 30 : 23), height: 1.08, fontWeight: FontWeight.w700, fontFamily: 'serif')), const SizedBox(height: 6), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
+          Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 7), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: widget.isTv ? 24 : (wide ? 30 : 23), height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 6), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
         ]))),
         SizedBox(height: widget.isTv ? 16 : 25),
         const Row(children: [Expanded(child: Text('Квартиры для знакомства', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('DEMO', style: TextStyle(color: lime, fontSize: 10))]),
