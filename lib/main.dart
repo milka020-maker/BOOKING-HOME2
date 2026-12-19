@@ -1402,13 +1402,13 @@ class _GlobalDiagnosticsInputState extends State<GlobalDiagnosticsInput> with Wi
     onKeyEvent: (node, event) {
       if (event is KeyDownEvent) {
         final key = event.logicalKey;
-        const controlKeys = {
+        const controlKeys = <LogicalKeyboardKey>[
           LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown,
           LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight,
           LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter,
           LogicalKeyboardKey.escape, LogicalKeyboardKey.backspace,
           LogicalKeyboardKey.tab,
-        };
+        ];
         // Never record character keys: text fields may contain passwords or personal data.
         if (controlKeys.contains(key)) {
           AppLog.add(
