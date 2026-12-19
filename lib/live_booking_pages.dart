@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
@@ -251,7 +252,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
       if(wishes.isNotEmpty)await BookingBackend.instance.createWishRequests(id,wishes);
       BookingBackend.diagnosticEvent('БРОНИРОВАНИЕ · УСПЕХ','Заявка создана; id=$id; extras=${_selected.length}; wishes=${wishes.length}; grocery=$_groceryEnabled');
       if(!mounted)return;
-      showDialog<void>(context:context,builder:(c)=>AlertDialog(backgroundColor:_livePanel,title:const Text('Заявка отправлена'),content:Text('Номер бронирования: $id\nВладелец получит запрос. Оплата пока не подключена.'),actions:[TextButton(onPressed:()=>Navigator.popUntil(c,(r)=>r.isFirst),child:const Text('Готово'))]));
+      showDialog<void>(context:context,builder:(c)=>AlertDialog(backgroundColor:_livePanel,title:const Text('Заявка отправлена'),content:Text('Номер бронирования: $id\nВладелец получит запрос. После подтверждения владельцем вы сможете подтвердить итоговый заказ и оплатить в течение 15 минут.'),actions:[TextButton(onPressed:()=>Navigator.popUntil(c,(r)=>r.isFirst),child:const Text('Готово'))]));
     }catch(e){BookingBackend.diagnosticEvent('БРОНИРОВАНИЕ · НЕ УДАЛОСЬ','${e.runtimeType}');if(mounted)setState(()=>_message='Не удалось отправить бронирование: $e');}
     finally{if(mounted)setState(()=>_sending=false);}
   }
@@ -376,7 +377,7 @@ class _LiveBookingPageState extends State<LiveBookingPage>{
     if(_message!=null)Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Text(_message!,style:const TextStyle(color:Colors.orangeAccent))),
     const SizedBox(height:12),
     FilledButton(onPressed:_sending||_loading?null:_submit,style:FilledButton.styleFrom(backgroundColor:_liveGold,foregroundColor:_liveBg,padding:const EdgeInsets.all(15)),child:_sending?const CircularProgressIndicator(color:_liveBg):const Text('Отправить запрос владельцу')),
-    const Text('Бронирование подтверждается владельцем. Онлайн-оплата будет подключена отдельно.',textAlign:TextAlign.center,style:TextStyle(color:_liveMuted,fontSize:10)),
+    const Text('Бронирование подтверждается владельцем. После подтверждения действует 15-минутный срок оплаты.',textAlign:TextAlign.center,style:TextStyle(color:_liveMuted,fontSize:10)),
         ]),
       )),
     );
@@ -500,6 +501,43 @@ class _LiveServicesPageState extends State<LiveServicesPage>{
   ]);
 }
 
+class PaymentDeadlineCountdown extends StatefulWidget {
+  final DateTime deadline;
+  const PaymentDeadlineCountdown({super.key,required this.deadline});
+  @override State<PaymentDeadlineCountdown> createState()=>_PaymentDeadlineCountdownState();
+}
+class _PaymentDeadlineCountdownState extends State<PaymentDeadlineCountdown>{
+  Timer? _timer;
+  Duration _remaining=Duration.zero;
+  @override void initState(){super.initState();_tick();_timer=Timer.periodic(const Duration(seconds:1),(_)=>_tick());}
+  @override void didUpdateWidget(covariant PaymentDeadlineCountdown oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.deadline!=widget.deadline)_tick();
+  }
+  void _tick(){
+    final next=widget.deadline.difference(DateTime.now());
+    if(mounted)setState(()=>_remaining=next.isNegative?Duration.zero:next);
+  }
+  @override void dispose(){_timer?.cancel();super.dispose();}
+  @override Widget build(BuildContext context){
+    if(_remaining==Duration.zero)return const Padding(
+      padding:EdgeInsets.only(top:5),
+      child:Text('Срок оплаты истёк · сервер освобождает даты',style:TextStyle(color:Colors.orangeAccent,fontSize:11,fontWeight:FontWeight.w600)),
+    );
+    final minutes=_remaining.inMinutes.toString().padLeft(2,'0');
+    final seconds=(_remaining.inSeconds%60).toString().padLeft(2,'0');
+    final urgent=_remaining.inSeconds<=120;
+    return Padding(
+      padding:const EdgeInsets.only(top:5),
+      child:Row(children:[
+        Icon(Icons.timer_outlined,size:14,color:urgent?Colors.orangeAccent:_liveGold),
+        const SizedBox(width:5),
+        Text('Оплатить в течение $minutes:$seconds',style:TextStyle(color:urgent?Colors.orangeAccent:_liveGold,fontSize:11,fontWeight:FontWeight.w700)),
+      ]),
+    );
+  }
+}
+
 class LiveBookingListPage extends StatefulWidget {
   const LiveBookingListPage({super.key});
   @override State<LiveBookingListPage> createState()=>_LiveBookingListPageState();
@@ -561,7 +599,7 @@ class _LiveBookingListPageState extends State<LiveBookingListPage>{
     else if(_items.isEmpty)const Text('Бронирований пока нет.',style:TextStyle(color:_liveMuted))
     else ..._items.map((b)=>Card(color:_livePanel,child:ListTile(
       title:Text((b['apartments'] as Map?)?['title']?.toString()??'Бронирование'),
-      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
+      subtitle:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${b['check_in']} → ${b['check_out']} · ${b['status']}\nИтого: ${b['total']} ${b['currency']} · Оплата: ${b['payment_status']}',style:const TextStyle(color:_liveMuted,fontSize:11)),if(b['status']=='confirmed'&&b['payment_status']!='paid'&&b['payment_deadline']!=null)PaymentDeadlineCountdown(deadline:DateTime.parse(b['payment_deadline'].toString()).toLocal()),Container(margin:const EdgeInsets.only(top:8,bottom:6),padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.035),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ИТОГОВЫЙ ЗАКАЗ',style:TextStyle(color:_liveGold,fontSize:9,fontWeight:FontWeight.bold,letterSpacing:1)),Text('Проживание: ${((b['total'] as num? ?? 0)-(b['services_total'] as num? ?? 0))} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Принятые дополнительные услуги: ${b['services_total']??0} ${b['currency']}',style:const TextStyle(color:_liveMuted,fontSize:10)),Text('Общая сумма: ${b['total']} ${b['currency']}',style:const TextStyle(color:_liveGold,fontSize:12,fontWeight:FontWeight.bold))])),..._grocery.where((g)=>g['reservation_id']==b['id']).map((g)=>GuestGrocerySelectionPanel(order:g,onChanged:_load)),GuestWishQuotePanel(reservationId:b['id'].toString(),onChanged:_load),GuestFinalOrderQuotePanel(reservationId:b['id'].toString(),onChanged:_load,onPay:()=>_pay(b['id'].toString())), if(b['status']=='checked_out')GuestReviewPrompt(reservationId:b['id'].toString(),onChanged:_load)]),
       isThreeLine:true,
       trailing:Column(mainAxisSize:MainAxisSize.min,children:[
         IconButton(icon:const Icon(Icons.chat_bubble_outline,color:_liveGold),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LiveConversationPage(reservationId:b['id'].toString())))),
