@@ -457,7 +457,18 @@ class _HomePageState extends State<HomePage> {
       child: FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1421), Color(0xFF080D16), Color(0xFF111A28)])), child: SafeArea(child: Column(children: [
+        body: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/welcome/welcome_bg.jpg', fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF0B1421), Color(0xFF080D16), Color(0xFF111A28)])))),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0x77080D16), Color(0xAA080D16)]))),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: RadialGradient(center: Alignment.center, radius: 1.15,
+              colors: [Color(0x00080D16), Color(0xCC080D16)]))),
+          SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: adaptive.horizontalPageInset, vertical: 12), child: Row(children: [
             ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/branding/booking_home_icon.png', width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 42, height: 42, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFB99A62), Color(0xFF665238)]), borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.apartment_rounded, color: Colors.white)))),
             const SizedBox(width: 11),
@@ -475,7 +486,8 @@ class _HomePageState extends State<HomePage> {
               labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
             Expanded(child: pages[tab]),
           ])),
-        ]))),
+        ])),
+        ]),
         bottomNavigationBar: useRail ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
