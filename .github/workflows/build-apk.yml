@@ -117,7 +117,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag="booking-home-arm32-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
+          gh release create "$tag" --target "$GITHUB_SHA" dist/Booking-Home-Guest-Android.apk dist/Booking-Home-Owner-Android.apk \
             --title "Booking Home Guest + Owner Android #${GITHUB_RUN_NUMBER}" \
             --notes "Booking Home Guest and Owner Android apps. Each APK targets ARM32 (armeabi-v7a) for Android TV boxes. This is a CI build for verification; it is not a production deployment." \
             --prerelease
