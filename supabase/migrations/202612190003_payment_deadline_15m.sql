@@ -164,6 +164,14 @@ begin
   if not found then raise exception 'Booking not found'; end if;
   select a.owner_id into v_owner from public.apartments a where a.id=v_res.apartment_id;
 
+  if p_new_status='cancelled' and exists(
+    select 1 from public.payment_transactions pt
+    where pt.reservation_id=p_reservation_id and pt.provider='payme'
+      and pt.status in ('created','pending')
+  ) then
+    raise exception 'Оплата уже начата. Дождитесь результата Payme или окончания срока оплаты.';
+  end if;
+
   if v_uid=v_owner and exists(select 1 from public.profiles p where p.id=v_uid and p.role in ('owner','admin')) then
     v_allowed:=(v_res.status='requested' and p_new_status in ('confirmed','declined'))
       or (v_res.status='confirmed' and p_new_status in ('preparing','cancelled'))
