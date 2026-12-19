@@ -273,6 +273,23 @@ class BookingBackend {
     return (d as List).map((e)=>Map<String,dynamic>.from(e)).toList();
   }
 
+  /// Server-calculated customer-facing final quote for accommodation plus confirmed add-ons.
+  /// The RPC never returns supplier procurement costs or internal markup details.
+  Future<Map<String,dynamic>> guestGetFinalOrderQuote(String reservationId) async {
+    final d=await _request('POST','/rest/v1/rpc/guest_get_final_order_quote',body:{
+      'p_reservation_id':reservationId
+    });
+    return Map<String,dynamic>.from(d as Map);
+  }
+
+  /// Explicitly confirms a still-current server quote before checkout/payment.
+  Future<Map<String,dynamic>> guestConfirmFinalOrderQuote(String quoteId) async {
+    final d=await _request('POST','/rest/v1/rpc/guest_confirm_final_order_quote',body:{
+      'p_quote_id':quoteId
+    });
+    return Map<String,dynamic>.from(d as Map);
+  }
+
   Future<String> createGroceryOrder(String reservationId,List<Map<String,dynamic>> items,{DateTime? deadline,int? budget}) async {
     final d=await _request('POST','/rest/v1/rpc/create_grocery_order',body:{
       'p_reservation_id':reservationId,'p_items':items,
