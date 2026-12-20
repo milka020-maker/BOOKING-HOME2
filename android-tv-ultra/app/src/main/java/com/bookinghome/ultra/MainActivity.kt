@@ -28,6 +28,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
@@ -69,6 +70,7 @@ private data class Apartment(
 )
 private data class ServiceItem(val titleRu: String, val titleEn: String, val subtitleRu: String, val subtitleEn: String, val icon: String)
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
+private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
 private enum class Screen { HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
 private val fallbackApartments = listOf(
@@ -125,20 +127,27 @@ class MainActivity : ComponentActivity() {
     var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
     var pressedAt by remember { mutableLongStateOf(0L) }
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
+    var weatherNow by remember { mutableIntStateOf(0) }
+    var weatherCodeNow by remember { mutableIntStateOf(0) }
     var weatherError by remember { mutableStateOf(false) }
+    val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val apartments = remember { fallbackApartments }
+    val apartments = remember(context) { loadApartments(context) }
     val current = apartments[selected.coerceIn(apartments.indices)]
-    val navFocus = remember { FocusRequester() }
-    val cardFocus = remember { FocusRequester() }
+    val navFocusers = remember { List(4) { FocusRequester() } }
+    val cardFocusers = remember { List(10) { FocusRequester() } }
+    val context = LocalContext.current
     val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
     val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
 
     LaunchedEffect(screen, cityIndex) {
         if (screen == Screen.WEATHER) {
             weatherError = false
-            try { weather = loadWeather(cityCoords[cityIndex].first, cityCoords[cityIndex].second) }
+            try { val cached = weatherCache[cityIndex]
+                val now = SystemClock.elapsedRealtime()
+                val payload = if (cached != null && now - cached.first < 30 * 60 * 1000L) cached.second else loadWeather(cityCoords[cityIndex].first, cityCoords[cityIndex].second).also { weatherCache[cityIndex] = now to it }
+                weather = payload.days; weatherNow = payload.current; weatherCodeNow = payload.currentCode }
             catch (_: Exception) { weatherError = true }
         }
     }
@@ -166,12 +175,12 @@ class MainActivity : ComponentActivity() {
                             val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
                             labels.forEachIndexed { index, label ->
                                 val active = tab == index
-                                Box(Modifier.weight(1f).fillMaxHeight().then(if(index==0) Modifier.focusRequester(navFocus) else Modifier).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
+                                Box(Modifier.weight(1f).fillMaxHeight().focusRequester(navFocusers[index]).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
                                     .focusable().onPreviewKeyEvent { event ->
                                         if (event.type == KeyEventType.KeyUp) when (event.key) {
-                                            Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); true }
-                                            Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); true }
-                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; if(tab==0) cardFocus.requestFocus(); true }
+                                            Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
+                                            Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); navFocusers[(index + 1).coerceAtMost(3)].requestFocus(); true }
+                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; if(tab==0) cardFocusers[0].requestFocus(); true }
                                             else -> false
                                         } else false
                                     }, contentAlignment = Alignment.Center) {
@@ -183,11 +192,11 @@ class MainActivity : ComponentActivity() {
                 }
                 AnimatedContent(targetState = screen, label = "screen") { target ->
                     when (target) {
-                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocus, navFocus,
+                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 4 }, { photoIndex = (photoIndex + 3) % 4 })
                         Screen.SERVICES -> ServicesScreen(en, serviceIndex, { serviceIndex = it })
-                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weather, weatherError,
+                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError,
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, onLanguage = onLanguage,
                             onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName("Гость") })
@@ -199,7 +208,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, focusRequester: FocusRequester, navFocus: FocusRequester, onOpen: ()->Unit) {
+@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, onOpen: ()->Unit) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(44.dp))
         Column(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
@@ -217,12 +226,12 @@ class MainActivity : ComponentActivity() {
                 Column(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
                     .border(if(active) 2.dp else 1.dp, if(active) Orange else White.copy(.18f), RoundedCornerShape(16.dp))
-                    .then(if(index==0) Modifier.focusRequester(focusRequester) else Modifier)
+                    .focusRequester(cardFocusers[index])
                     .focusable().onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) when(event.key) {
-                            Key.DirectionLeft -> { onSelect((index-1).coerceAtLeast(0)); true }
-                            Key.DirectionRight -> { onSelect((index+1).coerceAtMost(apartments.lastIndex)); true }
-                            Key.DirectionUp -> { navFocus.requestFocus(); true }
+                            Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardFocusers[target].requestFocus(); true }
+                            Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardFocusers[target].requestFocus(); true }
+                            Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
                             Key.DirectionDown -> true
                             Key.DirectionCenter -> { centerDown = SystemClock.elapsedRealtime(); true }
                             else -> false
@@ -310,12 +319,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun WeatherScreen(en: Boolean, city: String, days: List<WeatherDay>, error: Boolean, previous: ()->Unit, next: ()->Unit) {
+@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, previous: ()->Unit, next: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Weather" else "Погода",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         Text("‹      $city      ›",color=White,fontSize=23.sp,fontWeight=FontWeight.SemiBold,
-            modifier=Modifier.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
+            modifier=Modifier.focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
+        Spacer(Modifier.height(14.dp))
+        if(!error && days.isNotEmpty()) Text((if(en)"Now: " else "Сейчас: ")+"$current°  "+weatherGlyph(currentCode),color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(24.dp))
         if(error) Text(if(en)"Weather is temporarily unavailable. Check your internet connection." else "Погода временно недоступна. Проверьте подключение к интернету.",color=White.copy(.7f),fontSize=16.sp)
         else if(days.isEmpty()) Text(if(en)"Loading forecast…" else "Загружаем прогноз…",color=White.copy(.7f),fontSize=16.sp)
@@ -381,22 +392,37 @@ class MainActivity : ComponentActivity() {
 private fun Modifier.onFocusChangedCompat(onChanged:(Boolean)->Unit): Modifier =
     this.onFocusChanged { onChanged(it.isFocused) }
 
-private suspend fun loadWeather(lat: Double, lon: Double): List<WeatherDay> = withContext(Dispatchers.IO) {
-    val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
+private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = withContext(Dispatchers.IO) {
+    val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
     val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout=8000; readTimeout=8000; requestMethod="GET" }
     try {
         val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val current = json.getJSONObject("current")
+        val currentTemp = current.getDouble("temperature_2m").toInt()
+        val currentCode = current.getInt("weather_code")
         val daily = json.getJSONObject("daily")
         val dates = daily.getJSONArray("time")
         val highs = daily.getJSONArray("temperature_2m_max")
         val lows = daily.getJSONArray("temperature_2m_min")
         val codes = daily.getJSONArray("weather_code")
-        (0 until dates.length()).map { i ->
-            WeatherDay(dates.getString(i).substringAfterLast("-").plus(".").plus(dates.getString(i).substring(5,7)),
+        WeatherPayload(currentTemp, currentCode, (0 until dates.length()).map { i ->
+            WeatherDay(dates.getString(i).substring(8,10)+"."+dates.getString(i).substring(5,7),
                 highs.getDouble(i).toInt(),lows.getDouble(i).toInt(),codes.getInt(i))
-        }
+        })
     } finally { connection.disconnect() }
 }
+private fun loadApartments(context: android.content.Context): List<Apartment> = runCatching {
+    val array = JSONArray(context.assets.open("apartments.json").bufferedReader().use { it.readText() })
+    (0 until array.length()).map { i ->
+        val item = array.getJSONObject(i)
+        val id = item.getString("id")
+        val image = when(i % 4) { 0 -> R.drawable.apartment_1_main; 1 -> R.drawable.apartment_2_main; 2 -> R.drawable.apartment_3_main; else -> R.drawable.apartment_4_main }
+        val photos = item.optJSONArray("photos")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        val amenities = item.optJSONArray("amenities")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        Apartment(id,item.getString("titleRu"),item.getString("titleEn"),item.getString("city"),item.getInt("price"),
+            item.getDouble("rating"),photos,item.optString("descriptionRu"),item.optString("descriptionEn"),amenities,item.optString("address"),image)
+    }
+}.getOrElse { fallbackApartments }
 private fun Apartment.galleryImage(index: Int): Int = if(index % 2 == 0) imageId else when(id) {
     "registan-penthouse", "khiva-courtyard", "tashkent-garden" -> R.drawable.apartment_1_interior
     "bukhara-boutique-loft", "silk-road-residence", "bukhara-courtyard-suite" -> R.drawable.apartment_2_interior
