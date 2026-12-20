@@ -155,6 +155,7 @@ class MainActivity : ComponentActivity() {
     val context = LocalContext.current
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
+    val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
     val current = apartments[selected.coerceIn(apartments.indices)]
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember { List(10) { FocusRequester() } }
@@ -269,7 +270,7 @@ class MainActivity : ComponentActivity() {
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, navFocusers[3], onLanguage = onLanguage,
                             onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость"); screen = Screen.LOGIN })
-                        Screen.LOGIN -> LoginScreen(en, contentFocus, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
+                        Screen.LOGIN -> LoginScreen(en, contentFocus, guestPresets, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
                 }
             }
@@ -429,7 +430,7 @@ private fun FrostedGlassPanel(
                             }
                             if(active) {
                                 FrostedGlassPanel(
-                                    modifier = Modifier.height(26.dp),
+                                    modifier = Modifier.width(if(en) 60.dp else 82.dp).height(26.dp),
                                     rootSize = rootSize,
                                     blurPainter = blurredBackground,
                                     shape = RoundedCornerShape(13.dp),
@@ -594,13 +595,13 @@ private fun FrostedGlassPanel(
     }
 }
 
-@Composable private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, onSubmit: (String)->Unit) {
+@Composable private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<String>, onSubmit: (String)->Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(if(en)"Guest sign in" else "Вход гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Text(if(en)"Use the TV remote to choose a name preset." else "Выберите имя гостя с помощью пульта.",color=White.copy(.7f),fontSize=16.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            (if(en) listOf("Guest","Amiran","Dalida") else listOf("Гость","Амиран","Далида")).forEachIndexed { index, preset ->
+            presets.forEachIndexed { index, preset ->
                 AccountAction(preset,onClick={name=preset;onSubmit(preset)},focusRequester=if(index==0) firstFocus else null)
             }
         }
@@ -658,6 +659,13 @@ private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = with
         })
     } finally { connection.disconnect() }
 }
+private fun loadGuestPresets(context: android.content.Context, english: Boolean): List<String> = runCatching {
+    val json = JSONObject(context.assets.open("guest_demo.json").bufferedReader().use { it.readText() })
+    val key = if (english) "presetsEn" else "presetsRu"
+    val values = json.getJSONArray(key)
+    (0 until values.length()).map { values.getString(it) }
+}.getOrElse { if (english) listOf("Guest", "Amiran", "Dalida") else listOf("Гость", "Амиран", "Далида") }
+
 private fun loadServices(context: android.content.Context): List<ServiceItem> = runCatching {
     val array = JSONArray(context.assets.open("services.json").bufferedReader().use { it.readText() })
     (0 until array.length()).map { i ->
