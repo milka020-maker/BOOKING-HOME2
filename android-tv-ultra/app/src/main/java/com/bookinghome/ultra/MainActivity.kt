@@ -374,7 +374,8 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
             Modifier.fillMaxSize().background(SafeBackground)
                 .focusRequester(rootFocus)
                 .onPreviewKeyEvent { event ->
-                    if (screen != Screen.HOME) return@onPreviewKeyEvent false
+                    val sectionMenu = screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT
+                    if (screen != Screen.HOME && !sectionMenu) return@onPreviewKeyEvent false
                     lastKeyCode = event.nativeKeyEvent.keyCode
                     val down = event.type == KeyEventType.KeyDown
                     val up = event.type == KeyEventType.KeyUp
@@ -382,7 +383,7 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
                         Key.DirectionLeft, Key.DirectionRight -> {
                             if (down) {
                                 val delta = if (event.key == Key.DirectionRight) 1 else -1
-                                if (homeZone == "MENU") tab = (tab + delta).coerceIn(0, 3)
+                                if (homeZone == "MENU" || sectionMenu) tab = (tab + delta).coerceIn(0, 3)
                                 else {
                                     val target = (selectedIndex + delta).coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
                                     if (target != selectedIndex) {
@@ -409,19 +410,32 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
                             }
                             down || up
                         }
-                        Key.DirectionDown -> if (down) { if (homeZone == "MENU") homeZone = "CARDS"; true } else up
-                        Key.DirectionUp -> if (down) { if (homeZone == "CARDS") homeZone = "MENU"; true } else up
+                        Key.DirectionDown -> if (down) {
+                            if (sectionMenu) contentFocus.requestFocus()
+                            else if (homeZone == "MENU") homeZone = "CARDS"
+                            true
+                        } else up
+                        Key.DirectionUp -> if (down) {
+                            if (!sectionMenu && homeZone == "CARDS") homeZone = "MENU"
+                            true
+                        } else up
                         Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
                             if (down) { if (okPressedAt == 0L) okPressedAt = SystemClock.elapsedRealtime(); true }
                             else if (up) {
                                 val held = if (okPressedAt == 0L) 0L else SystemClock.elapsedRealtime() - okPressedAt
                                 okPressedAt = 0L
-                                if (homeZone == "MENU") screen = when (tab) { 1 -> Screen.SERVICES; 2 -> Screen.WEATHER; 3 -> Screen.ACCOUNT; else -> Screen.HOME }
-                                else if (held >= 600L) { screen = Screen.DETAILS; photoIndex = 0 }
+                                if (homeZone == "MENU" || sectionMenu) {
+                                    val destination = when (tab) { 1 -> Screen.SERVICES; 2 -> Screen.WEATHER; 3 -> Screen.ACCOUNT; else -> Screen.HOME }
+                                    if (destination == screen) contentFocus.requestFocus()
+                                    else { screen = destination; homeZone = "MENU" }
+                                } else if (held >= 600L) { screen = Screen.DETAILS; photoIndex = 0 }
                                 true
                             } else false
                         }
-                        Key.Back, Key.Escape -> if (down) { if (homeZone == "CARDS") homeZone = "MENU" else onExit(); true } else up
+                        Key.Back, Key.Escape -> if (down) {
+                            if (sectionMenu) false
+                            else { if (homeZone == "CARDS") homeZone = "MENU" else onExit(); true }
+                        } else up
                         else -> false
                     }
                 }
@@ -560,7 +574,8 @@ private fun FrostedGlassPanel(
             .focusRequester(welcomeFocus)
             .focusable()
             .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
+                if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0 &&
+                    (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
                     onLanguage(if (en) "ru" else "en")
                     true
                 } else if (event.type == KeyEventType.KeyUp && (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)) {
@@ -811,6 +826,12 @@ private fun HomeScreen(
 }
 
 @Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, focusRequester: FocusRequester, next: ()->Unit, previous: ()->Unit) {
+    val context = LocalContext.current
+    val detailImageRequest = remember(context, apartment, photoIndex) {
+        runCatching {
+            tvImageRequest(context, apartment.galleryImage(photoIndex), 1280, 720, bitmapConfig = Bitmap.Config.RGB_565)
+        }.getOrNull()
+    }
     var focus by remember { mutableIntStateOf(0) }
     val detailShape = remember { RoundedCornerShape(20.dp) }
     Column(Modifier.fillMaxSize().padding(top=16.dp).focusRequester(focusRequester).focusable().onPreviewKeyEvent { event ->
@@ -823,7 +844,7 @@ private fun HomeScreen(
         Text("←  "+appString(R.string.apartment_details, en), color=White.copy(.9f), fontSize=20.sp, fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxSize(), horizontalArrangement=Arrangement.spacedBy(24.dp)) {
-            AsyncImage(model=apartment.galleryImage(photoIndex), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(detailShape), contentScale=ContentScale.Crop)
+            AsyncImage(model=detailImageRequest, contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(detailShape), contentScale=ContentScale.Crop)
             Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(detailShape).background(GlassStyle.panelFill).border(1.dp,GlassStyle.panelBorder,detailShape).padding(24.dp)) {
                 Text(if(en)apartment.titleEn else apartment.titleRu,color=White,fontSize=27.sp,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
