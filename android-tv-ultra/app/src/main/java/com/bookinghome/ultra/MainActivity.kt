@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -209,9 +208,10 @@ class MainActivity : ComponentActivity() {
         }
     }
     MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
-        var rootSize by remember { mutableStateOf(IntSize.Zero) }
         val blurredBackground = painterResource(R.drawable.bg_hero_blur)
-        BoxWithConstraints(Modifier.fillMaxSize().background(Navy).onSizeChanged { rootSize = it }) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val rootSize = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
             AsyncImage(model = R.drawable.bg_hero, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
