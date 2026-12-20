@@ -31,10 +31,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
@@ -54,18 +58,22 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
-import kotlin.math.sqrt
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import coil.compose.AsyncImage
+import coil.imageLoader
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -73,10 +81,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 import com.bookinghome.ultra.ui.theme.*
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 private val ComponentActivity.dataStore by preferencesDataStore(name = "booking_home_guest")
 private val LANGUAGE = stringPreferencesKey("language")
 private val GUEST_NAME = stringPreferencesKey("guest_name")
+@Immutable
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
     val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
@@ -109,9 +121,16 @@ private val fallbackServiceItems = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = 5894 or 1024 or 512
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setBackgroundDrawableResource(android.R.color.black)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
         setContent {
+            val screenWidthPx = resources.displayMetrics.widthPixels
+            val fixedDensity = screenWidthPx / 1280f
+            CompositionLocalProvider(LocalDensity provides Density(fixedDensity, fontScale = 1f)) {
             val scope = rememberCoroutineScope()
             var language by rememberSaveable { mutableStateOf("ru") }
             var guestName by rememberSaveable { mutableStateOf("Гость") }
@@ -130,6 +149,7 @@ class MainActivity : ComponentActivity() {
                 } } },
                 onExit = { finish() }
             )
+            }
         }
     }
 }
@@ -144,7 +164,6 @@ class MainActivity : ComponentActivity() {
     var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
     var serviceRequestStatus by rememberSaveable { mutableStateOf("") }
     var lastHomeBackAt by remember { mutableLongStateOf(0L) }
-    var pressedAt by remember { mutableLongStateOf(0L) }
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
     var weatherCodeNow by remember { mutableIntStateOf(0) }
@@ -156,9 +175,19 @@ class MainActivity : ComponentActivity() {
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
-    val current = apartments[selected.coerceIn(apartments.indices)]
+    val selectedIndex by remember(selected, apartments.size) { derivedStateOf { selected.coerceIn(0, apartments.lastIndex) } }
+    val current = apartments[selectedIndex]
+    val imageLoader = remember(context) { context.imageLoader }
+    val welcomeRequest = remember(context) { tvImageRequest(context, R.drawable.welcome_screen, 1920, 1080) }
+    val mainBackgroundRequest = remember(context) { tvImageRequest(context, R.drawable.bg_hero_clean, 1920, 1080) }
+    val apartmentImageRequests = remember(context, apartments) { apartments.map { tvImageRequest(context, it.imageId, 600, 400) } }
+    LaunchedEffect(Unit) {
+        imageLoader.enqueue(welcomeRequest)
+        imageLoader.enqueue(mainBackgroundRequest)
+        apartmentImageRequests.forEach { imageLoader.enqueue(it) }
+    }
     val navFocusers = remember { List(4) { FocusRequester() } }
-    val cardFocusers = remember { List(10) { FocusRequester() } }
+    val cardFocusers = remember(apartments.size) { List(apartments.size) { FocusRequester() } }
     val contentFocus = remember { FocusRequester() }
     val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
     val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
@@ -176,7 +205,7 @@ class MainActivity : ComponentActivity() {
     BackHandler(enabled = true) {
         when (screen) {
             Screen.WELCOME -> Unit
-            Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.scrollToItem(selected); delay(80); cardFocusers[selected].requestFocus() } }
+            Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.scrollToItem(selectedIndex); delay(80); cardFocusers[selectedIndex].requestFocus() } }
             Screen.LOGIN -> { lastHomeBackAt = 0L; screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
             Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { lastHomeBackAt = 0L; screen = Screen.HOME; tab = 0; scope.launch { delay(320); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
@@ -199,8 +228,8 @@ class MainActivity : ComponentActivity() {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
                 if (tab == 0) {
-                    listState.scrollToItem(selected)
-                    cardFocusers[selected].requestFocus()
+                    listState.scrollToItem(selectedIndex)
+                    cardFocusers[selectedIndex].requestFocus()
                 } else navFocusers[tab].requestFocus()
             }
             Screen.DETAILS, Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> contentFocus.requestFocus()
@@ -229,12 +258,16 @@ class MainActivity : ComponentActivity() {
     MaterialTheme(typography = appTypography) {
         val blurredBackground = painterResource(R.drawable.bg_hero_blur)
         BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
-            val density = androidx.compose.ui.platform.LocalDensity.current
+            val density = LocalDensity.current
             val rootSize = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
-            AsyncImage(model = R.drawable.bg_hero, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
-            Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 44.dp, end = 28.dp, bottom = 20.dp)) {
+            val verticalShade = remember(maxHeight, density) {
+                with(density) { Brush.verticalGradient(listOf(Navy.copy(.90f), Color.Transparent), startY = maxHeight.toPx(), endY = 0f) }
+            }
+            val horizontalShade = remember { Brush.horizontalGradient(listOf(Navy.copy(.45f), Color.Transparent)) }
+            AsyncImage(model = mainBackgroundRequest, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(verticalShade))
+            Box(Modifier.fillMaxSize().background(horizontalShade))
+            Column(Modifier.fillMaxSize().then(if (screen == Screen.WELCOME) Modifier else Modifier.padding(start = 46.dp, top = 44.dp, end = 28.dp, bottom = 20.dp))) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
@@ -245,7 +278,7 @@ class MainActivity : ComponentActivity() {
                             blurPainter = blurredBackground,
                             shape = RoundedCornerShape(17.dp)
                         ) {
-                            Row(Modifier.fillMaxSize().padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
                                 labels.forEachIndexed { index, label ->
                                     val active = tab == index
@@ -274,8 +307,8 @@ class MainActivity : ComponentActivity() {
                     label = "screen"
                 ) { target ->
                     when (target) {
-                        Screen.WELCOME -> WelcomeScreen(en) { screen = Screen.HOME; tab = 0 }
-                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab, rootSize, blurredBackground,
+                        Screen.WELCOME -> WelcomeScreen(en, welcomeRequest) { screen = Screen.HOME; tab = 0 }
+                        Screen.HOME -> HomeScreen(en, apartments, apartmentImageRequests, selectedIndex, { selected = it }, listState, cardFocusers, navFocusers, tab, rootSize, blurredBackground,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus,
                             { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
@@ -304,8 +337,8 @@ private fun FrostedGlassPanel(
     rootSize: IntSize,
     blurPainter: Painter,
     shape: RoundedCornerShape,
-    borderWidth: androidx.compose.ui.unit.Dp = 1.dp,
-    borderColor: Color = White.copy(.18f),
+    borderWidth: androidx.compose.ui.unit.Dp = GlassStyle.borderWidth,
+    borderColor: Color = GlassStyle.border,
     content: @Composable BoxScope.() -> Unit
 ) {
     var panelPosition by remember { mutableStateOf(Offset.Zero) }
@@ -329,32 +362,20 @@ private fun FrostedGlassPanel(
                     .graphicsLayer {
                         translationX = -panelPosition.x
                         translationY = -panelPosition.y
+                        alpha = GlassStyle.blurAlpha
                     }
                     .requiredSize(rootWidth, rootHeight),
                 contentScale = ContentScale.Crop
             )
-            Box(Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Navy.copy(.96f)),
-                    startY = rootHeight.value * .22f,
-                    endY = rootHeight.value * 1.12f
-                )
-            ))
-            Box(Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))
-            ))
         }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(White.copy(alpha = .12f), White.copy(alpha = .05f)))
-            )
-        )
+        val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
+        Box(Modifier.fillMaxSize().background(glassFill))
         content()
         Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
 }
 
-@Composable private fun WelcomeScreen(en: Boolean, onContinue: () -> Unit) {
+@Composable private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest, onContinue: () -> Unit) {
     val welcomeFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { welcomeFocus.requestFocus() }
     Box(
@@ -363,24 +384,24 @@ private fun FrostedGlassPanel(
             .focusRequester(welcomeFocus)
             .focusable()
             .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
+                if (event.type == KeyEventType.KeyUp && (event.key == Key.DirectionCenter || event.key == Key.Enter)) {
                     onContinue()
                     true
                 } else false
             }
     ) {
         AsyncImage(
-            model = R.drawable.welcome_screen,
+            model = welcomeRequest,
             contentDescription = if (en) "Booking Home welcome screen" else "Стартовая страница Booking Home",
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Fit
+            contentScale = ContentScale.Crop
         )
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .padding(bottom = 28.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color.Black.copy(.52f))
-                .border(1.dp, White.copy(.22f), RoundedCornerShape(18.dp))
+                .background(Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)))
+                .border(GlassStyle.borderWidth, GlassStyle.border, RoundedCornerShape(18.dp))
                 .padding(horizontal = 22.dp, vertical = 10.dp)
         ) {
             Text(
@@ -393,7 +414,7 @@ private fun FrostedGlassPanel(
     }
 }
 
-@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, rootSize: IntSize, blurredBackground: Painter, onOpen: ()->Unit) {
+@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, rootSize: IntSize, blurredBackground: Painter, onOpen: ()->Unit) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(28.dp))
         FrostedGlassPanel(
