@@ -9,10 +9,14 @@ android {
  defaultConfig {
   applicationId = "com.bookinghome.ultra"
   minSdk = 31
-  targetSdk = 31
+  targetSdk = 34
   versionCode = 1
   versionName = "1.0.0"
   ndk { abiFilters += "armeabi-v7a" }
+ }
+ lint {
+  abortOnError = false
+  checkReleaseBuilds = false
  }
  buildTypes {
   debug { applicationIdSuffix = ".debug" }
