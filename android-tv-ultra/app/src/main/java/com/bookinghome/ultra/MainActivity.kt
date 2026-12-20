@@ -414,88 +414,210 @@ private fun FrostedGlassPanel(
     }
 }
 
-@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, rootSize: IntSize, blurredBackground: Painter, onOpen: ()->Unit) {
+@Composable
+private fun HomeScreen(
+    en: Boolean,
+    apartments: List<Apartment>,
+    imageRequests: List<ImageRequest>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    cardFocusers: List<FocusRequester>,
+    navFocusers: List<FocusRequester>,
+    tab: Int,
+    rootSize: IntSize,
+    blurredBackground: Painter,
+    onOpen: () -> Unit
+) {
+    var heroWidth by remember { mutableStateOf(582.dp) }
+    var movingIndex by remember { mutableIntStateOf(selected) }
+    var lastDpadMoveAt by remember { mutableLongStateOf(0L) }
+    var scrollJob by remember { mutableStateOf<Job?>(null) }
+    val cardScope = rememberCoroutineScope()
+    val heroShape = remember { RoundedCornerShape(20.dp) }
+    val cardShape = remember { RoundedCornerShape(16.dp) }
+    val chipShape = remember { RoundedCornerShape(10.dp) }
+    val detailsShape = remember { RoundedCornerShape(10.dp) }
+    val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(.10f), GlassStyle.heroOverlay)) }
+    val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
+    val glowPainter = painterResource(R.drawable.card_glow)
+
+    LaunchedEffect(selected) { movingIndex = selected }
+
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(28.dp))
         FrostedGlassPanel(
-            modifier = Modifier.width(582.dp).height(190.dp),
+            modifier = Modifier.width(heroWidth).heightIn(min = 190.dp),
             rootSize = rootSize,
             blurPainter = blurredBackground,
-            shape = RoundedCornerShape(20.dp)
+            shape = heroShape
         ) {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Navy.copy(.20f), Navy.copy(.62f)))))
-            Column(Modifier.align(Alignment.CenterStart).padding(28.dp), verticalArrangement = Arrangement.Center) {
-                Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
+            Box(Modifier.fillMaxSize().background(heroOverlay))
+            Column(
+                Modifier.align(Alignment.CenterStart).padding(28.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    if (en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане",
+                    color = White,
+                    fontSize = 48.sp,
+                    lineHeight = 52.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                    onTextLayout = { layout ->
+                        if (layout.didOverflowWidth && heroWidth != 640.dp) heroWidth = 640.dp
+                    }
+                )
                 Spacer(Modifier.height(10.dp))
-                Text(if(en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
+                Text(
+                    if (en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома",
+                    color = White.copy(.88f),
+                    fontSize = 18.sp
+                )
             }
         }
+
         Spacer(Modifier.height(140.dp))
-        LazyRow(state=listState, userScrollEnabled=false, horizontalArrangement=Arrangement.spacedBy(18.dp), contentPadding=PaddingValues(end=36.dp)) {
-            itemsIndexed(apartments) { index, item ->
-                val cardScope = rememberCoroutineScope()
+        LazyRow(
+            modifier = Modifier.fillMaxWidth().height(216.dp),
+            state = listState,
+            userScrollEnabled = false,
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            contentPadding = PaddingValues(end = 28.dp)
+        ) {
+            itemsIndexed(apartments, key = { _, item -> item.id }) { index, item ->
                 val active = index == selected
-                val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
-                FrostedGlassPanel(
-                    modifier = Modifier.width(340.dp).height(205.dp).scale(scale)
+                val scale by animateFloatAsState(
+                    targetValue = if (active) 1.05f else 1f,
+                    animationSpec = tween(220),
+                    label = "selectedCardScale"
+                )
+                Column(
+                    Modifier.width(298.dp)
+                        .height(216.dp)
                         .graphicsLayer(clip = false)
-                        .drawBehind {
-                            if (active) {
-                                val center = Offset(size.width / 2f, size.height / 2f)
-                                val halfDiagonal = sqrt(size.width * size.width + size.height * size.height) / 2f
-                                val glowRadius = halfDiagonal + 24.dp.toPx()
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(Orange.copy(.55f), Orange.copy(0f)),
-                                        center = center,
-                                        radius = glowRadius
-                                    ),
-                                    radius = glowRadius,
-                                    center = center
-                                )
-                            }
-                        }
                         .focusRequester(cardFocusers[index])
-                        .focusable().onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyUp) when(event.key) {
-                                Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
-                                Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
-                                Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
-                                Key.DirectionDown -> true
-                                Key.DirectionCenter -> { onSelect(index); onOpen(); true }
-                                else -> false
-                            } else false
-                        },
-                    rootSize = rootSize,
-                    blurPainter = blurredBackground,
-                    shape = RoundedCornerShape(16.dp),
-                    borderWidth = if(active) 2.dp else 1.dp,
-                    borderColor = if(active) Orange else White.copy(.18f)
-                ) {
-                    AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth() .height(140.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
-                    Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
-                        Text("★  ${item.rating}", color=White, fontSize=11.sp, fontWeight=FontWeight.Medium)
-                    }
-                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth() .height(65.dp).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f)))).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
-                        Text(if(en)item.titleEn else item.titleRu, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
-                        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
-                            Row(verticalAlignment=Alignment.CenterVertically) {
-                                Text("${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
-                                Text(if(en) " / night" else " / ночь", color=White.copy(.65f), fontSize=12.sp)
-                            }
-                            if(active) {
-                                FrostedGlassPanel(
-                                    modifier = Modifier.width(if(en) 60.dp else 82.dp).height(26.dp),
-                                    rootSize = rootSize,
-                                    blurPainter = blurredBackground,
-                                    shape = RoundedCornerShape(13.dp),
-                                    borderWidth = 1.dp,
-                                    borderColor = White.copy(.18f)
-                                ) {
-                                    Box(Modifier.fillMaxSize().padding(horizontal=9.dp), contentAlignment=Alignment.Center) {
-                                        Text(if(en) "Details" else "Подробнее", color=White, fontSize=10.sp, fontWeight=FontWeight.SemiBold)
+                        .focusable()
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)
+                            ) {
+                                val direction = if (event.key == Key.DirectionRight) 1 else -1
+                                val target = (movingIndex + direction).coerceIn(0, apartments.lastIndex)
+                                if (target != movingIndex) {
+                                    movingIndex = target
+                                    onSelect(target)
+                                    val now = SystemClock.elapsedRealtime()
+                                    val rapidRepeat = event.nativeKeyEvent.repeatCount > 0 ||
+                                        (lastDpadMoveAt != 0L && now - lastDpadMoveAt < 120L)
+                                    lastDpadMoveAt = now
+                                    scrollJob?.cancel()
+                                    scrollJob = cardScope.launch {
+                                        if (rapidRepeat) {
+                                            listState.scrollToItem(target)
+                                        } else {
+                                            listState.animateScrollToItem(target, animationSpec = tween(220))
+                                        }
+                                        cardFocusers[target].requestFocus()
                                     }
                                 }
+                                true
+                            } else if (event.type == KeyEventType.KeyUp) {
+                                when (event.key) {
+                                    Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
+                                    Key.DirectionDown -> true
+                                    Key.DirectionCenter, Key.Enter -> { onSelect(index); onOpen(); true }
+                                    else -> false
+                                }
+                            } else false
+                        },
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    Box(
+                        Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (active) {
+                            Image(
+                                painter = glowPainter,
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.Center).size(350.dp, 235.dp),
+                                contentScale = ContentScale.FillBounds
+                            )
+                        }
+                        FrostedGlassPanel(
+                            modifier = Modifier.width(298.dp).height(192.dp).graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                clip = false
+                            },
+                            rootSize = rootSize,
+                            blurPainter = blurredBackground,
+                            shape = cardShape,
+                            borderWidth = if (active) 2.dp else GlassStyle.borderWidth,
+                            borderColor = if (active) GlassStyle.selected else GlassStyle.border
+                        ) {
+                            AsyncImage(
+                                model = imageRequests[index],
+                                contentDescription = item.titleRu,
+                                modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
+                                contentScale = ContentScale.Crop
+                            )
+                            Box(
+                                Modifier.align(Alignment.TopStart)
+                                    .padding(8.dp)
+                                    .clip(chipShape)
+                                    .background(Color.Black.copy(.48f))
+                                    .height(20.dp)
+                                    .padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("★  ${item.rating}", color = White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
+                            Column(
+                                Modifier.align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .height(62.dp)
+                                    .background(cardGlass)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    if (en) item.titleEn else item.titleRu,
+                                    color = White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("${item.price}", color = White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (en) "/ night" else "/ ночь", color = White.copy(.72f), fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    if (active) {
+                        FrostedGlassPanel(
+                            modifier = Modifier.width(if (en) 66.dp else 86.dp)
+                                .height(18.dp)
+                                .align(Alignment.CenterHorizontally),
+                            rootSize = rootSize,
+                            blurPainter = blurredBackground,
+                            shape = detailsShape
+                        ) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    if (en) "Details" else "Подробнее",
+                                    color = White,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
