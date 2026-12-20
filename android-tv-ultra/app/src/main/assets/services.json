@@ -1,0 +1,6 @@
+[
+ {"id":"transfer","titleRu":"Трансфер","titleEn":"Transfer","descriptionRu":"Встреча в аэропорту, на вокзале и поездки по городу","descriptionEn":"Airport, station pickup and city rides","icon":"transfer"},
+ {"id":"tours","titleRu":"Экскурсии","titleEn":"Tours","descriptionRu":"Индивидуальные экскурсии с гидом","descriptionEn":"Private guided tours","icon":"tour"},
+ {"id":"food","titleRu":"Еда и продукты","titleEn":"Food & groceries","descriptionRu":"Заказ продуктов и готовой еды","descriptionEn":"Groceries and ready-made meals","icon":"food"},
+ {"id":"cleaning","titleRu":"Уборка","titleEn":"Cleaning","descriptionRu":"Дополнительная уборка апартаментов","descriptionEn":"Additional apartment cleaning","icon":"cleaning"}
+]
