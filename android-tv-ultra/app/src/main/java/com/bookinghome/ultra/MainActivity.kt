@@ -207,7 +207,26 @@ class MainActivity : ComponentActivity() {
             Screen.LOGIN -> contentFocus.requestFocus()
         }
     }
-    MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
+    val interFontFamily = FontFamily(Font(R.font.inter_variable))
+    val baseTypography = androidx.compose.material3.Typography()
+    val appTypography = baseTypography.copy(
+            displayLarge = base.displayLarge.copy(fontFamily = interFontFamily),
+            displayMedium = base.displayMedium.copy(fontFamily = interFontFamily),
+            displaySmall = base.displaySmall.copy(fontFamily = interFontFamily),
+            headlineLarge = base.headlineLarge.copy(fontFamily = interFontFamily),
+            headlineMedium = base.headlineMedium.copy(fontFamily = interFontFamily),
+            headlineSmall = base.headlineSmall.copy(fontFamily = interFontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = interFontFamily),
+            titleMedium = base.titleMedium.copy(fontFamily = interFontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = interFontFamily),
+            bodyLarge = base.bodyLarge.copy(fontFamily = interFontFamily),
+            bodyMedium = base.bodyMedium.copy(fontFamily = interFontFamily),
+            bodySmall = base.bodySmall.copy(fontFamily = interFontFamily),
+            labelLarge = base.labelLarge.copy(fontFamily = interFontFamily),
+            labelMedium = base.labelMedium.copy(fontFamily = interFontFamily),
+            labelSmall = base.labelSmall.copy(fontFamily = interFontFamily)
+    )
+    MaterialTheme(typography = appTypography) {
         val blurredBackground = painterResource(R.drawable.bg_hero_blur)
         BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
             val density = androidx.compose.ui.platform.LocalDensity.current
