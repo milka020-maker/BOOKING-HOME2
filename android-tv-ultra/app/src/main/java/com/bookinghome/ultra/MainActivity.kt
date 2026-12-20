@@ -84,7 +84,7 @@ private val fallbackApartments = listOf(
     Apartment("tashkent-garden","Ташкент Гарден Резиденция","Tashkent Garden Residence","Ташкент",190,4.9, emptyList(),"Приватная резиденция с зелёной зоной.","A private residence with a garden area.",listOf("Wi-Fi","Кухня","Парковка"),"Ташкент",R.drawable.apartment_1_main),
     Apartment("bukhara-courtyard-suite","Бухарский Дворик Сьют","Bukhara Courtyard Suite","Бухара",130,4.8, emptyList(),"Традиционная атмосфера и современный комфорт.","Traditional atmosphere with modern comfort.",listOf("Wi-Fi","Кондиционер","Кухня"),"Бухара",R.drawable.apartment_2_main)
 )
-private val serviceItems = listOf(
+private val fallbackServiceItems = listOf(
     ServiceItem("Трансфер","Transfer","Встреча в аэропорту, на вокзале и поездки по городу","Airport, station pickup and city rides","↗"),
     ServiceItem("Экскурсии","Tours","Индивидуальные экскурсии с гидом","Private guided tours","✧"),
     ServiceItem("Еда и продукты","Food & groceries","Заказ продуктов и готовой еды","Groceries and ready-made meals","＋"),
@@ -134,6 +134,7 @@ class MainActivity : ComponentActivity() {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val apartments = remember(context) { loadApartments(context) }
+    val serviceCatalog = remember(context) { loadServices(context) }
     val current = apartments[selected.coerceIn(apartments.indices)]
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember { List(10) { FocusRequester() } }
@@ -204,7 +205,7 @@ class MainActivity : ComponentActivity() {
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
-                        Screen.SERVICES -> ServicesScreen(en, serviceIndex, { serviceIndex = it })
+                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, { serviceIndex = it })
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError,
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, onLanguage = onLanguage,
@@ -306,20 +307,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun ServicesScreen(en: Boolean, selected: Int, onSelect: (Int)->Unit) {
-    val focusers = remember { List(serviceItems.size) { FocusRequester() } }
+@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, onSelect: (Int)->Unit) {
+    val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceScope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
         Text(if(en)"Extra services" else "Дополнительные услуги",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-            serviceItems.forEachIndexed { index, item ->
+            items.forEachIndexed { index, item ->
                 val active = selected==index
                 Column(Modifier.width(250.dp).height(190.dp).focusRequester(focusers[index]).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
                     .border(if(active)2.dp else 1.dp,if(active)Orange else White.copy(.17f),RoundedCornerShape(18.dp))
                     .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
                         Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
-                        Key.DirectionRight->{val target=(index+1).coerceAtMost(serviceItems.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
+                        Key.DirectionRight->{val target=(index+1).coerceAtMost(items.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
                         else->false
                     } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
                     Text(item.icon,color=Blue,fontSize=32.sp)
@@ -427,6 +428,13 @@ private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = with
         })
     } finally { connection.disconnect() }
 }
+private fun loadServices(context: android.content.Context): List<ServiceItem> = runCatching {
+    val array = JSONArray(context.assets.open("services.json").bufferedReader().use { it.readText() })
+    (0 until array.length()).map { i ->
+        val item = array.getJSONObject(i)
+        ServiceItem(item.getString("titleRu"),item.getString("titleEn"),item.getString("descriptionRu"),item.getString("descriptionEn"),item.optString("icon","✧"))
+    }
+}.getOrElse { fallbackServiceItems }
 private fun loadApartments(context: android.content.Context): List<Apartment> = runCatching {
     val array = JSONArray(context.assets.open("apartments.json").bufferedReader().use { it.readText() })
     (0 until array.length()).map { i ->
