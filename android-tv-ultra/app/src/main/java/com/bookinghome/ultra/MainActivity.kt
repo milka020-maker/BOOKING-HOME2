@@ -10,6 +10,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -38,12 +39,20 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import kotlin.math.roundToInt
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -110,7 +119,9 @@ class MainActivity : ComponentActivity() {
                 language = language,
                 guestName = guestName,
                 onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
-                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } }
+                onGuestName = { value -> scope.launch { dataStore.edit { prefs ->
+                    if (value == "Гость" || value == "Guest") prefs.remove(GUEST_NAME) else prefs[GUEST_NAME] = value
+                } } }
             )
         }
     }
@@ -180,7 +191,9 @@ class MainActivity : ComponentActivity() {
         }
     }
     MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
+        var rootSize by remember { mutableStateOf(IntSize.Zero) }
+        val blurredBackground = painterResource(R.drawable.bg_hero_blur)
+        BoxWithConstraints(Modifier.fillMaxSize().background(Navy).onSizeChanged { rootSize = it }) {
             AsyncImage(model = R.drawable.bg_hero, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
@@ -189,20 +202,27 @@ class MainActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
                         Spacer(Modifier.width(93.dp))
-                        Row(Modifier.width(475.dp).height(33.dp).clip(RoundedCornerShape(17.dp)).background(White.copy(.055f)).border(1.dp, White.copy(.10f), RoundedCornerShape(17.dp)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
-                            labels.forEachIndexed { index, label ->
-                                val active = tab == index
-                                Box(Modifier.weight(1f).fillMaxHeight().focusRequester(navFocusers[index]).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
-                                    .focusable().onPreviewKeyEvent { event ->
-                                        if (event.type == KeyEventType.KeyUp) when (event.key) {
-                                            Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
-                                            Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); navFocusers[(index + 1).coerceAtMost(3)].requestFocus(); true }
-                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; scope.launch { delay(260); if(tab==0) cardFocusers[0].requestFocus() else contentFocus.requestFocus() }; true }
-                                            else -> false
-                                        } else false
-                                    }, contentAlignment = Alignment.Center) {
-                                    Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 14.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                        FrostedGlassPanel(
+                            modifier = Modifier.width(475.dp).height(33.dp),
+                            rootSize = rootSize,
+                            blurPainter = blurredBackground,
+                            shape = RoundedCornerShape(17.dp)
+                        ) {
+                            Row(Modifier.fillMaxSize().padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
+                                labels.forEachIndexed { index, label ->
+                                    val active = tab == index
+                                    Box(Modifier.weight(1f).fillMaxHeight().focusRequester(navFocusers[index]).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
+                                        .focusable().onPreviewKeyEvent { event ->
+                                            if (event.type == KeyEventType.KeyUp) when (event.key) {
+                                                Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
+                                                Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); navFocusers[(index + 1).coerceAtMost(3)].requestFocus(); true }
+                                                Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; scope.launch { delay(260); if(tab==0) cardFocusers[0].requestFocus() else contentFocus.requestFocus() }; true }
+                                                else -> false
+                                            } else false
+                                        }, contentAlignment = Alignment.Center) {
+                                        Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 14.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                    }
                                 }
                             }
                         }
@@ -211,7 +231,7 @@ class MainActivity : ComponentActivity() {
                 AnimatedContent(targetState = screen, label = "screen") { target ->
                     when (target) {
                         Screen.WELCOME -> WelcomeScreen(en) { screen = Screen.HOME; tab = 0 }
-                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
+                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab, rootSize, blurredBackground,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus,
                             { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
@@ -231,6 +251,50 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FrostedGlassPanel(
+    modifier: Modifier,
+    rootSize: IntSize,
+    blurPainter: Painter,
+    shape: RoundedCornerShape,
+    borderWidth: androidx.compose.ui.unit.Dp = 1.dp,
+    borderColor: Color = White.copy(.18f),
+    content: @Composable BoxScope.() -> Unit
+) {
+    var panelPosition by remember { mutableStateOf(IntOffset.Zero) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val rootWidth = with(density) { rootSize.width.toDp() }
+    val rootHeight = with(density) { rootSize.height.toDp() }
+
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .onGloballyPositioned { coordinates ->
+                val position = coordinates.positionInRoot()
+                val nextPosition = IntOffset(position.x.roundToInt(), position.y.roundToInt())
+                if (panelPosition != nextPosition) panelPosition = nextPosition
+            }
+    ) {
+        if (rootSize.width > 0 && rootSize.height > 0) {
+            Image(
+                painter = blurPainter,
+                contentDescription = null,
+                modifier = Modifier
+                    .offset { IntOffset(-panelPosition.x, -panelPosition.y) }
+                    .requiredSize(rootWidth, rootHeight),
+                contentScale = ContentScale.Crop
+            )
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(White.copy(alpha = .12f), White.copy(alpha = .05f)))
+            )
+        )
+        content()
+        Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
 }
 
@@ -273,11 +337,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, onOpen: ()->Unit) {
+@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, rootSize: IntSize, blurredBackground: Painter, onOpen: ()->Unit) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(28.dp))
-        Box(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
-            .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp))) {
+        FrostedGlassPanel(
+            modifier = Modifier.width(582.dp).height(190.dp),
+            rootSize = rootSize,
+            blurPainter = blurredBackground,
+            shape = RoundedCornerShape(20.dp)
+        ) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Navy.copy(.20f), Navy.copy(.62f)))))
             Column(Modifier.align(Alignment.CenterStart).padding(28.dp), verticalArrangement = Arrangement.Center) {
                 Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
@@ -292,35 +360,57 @@ class MainActivity : ComponentActivity() {
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
-                Box(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
-                    .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
-                    .border(if(active) 2.dp else 1.dp, if(active) Color(0xFFFF8A50) else White.copy(.18f), RoundedCornerShape(16.dp))
-                    .focusRequester(cardFocusers[index])
-                    .focusable().onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown) when(event.key) {
-                            Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
-                            Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
-                            Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
-                            Key.DirectionDown -> true
-                            Key.DirectionCenter -> { if(centerDown==0L) centerDown = SystemClock.elapsedRealtime(); true }
-                            else -> false
-                        } else if(event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
-                            onSelect(index); val held = SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true
-                        } else false
-                    }) {
+                FrostedGlassPanel(
+                    modifier = Modifier.width(298.dp).height(192.dp).scale(scale)
+                        .shadow(if(active) 24.dp else 0.dp, RoundedCornerShape(16.dp), clip = false,
+                            ambientColor = Orange.copy(.55f), spotColor = Orange.copy(.55f))
+                        .focusRequester(cardFocusers[index])
+                        .focusable().onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown) when(event.key) {
+                                Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
+                                Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
+                                Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
+                                Key.DirectionDown -> true
+                                Key.DirectionCenter -> { if(centerDown==0L) centerDown = SystemClock.elapsedRealtime(); true }
+                                else -> false
+                            } else if(event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
+                                onSelect(index); val held = SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true
+                            } else false
+                        },
+                    rootSize = rootSize,
+                    blurPainter = blurredBackground,
+                    shape = RoundedCornerShape(16.dp),
+                    borderWidth = if(active) 2.dp else 1.dp,
+                    borderColor = if(active) Orange else White.copy(.18f)
+                ) {
                     AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
                     Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
                         Text("★  ${item.rating}", color=White, fontSize=11.sp, fontWeight=FontWeight.Medium)
                     }
                     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f)))).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
                         Text(if(en)item.titleEn else item.titleRu, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Text("${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
-                            Text(if(en) " / night" else " / ночь", color=White.copy(.65f), fontSize=12.sp)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text("${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
+                                Text(if(en) " / night" else " / ночь", color=White.copy(.65f), fontSize=12.sp)
+                            }
+                            if(active) {
+                                FrostedGlassPanel(
+                                    modifier = Modifier.height(26.dp),
+                                    rootSize = rootSize,
+                                    blurPainter = blurredBackground,
+                                    shape = RoundedCornerShape(13.dp),
+                                    borderWidth = 1.dp,
+                                    borderColor = White.copy(.18f)
+                                ) {
+                                    Box(Modifier.fillMaxSize().padding(horizontal=9.dp), contentAlignment=Alignment.Center) {
+                                        Text(if(en) "Details" else "Подробнее", color=White, fontSize=10.sp, fontWeight=FontWeight.SemiBold)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-            }
         }
     }
 }
