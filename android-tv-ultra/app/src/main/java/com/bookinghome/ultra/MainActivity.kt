@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
     BackHandler(enabled = true) {
         when (screen) {
             Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
-            Screen.LOGIN -> screen = Screen.ACCOUNT
+            Screen.LOGIN -> { screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
             Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
                 if (tab != 0) { tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
@@ -206,10 +206,10 @@ class MainActivity : ComponentActivity() {
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
-                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, { serviceIndex = it })
-                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus,
+                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, navFocusers[1], { serviceIndex = it })
+                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, navFocusers[2],
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
-                        Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, onLanguage = onLanguage,
+                        Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, navFocusers[3], onLanguage = onLanguage,
                             onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость") })
                         Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
@@ -308,7 +308,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, firstFocus: FocusRequester, onSelect: (Int)->Unit) {
+@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, firstFocus: FocusRequester, navFocus: FocusRequester, onSelect: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceScope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
@@ -322,6 +322,7 @@ class MainActivity : ComponentActivity() {
                     .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
                         Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); if(target==0) firstFocus.requestFocus() else focusers[target].requestFocus() };true}
                         Key.DirectionRight->{val target=(index+1).coerceAtMost(items.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
+                        Key.DirectionUp->{navFocus.requestFocus();true}
                         else->false
                     } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
                     Text(item.icon,color=Blue,fontSize=32.sp)
@@ -337,12 +338,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, previous: ()->Unit, next: ()->Unit) {
+@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, previous: ()->Unit, next: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Weather" else "Погода",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         Text("‹      $city      ›",color=White,fontSize=23.sp,fontWeight=FontWeight.SemiBold,
-            modifier=Modifier.focusRequester(firstFocus).focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
+            modifier=Modifier.focusRequester(firstFocus).focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};Key.DirectionUp->{navFocus.requestFocus();true};else->false}else false })
         Spacer(Modifier.height(14.dp))
         if(!error && days.isNotEmpty()) Text((if(en)"Now: " else "Сейчас: ")+"$current°  "+weatherGlyph(currentCode),color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(24.dp))
@@ -362,7 +363,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun AccountScreen(en: Boolean, guestName: String, firstFocus: FocusRequester, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
+@Composable private fun AccountScreen(en: Boolean, guestName: String, firstFocus: FocusRequester, navFocus: FocusRequester, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
@@ -373,12 +374,12 @@ class MainActivity : ComponentActivity() {
             Spacer(Modifier.height(20.dp))
             Text(if(en)"Language / Язык" else "Язык / Language",color=White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                AccountAction("Русский",onClick={onLanguage("ru")})
-                AccountAction("English",onClick={onLanguage("en")})
+                AccountAction("Русский",onClick={onLanguage("ru")},onUp={navFocus.requestFocus()})
+                AccountAction("English",onClick={onLanguage("en")},onUp={navFocus.requestFocus()})
             }
             Spacer(Modifier.height(16.dp))
-            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus)
-            AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout)
+            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
+            AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout,onUp={navFocus.requestFocus()})
         }
     }
 }
@@ -397,12 +398,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: FocusRequester? = null) {
+@Composable private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: FocusRequester? = null, onUp: (() -> Unit)? = null) {
     var focused by remember { mutableStateOf(false) }
     Box(Modifier.padding(top=8.dp).clip(RoundedCornerShape(12.dp)).background(if(focused)White.copy(.18f) else White.copy(.08f))
         .border(1.dp,if(focused)Orange else White.copy(.16f),RoundedCornerShape(12.dp))
         .then(if(focusRequester!=null) Modifier.focusRequester(focusRequester) else Modifier)
-        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){onClick();true}else false }
+        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){onClick();true}else if(e.type==KeyEventType.KeyDown && e.key==Key.DirectionUp && onUp!=null){onUp();true}else false }
         .padding(horizontal=16.dp,vertical=10.dp)) {
         Text(label,color=White,fontSize=14.sp,fontWeight=FontWeight.Medium)
     }
