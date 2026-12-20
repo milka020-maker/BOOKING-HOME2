@@ -164,8 +164,7 @@ class MainActivity : ComponentActivity() {
                 if (tab != 0) { tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
                 else {
                     val now = SystemClock.elapsedRealtime()
-                    if (now - lastBackPress < 2000L) onExit()
-                    else { lastBackPress = now; navFocusers[0].requestFocus(); Toast.makeText(context, if(en) "Press Back again to exit" else "Нажмите Назад ещё раз для выхода", Toast.LENGTH_SHORT).show() }
+                    Unit
                 }
             }
         }
