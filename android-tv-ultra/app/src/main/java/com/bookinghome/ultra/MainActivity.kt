@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -269,7 +270,7 @@ class MainActivity : ComponentActivity() {
                 Text(if(en)"Amenities" else "Удобства",color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                 apartment.amenities.forEach { Text("• $it",color=White.copy(.8f),fontSize=14.sp) }
                 Spacer(Modifier.height(12.dp))
-                Text(if(en)"Address: " else "Адрес: "+apartment.address,color=White.copy(.8f),fontSize=14.sp)
+                Text((if(en)"Address: " else "Адрес: ")+apartment.address,color=White.copy(.8f),fontSize=14.sp)
                 Text(if(en)"Photo ${photoIndex+1} of 4" else "Фото ${photoIndex+1} из 4",color=White.copy(.55f),fontSize=12.sp)
                 Text(if(en)"Use ← → to browse photos" else "← → — переключение фотографий",color=White.copy(.55f),fontSize=12.sp)
             }
@@ -373,7 +374,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private fun Modifier.onFocusChangedCompat(onChanged:(Boolean)->Unit): Modifier =
-    this.then(androidx.compose.ui.Modifier.onFocusChanged { onChanged(it.isFocused) })
+    this.onFocusChanged { onChanged(it.isFocused) }
 
 private suspend fun loadWeather(lat: Double, lon: Double): List<WeatherDay> = withContext(Dispatchers.IO) {
     val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
