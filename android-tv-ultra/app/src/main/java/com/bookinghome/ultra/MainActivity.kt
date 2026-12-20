@@ -81,6 +81,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import com.bookinghome.ultra.ui.theme.*
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -438,8 +440,8 @@ private fun HomeScreen(
 ) {
     var heroWidth by remember { mutableStateOf(582.dp) }
     var movingIndex by remember { mutableIntStateOf(selected) }
-    var lastDpadMoveAt by remember { mutableLongStateOf(0L) }
-    var scrollJob by remember { mutableStateOf<Job?>(null) }
+    val lastDpadMoveAt = remember { AtomicLong(0L) }
+    val scrollJob = remember { AtomicReference<Job?>(null) }
     val cardScope = rememberCoroutineScope()
     val cardStridePx = with(LocalDensity.current) { (298.dp + 15.dp).toPx() }
     val heroShape = remember { RoundedCornerShape(20.dp) }
@@ -449,6 +451,7 @@ private fun HomeScreen(
     val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val glowPainter = painterResource(R.drawable.card_glow)
+    val ratingChipBackground = remember { Color.Black.copy(.48f) }
 
     LaunchedEffect(selected) { movingIndex = selected }
 
@@ -518,11 +521,11 @@ private fun HomeScreen(
                                     movingIndex = target
                                     onSelect(target)
                                     val now = SystemClock.elapsedRealtime()
+                                    val previousMoveAt = lastDpadMoveAt.getAndSet(now)
                                     val rapidRepeat = event.nativeKeyEvent.repeatCount > 0 ||
-                                        (lastDpadMoveAt != 0L && now - lastDpadMoveAt < 120L)
-                                    lastDpadMoveAt = now
-                                    scrollJob?.cancel()
-                                    scrollJob = cardScope.launch {
+                                        (previousMoveAt != 0L && now - previousMoveAt < 120L)
+                                    scrollJob.getAndSet(null)?.cancel()
+                                    val nextScrollJob = cardScope.launch {
                                         if (rapidRepeat) {
                                             listState.scrollToItem(target)
                                         } else {
@@ -537,6 +540,7 @@ private fun HomeScreen(
                                         }
                                         cardFocusers[target].requestFocus()
                                     }
+                                    scrollJob.set(nextScrollJob)
                                 }
                                 true
                             } else if (event.type == KeyEventType.KeyUp) {
@@ -584,7 +588,7 @@ private fun HomeScreen(
                                 Modifier.align(Alignment.TopStart)
                                     .padding(8.dp)
                                     .clip(chipShape)
-                                    .background(Color.Black.copy(.48f))
+                                    .background(ratingChipBackground)
                                     .height(20.dp)
                                     .padding(horizontal = 8.dp),
                                 contentAlignment = Alignment.Center
