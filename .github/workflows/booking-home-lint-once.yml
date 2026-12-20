@@ -32,10 +32,8 @@ jobs:
           python3 scripts/optimize_tv_images.py
           python3 scripts/create_blur.py
           python3 scripts/verify_tv_resources.py
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.9
       - name: Run Android lint only
-        run: ./gradlew --no-daemon lintDebug
+        run: gradle --no-daemon lintDebug
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v4
