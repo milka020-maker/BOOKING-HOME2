@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 dataStore.data.collect { prefs ->
                     language = prefs[LANGUAGE] ?: "ru"
-                    guestName = prefs[GUEST_NAME] ?: "Гость"
+                    guestName = prefs[GUEST_NAME] ?: if(prefs[LANGUAGE] == "en") "Guest" else "Гость"
                 }
             }
             UltraApp(
@@ -368,7 +368,8 @@ class MainActivity : ComponentActivity() {
         Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(18.dp)).padding(22.dp)) {
-            Text(if(en)"Welcome, $guestName" else "Добро пожаловать, $guestName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
+            val displayName = if(en && guestName=="Гость") "Guest" else if(!en && guestName=="Guest") "Гость" else guestName
+            Text(if(en)"Welcome, $displayName" else "Добро пожаловать, $displayName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text(if(en)"No active bookings yet. Confirmed reservation details will appear here." else "Активных бронирований пока нет. После подтверждения здесь появятся номер, даты и апартаменты.",color=White.copy(.7f),fontSize=14.sp)
             Spacer(Modifier.height(20.dp))
@@ -378,8 +379,8 @@ class MainActivity : ComponentActivity() {
                 AccountAction("English",onClick={onLanguage("en")},onUp={navFocus.requestFocus()})
             }
             Spacer(Modifier.height(16.dp))
-            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
-            AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout,onUp={navFocus.requestFocus()})
+            if(guestName=="Гость" || guestName=="Guest") AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
+            else AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
         }
     }
 }
