@@ -33,5 +33,5 @@ jobs:
           name: booking-home-ultra-apks
           if-no-files-found: error
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            android-tv-ultra/app/build/outputs/apk/debug/*.apk
+            android-tv-ultra/app/build/outputs/apk/release/*.apk
