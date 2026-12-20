@@ -1,4 +1,5 @@
 name: Booking Home Ultra — Android APKs
+# Build is triggered by the workflow update on booking-home-ultra.
 on:
   workflow_dispatch:
   push:
