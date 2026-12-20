@@ -8,5 +8,12 @@
     "Guest",
     "Amiran",
     "Dalida"
-  ]
+  ],
+  "booking": {
+    "number": "—",
+    "checkIn": "—",
+    "checkOut": "—",
+    "apartmentRu": "Нет активного бронирования",
+    "apartmentEn": "No active booking"
+  }
 }

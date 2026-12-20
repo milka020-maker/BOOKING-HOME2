@@ -1,10 +1,11 @@
 <resources>
     <string name="app_name">Booking Home</string>
+    <string name="welcome_language_hint">← → language · OK continue</string>
     <string name="nav_home">Home</string>
     <string name="nav_services">Extra services</string>
     <string name="nav_weather">Weather</string>
     <string name="nav_account">Guest account</string>
-    <string name="hero_title">Your next address in Uzbekistan</string>
+    <string name="hero_title">Your next address\nin Uzbekistan</string>
     <string name="hero_subtitle">Feel the atmosphere of home</string>
     <string name="details">Details</string>
     <string name="night">night</string>
@@ -24,6 +25,9 @@
     <string name="weather_unavailable">Weather is temporarily unavailable. Check your internet connection.</string>
     <string name="weather_provider">Forecast by Open-Meteo · refreshes every 30 minutes</string>
     <string name="guest_account">Guest account</string>
+    <string name="booking_number">Booking number</string>
+    <string name="booking_dates">Dates</string>
+    <string name="booking_apartment">Apartment</string>
     <string name="welcome_guest">Welcome, %1$s</string>
     <string name="no_bookings">No active bookings yet. Confirmed reservation details will appear here.</string>
     <string name="language">Language / Язык</string>
