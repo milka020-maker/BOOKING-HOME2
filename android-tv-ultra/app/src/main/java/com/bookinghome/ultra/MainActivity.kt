@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
     BackHandler(enabled = true) {
         when (screen) {
             Screen.WELCOME -> Unit
-            Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
+            Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.scrollToItem(selected); delay(80); cardFocusers[selected].requestFocus() } }
             Screen.LOGIN -> { lastHomeBackAt = 0L; screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
             Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { lastHomeBackAt = 0L; screen = Screen.HOME; tab = 0; scope.launch { delay(320); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
@@ -193,13 +193,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    LaunchedEffect(screen, selected) {
-        delay(250)
+    LaunchedEffect(screen) {
+        delay(120)
         when (screen) {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
                 if (tab == 0) {
-                    listState.animateScrollToItem(selected)
+                    listState.scrollToItem(selected)
                     cardFocusers[selected].requestFocus()
                 } else navFocusers[tab].requestFocus()
             }
@@ -410,14 +410,14 @@ private fun FrostedGlassPanel(
             }
         }
         Spacer(Modifier.height(140.dp))
-        LazyRow(state=listState, horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=28.dp)) {
+        LazyRow(state=listState, userScrollEnabled=false, horizontalArrangement=Arrangement.spacedBy(18.dp), contentPadding=PaddingValues(end=36.dp)) {
             itemsIndexed(apartments) { index, item ->
                 var centerDown by remember(index) { mutableLongStateOf(0L) }
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
                 FrostedGlassPanel(
-                    modifier = Modifier.width(298.dp).height(192.dp).scale(scale)
+                    modifier = Modifier.width(340.dp).height(205.dp).scale(scale)
                         .graphicsLayer(clip = false)
                         .drawBehind {
                             if (active) {
@@ -438,14 +438,15 @@ private fun FrostedGlassPanel(
                         .focusRequester(cardFocusers[index])
                         .focusable().onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown) when(event.key) {
-                                Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
-                                Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
-                                Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
-                                Key.DirectionDown -> true
                                 Key.DirectionCenter -> { if(centerDown==0L) centerDown = SystemClock.elapsedRealtime(); true }
                                 else -> false
-                            } else if(event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
-                                onSelect(index); val held = SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true
+                            } else if(event.type == KeyEventType.KeyUp) when(event.key) {
+                                Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
+                                Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
+                                Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
+                                Key.DirectionDown -> true
+                                Key.DirectionCenter -> { onSelect(index); val held = if(centerDown==0L) 0L else SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true }
+                                else -> false
                             } else false
                         },
                     rootSize = rootSize,
@@ -454,11 +455,11 @@ private fun FrostedGlassPanel(
                     borderWidth = if(active) 2.dp else 1.dp,
                     borderColor = if(active) Orange else White.copy(.18f)
                 ) {
-                    AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
+                    AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth() .height(140.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
                     Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
                         Text("★  ${item.rating}", color=White, fontSize=11.sp, fontWeight=FontWeight.Medium)
                     }
-                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f)))).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
+                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth() .height(65.dp).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f)))).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
                         Text(if(en)item.titleEn else item.titleRu, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
                         Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
