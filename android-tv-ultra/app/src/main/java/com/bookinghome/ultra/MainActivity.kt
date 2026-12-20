@@ -228,7 +228,6 @@ class MainActivity : ComponentActivity() {
         Spacer(Modifier.height(44.dp))
         Box(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
             .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp))) {
-            AsyncImage(model=R.drawable.bg_hero_blur, contentDescription=null, modifier=Modifier.fillMaxSize(), contentScale=ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Navy.copy(.20f), Navy.copy(.62f)))))
             Column(Modifier.align(Alignment.CenterStart).padding(28.dp), verticalArrangement = Arrangement.Center) {
                 Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
