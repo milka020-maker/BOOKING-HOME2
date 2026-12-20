@@ -178,9 +178,7 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)) {
                 if (screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("⌂", color = Blue, fontSize = 29.sp, fontWeight = FontWeight.Medium)
-                        Spacer(Modifier.width(10.dp))
-                        Text("Booking Home", color = White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
                         Spacer(Modifier.width(66.dp))
                         Row(Modifier.width(475.dp).height(33.dp).clip(RoundedCornerShape(17.dp)).background(White.copy(.055f)).border(1.dp, White.copy(.10f), RoundedCornerShape(17.dp)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
                             val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
