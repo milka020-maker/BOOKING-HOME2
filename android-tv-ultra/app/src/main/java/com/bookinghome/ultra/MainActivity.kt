@@ -70,7 +70,7 @@ private data class Apartment(
 private data class ServiceItem(val titleRu: String, val titleEn: String, val subtitleRu: String, val subtitleEn: String, val icon: String)
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
 private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
-private enum class Screen { HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
+private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
 private val fallbackApartments = listOf(
     Apartment("registan-penthouse","Резиденция Регистан Пентхаус","Registan Residence Penthouse","Самарканд",150,4.9, emptyList(),"Просторные апартаменты с панорамным видом на исторический Самарканд.","Spacious apartment with panoramic views of historic Samarkand.", listOf("Wi-Fi","Кондиционер","Кухня","Парковка"),"Самарканд, центр",R.drawable.apartment_1_main),
@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit) {
     val en = language == "en"
-    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+    var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
     }
     BackHandler(enabled = true) {
         when (screen) {
+            Screen.WELCOME -> Unit
             Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
             Screen.LOGIN -> { screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
             Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
@@ -166,6 +167,7 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(screen, tab, selected) {
         delay(250)
         when (screen) {
+            Screen.WELCOME -> Unit
             Screen.HOME -> {
                 if (tab == 0) {
                     listState.animateScrollToItem(selected)
@@ -182,7 +184,7 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
             Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)) {
-                if (screen != Screen.DETAILS && screen != Screen.LOGIN) {
+                if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
                         Spacer(Modifier.width(66.dp))
@@ -207,6 +209,7 @@ class MainActivity : ComponentActivity() {
                 }
                 AnimatedContent(targetState = screen, label = "screen") { target ->
                     when (target) {
+                        Screen.WELCOME -> WelcomeScreen(en) { screen = Screen.HOME; tab = 0 }
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
@@ -219,6 +222,42 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable private fun WelcomeScreen(en: Boolean, onContinue: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize()
+            .background(Color.Black)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
+                    onContinue()
+                    true
+                } else false
+            }
+    ) {
+        AsyncImage(
+            model = R.drawable.welcome_screen,
+            contentDescription = if (en) "Booking Home welcome screen" else "Стартовая страница Booking Home",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit
+        )
+        Box(
+            Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = 28.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.Black.copy(.52f))
+                .border(1.dp, White.copy(.22f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 22.dp, vertical = 10.dp)
+        ) {
+            Text(
+                if (en) "Press OK to continue" else "Нажмите OK, чтобы продолжить",
+                color = White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
