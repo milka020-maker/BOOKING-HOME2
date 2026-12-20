@@ -30,5 +30,28 @@ with Image.open(source) as original:
     blurred.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
     blurred.filter(ImageFilter.GaussianBlur(radius=18)).save(blur_target, "JPEG", quality=86, optimize=True)
 
+logo_source = assets / "booking_home_logo.png"
+logo_target = assets / "booking_home_logo_main.png"
+with Image.open(logo_source) as original_logo:
+    logo = original_logo.convert("RGBA")
+    logo_w, logo_h = logo.size
+    icon = logo.crop((round(0.29*logo_w), round(0.08*logo_h), round(0.72*logo_w), round(0.46*logo_h)))
+    wordmark = logo.crop((round(0.20*logo_w), round(0.47*logo_h), round(0.80*logo_w), round(0.78*logo_h)))
+    icon_alpha = icon.getchannel("A").getbbox()
+    word_alpha = wordmark.getchannel("A").getbbox()
+    if icon_alpha:
+        icon = icon.crop(icon_alpha)
+    if word_alpha:
+        wordmark = wordmark.crop(word_alpha)
+    target_height = 42
+    icon = icon.resize((round(icon.width * target_height / icon.height), target_height), Image.Resampling.LANCZOS)
+    wordmark = wordmark.resize((round(wordmark.width * target_height / wordmark.height), target_height), Image.Resampling.LANCZOS)
+    gap = 10
+    combined = Image.new("RGBA", (icon.width + gap + wordmark.width, 48), (0, 0, 0, 0))
+    combined.alpha_composite(icon, (0, 3))
+    combined.alpha_composite(wordmark, (icon.width + gap, 3))
+    combined.save(logo_target, "PNG", optimize=True)
+
 print(f"Prepared clean main background: {clean_target}")
 print(f"Prepared matching blurred background: {blur_target}")
+print(f"Prepared main-screen logo without the subtitle: {logo_target}")
