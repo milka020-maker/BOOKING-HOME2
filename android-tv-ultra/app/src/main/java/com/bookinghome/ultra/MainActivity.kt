@@ -85,6 +85,7 @@ import java.net.HttpURLConnection
 import java.io.PrintWriter
 import java.net.URL
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import com.bookinghome.ultra.ui.theme.*
@@ -555,7 +556,7 @@ private fun HomeScreen(
     navFocusers: List<FocusRequester>,
     tab: Int,
     rootSize: IntSize,
-    blurredBackground: Painter,
+    blurredBackground: AsyncImagePainter,
     onOpen: () -> Unit
 ) {
     var heroWidth by remember { mutableStateOf(582.dp) }
