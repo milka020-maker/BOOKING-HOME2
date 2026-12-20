@@ -16,10 +16,10 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 - Ten bilingual apartment catalogue entries loaded from `app/src/main/assets/apartments.json`.
 - All ten listings have photos assigned. Apartments 1–4 use their own supplied main/interior pairs; apartments 5–10 reuse the eight currently available apartment images (one image per listing) for this demo.
 - Home layout follows the agreed 1280×720dp measurements, dark overlay, pre-blurred glass panels, 298×192dp apartment cards and selected-card treatment.
-- Remote navigation supports tab/card movement, focus restoration, long-OK apartment details, left/right photo browsing and return navigation. Back on the Home screen does not close the launcher.
+- Remote navigation supports tab/card movement, focus restoration, long-OK apartment details, left/right photo browsing and return navigation. Back from Details restores the selected card; Back on Home returns focus to the menu, and a second Back exits.
 - Extra-services grid includes transfer, tours, food/groceries and cleaning.
 - Weather uses Open-Meteo for Tashkent, Samarkand, Bukhara and Khiva, with current conditions, five-day forecast and a 30-minute in-memory cache.
-- Guest account stores language and local guest name in DataStore; sign-in presets and logout are available.
+- Guest account stores language and local guest name in DataStore; sign-in presets are local demo data, and logout removes the saved guest-name session.
 - Inter variable TTF with Latin/Cyrillic coverage is bundled. Android system Roboto remains the fallback.
 - Background blur is generated from the supplied background by `scripts/create_blur.py` before Gradle resource processing.
 
@@ -40,9 +40,9 @@ To add new apartment photos:
 No stock apartment imagery or replacement branding is used.
 
 ## Build workflow
-GitHub Actions workflow: `.github/workflows/build.yml`. It is manual-only (`workflow_dispatch`); it is not started automatically by commits. It creates the Gradle wrapper, generates the blurred background, builds debug/release APKs and uploads them as an artifact.
+GitHub Actions workflow: `.github/workflows/booking-home-ultra.yml`. It is manual-only (`workflow_dispatch`); it is not started automatically by commits. It creates the Gradle wrapper, generates the blurred background, builds debug/release APKs and uploads them as an artifact.
 
-**The workflow has intentionally not been run during implementation.** Per project instructions, the final build is a separate authorized stage after the full source review.
+**The workflow is reserved for the final APK build after source-level acceptance checks.**
 
 ## Known scope boundaries
 - This is the guest-only Android TV app. No owner mode is included.
