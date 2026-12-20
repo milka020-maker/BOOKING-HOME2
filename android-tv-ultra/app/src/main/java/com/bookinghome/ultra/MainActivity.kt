@@ -2,10 +2,16 @@ package com.bookinghome.ultra
 
 import android.os.Bundle
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -121,13 +127,14 @@ class MainActivity : ComponentActivity() {
                 onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
                 onGuestName = { value -> scope.launch { dataStore.edit { prefs ->
                     if (value == "Гость" || value == "Guest") prefs.remove(GUEST_NAME) else prefs[GUEST_NAME] = value
-                } } }
+                } } },
+                onExit = { finish() }
             )
         }
     }
 }
 
-@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit) {
+@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit, onExit: () -> Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -136,6 +143,7 @@ class MainActivity : ComponentActivity() {
     var cityIndex by rememberSaveable { mutableIntStateOf(0) }
     var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
     var serviceRequestStatus by rememberSaveable { mutableStateOf("") }
+    var lastHomeBackAt by remember { mutableLongStateOf(0L) }
     var pressedAt by remember { mutableLongStateOf(0L) }
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
@@ -167,12 +175,20 @@ class MainActivity : ComponentActivity() {
     BackHandler(enabled = true) {
         when (screen) {
             Screen.WELCOME -> Unit
-            Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
-            Screen.LOGIN -> { screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
-            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
+            Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
+            Screen.LOGIN -> { lastHomeBackAt = 0L; screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
+            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { lastHomeBackAt = 0L; screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
-                if (tab != 0) { tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
-                else Unit
+                val now = SystemClock.elapsedRealtime()
+                if (lastHomeBackAt != 0L && now - lastHomeBackAt <= 2000L) {
+                    lastHomeBackAt = 0L
+                    onExit()
+                } else {
+                    lastHomeBackAt = now
+                    tab = 0
+                    scope.launch { delay(60); navFocusers[0].requestFocus() }
+                    Toast.makeText(context, if (en) "Press Back again to exit" else "Нажмите Back ещё раз, чтобы выйти", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -228,7 +244,14 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                AnimatedContent(targetState = screen, label = "screen") { target ->
+                AnimatedContent(
+                    targetState = screen,
+                    transitionSpec = {
+                        (fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 12 }) togetherWith
+                            (fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 12 })
+                    },
+                    label = "screen"
+                ) { target ->
                     when (target) {
                         Screen.WELCOME -> WelcomeScreen(en) { screen = Screen.HOME; tab = 0 }
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab, rootSize, blurredBackground,
