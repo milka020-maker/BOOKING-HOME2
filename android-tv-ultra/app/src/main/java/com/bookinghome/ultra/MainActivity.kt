@@ -648,6 +648,7 @@ private fun HomeScreen(
 
 @Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, focusRequester: FocusRequester, next: ()->Unit, previous: ()->Unit) {
     var focus by remember { mutableIntStateOf(0) }
+    val detailShape = remember { RoundedCornerShape(20.dp) }
     Column(Modifier.fillMaxSize().padding(top=16.dp).focusRequester(focusRequester).focusable().onPreviewKeyEvent { event ->
         if(event.type==KeyEventType.KeyUp) when(event.key) {
             Key.DirectionLeft -> { previous(); true }
@@ -658,12 +659,12 @@ private fun HomeScreen(
         Text(if(en)"←  Apartment details" else "←  Подробнее об апартаментах", color=White.copy(.9f), fontSize=20.sp, fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxSize(), horizontalArrangement=Arrangement.spacedBy(24.dp)) {
-            AsyncImage(model=apartment.galleryImage(photoIndex), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)), contentScale=ContentScale.Crop)
-            Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(20.dp)).padding(24.dp)) {
+            AsyncImage(model=apartment.galleryImage(photoIndex), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(detailShape), contentScale=ContentScale.Crop)
+            Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(detailShape).background(GlassStyle.panelFill).border(1.dp,GlassStyle.panelBorder,detailShape).padding(24.dp)) {
                 Text(if(en)apartment.titleEn else apartment.titleRu,color=White,fontSize=27.sp,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Text("$${apartment.price} / "+if(en)"night" else "ночь",color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
-                Text("★ ${apartment.rating}",color=Color(0xFFF5A623),fontSize=15.sp)
+                Text("★ ${apartment.rating}",color=GlassStyle.ratingGold,fontSize=15.sp)
                 Spacer(Modifier.height(18.dp))
                 Text(if(en)apartment.descriptionEn else apartment.descriptionRu,color=White.copy(.86f),fontSize=16.sp)
                 Spacer(Modifier.height(18.dp))
@@ -690,6 +691,7 @@ private fun HomeScreen(
 ) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceScope = rememberCoroutineScope()
+    val serviceCardShape = remember { RoundedCornerShape(18.dp) }
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
         Text(if(en)"Extra services" else "Дополнительные услуги",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(22.dp))
@@ -699,9 +701,9 @@ private fun HomeScreen(
                 Column(
                     Modifier.width(250.dp).height(190.dp)
                         .focusRequester(if(index==0) firstFocus else focusers[index])
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(if(active) White.copy(.12f) else White.copy(.08f))
-                        .border(if(active)2.dp else 1.dp,if(active)Color(0xFFFF8A50) else White.copy(.17f),RoundedCornerShape(18.dp))
+                        .clip(serviceCardShape)
+                        .background(if(active) GlassStyle.selectedFill else GlassStyle.panelFill)
+                        .border(if(active)2.dp else 1.dp,if(active)GlassStyle.selected else GlassStyle.selectedBorder,serviceCardShape)
                         .focusable()
                         .onPreviewKeyEvent { e ->
                             if(e.type==KeyEventType.KeyUp) when(e.key) {
@@ -721,7 +723,7 @@ private fun HomeScreen(
                         .padding(18.dp),
                     verticalArrangement=Arrangement.SpaceBetween
                 ) {
-                    Text(item.icon,color=Color(0xFF5B9BF5),fontSize=32.sp)
+                    Text(item.icon,color=GlassStyle.serviceBlue,fontSize=32.sp)
                     Column {
                         Text(if(en)item.titleEn else item.titleRu,color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
                         Text(if(en)item.subtitleEn else item.subtitleRu,color=White.copy(.68f),fontSize=13.sp)
@@ -739,6 +741,7 @@ private fun HomeScreen(
 }
 
 @Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, previous: ()->Unit, next: ()->Unit) {
+    val weatherCardShape = remember { RoundedCornerShape(16.dp) }
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Weather" else "Погода",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
@@ -751,9 +754,9 @@ private fun HomeScreen(
         else if(days.isEmpty()) Text(if(en)"Loading forecast…" else "Загружаем прогноз…",color=White.copy(.7f),fontSize=16.sp)
         else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             days.forEach { day ->
-                Column(Modifier.width(150.dp).height(142.dp).clip(RoundedCornerShape(16.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.15f),RoundedCornerShape(16.dp)).padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                Column(Modifier.width(150.dp).height(142.dp).clip(weatherCardShape).background(GlassStyle.panelFill).border(1.dp,White.copy(.15f),weatherCardShape).padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
                     Text(day.date,color=White.copy(.7f),fontSize=13.sp)
-                    Text(weatherGlyph(day.code),color=Color(0xFFF5A623),fontSize=28.sp)
+                    Text(weatherGlyph(day.code),color=GlassStyle.ratingGold,fontSize=28.sp)
                     Text("${day.max}°  /  ${day.min}°",color=White,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
                 }
             }
@@ -767,10 +770,11 @@ private fun HomeScreen(
     val englishFocus = remember { FocusRequester() }
     val accountActionFocus = remember { FocusRequester() }
     val signedOut = guestName=="Гость" || guestName=="Guest"
+    val accountPanelShape = remember { RoundedCornerShape(18.dp) }
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(18.dp)).padding(22.dp)) {
+        Column(Modifier.width(520.dp).clip(accountPanelShape).background(GlassStyle.panelFill).border(1.dp,GlassStyle.panelBorder,accountPanelShape).padding(22.dp)) {
             val displayName = if(en && guestName=="Гость") "Guest" else if(!en && guestName=="Guest") "Гость" else guestName
             Text(if(en)"Welcome, $displayName" else "Добро пожаловать, $displayName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
@@ -815,8 +819,9 @@ private fun HomeScreen(
     onRight: (() -> Unit)? = null
 ) {
     var focused by remember { mutableStateOf(false) }
-    Box(Modifier.padding(top=8.dp).clip(RoundedCornerShape(12.dp)).background(if(focused)White.copy(.18f) else White.copy(.08f))
-        .border(1.dp,if(focused)Color(0xFFFF8A50) else White.copy(.16f),RoundedCornerShape(12.dp))
+    val actionShape = remember { RoundedCornerShape(12.dp) }
+    Box(Modifier.padding(top=8.dp).clip(actionShape).background(if(focused)GlassStyle.actionFocusedFill else GlassStyle.panelFill)
+        .border(1.dp,if(focused)GlassStyle.selected else GlassStyle.panelBorder,actionShape)
         .then(if(focusRequester!=null) Modifier.focusRequester(focusRequester) else Modifier)
         .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e ->
             if(e.type==KeyEventType.KeyUp) when(e.key) {
