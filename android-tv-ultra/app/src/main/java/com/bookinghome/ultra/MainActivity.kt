@@ -261,17 +261,17 @@ class MainActivity : ComponentActivity() {
             val density = LocalDensity.current
             val rootSize = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
             val verticalShade = remember(maxHeight, density) {
-                with(density) { Brush.verticalGradient(listOf(Navy.copy(.90f), Color.Transparent), startY = maxHeight.toPx(), endY = 0f) }
+                with(density) { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.backgroundBottomAlpha), Color.Transparent), startY = maxHeight.toPx(), endY = 0f) }
             }
-            val horizontalShade = remember { Brush.horizontalGradient(listOf(Navy.copy(.45f), Color.Transparent)) }
+            val horizontalShade = remember { Brush.horizontalGradient(listOf(Navy.copy(GlassStyle.backgroundLeftAlpha), Color.Transparent)) }
             AsyncImage(model = mainBackgroundRequest, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(verticalShade))
             Box(Modifier.fillMaxSize().background(horizontalShade))
-            Column(Modifier.fillMaxSize().then(if (screen == Screen.WELCOME) Modifier else Modifier.padding(start = 46.dp, top = 44.dp, end = 28.dp, bottom = 20.dp))) {
+            Column(Modifier.fillMaxSize().then(if (screen == Screen.WELCOME) Modifier else Modifier.padding(start = 45.dp, top = 44.dp, end = 28.dp, bottom = 20.dp))) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
-                        Spacer(Modifier.width(93.dp))
+                        AsyncImage(model = R.drawable.booking_home_logo_main, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
+                        Spacer(Modifier.width(94.dp))
                         FrostedGlassPanel(
                             modifier = Modifier.width(475.dp).height(33.dp),
                             rootSize = rootSize,
@@ -438,7 +438,7 @@ private fun HomeScreen(
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(10.dp) }
-    val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(.10f), GlassStyle.heroOverlay)) }
+    val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val glowPainter = painterResource(R.drawable.card_glow)
 
@@ -454,7 +454,7 @@ private fun HomeScreen(
         ) {
             Box(Modifier.fillMaxSize().background(heroOverlay))
             Column(
-                Modifier.align(Alignment.CenterStart).padding(28.dp),
+                Modifier.align(Alignment.CenterStart).padding(horizontal = 28.dp, vertical = 27.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
