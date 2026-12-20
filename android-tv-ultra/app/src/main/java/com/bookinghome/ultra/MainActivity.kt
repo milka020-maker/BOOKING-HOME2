@@ -10,7 +10,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -162,7 +160,7 @@ class MainActivity : ComponentActivity() {
     }
     MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
         BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
-            Image(painter = painterResource(R.drawable.bg_hero), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            AsyncImage(model = R.drawable.bg_hero, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
             Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)) {
@@ -218,14 +216,14 @@ class MainActivity : ComponentActivity() {
             Spacer(Modifier.height(10.dp))
             Text(if(en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
         }
-        Spacer(Modifier.height(52.dp))
+        Spacer(Modifier.height(140.dp))
         LazyRow(state=listState, horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=28.dp)) {
             itemsIndexed(apartments) { index, item ->
                 var centerDown by remember(index) { mutableLongStateOf(0L) }
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
-                Column(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
+                Box(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
                     .border(if(active) 2.dp else 1.dp, if(active) Orange else White.copy(.18f), RoundedCornerShape(16.dp))
                     .focusRequester(cardFocusers[index])
@@ -241,14 +239,14 @@ class MainActivity : ComponentActivity() {
                             onSelect(index); if(SystemClock.elapsedRealtime()-centerDown >= 600L) onOpen(); true
                         } else false
                     }) {
-                    Image(painter=painterResource(item.imageId), contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp), contentScale=ContentScale.Crop)
-                    Box(Modifier.offset(x=8.dp,y=(-122).dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
+                    AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
+                    Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
                         Text("★  ${item.rating}", color=White, fontSize=11.sp, fontWeight=FontWeight.Medium)
                     }
-                    Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
+                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f)))).padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
                         Text(if(en)item.titleEn else item.titleRu, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Text("$${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
+                            Text("${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
                             Text(if(en) " / night" else " / ночь", color=White.copy(.65f), fontSize=12.sp)
                         }
                     }
@@ -274,7 +272,7 @@ class MainActivity : ComponentActivity() {
         Text(if(en)"←  Apartment details" else "←  Подробнее об апартаментах", color=White.copy(.9f), fontSize=20.sp, fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxSize(), horizontalArrangement=Arrangement.spacedBy(24.dp)) {
-            Image(painter=painterResource(apartment.galleryImage(photoIndex)), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)), contentScale=ContentScale.Crop)
+            AsyncImage(model=apartment.galleryImage(photoIndex), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)), contentScale=ContentScale.Crop)
             Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(20.dp)).padding(24.dp)) {
                 Text(if(en)apartment.titleEn else apartment.titleRu,color=White,fontSize=27.sp,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
