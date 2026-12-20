@@ -184,10 +184,13 @@ class MainActivity : ComponentActivity() {
     val welcomeRequest = remember(context) { tvImageRequest(context, R.drawable.welcome_screen, 1920, 1080) }
     val mainBackgroundRequest = remember(context) { tvImageRequest(context, R.drawable.bg_hero_clean, 1920, 1080) }
     val apartmentImageRequests = remember(context, apartments) { apartments.map { tvImageRequest(context, it.imageId, 600, 400) } }
+    // Keep the welcome screen lightweight: eagerly decoding every apartment photo
+    // at startup can exhaust memory on low-RAM Android TV boxes. Load only the
+    // welcome and shared background first; apartment images are requested by
+    // their visible AsyncImage cards when HOME is entered.
     LaunchedEffect(Unit) {
         imageLoader.enqueue(welcomeRequest)
         imageLoader.enqueue(mainBackgroundRequest)
-        apartmentImageRequests.forEach { imageLoader.enqueue(it) }
     }
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember(apartments.size) { List(apartments.size) { FocusRequester() } }
