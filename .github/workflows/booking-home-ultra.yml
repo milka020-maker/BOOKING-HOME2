@@ -2,6 +2,9 @@ name: Booking Home Ultra — Debug APK (TV test)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - booking-home-ultra
 
 permissions:
   contents: read
