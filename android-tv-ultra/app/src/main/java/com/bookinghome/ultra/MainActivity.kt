@@ -343,7 +343,7 @@ class MainActivity : ComponentActivity() {
                 apartment.amenities.forEach { Text("• $it",color=White.copy(.8f),fontSize=14.sp) }
                 Spacer(Modifier.height(12.dp))
                 Text((if(en)"Address: " else "Адрес: ")+apartment.address,color=White.copy(.8f),fontSize=14.sp)
-                Text(if(en)"Photo ${photoIndex+1} of 2" else "Фото ${photoIndex+1} из 2",color=White.copy(.55f),fontSize=12.sp)
+                Text(if(en)"Photo ${photoIndex+1} of ${apartment.photos.size.coerceAtLeast(1)}" else "Фото ${photoIndex+1} из ${apartment.photos.size.coerceAtLeast(1)}",color=White.copy(.55f),fontSize=12.sp)
                 Text(if(en)"Use ← → to browse photos" else "← → — переключение фотографий",color=White.copy(.55f),fontSize=12.sp)
             }
         }
@@ -486,18 +486,25 @@ private fun loadApartments(context: android.content.Context): List<Apartment> = 
     (0 until array.length()).map { i ->
         val item = array.getJSONObject(i)
         val id = item.getString("id")
-        val image = when(i) { 0 -> R.drawable.apartment_1_main; 1 -> R.drawable.apartment_2_main; 2 -> R.drawable.apartment_3_main; 3 -> R.drawable.apartment_4_main; else -> R.drawable.apartment_placeholder }
         val photos = item.optJSONArray("photos")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        val image = apartmentPhotoResource(photos.firstOrNull())
         val amenities = item.optJSONArray("amenities")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         Apartment(id,item.getString("titleRu"),item.getString("titleEn"),item.getString("city"),item.getInt("price"),
             item.getDouble("rating"),photos,item.optString("descriptionRu"),item.optString("descriptionEn"),amenities,item.optString("address"),image)
     }
 }.getOrElse { fallbackApartments }
-private fun Apartment.galleryImage(index: Int): Int = when(id) {
-    "registan-penthouse" -> if(index % 2 == 0) R.drawable.apartment_1_main else R.drawable.apartment_1_interior
-    "bukhara-boutique-loft" -> if(index % 2 == 0) R.drawable.apartment_2_main else R.drawable.apartment_2_interior
-    "tashkent-sky-villa" -> if(index % 2 == 0) R.drawable.apartment_3_main else R.drawable.apartment_3_interior
-    "samarkand-panorama" -> if(index % 2 == 0) R.drawable.apartment_4_main else R.drawable.apartment_4_interior
+private fun Apartment.galleryImage(index: Int): Int =
+    apartmentPhotoResource(photos.getOrNull(index.coerceAtLeast(0) % photos.size.coerceAtLeast(1)))
+
+private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
+    "apartment_1_main.jpg" -> R.drawable.apartment_1_main
+    "apartment_1_interior.jpg" -> R.drawable.apartment_1_interior
+    "apartment_2_main.jpg" -> R.drawable.apartment_2_main
+    "apartment_2_interior.jpg" -> R.drawable.apartment_2_interior
+    "apartment_3_main.jpg" -> R.drawable.apartment_3_main
+    "apartment_3_interior.jpg" -> R.drawable.apartment_3_interior
+    "apartment_4_main.jpg" -> R.drawable.apartment_4_main
+    "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
     else -> R.drawable.apartment_placeholder
 }
 private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
