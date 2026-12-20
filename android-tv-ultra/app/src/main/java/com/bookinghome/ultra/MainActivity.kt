@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
                     when (target) {
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
-                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
+                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
                         Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, navFocusers[1], { serviceIndex = it })
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, navFocusers[2],
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
@@ -280,9 +280,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, next: ()->Unit, previous: ()->Unit) {
+@Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, focusRequester: FocusRequester, next: ()->Unit, previous: ()->Unit) {
     var focus by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().padding(top=16.dp).focusable().onPreviewKeyEvent { event ->
+    Column(Modifier.fillMaxSize().padding(top=16.dp).focusRequester(focusRequester).focusable().onPreviewKeyEvent { event ->
         if(event.type==KeyEventType.KeyUp) when(event.key) {
             Key.DirectionLeft -> { previous(); true }
             Key.DirectionRight -> { next(); true }
@@ -391,7 +391,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun LoginScreen(en: Boolean, onSubmit: (String)->Unit) {
     var name by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp).focusRequester(FocusRequester()).focusable(),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(if(en)"Guest sign in" else "Вход гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Text(if(en)"Use the TV remote to choose a name preset." else "Выберите имя гостя с помощью пульта.",color=White.copy(.7f),fontSize=16.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
