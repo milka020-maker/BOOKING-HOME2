@@ -16,6 +16,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -438,6 +439,7 @@ private fun HomeScreen(
     var lastDpadMoveAt by remember { mutableLongStateOf(0L) }
     var scrollJob by remember { mutableStateOf<Job?>(null) }
     val cardScope = rememberCoroutineScope()
+    val cardStridePx = with(LocalDensity.current) { (298.dp + 15.dp).toPx() }
     val heroShape = remember { RoundedCornerShape(20.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
@@ -522,7 +524,14 @@ private fun HomeScreen(
                                         if (rapidRepeat) {
                                             listState.scrollToItem(target)
                                         } else {
-                                            listState.animateScrollToItem(target, animationSpec = tween(220))
+                                            val distance = cardStridePx * direction
+                                            listState.scroll {
+                                                var previous = 0f
+                                                animate(0f, distance, animationSpec = tween(220)) { value, _ ->
+                                                    scrollBy(value - previous)
+                                                    previous = value
+                                                }
+                                            }
                                         }
                                         cardFocusers[target].requestFocus()
                                     }
