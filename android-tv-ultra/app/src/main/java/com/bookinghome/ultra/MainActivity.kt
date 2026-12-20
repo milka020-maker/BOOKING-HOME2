@@ -412,7 +412,6 @@ private fun FrostedGlassPanel(
         Spacer(Modifier.height(140.dp))
         LazyRow(state=listState, userScrollEnabled=false, horizontalArrangement=Arrangement.spacedBy(18.dp), contentPadding=PaddingValues(end=36.dp)) {
             itemsIndexed(apartments) { index, item ->
-                var centerDown by remember(index) { mutableLongStateOf(0L) }
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
@@ -437,15 +436,12 @@ private fun FrostedGlassPanel(
                         }
                         .focusRequester(cardFocusers[index])
                         .focusable().onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyDown) when(event.key) {
-                                Key.DirectionCenter -> { if(centerDown==0L) centerDown = SystemClock.elapsedRealtime(); true }
-                                else -> false
-                            } else if(event.type == KeyEventType.KeyUp) when(event.key) {
+                            if (event.type == KeyEventType.KeyUp) when(event.key) {
                                 Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
                                 Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.scrollToItem(target); cardFocusers[target].requestFocus() }; true }
                                 Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
                                 Key.DirectionDown -> true
-                                Key.DirectionCenter -> { onSelect(index); val held = if(centerDown==0L) 0L else SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true }
+                                Key.DirectionCenter -> { onSelect(index); onOpen(); true }
                                 else -> false
                             } else false
                         },
