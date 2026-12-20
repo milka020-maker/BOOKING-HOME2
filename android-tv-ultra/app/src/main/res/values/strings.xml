@@ -1,6 +1,39 @@
 <resources>
- <string name="app_name">Booking Home</string><string name="nav_home">Главная</string>
- <string name="nav_services">Доп. услуги</string><string name="nav_weather">Погода</string>
- <string name="nav_account">Кабинет гостя</string><string name="hero_title">Ваш следующий адрес в Узбекистане</string>
- <string name="hero_subtitle">Почувствуйте атмосферу дома</string><string name="details">Подробнее</string>
+    <string name="app_name">Booking Home</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_services">Доп. услуги</string>
+    <string name="nav_weather">Погода</string>
+    <string name="nav_account">Кабинет гостя</string>
+    <string name="hero_title">Ваш следующий адрес в Узбекистане</string>
+    <string name="hero_subtitle">Почувствуйте атмосферу дома</string>
+    <string name="details">Подробнее</string>
+    <string name="night">ночь</string>
+    <string name="apartment_details">Подробнее об апартаментах</string>
+    <string name="amenities">Удобства</string>
+    <string name="address">Адрес</string>
+    <string name="photo_counter">Фото %1$d из %2$d</string>
+    <string name="photo_navigation">Стрелки влево и вправо — переключение фотографий</string>
+    <string name="extra_services">Дополнительные услуги</string>
+    <string name="service_transfer">Трансфер</string>
+    <string name="service_tours">Экскурсии</string>
+    <string name="service_food">Еда и продукты</string>
+    <string name="service_cleaning">Уборка</string>
+    <string name="service_owner_approval">Выберите услугу, чтобы согласовать доступность и детали с владельцем.</string>
+    <string name="weather_now">Сейчас</string>
+    <string name="weather_loading">Загружаем прогноз…</string>
+    <string name="weather_unavailable">Погода временно недоступна. Проверьте подключение к интернету.</string>
+    <string name="weather_provider">Прогноз Open-Meteo · обновление каждые 30 минут</string>
+    <string name="guest_account">Кабинет гостя</string>
+    <string name="welcome_guest">Добро пожаловать, %1$s</string>
+    <string name="no_bookings">Активных бронирований пока нет. После подтверждения здесь появятся номер, даты и апартаменты.</string>
+    <string name="language">Язык / Language</string>
+    <string name="sign_in">Войти</string>
+    <string name="sign_out">Выйти</string>
+    <string name="guest_login">Вход гостя</string>
+    <string name="choose_guest">Выберите имя гостя с помощью пульта.</string>
+    <string name="back_exit_hint">Нажмите Назад ещё раз для выхода</string>
+    <string name="transfer_description">Встреча в аэропорту, на вокзале и поездки по городу</string>
+    <string name="tours_description">Индивидуальные экскурсии с гидом</string>
+    <string name="food_description">Заказ продуктов и готовой еды</string>
+    <string name="cleaning_description">Дополнительная уборка апартаментов</string>
 </resources>
