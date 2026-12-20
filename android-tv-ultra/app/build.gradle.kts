@@ -5,22 +5,34 @@ plugins {
 }
 android {
  namespace = "com.bookinghome.ultra"
- compileSdk = 35
+ compileSdk = 34
  defaultConfig {
   applicationId = "com.bookinghome.ultra"
   minSdk = 31
   targetSdk = 34
-  versionCode = 1
-  versionName = "1.0.0"
+  versionCode = 2
+  versionName = "1.0.1"
   ndk { abiFilters += "armeabi-v7a" }
  }
  lint {
   abortOnError = false
   checkReleaseBuilds = false
  }
+ signingConfigs {
+  create("release") {
+   storeFile = file("release-key.jks")
+   storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+   keyAlias = System.getenv("KEY_ALIAS") ?: ""
+   keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+  }
+ }
  buildTypes {
   debug { applicationIdSuffix = ".debug" }
-  release { isMinifyEnabled = true; isShrinkResources = true
+  release {
+   isMinifyEnabled = true
+   isShrinkResources = true
+   isDebuggable = false
+   signingConfig = signingConfigs.getByName("release")
    proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
   }
  }
@@ -32,6 +44,7 @@ dependencies {
  val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
  implementation(composeBom)
  implementation("androidx.activity:activity-compose:1.10.0")
+ implementation("androidx.core:core-ktx:1.15.0")
  implementation("androidx.compose.ui:ui")
  implementation("androidx.compose.ui:ui-tooling-preview")
  implementation("androidx.compose.foundation:foundation")
