@@ -294,7 +294,7 @@ class MainActivity : ComponentActivity() {
                                             if (event.type == KeyEventType.KeyUp) when (event.key) {
                                                 Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
                                                 Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); navFocusers[(index + 1).coerceAtMost(3)].requestFocus(); true }
-                                                Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; scope.launch { delay(260); if(tab==0) cardFocusers[0].requestFocus() else contentFocus.requestFocus() }; true }
+                                                Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; scope.launch { delay(260); if(tab==0) cardFocusers[selectedIndex].requestFocus() else contentFocus.requestFocus() }; true }
                                                 else -> false
                                             } else false
                                         }, contentAlignment = Alignment.Center) {
