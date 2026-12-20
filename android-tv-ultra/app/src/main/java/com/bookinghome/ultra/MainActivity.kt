@@ -220,7 +220,7 @@ class MainActivity : ComponentActivity() {
                             onSelect = { serviceIndex = it },
                             requestStatus = serviceRequestStatus,
                             onRequest = { index ->
-                                serviceRequestStatus = if (en) "Demo request saved on this device: ${serviceCatalog[index].titleEn}" else "Демо-заявка сохранена на этом устройстве: ${serviceCatalog[index].titleRu}"
+                                serviceRequestStatus = if (en) "Demo service selected: ${serviceCatalog[index].titleEn}" else "Услуга выбрана в демо: ${serviceCatalog[index].titleRu}"
                             })
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, navFocusers[2],
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
@@ -409,7 +409,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         Spacer(Modifier.height(18.dp))
-        Text(if(en)"Press OK on a service to save a demo request on this device." else "Нажмите OK на услуге, чтобы сохранить демо-заявку на этом устройстве.",color=White.copy(.65f),fontSize=14.sp)
+        Text(if(en)"Press OK on a service to select it in this demo." else "Нажмите OK на услуге, чтобы выбрать её в демо.",color=White.copy(.65f),fontSize=14.sp)
         if(requestStatus.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
             Text(requestStatus,color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
