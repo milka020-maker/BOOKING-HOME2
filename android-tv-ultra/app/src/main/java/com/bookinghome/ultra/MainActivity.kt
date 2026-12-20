@@ -62,6 +62,7 @@ import com.bookinghome.ultra.ui.theme.*
 private val ComponentActivity.dataStore by preferencesDataStore(name = "booking_home_guest")
 private val LANGUAGE = stringPreferencesKey("language")
 private val GUEST_NAME = stringPreferencesKey("guest_name")
+private val LAST_SERVICE_REQUEST = stringPreferencesKey("last_service_request")
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
     val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
@@ -124,6 +125,7 @@ class MainActivity : ComponentActivity() {
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
     var cityIndex by rememberSaveable { mutableIntStateOf(0) }
     var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
+    var serviceRequestStatus by rememberSaveable { mutableStateOf("") }
     var pressedAt by remember { mutableLongStateOf(0L) }
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
@@ -183,11 +185,11 @@ class MainActivity : ComponentActivity() {
             AsyncImage(model = R.drawable.bg_hero, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
-            Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)) {
+            Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 44.dp, end = 28.dp, bottom = 20.dp)) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(model = R.drawable.booking_home_logo, contentDescription = "Booking Home", modifier = Modifier.width(154.dp).height(48.dp), contentScale = ContentScale.Fit)
-                        Spacer(Modifier.width(66.dp))
+                        Spacer(Modifier.width(93.dp))
                         Row(Modifier.width(475.dp).height(33.dp).clip(RoundedCornerShape(17.dp)).background(White.copy(.055f)).border(1.dp, White.copy(.10f), RoundedCornerShape(17.dp)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
                             val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
                             labels.forEachIndexed { index, label ->
@@ -212,8 +214,15 @@ class MainActivity : ComponentActivity() {
                         Screen.WELCOME -> WelcomeScreen(en) { screen = Screen.HOME; tab = 0 }
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
-                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
-                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, navFocusers[1], { serviceIndex = it })
+                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus,
+                            { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
+                            { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) })
+                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, navFocusers[1],
+                            onSelect = { serviceIndex = it },
+                            requestStatus = serviceRequestStatus,
+                            onRequest = { index ->
+                                serviceRequestStatus = if (en) "Demo request saved on this device: ${serviceCatalog[index].titleEn}" else "Демо-заявка сохранена на этом устройстве: ${serviceCatalog[index].titleRu}"
+                            })
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, navFocusers[2],
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, navFocusers[3], onLanguage = onLanguage,
@@ -227,9 +236,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun WelcomeScreen(en: Boolean, onContinue: () -> Unit) {
+    val welcomeFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { welcomeFocus.requestFocus() }
     Box(
         Modifier.fillMaxSize()
             .background(Color.Black)
+            .focusRequester(welcomeFocus)
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
@@ -264,7 +276,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, onOpen: ()->Unit) {
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(44.dp))
+        Spacer(Modifier.height(28.dp))
         Box(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
             .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp))) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Navy.copy(.20f), Navy.copy(.62f)))))
@@ -281,9 +293,9 @@ class MainActivity : ComponentActivity() {
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
-                Box(Modifier.width(298.dp).height(192.dp).then(if(active) Modifier.shadow(24.dp, RoundedCornerShape(16.dp), ambientColor=Orange.copy(.55f), spotColor=Orange.copy(.55f)) else Modifier).scale(scale).clip(RoundedCornerShape(16.dp))
+                Box(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
-                    .border(if(active) 2.dp else 1.dp, if(active) Orange else White.copy(.18f), RoundedCornerShape(16.dp))
+                    .border(if(active) 2.dp else 1.dp, if(active) Color(0xFFFF8A50) else White.copy(.18f), RoundedCornerShape(16.dp))
                     .focusRequester(cardFocusers[index])
                     .focusable().onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) when(event.key) {
@@ -310,10 +322,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-        Spacer(Modifier.height(9.dp))
-        Box(Modifier.padding(start=(selected*0).dp).clip(RoundedCornerShape(14.dp)).background(White.copy(.10f)).border(1.dp,White.copy(.14f),RoundedCornerShape(14.dp)).padding(horizontal=14.dp, vertical=4.dp)) {
-            Text(if(en)"Details" else "Подробнее", color=White, fontSize=12.sp)
         }
     }
 }
@@ -350,7 +358,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, firstFocus: FocusRequester, navFocus: FocusRequester, onSelect: (Int)->Unit) {
+@Composable private fun ServicesScreen(
+    en: Boolean,
+    items: List<ServiceItem>,
+    selected: Int,
+    firstFocus: FocusRequester,
+    navFocus: FocusRequester,
+    onSelect: (Int)->Unit,
+    requestStatus: String,
+    onRequest: (Int)->Unit
+) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceScope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
@@ -359,15 +376,32 @@ class MainActivity : ComponentActivity() {
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             items.forEachIndexed { index, item ->
                 val active = selected==index
-                Column(Modifier.width(250.dp).height(190.dp).focusRequester(if(index==0) firstFocus else focusers[index]).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
-                    .border(if(active)2.dp else 1.dp,if(active)Orange else White.copy(.17f),RoundedCornerShape(18.dp))
-                    .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
-                        Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); if(target==0) firstFocus.requestFocus() else focusers[target].requestFocus() };true}
-                        Key.DirectionRight->{val target=(index+1).coerceAtMost(items.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
-                        Key.DirectionUp->{navFocus.requestFocus();true}
-                        else->false
-                    } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
-                    Text(item.icon,color=Blue,fontSize=32.sp)
+                Column(
+                    Modifier.width(250.dp).height(190.dp)
+                        .focusRequester(if(index==0) firstFocus else focusers[index])
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if(active) White.copy(.12f) else White.copy(.08f))
+                        .border(if(active)2.dp else 1.dp,if(active)Color(0xFFFF8A50) else White.copy(.17f),RoundedCornerShape(18.dp))
+                        .focusable()
+                        .onPreviewKeyEvent { e ->
+                            if(e.type==KeyEventType.KeyUp) when(e.key) {
+                                Key.DirectionLeft -> {
+                                    val target=(index-1).coerceAtLeast(0); onSelect(target)
+                                    serviceScope.launch { delay(40); if(target==0) firstFocus.requestFocus() else focusers[target].requestFocus() }; true
+                                }
+                                Key.DirectionRight -> {
+                                    val target=(index+1).coerceAtMost(items.lastIndex); onSelect(target)
+                                    serviceScope.launch { delay(40); focusers[target].requestFocus() }; true
+                                }
+                                Key.DirectionUp -> { navFocus.requestFocus(); true }
+                                Key.DirectionCenter -> { onSelect(index); onRequest(index); true }
+                                else -> false
+                            } else false
+                        }
+                        .padding(18.dp),
+                    verticalArrangement=Arrangement.SpaceBetween
+                ) {
+                    Text(item.icon,color=Color(0xFF5B9BF5),fontSize=32.sp)
                     Column {
                         Text(if(en)item.titleEn else item.titleRu,color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
                         Text(if(en)item.subtitleEn else item.subtitleRu,color=White.copy(.68f),fontSize=13.sp)
@@ -376,7 +410,11 @@ class MainActivity : ComponentActivity() {
             }
         }
         Spacer(Modifier.height(18.dp))
-        Text(if(en)"Choose a service to discuss availability and details with your host." else "Выберите услугу, чтобы согласовать доступность и детали с владельцем.",color=White.copy(.65f),fontSize=14.sp)
+        Text(if(en)"Press OK on a service to save a demo request on this device." else "Нажмите OK на услуге, чтобы сохранить демо-заявку на этом устройстве.",color=White.copy(.65f),fontSize=14.sp)
+        if(requestStatus.isNotBlank()) {
+            Spacer(Modifier.height(12.dp))
+            Text(requestStatus,color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+        }
     }
 }
 
