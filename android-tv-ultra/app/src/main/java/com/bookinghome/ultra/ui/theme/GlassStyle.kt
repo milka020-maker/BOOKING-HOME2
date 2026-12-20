@@ -21,4 +21,11 @@ object GlassStyle {
     val heroOverlay = Color(0xFF0B1220).copy(alpha = heroOverlayAlpha)
     val navy = Color(0xFF0B1220)
     val selected = Color(0xFFFF8A50)
+    val panelFill = Color.White.copy(alpha = 0.08f)
+    val panelBorder = Color.White.copy(alpha = 0.16f)
+    val selectedFill = Color.White.copy(alpha = 0.12f)
+    val selectedBorder = Color.White.copy(alpha = 0.17f)
+    val actionFocusedFill = Color.White.copy(alpha = 0.18f)
+    val ratingGold = Color(0xFFF5A623)
+    val serviceBlue = Color(0xFF5B9BF5)
 }
