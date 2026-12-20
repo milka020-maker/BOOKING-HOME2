@@ -2,6 +2,7 @@ package com.bookinghome.ultra
 
 import android.os.Bundle
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -109,13 +110,14 @@ class MainActivity : ComponentActivity() {
                 language = language,
                 guestName = guestName,
                 onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
-                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } }
+                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } },
+                onExit = { finish() }
             )
         }
     }
 }
 
-@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit) {
+@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit, onExit: () -> Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -151,11 +153,20 @@ class MainActivity : ComponentActivity() {
     }
     LaunchedEffect(selected) { listState.animateScrollToItem((selected - 1).coerceAtLeast(0)) }
     LaunchedEffect(screen, tab, selected) { if(screen==Screen.HOME && tab==0) { delay(120); cardFocusers[selected.coerceIn(cardFocusers.indices)].requestFocus() } }
-    BackHandler(enabled = screen != Screen.HOME || tab != 0) {
+    var lastBackPress by remember { mutableLongStateOf(0L) }
+    BackHandler(enabled = true) {
         when (screen) {
-            Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected) } }
+            Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
             Screen.LOGIN -> screen = Screen.ACCOUNT
-            else -> { screen = Screen.HOME; tab = 0 }
+            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
+            Screen.HOME -> {
+                if (tab != 0) { tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
+                else {
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastBackPress < 2000L) onExit()
+                    else { lastBackPress = now; navFocusers[0].requestFocus(); Toast.makeText(context, if(en) "Press Back again to exit" else "Нажмите Назад ещё раз для выхода", Toast.LENGTH_SHORT).show() }
+                }
+            }
         }
     }
     MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
@@ -198,7 +209,7 @@ class MainActivity : ComponentActivity() {
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError,
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, onLanguage = onLanguage,
-                            onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName("Гость") })
+                            onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость") })
                         Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
                 }
@@ -210,11 +221,15 @@ class MainActivity : ComponentActivity() {
 @Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, cardFocusers: List<FocusRequester>, navFocusers: List<FocusRequester>, tab: Int, onOpen: ()->Unit) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(44.dp))
-        Column(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
-            .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp)).padding(28.dp), verticalArrangement = Arrangement.Center) {
-            Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            Text(if(en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
+        Box(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
+            .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp))) {
+            AsyncImage(model=R.drawable.bg_hero_blur, contentDescription=null, modifier=Modifier.fillMaxSize(), contentScale=ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Navy.copy(.20f), Navy.copy(.62f)))))
+            Column(Modifier.align(Alignment.CenterStart).padding(28.dp), verticalArrangement = Arrangement.Center) {
+                Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text(if(en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
+            }
         }
         Spacer(Modifier.height(140.dp))
         LazyRow(state=listState, horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=28.dp)) {
@@ -373,7 +388,7 @@ class MainActivity : ComponentActivity() {
         Text(if(en)"Guest sign in" else "Вход гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Text(if(en)"Use the TV remote to choose a name preset." else "Выберите имя гостя с помощью пульта.",color=White.copy(.7f),fontSize=16.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            listOf("Гость","Амиран","Далида").forEach { preset ->
+            (if(en) listOf("Guest","Amiran","Dalida") else listOf("Гость","Амиран","Далида")).forEach { preset ->
                 AccountAction(preset,onClick={name=preset;onSubmit(preset)})
             }
         }
