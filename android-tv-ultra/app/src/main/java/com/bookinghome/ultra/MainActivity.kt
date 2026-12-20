@@ -215,7 +215,7 @@ class MainActivity : ComponentActivity() {
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, navFocusers[3], onLanguage = onLanguage,
                             onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость"); screen = Screen.LOGIN })
-                        Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
+                        Screen.LOGIN -> LoginScreen(en, contentFocus, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
                 }
             }
@@ -389,14 +389,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun LoginScreen(en: Boolean, onSubmit: (String)->Unit) {
+@Composable private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, onSubmit: (String)->Unit) {
     var name by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp).focusRequester(FocusRequester()).focusable(),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(if(en)"Guest sign in" else "Вход гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Text(if(en)"Use the TV remote to choose a name preset." else "Выберите имя гостя с помощью пульта.",color=White.copy(.7f),fontSize=16.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            (if(en) listOf("Guest","Amiran","Dalida") else listOf("Гость","Амиран","Далида")).forEach { preset ->
-                AccountAction(preset,onClick={name=preset;onSubmit(preset)})
+            (if(en) listOf("Guest","Amiran","Dalida") else listOf("Гость","Амиран","Далида")).forEachIndexed { index, preset ->
+                AccountAction(preset,onClick={name=preset;onSubmit(preset)},focusRequester=if(index==0) firstFocus else null)
             }
         }
         if(name.isNotBlank()) Text(name,color=White)
