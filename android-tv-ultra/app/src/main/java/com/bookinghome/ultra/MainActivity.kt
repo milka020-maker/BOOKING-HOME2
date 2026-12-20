@@ -817,6 +817,19 @@ private fun HomeScreen(
 private fun Modifier.onFocusChangedCompat(onChanged:(Boolean)->Unit): Modifier =
     this.onFocusChanged { onChanged(it.isFocused) }
 
+private fun tvImageRequest(
+    context: android.content.Context,
+    drawableId: Int,
+    widthPx: Int,
+    heightPx: Int
+): ImageRequest = ImageRequest.Builder(context)
+    .data(drawableId)
+    .size(widthPx, heightPx)
+    .memoryCachePolicy(CachePolicy.ENABLED)
+    .diskCachePolicy(CachePolicy.ENABLED)
+    .crossfade(false)
+    .build()
+
 private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = withContext(Dispatchers.IO) {
     val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
     val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout=8000; readTimeout=8000; requestMethod="GET" }
