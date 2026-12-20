@@ -210,21 +210,21 @@ class MainActivity : ComponentActivity() {
     val interFontFamily = FontFamily(Font(R.font.inter_variable))
     val baseTypography = androidx.compose.material3.Typography()
     val appTypography = baseTypography.copy(
-            displayLarge = base.displayLarge.copy(fontFamily = interFontFamily),
-            displayMedium = base.displayMedium.copy(fontFamily = interFontFamily),
-            displaySmall = base.displaySmall.copy(fontFamily = interFontFamily),
-            headlineLarge = base.headlineLarge.copy(fontFamily = interFontFamily),
-            headlineMedium = base.headlineMedium.copy(fontFamily = interFontFamily),
-            headlineSmall = base.headlineSmall.copy(fontFamily = interFontFamily),
-            titleLarge = base.titleLarge.copy(fontFamily = interFontFamily),
-            titleMedium = base.titleMedium.copy(fontFamily = interFontFamily),
-            titleSmall = base.titleSmall.copy(fontFamily = interFontFamily),
-            bodyLarge = base.bodyLarge.copy(fontFamily = interFontFamily),
-            bodyMedium = base.bodyMedium.copy(fontFamily = interFontFamily),
-            bodySmall = base.bodySmall.copy(fontFamily = interFontFamily),
-            labelLarge = base.labelLarge.copy(fontFamily = interFontFamily),
-            labelMedium = base.labelMedium.copy(fontFamily = interFontFamily),
-            labelSmall = base.labelSmall.copy(fontFamily = interFontFamily)
+            displayLarge = baseTypography.displayLarge.copy(fontFamily = interFontFamily),
+            displayMedium = baseTypography.displayMedium.copy(fontFamily = interFontFamily),
+            displaySmall = baseTypography.displaySmall.copy(fontFamily = interFontFamily),
+            headlineLarge = baseTypography.headlineLarge.copy(fontFamily = interFontFamily),
+            headlineMedium = baseTypography.headlineMedium.copy(fontFamily = interFontFamily),
+            headlineSmall = baseTypography.headlineSmall.copy(fontFamily = interFontFamily),
+            titleLarge = baseTypography.titleLarge.copy(fontFamily = interFontFamily),
+            titleMedium = baseTypography.titleMedium.copy(fontFamily = interFontFamily),
+            titleSmall = baseTypography.titleSmall.copy(fontFamily = interFontFamily),
+            bodyLarge = baseTypography.bodyLarge.copy(fontFamily = interFontFamily),
+            bodyMedium = baseTypography.bodyMedium.copy(fontFamily = interFontFamily),
+            bodySmall = baseTypography.bodySmall.copy(fontFamily = interFontFamily),
+            labelLarge = baseTypography.labelLarge.copy(fontFamily = interFontFamily),
+            labelMedium = baseTypography.labelMedium.copy(fontFamily = interFontFamily),
+            labelSmall = baseTypography.labelSmall.copy(fontFamily = interFontFamily)
     )
     MaterialTheme(typography = appTypography) {
         val blurredBackground = painterResource(R.drawable.bg_hero_blur)
