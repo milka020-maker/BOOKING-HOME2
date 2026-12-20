@@ -444,6 +444,7 @@ private fun FrostedGlassPanel(
                         }
                     }
                 }
+            }
         }
     }
 }
