@@ -151,7 +151,6 @@ class MainActivity : ComponentActivity() {
             catch (_: Exception) { weatherError = true }
         }
     }
-    LaunchedEffect(selected) { listState.animateScrollToItem((selected - 1).coerceAtLeast(0)) }
     LaunchedEffect(screen, tab, selected) { if(screen==Screen.HOME && tab==0) { delay(120); cardFocusers[selected.coerceIn(cardFocusers.indices)].requestFocus() } }
     var lastBackPress by remember { mutableLongStateOf(0L) }
     BackHandler(enabled = true) {
@@ -248,10 +247,10 @@ class MainActivity : ComponentActivity() {
                             Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
                             Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
                             Key.DirectionDown -> true
-                            Key.DirectionCenter -> { centerDown = SystemClock.elapsedRealtime(); true }
+                            Key.DirectionCenter -> { if(centerDown==0L) centerDown = SystemClock.elapsedRealtime(); true }
                             else -> false
                         } else if(event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
-                            onSelect(index); if(SystemClock.elapsedRealtime()-centerDown >= 600L) onOpen(); true
+                            onSelect(index); val held = SystemClock.elapsedRealtime()-centerDown; centerDown=0L; if(held >= 600L) onOpen(); true
                         } else false
                     }) {
                     AsyncImage(model=item.imageId, contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter), contentScale=ContentScale.Crop)
