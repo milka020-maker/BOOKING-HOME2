@@ -19,7 +19,7 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 - Remote navigation supports tab/card movement, focus restoration, long-OK apartment details, left/right photo browsing and return navigation. Back from Details restores the selected card; Back on Home returns focus to the menu, and a second Back exits.
 - Extra-services grid includes transfer, tours, food/groceries and cleaning.
 - Weather uses Open-Meteo for Tashkent, Samarkand, Bukhara and Khiva, with current conditions, five-day forecast and a 30-minute in-memory cache.
-- Guest account stores language and local guest name in DataStore; sign-in presets are local demo data, and logout removes the saved guest-name session.
+- Guest account stores language and the active local guest-name session in DataStore. Sign-in presets are loaded from `app/src/main/assets/guest_demo.json`; logout removes the saved guest-name session. Services are loaded from `app/src/main/assets/services.json`.
 - Inter variable TTF with Latin/Cyrillic coverage is bundled. Android system Roboto remains the fallback.
 - Background blur is generated from the supplied background by `scripts/create_blur.py` before Gradle resource processing.
 
@@ -31,6 +31,8 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 - `app/src/main/res/drawable-nodpi/booking_home_logo.png` — original Booking Home logo used in the top bar.
 - `app/src/main/res/drawable-nodpi/booking_home_icon.jpeg` — original launcher icon.
 - `app/src/main/res/drawable-nodpi/welcome_screen.jpg` — supplied welcome artwork.
+- `app/src/main/assets/guest_demo.json` — local Russian/English guest sign-in presets.
+- `app/src/main/assets/services.json` — local guest service catalogue.
 
 To add new apartment photos:
 1. Copy each JPG into `app/src/main/res/drawable-nodpi/` using lowercase resource-safe names, for example `apartment_5_main.jpg` and `apartment_5_interior.jpg`.
