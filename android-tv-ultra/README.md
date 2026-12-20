@@ -14,8 +14,8 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 ## Implemented guest experience
 - Four navigation areas: Home, Extra services, Weather and Guest account.
 - Ten bilingual apartment catalogue entries loaded from `app/src/main/assets/apartments.json`.
-- The first four listings use the supplied main/interior photo pairs. The remaining six use a neutral placeholder until their real photos are supplied; no apartment photo is misrepresented as another property.
-- Home layout follows the agreed 1280×720dp measurements, dark overlay, glass panels, 298×192dp apartment cards and selected-card treatment.
+- All ten listings have photos assigned. Apartments 1–4 use their own supplied main/interior pairs; apartments 5–10 reuse the eight currently available apartment images (one image per listing) for this demo.
+- Home layout follows the agreed 1280×720dp measurements, dark overlay, pre-blurred glass panels, 298×192dp apartment cards and selected-card treatment.
 - Remote navigation supports tab/card movement, focus restoration, long-OK apartment details, left/right photo browsing and return navigation. Back on the Home screen does not close the launcher.
 - Extra-services grid includes transfer, tours, food/groceries and cleaning.
 - Weather uses Open-Meteo for Tashkent, Samarkand, Bukhara and Khiva, with current conditions, five-day forecast and a 30-minute in-memory cache.
@@ -23,14 +23,19 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 - Inter variable TTF with Latin/Cyrillic coverage is bundled. Android system Roboto remains the fallback.
 - Background blur is generated from the supplied background by `scripts/create_blur.py` before Gradle resource processing.
 
-## Original assets
-- `app/src/main/res/drawable-nodpi/bg_hero.jpg` — supplied background.
-- `app/src/main/res/drawable-nodpi/apartment_1_main.jpg` … `apartment_4_main.jpg` — supplied apartment photos.
+## Original assets and adding apartment photos
+- `app/src/main/res/drawable-nodpi/bg_hero.jpg` — supplied main background. The build workflow creates `bg_hero_blur.jpg` from this source before Gradle compilation; the app uses the original for the desktop and the generated pre-blurred copy beneath glass panels.
+- `app/src/main/res/drawable-nodpi/apartment_1_main.jpg` … `apartment_4_main.jpg` — supplied main apartment photos.
 - `app/src/main/res/drawable-nodpi/apartment_1_interior.jpg` … `apartment_4_interior.jpg` — supplied interior photos.
 - `app/src/main/res/font/inter_variable.ttf` — Inter variable font.
 - `app/src/main/res/drawable-nodpi/booking_home_logo.png` — original Booking Home logo used in the top bar.
 - `app/src/main/res/drawable-nodpi/booking_home_icon.jpeg` — original launcher icon.
-- `app/src/main/res/drawable-nodpi/welcome_screen.jpg` — supplied welcome artwork, currently stored as an asset; its in-app presentation is not yet verified.
+- `app/src/main/res/drawable-nodpi/welcome_screen.jpg` — supplied welcome artwork.
+
+To add new apartment photos:
+1. Copy each JPG into `app/src/main/res/drawable-nodpi/` using lowercase resource-safe names, for example `apartment_5_main.jpg` and `apartment_5_interior.jpg`.
+2. Add those exact file names to the corresponding apartment's `photos` array in `app/src/main/assets/apartments.json`. The first entry is used on the catalogue card; all entries are available in the apartment gallery.
+3. Keep the JSON file names and JPG names identical. Do not put apartment photos in the background or welcome-image slots.
 
 No stock apartment imagery or replacement branding is used.
 
