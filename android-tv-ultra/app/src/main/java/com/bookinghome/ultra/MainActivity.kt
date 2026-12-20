@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.Font
@@ -65,7 +66,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.painterResource
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -573,7 +573,6 @@ private fun HomeScreen(
     val detailsShape = remember { RoundedCornerShape(10.dp) }
     val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
-    val glowPainter = painterResource(R.drawable.card_glow)
     val ratingChipBackground = remember { Color.Black.copy(.48f) }
 
     LaunchedEffect(selected) { movingIndex = selected }
@@ -682,11 +681,22 @@ private fun HomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         if (active) {
-                            Image(
-                                painter = glowPainter,
-                                contentDescription = null,
-                                modifier = Modifier.align(Alignment.Center).size(350.dp, 235.dp),
-                                contentScale = ContentScale.FillBounds
+                            Box(
+                                Modifier.align(Alignment.Center)
+                                    .size(350.dp, 235.dp)
+                                    .drawWithCache {
+                                        val glowBrush = Brush.radialGradient(
+                                            colors = listOf(
+                                                Color(0x8CFF8A50),
+                                                Color(0x00FF8A50)
+                                            ),
+                                            center = Offset(size.width / 2f, size.height / 2f),
+                                            radius = maxOf(size.width, size.height) / 2f + 24.dp.toPx()
+                                        )
+                                        onDrawBehind {
+                                            drawRoundRect(brush = glowBrush)
+                                        }
+                                    }
                             )
                         }
                         FrostedGlassPanel(
@@ -1038,6 +1048,6 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     "apartment_3_interior.jpg" -> R.drawable.apartment_3_interior
     "apartment_4_main.jpg" -> R.drawable.apartment_4_main
     "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
-    else -> R.drawable.apartment_placeholder
+    else -> R.drawable.apartment_1_main
 }
 private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
