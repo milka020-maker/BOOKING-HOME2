@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Debug APK (TV test)
+name: Booking Home Ultra — Debug APK (TV test) # Debug only; no Release task
 
 on:
   workflow_dispatch:
