@@ -287,6 +287,16 @@ private fun FrostedGlassPanel(
                     .requiredSize(rootWidth, rootHeight),
                 contentScale = ContentScale.Crop
             )
+            Box(Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Navy.copy(.96f)),
+                    startY = rootHeight.value * .22f,
+                    endY = rootHeight.value * 1.12f
+                )
+            ))
+            Box(Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))
+            ))
         }
         Box(
             Modifier.fillMaxSize().background(
