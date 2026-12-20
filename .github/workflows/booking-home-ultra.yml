@@ -1,6 +1,11 @@
 name: Booking Home Ultra — Android APKs
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - booking-home-ultra
+    paths:
+      - '.github/workflows/booking-home-ultra.yml'
 permissions:
   contents: read
   actions: read
