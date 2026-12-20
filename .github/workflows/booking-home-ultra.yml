@@ -1,5 +1,6 @@
 name: Booking Home Ultra — Android APKs
-# Build is triggered by the workflow update on booking-home-ultra.
+# Build is triggered by workflow updates on booking-home-ultra.
+# Rebuild after the Material3 typography compiler fix.
 on:
   workflow_dispatch:
   push:
