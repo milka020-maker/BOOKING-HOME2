@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
             Screen.WELCOME -> Unit
             Screen.DETAILS -> { lastHomeBackAt = 0L; screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
             Screen.LOGIN -> { lastHomeBackAt = 0L; screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
-            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { lastHomeBackAt = 0L; screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
+            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { lastHomeBackAt = 0L; screen = Screen.HOME; tab = 0; scope.launch { delay(320); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
                 val now = SystemClock.elapsedRealtime()
                 if (lastHomeBackAt != 0L && now - lastHomeBackAt <= 2000L) {
@@ -187,13 +187,13 @@ class MainActivity : ComponentActivity() {
                 } else {
                     lastHomeBackAt = now
                     tab = 0
-                    scope.launch { delay(60); navFocusers[0].requestFocus() }
+                    scope.launch { delay(320); navFocusers[0].requestFocus() }
                     Toast.makeText(context, if (en) "Press Back again to exit" else "Нажмите Back ещё раз, чтобы выйти", Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
-    LaunchedEffect(screen, tab, selected) {
+    LaunchedEffect(screen, selected) {
         delay(250)
         when (screen) {
             Screen.WELCOME -> Unit
