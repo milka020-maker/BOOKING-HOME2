@@ -443,17 +443,18 @@ private fun loadApartments(context: android.content.Context): List<Apartment> = 
     (0 until array.length()).map { i ->
         val item = array.getJSONObject(i)
         val id = item.getString("id")
-        val image = when(i % 4) { 0 -> R.drawable.apartment_1_main; 1 -> R.drawable.apartment_2_main; 2 -> R.drawable.apartment_3_main; else -> R.drawable.apartment_4_main }
+        val image = when(i) { 0 -> R.drawable.apartment_1_main; 1 -> R.drawable.apartment_2_main; 2 -> R.drawable.apartment_3_main; 3 -> R.drawable.apartment_4_main; else -> R.drawable.apartment_placeholder }
         val photos = item.optJSONArray("photos")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         val amenities = item.optJSONArray("amenities")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         Apartment(id,item.getString("titleRu"),item.getString("titleEn"),item.getString("city"),item.getInt("price"),
             item.getDouble("rating"),photos,item.optString("descriptionRu"),item.optString("descriptionEn"),amenities,item.optString("address"),image)
     }
 }.getOrElse { fallbackApartments }
-private fun Apartment.galleryImage(index: Int): Int = if(index % 2 == 0) imageId else when(id) {
-    "registan-penthouse", "khiva-courtyard", "tashkent-garden" -> R.drawable.apartment_1_interior
-    "bukhara-boutique-loft", "silk-road-residence", "bukhara-courtyard-suite" -> R.drawable.apartment_2_interior
-    "tashkent-sky-villa", "old-city-suite" -> R.drawable.apartment_3_interior
-    else -> R.drawable.apartment_4_interior
+private fun Apartment.galleryImage(index: Int): Int = when(id) {
+    "registan-penthouse" -> if(index % 2 == 0) R.drawable.apartment_1_main else R.drawable.apartment_1_interior
+    "bukhara-boutique-loft" -> if(index % 2 == 0) R.drawable.apartment_2_main else R.drawable.apartment_2_interior
+    "tashkent-sky-villa" -> if(index % 2 == 0) R.drawable.apartment_3_main else R.drawable.apartment_3_interior
+    "samarkand-panorama" -> if(index % 2 == 0) R.drawable.apartment_4_main else R.drawable.apartment_4_interior
+    else -> R.drawable.apartment_placeholder
 }
 private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
