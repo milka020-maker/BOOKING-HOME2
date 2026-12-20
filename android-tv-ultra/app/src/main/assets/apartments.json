@@ -89,7 +89,7 @@
     "price": 115,
     "rating": 4.8,
     "photos": [
-      "placeholder"
+      "apartment_1_main.jpg"
     ],
     "descriptionRu": "Тихие апартаменты с уютным внутренним двориком в исторической части Хивы.",
     "descriptionEn": "Quiet apartment with a welcoming courtyard in historic Khiva.",
@@ -107,7 +107,7 @@
     "price": 175,
     "rating": 4.9,
     "photos": [
-      "placeholder"
+      "apartment_2_main.jpg"
     ],
     "descriptionRu": "Элегантная резиденция, сочетающая местный характер и современный комфорт.",
     "descriptionEn": "Elegant residence combining local character with modern comfort.",
@@ -126,7 +126,7 @@
     "price": 105,
     "rating": 4.8,
     "photos": [
-      "placeholder"
+      "apartment_3_main.jpg"
     ],
     "descriptionRu": "Камерные апартаменты для знакомства с историческим городом.",
     "descriptionEn": "An intimate apartment for discovering the historic city.",
@@ -144,7 +144,7 @@
     "price": 160,
     "rating": 4.9,
     "photos": [
-      "placeholder"
+      "apartment_4_main.jpg"
     ],
     "descriptionRu": "Комфортное пространство в удобной части Самарканда.",
     "descriptionEn": "Comfortable accommodation in a convenient part of Samarkand.",
@@ -163,7 +163,7 @@
     "price": 190,
     "rating": 4.9,
     "photos": [
-      "placeholder"
+      "apartment_1_interior.jpg"
     ],
     "descriptionRu": "Приватная резиденция с зелёной зоной и удобной планировкой.",
     "descriptionEn": "Private residence with a green area and a practical layout.",
@@ -182,7 +182,7 @@
     "price": 130,
     "rating": 4.8,
     "photos": [
-      "placeholder"
+      "apartment_2_interior.jpg"
     ],
     "descriptionRu": "Традиционная атмосфера Бухары и современный комфорт для гостей.",
     "descriptionEn": "Traditional Bukhara atmosphere with modern guest comfort.",
