@@ -62,7 +62,6 @@ import com.bookinghome.ultra.ui.theme.*
 private val ComponentActivity.dataStore by preferencesDataStore(name = "booking_home_guest")
 private val LANGUAGE = stringPreferencesKey("language")
 private val GUEST_NAME = stringPreferencesKey("guest_name")
-private val LAST_SERVICE_REQUEST = stringPreferencesKey("last_service_request")
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
     val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
@@ -444,6 +443,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun AccountScreen(en: Boolean, guestName: String, firstFocus: FocusRequester, navFocus: FocusRequester, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
+    val englishFocus = remember { FocusRequester() }
+    val accountActionFocus = remember { FocusRequester() }
+    val signedOut = guestName=="Гость" || guestName=="Guest"
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
@@ -451,16 +453,19 @@ class MainActivity : ComponentActivity() {
             val displayName = if(en && guestName=="Гость") "Guest" else if(!en && guestName=="Guest") "Гость" else guestName
             Text(if(en)"Welcome, $displayName" else "Добро пожаловать, $displayName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            Text(if(en)"No active bookings yet. Confirmed reservation details will appear here." else "Активных бронирований пока нет. После подтверждения здесь появятся номер, даты и апартаменты.",color=White.copy(.7f),fontSize=14.sp)
+            Text(if(en)"No active bookings yet. Demo account has no confirmed reservations." else "Активных бронирований пока нет. В демо-кабинете подтверждённых броней нет.",color=White.copy(.7f),fontSize=14.sp)
             Spacer(Modifier.height(20.dp))
             Text(if(en)"Language / Язык" else "Язык / Language",color=White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                AccountAction("Русский",onClick={onLanguage("ru")},onUp={navFocus.requestFocus()})
-                AccountAction("English",onClick={onLanguage("en")},onUp={navFocus.requestFocus()})
+                AccountAction("Русский",onClick={onLanguage("ru")},focusRequester=firstFocus,
+                    onUp={navFocus.requestFocus()},onRight={englishFocus.requestFocus()},onDown={accountActionFocus.requestFocus()})
+                AccountAction("English",onClick={onLanguage("en")},focusRequester=englishFocus,
+                    onUp={navFocus.requestFocus()},onLeft={firstFocus.requestFocus()},onDown={accountActionFocus.requestFocus()})
             }
             Spacer(Modifier.height(16.dp))
-            if(guestName=="Гость" || guestName=="Guest") AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
-            else AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout,focusRequester=firstFocus,onUp={navFocus.requestFocus()})
+            AccountAction(if(signedOut) { if(en)"Sign in" else "Войти" } else { if(en)"Log out" else "Выйти" },
+                onClick={if(signedOut) onLogin else onLogout},focusRequester=accountActionFocus,
+                onUp={firstFocus.requestFocus()},onLeft={firstFocus.requestFocus()},onRight={englishFocus.requestFocus()})
         }
     }
 }
@@ -479,12 +484,29 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: FocusRequester? = null, onUp: (() -> Unit)? = null) {
+@Composable private fun AccountAction(
+    label: String,
+    onClick: ()->Unit,
+    focusRequester: FocusRequester? = null,
+    onUp: (() -> Unit)? = null,
+    onDown: (() -> Unit)? = null,
+    onLeft: (() -> Unit)? = null,
+    onRight: (() -> Unit)? = null
+) {
     var focused by remember { mutableStateOf(false) }
     Box(Modifier.padding(top=8.dp).clip(RoundedCornerShape(12.dp)).background(if(focused)White.copy(.18f) else White.copy(.08f))
-        .border(1.dp,if(focused)Orange else White.copy(.16f),RoundedCornerShape(12.dp))
+        .border(1.dp,if(focused)Color(0xFFFF8A50) else White.copy(.16f),RoundedCornerShape(12.dp))
         .then(if(focusRequester!=null) Modifier.focusRequester(focusRequester) else Modifier)
-        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){onClick();true}else if(e.type==KeyEventType.KeyDown && e.key==Key.DirectionUp && onUp!=null){onUp();true}else false }
+        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e ->
+            if(e.type==KeyEventType.KeyUp) when(e.key) {
+                Key.DirectionCenter -> { onClick(); true }
+                Key.DirectionUp -> { onUp?.invoke() ?: return@onPreviewKeyEvent false; true }
+                Key.DirectionDown -> { onDown?.invoke() ?: return@onPreviewKeyEvent false; true }
+                Key.DirectionLeft -> { onLeft?.invoke() ?: return@onPreviewKeyEvent false; true }
+                Key.DirectionRight -> { onRight?.invoke() ?: return@onPreviewKeyEvent false; true }
+                else -> false
+            } else false
+        }
         .padding(horizontal=16.dp,vertical=10.dp)) {
         Text(label,color=White,fontSize=14.sp,fontWeight=FontWeight.Medium)
     }
