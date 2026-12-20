@@ -2,7 +2,6 @@ package com.bookinghome.ultra
 
 import android.os.Bundle
 import android.os.SystemClock
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -111,14 +110,13 @@ class MainActivity : ComponentActivity() {
                 language = language,
                 guestName = guestName,
                 onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
-                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } },
-                onExit = { finish() }
+                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } }
             )
         }
     }
 }
 
-@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit, onExit: () -> Unit) {
+@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -154,7 +152,6 @@ class MainActivity : ComponentActivity() {
             catch (_: Exception) { weatherError = true }
         }
     }
-    var lastBackPress by remember { mutableLongStateOf(0L) }
     BackHandler(enabled = true) {
         when (screen) {
             Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected); delay(120); cardFocusers[selected].requestFocus() } }
@@ -162,11 +159,21 @@ class MainActivity : ComponentActivity() {
             Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> { screen = Screen.HOME; tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
             Screen.HOME -> {
                 if (tab != 0) { tab = 0; scope.launch { delay(100); navFocusers[0].requestFocus() } }
-                else {
-                    val now = SystemClock.elapsedRealtime()
-                    Unit
-                }
+                else Unit
             }
+        }
+    }
+    LaunchedEffect(screen, tab, selected) {
+        delay(250)
+        when (screen) {
+            Screen.HOME -> {
+                if (tab == 0) {
+                    listState.animateScrollToItem(selected)
+                    cardFocusers[selected].requestFocus()
+                } else navFocusers[tab].requestFocus()
+            }
+            Screen.DETAILS, Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> contentFocus.requestFocus()
+            Screen.LOGIN -> contentFocus.requestFocus()
         }
     }
     MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
