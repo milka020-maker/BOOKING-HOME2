@@ -14,7 +14,7 @@ This native Kotlin / Jetpack Compose project is isolated under `android-tv-ultra
 ## Implemented guest experience
 - Four navigation areas: Home, Extra services, Weather and Guest account.
 - Ten bilingual apartment catalogue entries loaded from `app/src/main/assets/apartments.json`.
-- Original apartment photos are stored in `res/drawable-nodpi/`; each listing has a main and interior photo for its details gallery.
+- The first four listings use the supplied main/interior photo pairs. The remaining six use a neutral placeholder until their real photos are supplied; no apartment photo is misrepresented as another property.
 - Home layout follows the agreed 1280×720dp measurements, dark overlay, glass panels, 298×192dp apartment cards and selected-card treatment.
 - Remote navigation supports tab/card movement, focus restoration, long-OK apartment details, left/right photo browsing, back navigation and double-back exit.
 - Extra-services grid includes transfer, tours, food/groceries and cleaning.
