@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -238,7 +239,7 @@ class MainActivity : ComponentActivity() {
                 val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
-                Box(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
+                Box(Modifier.width(298.dp).height(192.dp).then(if(active) Modifier.shadow(24.dp, RoundedCornerShape(16.dp), ambientColor=Orange.copy(.55f), spotColor=Orange.copy(.55f)) else Modifier).scale(scale).clip(RoundedCornerShape(16.dp))
                     .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
                     .border(if(active) 2.dp else 1.dp, if(active) Orange else White.copy(.18f), RoundedCornerShape(16.dp))
                     .focusRequester(cardFocusers[index])
