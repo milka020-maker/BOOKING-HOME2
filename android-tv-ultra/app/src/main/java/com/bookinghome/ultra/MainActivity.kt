@@ -1,114 +1,406 @@
 package com.bookinghome.ultra
+
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
 import com.bookinghome.ultra.ui.theme.*
 
-private data class Apartment(val title: String, val price: Int, val rating: String)
-private val apartments = listOf(
- Apartment("Резиденция Регистан Пентхаус",150,"4.9"), Apartment("Бухара Бутик Лофт",120,"4.9"),
- Apartment("Ташкент Скай Вилла",210,"4.9"), Apartment("Самарканд Панорама",140,"4.9"),
- Apartment("Хива Дворик",115,"4.8"), Apartment("Шёлковый Путь Резиденция",175,"4.9"),
- Apartment("Старый город Сьют",105,"4.8"), Apartment("Апартаменты Голубой Купол",160,"4.9"),
- Apartment("Ташкент Гарден Резиденция",190,"4.9"), Apartment("Бухарский Дворик Сьют",130,"4.8")
+private val ComponentActivity.dataStore by preferencesDataStore(name = "booking_home_guest")
+private val LANGUAGE = stringPreferencesKey("language")
+private val GUEST_NAME = stringPreferencesKey("guest_name")
+private data class Apartment(
+    val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
+    val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
+    val amenities: List<String>, val address: String, val imageId: Int
 )
+private data class ServiceItem(val titleRu: String, val titleEn: String, val subtitleRu: String, val subtitleEn: String, val icon: String)
+private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
+private enum class Screen { HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
+
+private val fallbackApartments = listOf(
+    Apartment("registan-penthouse","Резиденция Регистан Пентхаус","Registan Residence Penthouse","Самарканд",150,4.9, emptyList(),"Просторные апартаменты с панорамным видом на исторический Самарканд.","Spacious apartment with panoramic views of historic Samarkand.", listOf("Wi-Fi","Кондиционер","Кухня","Парковка"),"Самарканд, центр",R.drawable.apartment_1_main),
+    Apartment("bukhara-boutique-loft","Бухара Бутик Лофт","Bukhara Boutique Loft","Бухара",120,4.9, emptyList(),"Уютный лофт в атмосфере старой Бухары.","A comfortable loft in the atmosphere of old Bukhara.",listOf("Wi-Fi","Кондиционер","Кухня"),"Бухара, старый город",R.drawable.apartment_2_main),
+    Apartment("tashkent-sky-villa","Ташкент Скай Вилла","Tashkent Sky Villa","Ташкент",210,4.9, emptyList(),"Современная вилла с просторной гостиной.","Modern villa with a spacious living room.",listOf("Wi-Fi","Кондиционер","Кухня","Парковка"),"Ташкент",R.drawable.apartment_3_main),
+    Apartment("samarkand-panorama","Самарканд Панорама","Samarkand Panorama","Самарканд",140,4.9, emptyList(),"Светлые апартаменты с видом на город.","Bright apartment overlooking the city.",listOf("Wi-Fi","Кондиционер","Кухня"),"Самарканд",R.drawable.apartment_4_main),
+    Apartment("khiva-courtyard","Хива Дворик","Khiva Courtyard","Хива",115,4.8, emptyList(),"Тихий дворик в исторической части Хивы.","A quiet courtyard in historic Khiva.",listOf("Wi-Fi","Кондиционер"),"Хива",R.drawable.apartment_1_main),
+    Apartment("silk-road-residence","Шёлковый Путь Резиденция","Silk Road Residence","Бухара",175,4.9, emptyList(),"Элегантная резиденция для спокойного отдыха.","An elegant residence for a relaxing stay.",listOf("Wi-Fi","Кухня","Парковка"),"Бухара",R.drawable.apartment_2_main),
+    Apartment("old-city-suite","Старый город Сьют","Old City Suite","Хива",105,4.8, emptyList(),"Камерные апартаменты рядом с достопримечательностями.","An intimate apartment near local sights.",listOf("Wi-Fi","Кондиционер"),"Хива",R.drawable.apartment_3_main),
+    Apartment("blue-dome-apartment","Апартаменты Голубой Купол","Blue Dome Apartment","Самарканд",160,4.9, emptyList(),"Комфортное пространство в центре города.","A comfortable space in the city centre.",listOf("Wi-Fi","Кухня","Кондиционер"),"Самарканд",R.drawable.apartment_4_main),
+    Apartment("tashkent-garden","Ташкент Гарден Резиденция","Tashkent Garden Residence","Ташкент",190,4.9, emptyList(),"Приватная резиденция с зелёной зоной.","A private residence with a garden area.",listOf("Wi-Fi","Кухня","Парковка"),"Ташкент",R.drawable.apartment_1_main),
+    Apartment("bukhara-courtyard-suite","Бухарский Дворик Сьют","Bukhara Courtyard Suite","Бухара",130,4.8, emptyList(),"Традиционная атмосфера и современный комфорт.","Traditional atmosphere with modern comfort.",listOf("Wi-Fi","Кондиционер","Кухня"),"Бухара",R.drawable.apartment_2_main)
+)
+private val serviceItems = listOf(
+    ServiceItem("Трансфер","Transfer","Встреча в аэропорту, на вокзале и поездки по городу","Airport, station pickup and city rides","↗"),
+    ServiceItem("Экскурсии","Tours","Индивидуальные экскурсии с гидом","Private guided tours","✧"),
+    ServiceItem("Еда и продукты","Food & groceries","Заказ продуктов и готовой еды","Groceries and ready-made meals","＋"),
+    ServiceItem("Уборка","Cleaning","Дополнительная уборка апартаментов","Additional apartment cleaning","⌂")
+)
+
 class MainActivity : ComponentActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  window.decorView.systemUiVisibility = 5894 or 1024 or 512
-  setContent { UltraHome() }
- }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = 5894 or 1024 or 512
+        setContent {
+            val scope = rememberCoroutineScope()
+            var language by rememberSaveable { mutableStateOf("ru") }
+            var guestName by rememberSaveable { mutableStateOf("Гость") }
+            LaunchedEffect(Unit) {
+                dataStore.data.collect { prefs ->
+                    language = prefs[LANGUAGE] ?: "ru"
+                    guestName = prefs[GUEST_NAME] ?: "Гость"
+                }
+            }
+            UltraApp(
+                language = language,
+                guestName = guestName,
+                onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
+                onGuestName = { value -> scope.launch { dataStore.edit { it[GUEST_NAME] = value } } }
+            )
+        }
+    }
 }
-@Composable private fun UltraHome() {
- var selectedTab by remember { mutableIntStateOf(0) }
- var selectedApartment by remember { mutableIntStateOf(-1) }
- MaterialTheme {
-  BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
-   Column(Modifier.fillMaxSize().padding(start=46.dp, top=32.dp)) {
-    Row(Modifier.fillMaxWidth().height(58.dp), verticalAlignment=Alignment.CenterVertically) {
-     Text("⌂", color=Blue, fontSize=29.sp, fontWeight=FontWeight.Medium)
-     Spacer(Modifier.width(10.dp))
-     Text("Booking Home", color=White, fontSize=20.sp, fontWeight=FontWeight.SemiBold)
-     Spacer(Modifier.width(68.dp))
-     listOf("Главная","Доп. услуги","Погода","Кабинет гостя").forEachIndexed { index, label ->
-      val active = selectedTab == index
-      Box(Modifier.padding(end=8.dp).background(if(active) White.copy(.14f) else Color.Transparent, RoundedCornerShape(16.dp))
-       .border(1.dp, White.copy(if(active).18f else 0f), RoundedCornerShape(16.dp)).focusable()
-       .onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){selectedTab=index;true}else false }
-       .padding(horizontal=14.dp, vertical=8.dp)) {
-       Text(label, color=White.copy(if(active)1f else .75f), fontSize=14.sp, fontWeight=if(active) FontWeight.SemiBold else FontWeight.Medium)
-      }
-     }
+
+@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit) {
+    val en = language == "en"
+    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var photoIndex by rememberSaveable { mutableIntStateOf(0) }
+    var cityIndex by rememberSaveable { mutableIntStateOf(0) }
+    var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
+    var pressedAt by remember { mutableLongStateOf(0L) }
+    var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
+    var weatherError by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val apartments = remember { fallbackApartments }
+    val current = apartments[selected.coerceIn(apartments.indices)]
+    val navFocus = remember { FocusRequester() }
+    val cardFocus = remember { FocusRequester() }
+    val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
+    val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
+
+    LaunchedEffect(screen, cityIndex) {
+        if (screen == Screen.WEATHER) {
+            weatherError = false
+            try { weather = loadWeather(cityCoords[cityIndex].first, cityCoords[cityIndex].second) }
+            catch (_: Exception) { weatherError = true }
+        }
     }
-    Spacer(Modifier.height(44.dp))
-    Box(Modifier.width(582.dp).height(190.dp).background(Glass, RoundedCornerShape(20.dp))
-     .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp)).padding(28.dp), contentAlignment=Alignment.CenterStart) {
-     Column {
-      Text("Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
-      Spacer(Modifier.height(10.dp))
-      Text("Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
-     }
+    LaunchedEffect(selected) { listState.animateScrollToItem((selected - 1).coerceAtLeast(0)) }
+    BackHandler(enabled = screen != Screen.HOME || tab != 0) {
+        when (screen) {
+            Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected) } }
+            Screen.LOGIN -> screen = Screen.ACCOUNT
+            else -> { screen = Screen.HOME; tab = 0 }
+        }
     }
-    Spacer(Modifier.height(64.dp))
-    LazyRow(horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=24.dp)) {
-     itemsIndexed(apartments) { index, apartment ->
-      val active = selectedApartment == index
-      val cardScale by animateFloatAsState(if(active)1.05f else 1f, tween(180), label="cardScale")
-      Column(Modifier.width(298.dp).height(216.dp).scale(cardScale)
-       .background(Glass, RoundedCornerShape(16.dp))
-       .border(if(active)2.dp else 1.dp, if(active)Orange else White.copy(.18f), RoundedCornerShape(16.dp))
-       .focusable().onPreviewKeyEvent { e ->
-        if(e.type==KeyEventType.KeyUp) when(e.key) {
-         Key.DirectionDown -> { selectedApartment=0; true }
-         Key.DirectionLeft -> { selectedApartment=(selectedApartment-1).coerceAtLeast(0); true }
-         Key.DirectionRight -> { selectedApartment=(selectedApartment+1).coerceAtMost(apartments.lastIndex); true }
-         Key.DirectionUp -> { selectedApartment=-1; true }
-         else -> false
+    MaterialTheme(typography = androidx.compose.material3.Typography(defaultFontFamily = FontFamily(Font(R.font.inter_variable)))) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Navy)) {
+            Image(painter = painterResource(R.drawable.bg_hero), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Navy.copy(.96f)), startY = maxHeight.value * .22f, endY = maxHeight.value * 1.12f)))
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Navy.copy(.55f), Color.Transparent, Navy.copy(.18f)))))
+            Column(Modifier.fillMaxSize().padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)) {
+                if (screen != Screen.DETAILS && screen != Screen.LOGIN) {
+                    Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("⌂", color = Blue, fontSize = 29.sp, fontWeight = FontWeight.Medium)
+                        Spacer(Modifier.width(10.dp))
+                        Text("Booking Home", color = White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(66.dp))
+                        Row(Modifier.width(475.dp).height(33.dp).clip(RoundedCornerShape(17.dp)).background(White.copy(.055f)).border(1.dp, White.copy(.10f), RoundedCornerShape(17.dp)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
+                            labels.forEachIndexed { index, label ->
+                                val active = tab == index
+                                Box(Modifier.weight(1f).fillMaxHeight().then(if(index==0) Modifier.focusRequester(navFocus) else Modifier).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
+                                    .focusable().onPreviewKeyEvent { event ->
+                                        if (event.type == KeyEventType.KeyUp) when (event.key) {
+                                            Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); true }
+                                            Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); true }
+                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; if(tab==0) cardFocus.requestFocus(); true }
+                                            else -> false
+                                        } else false
+                                    }, contentAlignment = Alignment.Center) {
+                                    Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 13.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+                AnimatedContent(targetState = screen, label = "screen") { target ->
+                    when (target) {
+                        Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocus, navFocus,
+                            onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
+                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 4 }, { photoIndex = (photoIndex + 3) % 4 })
+                        Screen.SERVICES -> ServicesScreen(en, serviceIndex, { serviceIndex = it })
+                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weather, weatherError,
+                            { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
+                        Screen.ACCOUNT -> AccountScreen(en, guestName, onLanguage = onLanguage,
+                            onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName("Гость") })
+                        Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun HomeScreen(en: Boolean, apartments: List<Apartment>, selected: Int, onSelect: (Int)->Unit, listState: androidx.compose.foundation.lazy.LazyListState, focusRequester: FocusRequester, navFocus: FocusRequester, onOpen: ()->Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(44.dp))
+        Column(Modifier.width(582.dp).height(190.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.055f))))
+            .border(1.dp, White.copy(.18f), RoundedCornerShape(20.dp)).padding(28.dp), verticalArrangement = Arrangement.Center) {
+            Text(if(en) "Your next address\nin Uzbekistan" else "Ваш следующий адрес\nв Узбекистане", color=White, fontSize=48.sp, lineHeight=53.sp, fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
+            Text(if(en) "Feel the atmosphere of home" else "Почувствуйте атмосферу дома", color=White.copy(.70f), fontSize=18.sp)
+        }
+        Spacer(Modifier.height(52.dp))
+        LazyRow(state=listState, horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=28.dp)) {
+            itemsIndexed(apartments) { index, item ->
+                var centerDown by remember(index) { mutableLongStateOf(0L) }
+                val active = index == selected
+                val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
+                Column(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
+                    .background(Brush.verticalGradient(listOf(White.copy(.12f), White.copy(.05f))))
+                    .border(if(active) 2.dp else 1.dp, if(active) Orange else White.copy(.18f), RoundedCornerShape(16.dp))
+                    .then(if(index==0) Modifier.focusRequester(focusRequester) else Modifier)
+                    .focusable().onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown) when(event.key) {
+                            Key.DirectionLeft -> { onSelect((index-1).coerceAtLeast(0)); true }
+                            Key.DirectionRight -> { onSelect((index+1).coerceAtMost(apartments.lastIndex)); true }
+                            Key.DirectionUp -> { navFocus.requestFocus(); true }
+                            Key.DirectionDown -> true
+                            Key.DirectionCenter -> { centerDown = SystemClock.elapsedRealtime(); true }
+                            else -> false
+                        } else if(event.type == KeyEventType.KeyUp && event.key == Key.DirectionCenter) {
+                            onSelect(index); if(SystemClock.elapsedRealtime()-centerDown >= 600L) onOpen(); true
+                        } else false
+                    }) {
+                    Image(painter=painterResource(item.imageId), contentDescription=item.titleRu, modifier=Modifier.fillMaxWidth().height(130.dp), contentScale=ContentScale.Crop)
+                    Box(Modifier.offset(x=8.dp,y=(-122).dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(.48f)).padding(horizontal=8.dp, vertical=3.dp)) {
+                        Text("★  ${item.rating}", color=White, fontSize=11.sp, fontWeight=FontWeight.Medium)
+                    }
+                    Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
+                        Text(if(en)item.titleEn else item.titleRu, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text("$${item.price}", color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
+                            Text(if(en) " / night" else " / ночь", color=White.copy(.65f), fontSize=12.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Box(Modifier.padding(start=(selected*0).dp).clip(RoundedCornerShape(14.dp)).background(White.copy(.10f)).border(1.dp,White.copy(.14f),RoundedCornerShape(14.dp)).padding(horizontal=14.dp, vertical=4.dp)) {
+            Text(if(en)"Details" else "Подробнее", color=White, fontSize=12.sp)
+        }
+    }
+}
+
+@Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, next: ()->Unit, previous: ()->Unit) {
+    var focus by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().padding(top=16.dp).onPreviewKeyEvent { event ->
+        if(event.type==KeyEventType.KeyUp) when(event.key) {
+            Key.DirectionLeft -> { previous(); true }
+            Key.DirectionRight -> { next(); true }
+            else -> false
         } else false
-       }) {
-       Box(Modifier.fillMaxWidth().height(130.dp).background(Brush.verticalGradient(listOf(Color(0xFF34445D),Color(0xFF172338))))) {
-        Box(Modifier.padding(8.dp).background(Color.Black.copy(.45f),RoundedCornerShape(10.dp)).padding(horizontal=8.dp, vertical=3.dp)) {
-         Text("★ " + apartment.rating, color=White, fontSize=11.sp)
+    }) {
+        Text(if(en)"←  Apartment details" else "←  Подробнее об апартаментах", color=White.copy(.9f), fontSize=20.sp, fontWeight=FontWeight.SemiBold)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxSize(), horizontalArrangement=Arrangement.spacedBy(24.dp)) {
+            Image(painter=painterResource(apartment.galleryImage(photoIndex)), contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)), contentScale=ContentScale.Crop)
+            Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(RoundedCornerShape(20.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(20.dp)).padding(24.dp)) {
+                Text(if(en)apartment.titleEn else apartment.titleRu,color=White,fontSize=27.sp,fontWeight=FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text("$${apartment.price} / "+if(en)"night" else "ночь",color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
+                Text("★ ${apartment.rating}",color=Color(0xFFF5A623),fontSize=15.sp)
+                Spacer(Modifier.height(18.dp))
+                Text(if(en)apartment.descriptionEn else apartment.descriptionRu,color=White.copy(.86f),fontSize=16.sp)
+                Spacer(Modifier.height(18.dp))
+                Text(if(en)"Amenities" else "Удобства",color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                apartment.amenities.forEach { Text("• $it",color=White.copy(.8f),fontSize=14.sp) }
+                Spacer(Modifier.height(12.dp))
+                Text((if(en)"Address: " else "Адрес: ")+apartment.address,color=White.copy(.8f),fontSize=14.sp)
+                Text(if(en)"Photo ${photoIndex+1} of 4" else "Фото ${photoIndex+1} из 4",color=White.copy(.55f),fontSize=12.sp)
+                Text(if(en)"Use ← → to browse photos" else "← → — переключение фотографий",color=White.copy(.55f),fontSize=12.sp)
+            }
         }
-       }
-       Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=7.dp), verticalArrangement=Arrangement.SpaceBetween) {
-        Text(apartment.title, color=White, fontSize=16.sp, fontWeight=FontWeight.SemiBold, maxLines=1)
-        Row(verticalAlignment=Alignment.CenterVertically) {
-         Text("$" + apartment.price, color=White, fontSize=15.sp, fontWeight=FontWeight.SemiBold)
-         Text(" / ночь", color=White.copy(.65f), fontSize=12.sp)
-        }
-       }
-      }
-     }
     }
-    if(selectedApartment>=0) {
-     Spacer(Modifier.height(8.dp))
-     Box(Modifier.background(Glass,RoundedCornerShape(14.dp)).padding(horizontal=14.dp, vertical=4.dp)) {
-      Text("Подробнее", color=White, fontSize=12.sp)
-     }
-    }
-   }
-  }
- }
 }
+
+@Composable private fun ServicesScreen(en: Boolean, selected: Int, onSelect: (Int)->Unit) {
+    Column(Modifier.fillMaxSize().padding(top=38.dp)) {
+        Text(if(en)"Extra services" else "Дополнительные услуги",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+        Spacer(Modifier.height(22.dp))
+        Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+            serviceItems.forEachIndexed { index, item ->
+                val active = selected==index
+                Column(Modifier.width(250.dp).height(190.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
+                    .border(if(active)2.dp else 1.dp,if(active)Orange else White.copy(.17f),RoundedCornerShape(18.dp))
+                    .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
+                        Key.DirectionLeft->{onSelect((index-1).coerceAtLeast(0));true}
+                        Key.DirectionRight->{onSelect((index+1).coerceAtMost(serviceItems.lastIndex));true}
+                        else->false
+                    } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
+                    Text(item.icon,color=Blue,fontSize=32.sp)
+                    Column {
+                        Text(if(en)item.titleEn else item.titleRu,color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
+                        Text(if(en)item.subtitleEn else item.subtitleRu,color=White.copy(.68f),fontSize=13.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(if(en)"Choose a service to discuss availability and details with your host." else "Выберите услугу, чтобы согласовать доступность и детали с владельцем.",color=White.copy(.65f),fontSize=14.sp)
+    }
+}
+
+@Composable private fun WeatherScreen(en: Boolean, city: String, days: List<WeatherDay>, error: Boolean, previous: ()->Unit, next: ()->Unit) {
+    Column(Modifier.fillMaxSize().padding(top=34.dp)) {
+        Text(if(en)"Weather" else "Погода",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        Text("‹      $city      ›",color=White,fontSize=23.sp,fontWeight=FontWeight.SemiBold,
+            modifier=Modifier.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
+        Spacer(Modifier.height(24.dp))
+        if(error) Text(if(en)"Weather is temporarily unavailable. Check your internet connection." else "Погода временно недоступна. Проверьте подключение к интернету.",color=White.copy(.7f),fontSize=16.sp)
+        else if(days.isEmpty()) Text(if(en)"Loading forecast…" else "Загружаем прогноз…",color=White.copy(.7f),fontSize=16.sp)
+        else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            days.forEach { day ->
+                Column(Modifier.width(150.dp).height(142.dp).clip(RoundedCornerShape(16.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.15f),RoundedCornerShape(16.dp)).padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                    Text(day.date,color=White.copy(.7f),fontSize=13.sp)
+                    Text(weatherGlyph(day.code),color=Color(0xFFF5A623),fontSize=28.sp)
+                    Text("${day.max}°  /  ${day.min}°",color=White,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(if(en)"Forecast provided by Open-Meteo · refreshes every 30 minutes" else "Прогноз Open-Meteo · обновление каждые 30 минут",color=White.copy(.5f),fontSize=12.sp)
+    }
+}
+
+@Composable private fun AccountScreen(en: Boolean, guestName: String, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
+    Column(Modifier.fillMaxSize().padding(top=34.dp)) {
+        Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+        Spacer(Modifier.height(20.dp))
+        Column(Modifier.width(520.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(18.dp)).padding(22.dp)) {
+            Text(if(en)"Welcome, $guestName" else "Добро пожаловать, $guestName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text(if(en)"Your bookings will appear here after a reservation is confirmed." else "Здесь будут отображаться ваши бронирования после подтверждения.",color=White.copy(.7f),fontSize=14.sp)
+            Spacer(Modifier.height(20.dp))
+            Text(if(en)"Language / Язык" else "Язык / Language",color=White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                AccountAction("Русский",onClick={onLanguage("ru")})
+                AccountAction("English",onClick={onLanguage("en")})
+            }
+            Spacer(Modifier.height(16.dp))
+            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin)
+            AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout)
+        }
+    }
+}
+
+@Composable private fun LoginScreen(en: Boolean, onSubmit: (String)->Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        Text(if(en)"Guest sign in" else "Вход гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+        Text(if(en)"Use the TV remote to choose a name preset." else "Выберите имя гостя с помощью пульта.",color=White.copy(.7f),fontSize=16.sp)
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            listOf("Гость","Амиран","Далида").forEach { preset ->
+                AccountAction(preset,onClick={name=preset;onSubmit(preset)})
+            }
+        }
+        if(name.isNotBlank()) Text(name,color=White)
+    }
+}
+
+@Composable private fun AccountAction(label: String, onClick: ()->Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(Modifier.padding(top=8.dp).clip(RoundedCornerShape(12.dp)).background(if(focused)White.copy(.18f) else White.copy(.08f))
+        .border(1.dp,if(focused)Orange else White.copy(.16f),RoundedCornerShape(12.dp))
+        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){onClick();true}else false }
+        .padding(horizontal=16.dp,vertical=10.dp)) {
+        Text(label,color=White,fontSize=14.sp,fontWeight=FontWeight.Medium)
+    }
+}
+
+private fun Modifier.onFocusChangedCompat(onChanged:(Boolean)->Unit): Modifier =
+    this.onFocusChanged { onChanged(it.isFocused) }
+
+private suspend fun loadWeather(lat: Double, lon: Double): List<WeatherDay> = withContext(Dispatchers.IO) {
+    val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
+    val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout=8000; readTimeout=8000; requestMethod="GET" }
+    try {
+        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val daily = json.getJSONObject("daily")
+        val dates = daily.getJSONArray("time")
+        val highs = daily.getJSONArray("temperature_2m_max")
+        val lows = daily.getJSONArray("temperature_2m_min")
+        val codes = daily.getJSONArray("weather_code")
+        (0 until dates.length()).map { i ->
+            WeatherDay(dates.getString(i).substringAfterLast("-").plus(".").plus(dates.getString(i).substring(5,7)),
+                highs.getDouble(i).toInt(),lows.getDouble(i).toInt(),codes.getInt(i))
+        }
+    } finally { connection.disconnect() }
+}
+private fun Apartment.galleryImage(index: Int): Int = if(index % 2 == 0) imageId else when(id) {
+    "registan-penthouse", "khiva-courtyard", "tashkent-garden" -> R.drawable.apartment_1_interior
+    "bukhara-boutique-loft", "silk-road-residence", "bukhara-courtyard-suite" -> R.drawable.apartment_2_interior
+    "tashkent-sky-villa", "old-city-suite" -> R.drawable.apartment_3_interior
+    else -> R.drawable.apartment_4_interior
+}
+private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
