@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
     val current = apartments[selected.coerceIn(apartments.indices)]
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember { List(10) { FocusRequester() } }
+    val contentFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
     val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
@@ -190,7 +191,7 @@ class MainActivity : ComponentActivity() {
                                         if (event.type == KeyEventType.KeyUp) when (event.key) {
                                             Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
                                             Key.DirectionRight -> { tab = (tab + 1).coerceAtMost(3); navFocusers[(index + 1).coerceAtMost(3)].requestFocus(); true }
-                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; if(tab==0) cardFocusers[0].requestFocus(); true }
+                                            Key.DirectionDown, Key.DirectionCenter -> { screen = when(tab){1->Screen.SERVICES;2->Screen.WEATHER;3->Screen.ACCOUNT;else->Screen.HOME}; scope.launch { delay(260); if(tab==0) cardFocusers[0].requestFocus() else contentFocus.requestFocus() }; true }
                                             else -> false
                                         } else false
                                     }, contentAlignment = Alignment.Center) {
@@ -205,10 +206,10 @@ class MainActivity : ComponentActivity() {
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
                         Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
-                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, { serviceIndex = it })
-                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError,
+                        Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, { serviceIndex = it })
+                        Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus,
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
-                        Screen.ACCOUNT -> AccountScreen(en, guestName, onLanguage = onLanguage,
+                        Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, onLanguage = onLanguage,
                             onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость") })
                         Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
@@ -307,7 +308,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, onSelect: (Int)->Unit) {
+@Composable private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, selected: Int, firstFocus: FocusRequester, onSelect: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceScope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
@@ -316,10 +317,10 @@ class MainActivity : ComponentActivity() {
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             items.forEachIndexed { index, item ->
                 val active = selected==index
-                Column(Modifier.width(250.dp).height(190.dp).focusRequester(focusers[index]).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
+                Column(Modifier.width(250.dp).height(190.dp).focusRequester(if(index==0) firstFocus else focusers[index]).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
                     .border(if(active)2.dp else 1.dp,if(active)Orange else White.copy(.17f),RoundedCornerShape(18.dp))
                     .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
-                        Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
+                        Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); if(target==0) firstFocus.requestFocus() else focusers[target].requestFocus() };true}
                         Key.DirectionRight->{val target=(index+1).coerceAtMost(items.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
                         else->false
                     } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
@@ -336,12 +337,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, previous: ()->Unit, next: ()->Unit) {
+@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, previous: ()->Unit, next: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Weather" else "Погода",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         Text("‹      $city      ›",color=White,fontSize=23.sp,fontWeight=FontWeight.SemiBold,
-            modifier=Modifier.focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
+            modifier=Modifier.focusRequester(firstFocus).focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};else->false}else false })
         Spacer(Modifier.height(14.dp))
         if(!error && days.isNotEmpty()) Text((if(en)"Now: " else "Сейчас: ")+"$current°  "+weatherGlyph(currentCode),color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(24.dp))
@@ -361,7 +362,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun AccountScreen(en: Boolean, guestName: String, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
+@Composable private fun AccountScreen(en: Boolean, guestName: String, firstFocus: FocusRequester, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(top=34.dp)) {
         Text(if(en)"Guest account" else "Кабинет гостя",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
@@ -376,7 +377,7 @@ class MainActivity : ComponentActivity() {
                 AccountAction("English",onClick={onLanguage("en")})
             }
             Spacer(Modifier.height(16.dp))
-            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin)
+            AccountAction(if(en)"Sign in" else "Войти",onClick=onLogin,focusRequester=firstFocus)
             AccountAction(if(en)"Log out" else "Выйти",onClick=onLogout)
         }
     }
@@ -396,10 +397,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun AccountAction(label: String, onClick: ()->Unit) {
+@Composable private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: FocusRequester? = null) {
     var focused by remember { mutableStateOf(false) }
     Box(Modifier.padding(top=8.dp).clip(RoundedCornerShape(12.dp)).background(if(focused)White.copy(.18f) else White.copy(.08f))
         .border(1.dp,if(focused)Orange else White.copy(.16f),RoundedCornerShape(12.dp))
+        .then(if(focusRequester!=null) Modifier.focusRequester(focusRequester) else Modifier)
         .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp && e.key==Key.DirectionCenter){onClick();true}else false }
         .padding(horizontal=16.dp,vertical=10.dp)) {
         Text(label,color=White,fontSize=14.sp,fontWeight=FontWeight.Medium)
