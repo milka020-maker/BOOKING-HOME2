@@ -1,0 +1,6 @@
+<resources>
+ <string name="app_name">Booking Home</string><string name="nav_home">Home</string>
+ <string name="nav_services">Extra services</string><string name="nav_weather">Weather</string>
+ <string name="nav_account">Guest account</string><string name="hero_title">Your next address in Uzbekistan</string>
+ <string name="hero_subtitle">Feel the atmosphere of home</string><string name="details">Details</string>
+</resources>

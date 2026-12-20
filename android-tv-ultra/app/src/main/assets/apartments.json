@@ -1,0 +1,12 @@
+[
+{"id":"registan-penthouse","titleRu":"Резиденция Регистан Пентхаус","titleEn":"Registan Residence Penthouse","city":"Самарканд","price":150,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"bukhara-boutique-loft","titleRu":"Бухара Бутик Лофт","titleEn":"Bukhara Boutique Loft","city":"Бухара","price":120,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"tashkent-sky-villa","titleRu":"Ташкент Скай Вилла","titleEn":"Tashkent Sky Villa","city":"Ташкент","price":210,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"samarkand-panorama","titleRu":"Самарканд Панорама","titleEn":"Samarkand Panorama","city":"Самарканд","price":140,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"khiva-courtyard","titleRu":"Хива Дворик","titleEn":"Khiva Courtyard","city":"Хива","price":115,"rating":4.8,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"silk-road-residence","titleRu":"Шёлковый Путь Резиденция","titleEn":"Silk Road Residence","city":"Бухара","price":175,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"old-city-suite","titleRu":"Старый город Сьют","titleEn":"Old City Suite","city":"Хива","price":105,"rating":4.8,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"blue-dome-apartment","titleRu":"Апартаменты Голубой Купол","titleEn":"Blue Dome Apartment","city":"Самарканд","price":160,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"tashkent-garden","titleRu":"Ташкент Гарден Резиденция","titleEn":"Tashkent Garden Residence","city":"Ташкент","price":190,"rating":4.9,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""},
+{"id":"bukhara-courtyard-suite","titleRu":"Бухарский Дворик Сьют","titleEn":"Bukhara Courtyard Suite","city":"Бухара","price":130,"rating":4.8,"photos":[],"descriptionRu":"","descriptionEn":"","amenities":[],"address":""}
+]
