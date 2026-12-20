@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -292,7 +291,7 @@ private fun FrostedGlassPanel(
     borderColor: Color = White.copy(.18f),
     content: @Composable BoxScope.() -> Unit
 ) {
-    var panelPosition by remember { mutableStateOf(IntOffset.Zero) }
+    var panelPosition by remember { mutableStateOf(Offset.Zero) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val rootWidth = with(density) { rootSize.width.toDp() }
     val rootHeight = with(density) { rootSize.height.toDp() }
@@ -301,8 +300,7 @@ private fun FrostedGlassPanel(
         modifier = modifier
             .clip(shape)
             .onGloballyPositioned { coordinates ->
-                val position = coordinates.positionInRoot()
-                val nextPosition = IntOffset(position.x.roundToInt(), position.y.roundToInt())
+                val nextPosition = coordinates.positionInRoot()
                 if (panelPosition != nextPosition) panelPosition = nextPosition
             }
     ) {
@@ -311,7 +309,10 @@ private fun FrostedGlassPanel(
                 painter = blurPainter,
                 contentDescription = null,
                 modifier = Modifier
-                    .offset { IntOffset(-panelPosition.x, -panelPosition.y) }
+                    .graphicsLayer {
+                        translationX = -panelPosition.x
+                        translationY = -panelPosition.y
+                    }
                     .requiredSize(rootWidth, rootHeight),
                 contentScale = ContentScale.Crop
             )
