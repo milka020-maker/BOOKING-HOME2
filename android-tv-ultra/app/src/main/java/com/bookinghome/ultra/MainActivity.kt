@@ -153,7 +153,6 @@ class MainActivity : ComponentActivity() {
             catch (_: Exception) { weatherError = true }
         }
     }
-    LaunchedEffect(screen, tab, selected) { if(screen==Screen.HOME && tab==0) { delay(120); cardFocusers[selected.coerceIn(cardFocusers.indices)].requestFocus() } }
     var lastBackPress by remember { mutableLongStateOf(0L) }
     BackHandler(enabled = true) {
         when (screen) {
