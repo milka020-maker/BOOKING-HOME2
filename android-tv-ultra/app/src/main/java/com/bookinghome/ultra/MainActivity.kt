@@ -132,13 +132,13 @@ class MainActivity : ComponentActivity() {
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
     val current = apartments[selected.coerceIn(apartments.indices)]
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember { List(10) { FocusRequester() } }
     val contentFocus = remember { FocusRequester() }
-    val context = LocalContext.current
     val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
     val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
 
