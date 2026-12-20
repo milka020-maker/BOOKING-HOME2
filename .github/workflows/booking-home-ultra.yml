@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/booking-home-ultra.yml'
       - 'android-tv-ultra/app/build.gradle.kts'
+      - 'android-tv-ultra/app/src/main/java/com/bookinghome/ultra/MainActivity.kt'
 permissions:
   contents: read
   actions: read
