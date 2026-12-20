@@ -20,8 +20,12 @@ with Image.open(source) as original:
     left, top, right, bottom = (round(18*sx), round(18*sy), round(120*sx), round(45*sy))
     patch_left = round(132*sx)
     patch = image.crop((patch_left, top, patch_left + (right-left), bottom))
-    mask = Image.new("L", patch.size, 255)
-    feather = max(2, round(3 * min(sx, sy)))
+    feather = max(2, round(4 * min(sx, sy)))
+    mask = Image.new("L", patch.size, 0)
+    ImageDraw.Draw(mask).rectangle(
+        (feather, feather, patch.width - feather, patch.height - feather),
+        fill=255
+    )
     mask = mask.filter(ImageFilter.GaussianBlur(feather))
     image.paste(patch, (left, top), mask)
     image.save(clean_target, "JPEG", quality=94, optimize=True)
@@ -36,7 +40,7 @@ with Image.open(logo_source) as original_logo:
     logo = original_logo.convert("RGBA")
     logo_w, logo_h = logo.size
     icon = logo.crop((round(0.29*logo_w), round(0.08*logo_h), round(0.72*logo_w), round(0.46*logo_h)))
-    wordmark = logo.crop((round(0.20*logo_w), round(0.47*logo_h), round(0.80*logo_w), round(0.78*logo_h)))
+    wordmark = logo.crop((round(0.20*logo_w), round(0.49*logo_h), round(0.80*logo_w), round(0.76*logo_h)))
     icon_alpha = icon.getchannel("A").getbbox()
     word_alpha = wordmark.getchannel("A").getbbox()
     if icon_alpha:
@@ -47,7 +51,7 @@ with Image.open(logo_source) as original_logo:
     icon = icon.resize((round(icon.width * target_height / icon.height), target_height), Image.Resampling.LANCZOS)
     wordmark = wordmark.resize((round(wordmark.width * target_height / wordmark.height), target_height), Image.Resampling.LANCZOS)
     gap = 10
-    combined = Image.new("RGBA", (icon.width + gap + wordmark.width, 48), (0, 0, 0, 0))
+    combined = Image.new("RGBA", (154, 48), (0, 0, 0, 0))
     combined.alpha_composite(icon, (0, 3))
     combined.alpha_composite(wordmark, (icon.width + gap, 3))
     combined.save(logo_target, "PNG", optimize=True)
