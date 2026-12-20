@@ -2,14 +2,6 @@ name: Booking Home Ultra — Signed Release APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - booking-home-ultra
-    paths:
-      - '.github/workflows/booking-home-ultra.yml'
-      - 'android-tv-ultra/app/build.gradle.kts'
-      - 'android-tv-ultra/app/src/main/**'
-      - 'android-tv-ultra/scripts/create_blur.py'
 
 permissions:
   contents: read
