@@ -195,7 +195,7 @@ class MainActivity : ComponentActivity() {
                                             else -> false
                                         } else false
                                     }, contentAlignment = Alignment.Center) {
-                                    Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 13.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                    Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 14.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
                                 }
                             }
                         }
@@ -210,7 +210,7 @@ class MainActivity : ComponentActivity() {
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, navFocusers[2],
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
                         Screen.ACCOUNT -> AccountScreen(en, guestName, contentFocus, navFocusers[3], onLanguage = onLanguage,
-                            onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость") })
+                            onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость"); screen = Screen.LOGIN })
                         Screen.LOGIN -> LoginScreen(en, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
                     }
                 }
