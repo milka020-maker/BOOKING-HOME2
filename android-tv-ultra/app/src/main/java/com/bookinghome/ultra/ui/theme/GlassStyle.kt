@@ -9,7 +9,10 @@ object GlassStyle {
     const val fillTopAlpha = 0.10f
     const val fillBottomAlpha = 0.04f
     const val borderAlpha = 0.22f
+    const val heroOverlayTopAlpha = 0.10f
     const val heroOverlayAlpha = 0.20f
+    const val backgroundBottomAlpha = 0.90f
+    const val backgroundLeftAlpha = 0.45f
 
     val borderWidth = 1.dp
     val fillTop = Color.White.copy(alpha = fillTopAlpha)
