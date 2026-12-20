@@ -152,6 +152,7 @@ class MainActivity : ComponentActivity() {
         }
     }
     LaunchedEffect(selected) { listState.animateScrollToItem((selected - 1).coerceAtLeast(0)) }
+    LaunchedEffect(screen, tab, selected) { if(screen==Screen.HOME && tab==0) { delay(120); cardFocusers[selected.coerceIn(cardFocusers.indices)].requestFocus() } }
     BackHandler(enabled = screen != Screen.HOME || tab != 0) {
         when (screen) {
             Screen.DETAILS -> { screen = Screen.HOME; scope.launch { listState.animateScrollToItem(selected) } }
@@ -194,7 +195,7 @@ class MainActivity : ComponentActivity() {
                     when (target) {
                         Screen.HOME -> HomeScreen(en, apartments, selected, { selected = it }, listState, cardFocusers, navFocusers, tab,
                             onOpen = { screen = Screen.DETAILS; photoIndex = 0 })
-                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 4 }, { photoIndex = (photoIndex + 3) % 4 })
+                        Screen.DETAILS -> DetailScreen(en, current, photoIndex, { photoIndex = (photoIndex + 1) % 2 }, { photoIndex = (photoIndex + 1) % 2 })
                         Screen.SERVICES -> ServicesScreen(en, serviceIndex, { serviceIndex = it })
                         Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError,
                             { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
@@ -221,6 +222,7 @@ class MainActivity : ComponentActivity() {
         LazyRow(state=listState, horizontalArrangement=Arrangement.spacedBy(15.dp), contentPadding=PaddingValues(end=28.dp)) {
             itemsIndexed(apartments) { index, item ->
                 var centerDown by remember(index) { mutableLongStateOf(0L) }
+                val cardScope = rememberCoroutineScope()
                 val active = index == selected
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
                 Column(Modifier.width(298.dp).height(192.dp).scale(scale).clip(RoundedCornerShape(16.dp))
@@ -229,8 +231,8 @@ class MainActivity : ComponentActivity() {
                     .focusRequester(cardFocusers[index])
                     .focusable().onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) when(event.key) {
-                            Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardFocusers[target].requestFocus(); true }
-                            Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardFocusers[target].requestFocus(); true }
+                            Key.DirectionLeft -> { val target=(index-1).coerceAtLeast(0); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
+                            Key.DirectionRight -> { val target=(index+1).coerceAtMost(apartments.lastIndex); onSelect(target); cardScope.launch { listState.animateScrollToItem(target); delay(60); cardFocusers[target].requestFocus() }; true }
                             Key.DirectionUp -> { navFocusers[tab].requestFocus(); true }
                             Key.DirectionDown -> true
                             Key.DirectionCenter -> { centerDown = SystemClock.elapsedRealtime(); true }
@@ -262,7 +264,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, next: ()->Unit, previous: ()->Unit) {
     var focus by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().padding(top=16.dp).onPreviewKeyEvent { event ->
+    Column(Modifier.fillMaxSize().padding(top=16.dp).focusable().onPreviewKeyEvent { event ->
         if(event.type==KeyEventType.KeyUp) when(event.key) {
             Key.DirectionLeft -> { previous(); true }
             Key.DirectionRight -> { next(); true }
@@ -285,7 +287,7 @@ class MainActivity : ComponentActivity() {
                 apartment.amenities.forEach { Text("• $it",color=White.copy(.8f),fontSize=14.sp) }
                 Spacer(Modifier.height(12.dp))
                 Text((if(en)"Address: " else "Адрес: ")+apartment.address,color=White.copy(.8f),fontSize=14.sp)
-                Text(if(en)"Photo ${photoIndex+1} of 4" else "Фото ${photoIndex+1} из 4",color=White.copy(.55f),fontSize=12.sp)
+                Text(if(en)"Photo ${photoIndex+1} of 2" else "Фото ${photoIndex+1} из 2",color=White.copy(.55f),fontSize=12.sp)
                 Text(if(en)"Use ← → to browse photos" else "← → — переключение фотографий",color=White.copy(.55f),fontSize=12.sp)
             }
         }
@@ -351,7 +353,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.width(520.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f)).border(1.dp,White.copy(.16f),RoundedCornerShape(18.dp)).padding(22.dp)) {
             Text(if(en)"Welcome, $guestName" else "Добро пожаловать, $guestName",color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            Text(if(en)"Your bookings will appear here after a reservation is confirmed." else "Здесь будут отображаться ваши бронирования после подтверждения.",color=White.copy(.7f),fontSize=14.sp)
+            Text(if(en)"No active bookings yet. Confirmed reservation details will appear here." else "Активных бронирований пока нет. После подтверждения здесь появятся номер, даты и апартаменты.",color=White.copy(.7f),fontSize=14.sp)
             Spacer(Modifier.height(20.dp))
             Text(if(en)"Language / Язык" else "Язык / Language",color=White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
