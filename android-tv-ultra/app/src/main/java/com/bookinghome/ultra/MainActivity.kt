@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -45,6 +46,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -396,8 +400,23 @@ private fun FrostedGlassPanel(
                 val scale by animateFloatAsState(if(active) 1.05f else 1f, tween(180), label="selectedScale")
                 FrostedGlassPanel(
                     modifier = Modifier.width(298.dp).height(192.dp).scale(scale)
-                        .shadow(if(active) 24.dp else 0.dp, RoundedCornerShape(16.dp), clip = false,
-                            ambientColor = Orange.copy(.55f), spotColor = Orange.copy(.55f))
+                        .graphicsLayer(clip = false)
+                        .drawBehind {
+                            if (active) {
+                                val center = Offset(size.width / 2f, size.height / 2f)
+                                val halfDiagonal = sqrt(size.width * size.width + size.height * size.height) / 2f
+                                val glowRadius = halfDiagonal + 24.dp.toPx()
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(Orange.copy(.55f), Orange.copy(0f)),
+                                        center = center,
+                                        radius = glowRadius
+                                    ),
+                                    radius = glowRadius,
+                                    center = center
+                                )
+                            }
+                        }
                         .focusRequester(cardFocusers[index])
                         .focusable().onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown) when(event.key) {
