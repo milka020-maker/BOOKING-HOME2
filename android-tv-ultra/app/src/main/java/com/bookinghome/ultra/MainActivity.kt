@@ -189,6 +189,8 @@ class MainActivity : ComponentActivity() {
     val navFocusers = remember { List(4) { FocusRequester() } }
     val cardFocusers = remember(apartments.size) { List(apartments.size) { FocusRequester() } }
     val contentFocus = remember { FocusRequester() }
+    val navPanelShape = remember { RoundedCornerShape(17.dp) }
+    val navItemShape = remember { RoundedCornerShape(15.dp) }
     val cities = listOf("Ташкент","Самарканд","Бухара","Хива")
     val cityCoords = listOf(41.2995 to 69.2401,39.6542 to 66.9597,39.7747 to 64.4286,41.3775 to 60.3639)
 
@@ -276,13 +278,13 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.width(475.dp).height(33.dp),
                             rootSize = rootSize,
                             blurPainter = blurredBackground,
-                            shape = RoundedCornerShape(17.dp)
+                            shape = navPanelShape
                         ) {
                             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val labels = if (en) listOf("Home","Extra services","Weather","Guest account") else listOf("Главная","Доп. услуги","Погода","Кабинет гостя")
                                 labels.forEachIndexed { index, label ->
                                     val active = tab == index
-                                    Box(Modifier.weight(1f).fillMaxHeight().focusRequester(navFocusers[index]).clip(RoundedCornerShape(15.dp)).background(if (active) White.copy(.14f) else Color.Transparent)
+                                    Box(Modifier.weight(1f).fillMaxHeight().focusRequester(navFocusers[index]).clip(navItemShape).background(if (active) White.copy(.14f) else Color.Transparent)
                                         .focusable().onPreviewKeyEvent { event ->
                                             if (event.type == KeyEventType.KeyUp) when (event.key) {
                                                 Key.DirectionLeft -> { tab = (tab - 1).coerceAtLeast(0); navFocusers[(index - 1).coerceAtLeast(0)].requestFocus(); true }
@@ -377,6 +379,8 @@ private fun FrostedGlassPanel(
 
 @Composable private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest, onContinue: () -> Unit) {
     val welcomeFocus = remember { FocusRequester() }
+    val welcomePanelShape = remember { RoundedCornerShape(18.dp) }
+    val welcomeGlassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     LaunchedEffect(Unit) { welcomeFocus.requestFocus() }
     Box(
         Modifier.fillMaxSize()
@@ -399,9 +403,9 @@ private fun FrostedGlassPanel(
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .padding(bottom = 28.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)))
-                .border(GlassStyle.borderWidth, GlassStyle.border, RoundedCornerShape(18.dp))
+                .clip(welcomePanelShape)
+                .background(welcomeGlassFill)
+                .border(GlassStyle.borderWidth, GlassStyle.border, welcomePanelShape)
                 .padding(horizontal = 22.dp, vertical = 10.dp)
         ) {
             Text(
