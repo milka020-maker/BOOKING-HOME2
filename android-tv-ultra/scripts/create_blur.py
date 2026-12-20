@@ -28,11 +28,12 @@ with Image.open(source) as original:
     )
     mask = mask.filter(ImageFilter.GaussianBlur(feather))
     image.paste(patch, (left, top), mask)
-    image.save(clean_target, "JPEG", quality=94, optimize=True)
+    image.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
+    image.save(clean_target, "JPEG", quality=82, optimize=True)
 
     blurred = image.copy()
-    blurred.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
-    blurred.filter(ImageFilter.GaussianBlur(radius=18)).save(blur_target, "JPEG", quality=86, optimize=True)
+    blurred.thumbnail((960, 540), Image.Resampling.LANCZOS)
+    blurred.filter(ImageFilter.GaussianBlur(radius=18)).save(blur_target, "JPEG", quality=82, optimize=True)
 
 logo_source = assets / "booking_home_logo.png"
 logo_target = assets / "booking_home_logo_main.png"
