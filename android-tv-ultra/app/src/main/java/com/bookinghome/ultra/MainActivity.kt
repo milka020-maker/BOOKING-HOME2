@@ -295,17 +295,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun ServicesScreen(en: Boolean, selected: Int, onSelect: (Int)->Unit) {
+    val focusers = remember { List(serviceItems.size) { FocusRequester() } }
+    val serviceScope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(top=38.dp)) {
         Text(if(en)"Extra services" else "Дополнительные услуги",color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             serviceItems.forEachIndexed { index, item ->
                 val active = selected==index
-                Column(Modifier.width(250.dp).height(190.dp).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
+                Column(Modifier.width(250.dp).height(190.dp).focusRequester(focusers[index]).clip(RoundedCornerShape(18.dp)).background(White.copy(.08f))
                     .border(if(active)2.dp else 1.dp,if(active)Orange else White.copy(.17f),RoundedCornerShape(18.dp))
                     .focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key) {
-                        Key.DirectionLeft->{onSelect((index-1).coerceAtLeast(0));true}
-                        Key.DirectionRight->{onSelect((index+1).coerceAtMost(serviceItems.lastIndex));true}
+                        Key.DirectionLeft->{val target=(index-1).coerceAtLeast(0);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
+                        Key.DirectionRight->{val target=(index+1).coerceAtMost(serviceItems.lastIndex);onSelect(target);serviceScope.launch { delay(40); focusers[target].requestFocus() };true}
                         else->false
                     } else false }.padding(18.dp), verticalArrangement=Arrangement.SpaceBetween) {
                     Text(item.icon,color=Blue,fontSize=32.sp)
