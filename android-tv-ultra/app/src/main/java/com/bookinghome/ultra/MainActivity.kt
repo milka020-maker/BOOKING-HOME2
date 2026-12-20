@@ -679,6 +679,7 @@ private fun HomeScreen(
                         Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false),
                         contentAlignment = Alignment.Center
                     ) {
+                        // Compose-drawn glow: Android shape XML is not a Painter-compatible asset.
                         if (active) {
                             Box(
                                 Modifier.align(Alignment.Center)
