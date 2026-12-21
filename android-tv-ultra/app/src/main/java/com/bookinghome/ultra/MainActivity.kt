@@ -925,9 +925,9 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val heroShape = remember { RoundedCornerShape(20.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
-    val detailsShape = remember { RoundedCornerShape(10.dp) }
+    val detailsShape = remember { RoundedCornerShape(14.dp) }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
-    val ratingBackground = remember { Color.Black.copy(.48f) }
+    val ratingBackground = remember { Color.Black.copy(.45f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
         FrostedGlassPanel(Modifier.width(520.dp).height(170.dp), heroShape) {
