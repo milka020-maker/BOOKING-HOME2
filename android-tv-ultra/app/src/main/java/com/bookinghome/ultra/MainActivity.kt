@@ -1093,7 +1093,10 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Spacer(Modifier.height(128.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
-                    .focusRestorer { cardRequesters.getOrNull(focusedCardIndex()) ?: firstFocus }.focusGroup(),
+                    .focusRestorer {
+                        cardRequesters.getOrNull(focusedCardIndex())
+                            ?: if (apartments.isNotEmpty()) firstFocus else FocusRequester.Default
+                    }.focusGroup(),
                 state = listState, userScrollEnabled = false,
                 horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
@@ -1244,7 +1247,8 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
         Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup(),
+            modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
+                .focusRestorer { if (items.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
@@ -1403,7 +1407,7 @@ private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<S
     onFocused: (String)->Unit, onSubmit: (String)->Unit) {
     val requesters = remember(presets) { List(presets.size) { FocusRequester() } }
     Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp)
-        .focusRestorer { firstFocus }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        .focusRestorer { if (presets.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 16.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
