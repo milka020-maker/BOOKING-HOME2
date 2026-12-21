@@ -131,6 +131,9 @@ private object SessionRepository {
         }
     }
 
+    fun isLoggedIn(prefs: Preferences): Boolean = prefs[IS_LOGGED_IN] ?: false
+    fun currentGuest(prefs: Preferences): String? = prefs[GUEST_NAME]
+
     suspend fun signOut(store: DataStore<Preferences>) {
         store.edit { prefs ->
             prefs[IS_LOGGED_IN] = false
@@ -196,8 +199,8 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(Unit) {
                             dataStore.data.collect { prefs ->
                                 language = prefs[LANGUAGE] ?: if (Locale.getDefault().language == "ru") "ru" else "en"
-                                guestName = prefs[GUEST_NAME] ?: localizedString(this@MainActivity, R.string.guest_default, language)
-                                isLoggedIn = prefs[IS_LOGGED_IN] ?: false
+                                guestName = SessionRepository.currentGuest(prefs) ?: localizedString(this@MainActivity, R.string.guest_default, language)
+                                isLoggedIn = SessionRepository.isLoggedIn(prefs)
                             }
                         }
                         UltraApp(
@@ -281,6 +284,7 @@ private const val OPEN_ON_SHORT_PRESS = true
 @Composable
 private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
     val en = language == "en"
+    val defaultGuestName = appString(R.string.guest_default, en)
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -700,7 +704,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Screen.LOGIN -> LoginScreen(
                         en, loginFirstRequester, guestPresets, glowBitmap,
                         onFocused = { reportFocus(it, "login") },
-                        onSubmit = { onGuestName(if (BuildConfig.DEBUG) appString(R.string.guest_default, en) else it); restoreAccountAction = true; screen = if (REQUIRE_LOGIN) Screen.HOME else Screen.ACCOUNT }
+                        onSubmit = { onGuestName(if (BuildConfig.DEBUG) defaultGuestName else it); restoreAccountAction = true; screen = if (REQUIRE_LOGIN) Screen.HOME else Screen.ACCOUNT }
                     )
                 }
             }
@@ -1200,11 +1204,10 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     actionFocusRequester: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
     onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
-    val russianFocus = remember { FocusRequester() }
     val signedOut = !isLoggedIn
     val shape = remember { RoundedCornerShape(18.dp) }
     val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
-    Column(Modifier.fillMaxSize().padding(top = 34.dp).focusRestorer { firstFocus }.focusGroup()) {
+    Column(Modifier.fillMaxSize().padding(top = 34.dp).focusProperties { up = navFocus }.focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).matteGlassBackground(shape)
