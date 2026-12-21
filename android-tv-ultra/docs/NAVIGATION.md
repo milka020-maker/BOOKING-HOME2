@@ -1,6 +1,6 @@
 # BOOKING HOME — Android TV navigation map
 
-Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus onto a menu item switches to that section after 150ms if focus remains there. OK short/long activates the focused action. BACK behavior is handled by the screen-level back policy.
+Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus onto a menu item switches to that section after 250ms if focus remains there. OK short/long activates the focused action. BACK behavior is handled by the screen-level back policy.
 
 | Screen | Element | ← | → | ↑ | ↓ | OK short | OK long | BACK |
 |---|---|---|---|---|---|---|---|---|
@@ -32,9 +32,17 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 - `REQUIRE_LOGIN=false` keeps Welcome → Home as the default flow; enabling it routes Welcome → Login → Home.
 
 ## Focus restoration
-- Home remembers the selected apartment index and scroll position when opening details.
+- Home remembers the selected apartment index and scroll position when opening details. Focus requests wait for a layout frame, retry once after another frame, then fall back to the current section menu item. Lazy-list targets are scrolled into view before requesting focus.
 - Returning from details restores that same apartment card.
-- Each menu section restores its last focused child.
+- The menu restores focus to the currently selected section item; ↑ and BACK from section content return to that same item. Menu movement settles for 250ms before changing sections, and selecting the already-open section does not recreate its content.
 - Weather city data is cached for 30 minutes; changing focus between sections does not force a network request when the cache is valid.
 - Account guest and booking information is plain text and is not focusable. Initial account focus is the Russian language control.
 - The logout dialog initially focuses **No**; BACK cancels the dialog.
+
+
+## Debug performance indicators
+- The Debug overlay reports FPS, rolling jank count (frames longer than 32ms in the previous 5 seconds), and key-down-to-focus-change latency in milliseconds.
+- Rapid D-pad repeats faster than 120ms use immediate list scrolling; normal card movement uses a 200ms tween.
+- Android TV focus-flow instrumentation tests run in the Debug workflow, including rapid menu movement, details restoration, and language changes.
+- Hero text is rendered directly over the background photo with a soft lower darkening gradient; there is no separate hero plate.
+- The background preparation script exports before/after crops of the baked-in logo region for visual review and creates the darkened blurred backdrop.
