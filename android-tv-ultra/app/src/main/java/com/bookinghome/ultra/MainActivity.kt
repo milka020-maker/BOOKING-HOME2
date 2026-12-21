@@ -89,6 +89,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import coil.compose.AsyncImage
@@ -116,6 +119,24 @@ import androidx.core.view.WindowInsetsControllerCompat
 private val ComponentActivity.dataStore by preferencesDataStore(name = "booking_home_guest")
 private val LANGUAGE = stringPreferencesKey("language")
 private val GUEST_NAME = stringPreferencesKey("guest_name")
+private val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
+private const val REQUIRE_LOGIN = false
+
+private object SessionRepository {
+    suspend fun signIn(store: DataStore<Preferences>, guest: String) {
+        store.edit { prefs ->
+            prefs[IS_LOGGED_IN] = true
+            prefs[GUEST_NAME] = guest
+        }
+    }
+
+    suspend fun signOut(store: DataStore<Preferences>) {
+        store.edit { prefs ->
+            prefs[IS_LOGGED_IN] = false
+            prefs.remove(GUEST_NAME)
+        }
+    }
+}
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
@@ -157,6 +178,7 @@ class MainActivity : ComponentActivity() {
                     val scope = rememberCoroutineScope()
                     var language by rememberSaveable { mutableStateOf(if (Locale.getDefault().language == "ru") "ru" else "en") }
                     var guestName by rememberSaveable { mutableStateOf(getString(R.string.guest_default)) }
+                    var isLoggedIn by rememberSaveable { mutableStateOf(false) }
                     var pendingCrashReport by remember {
                         mutableStateOf(
                             if (BuildConfig.DEBUG) runCatching {
@@ -174,15 +196,22 @@ class MainActivity : ComponentActivity() {
                             dataStore.data.collect { prefs ->
                                 language = prefs[LANGUAGE] ?: if (Locale.getDefault().language == "ru") "ru" else "en"
                                 guestName = prefs[GUEST_NAME] ?: localizedString(this@MainActivity, R.string.guest_default, language)
+                                isLoggedIn = prefs[IS_LOGGED_IN] ?: false
                             }
                         }
                         UltraApp(
                             language = language,
                             guestName = guestName,
+                            isLoggedIn = isLoggedIn,
                             onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
-                            onGuestName = { value -> scope.launch { dataStore.edit { prefs ->
-                                if (value == localizedString(this@MainActivity, R.string.guest_default, "ru") || value == localizedString(this@MainActivity, R.string.guest_default, "en")) prefs.remove(GUEST_NAME) else prefs[GUEST_NAME] = value
-                            } } },
+                            onGuestName = { value -> scope.launch {
+                                if (value == localizedString(this@MainActivity, R.string.guest_default, "ru") ||
+                                    value == localizedString(this@MainActivity, R.string.guest_default, "en")) {
+                                    SessionRepository.signOut(dataStore)
+                                } else {
+                                    SessionRepository.signIn(dataStore, value)
+                                }
+                            } },
                             onExit = { finish() }
                         )
                     }
@@ -253,7 +282,7 @@ private const val OPEN_ON_SHORT_PRESS = true
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun UltraApp(language: String, guestName: String, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
+private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -477,7 +506,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 restoreCardOnHome = true
                 screen = Screen.HOME
             }
-            screen == Screen.LOGIN -> { restoreAccountAction = true; screen = Screen.ACCOUNT }
+            screen == Screen.LOGIN -> { if (REQUIRE_LOGIN) screen = Screen.WELCOME else { restoreAccountAction = true; screen = Screen.ACCOUNT } }
             screen == Screen.HOME && homeContentFocused -> {
                 showExitHint = false
                 lastBackAt = 0L
@@ -635,7 +664,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 }
 
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { focusedTag = it }) { screen = Screen.HOME }
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], glowBitmap, rapidDpadRepeat,
@@ -665,7 +694,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                         onRetry = { weatherCache.remove(cityIndex); weatherRetryToken++ }
                     )
                     Screen.ACCOUNT -> AccountScreen(
-                        en, guestName, guestBooking, accountFirstRequester, accountActionRequester, navRequesters[3], glowBitmap,
+                        en, guestName, isLoggedIn, guestBooking, accountFirstRequester, accountActionRequester, navRequesters[3], glowBitmap,
                         onFocused = { reportFocus(it, "section") },
                         onLanguage = onLanguage,
                         onLogin = { screen = Screen.LOGIN },
@@ -674,7 +703,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                     Screen.LOGIN -> LoginScreen(
                         en, loginFirstRequester, guestPresets, glowBitmap,
                         onFocused = { reportFocus(it, "login") },
-                        onSubmit = { onGuestName(it); restoreAccountAction = true; screen = Screen.ACCOUNT }
+                        onSubmit = { onGuestName(it); restoreAccountAction = true; screen = if (REQUIRE_LOGIN) Screen.HOME else Screen.ACCOUNT }
                     )
                 }
             }
@@ -709,7 +738,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 showLogoutDialog = false
                 onGuestName(appString(R.string.guest_default, en))
                 restoreAccountAction = true
-                screen = Screen.LOGIN
+                screen = Screen.ACCOUNT
             }
         )
       }
@@ -1166,12 +1195,12 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking, firstFocus: FocusRequester,
+private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, booking: GuestBooking, firstFocus: FocusRequester,
     actionFocusRequester: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
     onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
     val russianFocus = remember { FocusRequester() }
-    val signedOut = guestName == appString(R.string.guest_default, false) || guestName == appString(R.string.guest_default, true)
+    val signedOut = !isLoggedIn
     val shape = remember { RoundedCornerShape(18.dp) }
     val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
     Column(Modifier.fillMaxSize().padding(top = 34.dp).focusRestorer { firstFocus }.focusGroup()) {
