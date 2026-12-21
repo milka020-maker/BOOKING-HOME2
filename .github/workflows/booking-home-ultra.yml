@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Debug APK (TV test) # Debug-only TV focus, dark-glass, background and performance validation
+name: Booking Home Ultra — Debug APK (TV test) # Debug-only TV focus, dark-glass, background and performance validation (validator synced)
 
 on:
   workflow_dispatch:
