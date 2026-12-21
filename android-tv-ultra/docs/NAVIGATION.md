@@ -29,7 +29,7 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 
 ## Login scaffold
 - Debug builds expose one preset: “Sign in as test guest”. It persists a local DataStore session; it is not server authentication.
-- [0m`REQUIRE_LOGIN=false` keeps Welcome → Home as the default flow; enabling it routes Welcome → Login → Home.
+- `REQUIRE_LOGIN=false` keeps Welcome → Home as the default flow; enabling it routes Welcome → Login → Home.
 
 ## Focus restoration
 - Home remembers the selected apartment index and scroll position when opening details.
