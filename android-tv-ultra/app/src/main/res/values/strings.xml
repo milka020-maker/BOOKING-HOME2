@@ -40,4 +40,16 @@
     <string name="tours_description">Индивидуальные экскурсии с гидом</string>
     <string name="food_description">Заказ продуктов и готовой еды</string>
     <string name="cleaning_description">Дополнительная уборка апартаментов</string>
+    <string name="service_rental">Аренда</string>
+    <string name="service_rental_description">Аренда оборудования и полезных вещей для проживания</string>
+    <string name="service_late_checkin">Поздний заезд</string>
+    <string name="service_late_checkin_description">Согласование позднего прибытия и доступа в апартаменты</string>
+    <string name="ordered">Заказано</string>
+    <string name="retry">Повторить</string>
+    <string name="logout_confirm">Выйти из гостевого кабинета?</string>
+    <string name="logout_yes">Да</string>
+    <string name="logout_no">Нет</string>
+    <string name="crash_title">Приложение закрылось</string>
+    <string name="crash_saved">Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.</string>
+    <string name="crash_continue">OK — продолжить</string>
 </resources>
