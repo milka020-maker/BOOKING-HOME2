@@ -769,16 +769,7 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 }
 
 @Composable
-private fun FrostedGlassPanel(
-    modifier: Modifier,
-    shape: RoundedCornerShape,
-    borderWidth: androidx.compose.ui.unit.Dp = GlassStyle.borderWidth,
-    borderColor: Color = GlassStyle.border,
-    drawBorder: Boolean = true,
-    drawTopHighlight: Boolean = true,
-    content: @Composable BoxScope.() -> Unit
-) {
-
+private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape): Modifier {
     val context = LocalContext.current
     val view = LocalView.current
     val backdrop = remember(context) {
@@ -789,22 +780,33 @@ private fun FrostedGlassPanel(
         }.getOrNull()
     }
     var panelPosition by remember { mutableStateOf(Offset.Zero) }
-    Box(
-        modifier = modifier.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
-    ) {
-        if (backdrop != null && view.width > 0 && view.height > 0) {
-            Box(Modifier.fillMaxSize().drawWithCache {
-                onDrawBehind {
+    return this.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
+        .drawWithCache {
+            onDrawBehind {
+                if (backdrop != null && view.width > 0 && view.height > 0) {
                     drawImage(
                         image = backdrop,
                         dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
                         dstSize = IntSize(view.width, view.height)
                     )
                 }
-            })
+                drawRect(Color(0xFF0B1220).copy(alpha = 0.30f))
+                drawRect(Color(0xFFFFFFFF).copy(alpha = 0.06f))
+            }
         }
-        Box(Modifier.fillMaxSize().background(Color(0xFF0B1220).copy(alpha = 0.30f)))
-        Box(Modifier.fillMaxSize().background(Color(0xFFFFFFFF).copy(alpha = 0.06f)))
+}
+
+@Composable
+private fun FrostedGlassPanel(
+    modifier: Modifier,
+    shape: RoundedCornerShape,
+    borderWidth: androidx.compose.ui.unit.Dp = GlassStyle.borderWidth,
+    borderColor: Color = GlassStyle.border,
+    drawBorder: Boolean = true,
+    drawTopHighlight: Boolean = true,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(modifier = modifier.matteGlassBackground(shape)) {
         content()
         if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(GlassStyle.glassWhite.copy(alpha = 0.25f)))
         if (drawBorder) Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
@@ -1060,7 +1062,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         Column(Modifier.weight(1f).fillMaxHeight(.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
             .focusProperties { left = firstFocus; up = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-            .focusGlowSmall(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
+            .focusGlowSmall(glowBitmap, panelFocused).matteGlassBackground(shape)
             .border(1.dp, GlassStyle.panelBorder, shape)
             .combinedClickable(onClick = {}, onLongClick = {}).focusable()
             .padding(24.dp).testTag("details_info")) {
@@ -1104,9 +1106,8 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
-                    .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(18.dp))
-                    .background(if (ordered) GlassStyle.selectedFill else GlassStyle.panelFill)
-                    .border(1.dp, if (ordered) GlassStyle.selected else GlassStyle.selectedBorder, RoundedCornerShape(18.dp))
+                    .focusGlow(glowBitmap, focused).matteGlassBackground(RoundedCornerShape(18.dp))
+                    .border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
                     .focusable().padding(18.dp).testTag("service_card_" + index),
                     verticalArrangement = Arrangement.SpaceBetween) {
@@ -1179,7 +1180,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 days.forEach { day ->
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
-                        .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, cardShape)
+                        .matteGlassBackground(cardShape).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
@@ -1206,7 +1207,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     Column(Modifier.fillMaxSize().padding(top = 34.dp).focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).clip(shape).background(GlassStyle.panelFill)
+        Column(Modifier.width(520.dp).matteGlassBackground(shape)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
             Text(appString(R.string.welcome_guest, en).format(displayName),
                 color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -1273,8 +1274,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
             else if (captureFocus) focusRequester.freeFocus()
         }
-        .focusGlowSmall(glowBitmap, focused).clip(shape)
-        .background(GlassStyle.panelFill)
+        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape)
         .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
@@ -1297,7 +1297,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
     LaunchedEffect(Unit) { withFrameNanos { }; no.requestFocus(); no.captureFocus() }
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
-            .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
+            .matteGlassBackground(RoundedCornerShape(18.dp)).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
             .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
