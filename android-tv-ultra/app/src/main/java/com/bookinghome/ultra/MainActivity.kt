@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                 val safeDensity = requestedDensity.takeIf { it.isFinite() && it > 0f } ?: originalDensity.density
                 CompositionLocalProvider(LocalDensity provides Density(safeDensity, fontScale = 1f)) {
                     val scope = rememberCoroutineScope()
-                    var language by rememberSaveable { mutableStateOf("ru") }
+                    var language by rememberSaveable { mutableStateOf(if (Locale.getDefault().language == "ru") "ru" else "en") }
                     var guestName by rememberSaveable { mutableStateOf("Гость") }
                     var pendingCrashReport by remember {
                         mutableStateOf(
@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         LaunchedEffect(Unit) {
                             dataStore.data.collect { prefs ->
-                                language = prefs[LANGUAGE] ?: "ru"
+                                language = prefs[LANGUAGE] ?: if (Locale.getDefault().language == "ru") "ru" else "en"
                                 guestName = prefs[GUEST_NAME] ?: if (prefs[LANGUAGE] == "en") "Guest" else "Гость"
                             }
                         }
@@ -542,11 +542,11 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             Column(
                 Modifier.fillMaxSize().then(
                     if (screen == Screen.WELCOME) Modifier
-                    else Modifier.padding(start = 45.dp, top = 44.dp, end = 28.dp, bottom = 20.dp)
+                    else Modifier.padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                 )
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
-                    Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(
                             Modifier.width(180.dp).height(48.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -573,7 +573,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                                 fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Spacer(Modifier.width(68.dp))
-                        FrostedGlassPanel(Modifier.width(475.dp).height(33.dp), RoundedCornerShape(18.dp)) {
+                        FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), RoundedCornerShape(23.dp)) {
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
                                 appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
@@ -607,7 +607,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                                             }
                                             .focusGlowSmall(glowBitmap, focused)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(if (focused) Color.White.copy(alpha = 0.16f) else if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
+                                            .background(if (focused) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) contentFirstRequester.requestFocus()
@@ -847,7 +847,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
-    var heroWidth by remember { mutableStateOf(582.dp) }
+    val heroWidth = 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val heroShape = remember { RoundedCornerShape(20.dp) }
@@ -858,20 +858,20 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val ratingBackground = remember { Color.Black.copy(.48f) }
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(28.dp))
-        FrostedGlassPanel(Modifier.width(heroWidth).heightIn(min = 190.dp, max = 230.dp), heroShape) {
+        Spacer(Modifier.height(60.dp))
+        FrostedGlassPanel(Modifier.width(520.dp).height(170.dp), heroShape) {
             Box(Modifier.fillMaxSize().background(heroOverlay))
             Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 28.dp, vertical = 27.dp),
                 verticalArrangement = Arrangement.Center) {
-                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 48.sp,
-                    lineHeight = 52.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = false,
+                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
+                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = false,
                     overflow = TextOverflow.Visible,
-                    onTextLayout = { if (it.didOverflowWidth && heroWidth != 640.dp) heroWidth = 640.dp })
+                    onTextLayout = { })
                 Spacer(Modifier.height(10.dp))
-                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp)
+                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
         }
-        Spacer(Modifier.height(68.dp))
+        Spacer(Modifier.height(128.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
                     .focusRestorer { firstFocus }.focusGroup(),
@@ -934,7 +934,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
                                         fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                         Spacer(Modifier.width(4.dp))
                                         Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 12.sp)
                                     }
@@ -986,7 +986,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop)
         var panelFocused by remember { mutableStateOf(false) }
-        Column(Modifier.weight(1f).fillMaxHeight(.82f).focusRequester(panelFocus)
+        Column(Modifier.weight(1f).fillMaxHeight(.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
             .focusProperties { left = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
             .focusGlowSmall(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
@@ -995,7 +995,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             .padding(24.dp).testTag("details_info")) {
             Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Text(apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 15.sp)
             Spacer(Modifier.height(18.dp))
             Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 16.sp)
@@ -1137,20 +1137,17 @@ private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking,
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).clip(shape).background(GlassStyle.panelFill)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
-            AccountInfoRow(appString(R.string.welcome_guest, en).format(displayName), "account_guest_name",
-                firstFocus, navFocus, glowBitmap, { onFocused("account_guest_name") }, true)
+            Text(appString(R.string.welcome_guest, en).format(displayName),
+                color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            AccountInfoRow(appString(R.string.booking_number, en) + ": " + booking.number,
-                "account_booking_number", null, null, glowBitmap, { onFocused("account_booking_number") })
-            AccountInfoRow(appString(R.string.booking_dates, en) + ": " + booking.checkIn + " — " + booking.checkOut,
-                "account_booking_dates", null, null, glowBitmap, { onFocused("account_booking_dates") })
-            AccountInfoRow(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu),
-                "account_booking_apartment", null, null, glowBitmap, { onFocused("account_booking_apartment") })
+            Text(appString(R.string.booking_number, en) + ": " + booking.number, color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.booking_dates, en) + ": " + booking.checkIn + " — " + booking.checkOut, color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu), color = TextColors.SECONDARY, fontSize = 14.sp)
             Spacer(Modifier.height(20.dp))
             Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AccountAction("Русский", { onLanguage("ru") }, russianFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
-                AccountAction("English", { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
+                AccountAction("Русский", { onLanguage("ru") }, firstFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
+                AccountAction("English", { onLanguage("en") }, russianFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
             }
             Spacer(Modifier.height(16.dp))
             AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
