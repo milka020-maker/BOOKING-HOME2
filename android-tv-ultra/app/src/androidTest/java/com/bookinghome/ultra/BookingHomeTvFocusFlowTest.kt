@@ -19,7 +19,9 @@ class BookingHomeTvFocusFlowTest {
 
     private fun openHome() {
         composeRule.onNodeWithTag("welcome_continue").performKeyInput { pressKey(Key.Enter) }
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("apartment_card_0").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
@@ -38,9 +40,9 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionLeft) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
-            repeat(3) { pressKey(Key.DirectionRight) }
+            repeat(9) { pressKey(Key.DirectionRight) }
         }
-        composeRule.onNodeWithTag("apartment_card_3").assertIsFocused()
+        composeRule.onNodeWithTag("apartment_card_9").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_9").performKeyInput { pressKey(Key.DirectionRight) }
         composeRule.onNodeWithTag("apartment_card_9").assertIsFocused()
     }
@@ -78,6 +80,9 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("nav_0").performKeyInput {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
+        }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("service_card_0").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("service_card_0").assertIsFocused()
         composeRule.onNodeWithTag("service_card_0").performKeyInput { pressKey(Key.DirectionUp) }
@@ -144,6 +149,9 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("account_sign_out").performKeyInput { pressKey(Key.Enter) }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("login_preset_0").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("login_preset_0").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.waitForIdle()
@@ -178,7 +186,7 @@ class BookingHomeTvFocusFlowTest {
         println("TV_FOCUS_METRICS_ROW=$rowMetrics")
         assertTrue(rowMetrics.contains("JANK=") && rowMetrics.contains("FOCUS_MS="))
 
-        composeRule.onNodeWithTag("apartment_card_9").performKeyInput {
+        composeRule.onNodeWithTag("apartment_card_3").performKeyInput {
             pressKey(Key.DirectionUp)
             pressKey(Key.DirectionRight)
             pressKey(Key.DirectionRight)
