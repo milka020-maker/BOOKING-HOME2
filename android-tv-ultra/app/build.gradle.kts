@@ -20,6 +20,12 @@ android {
   abortOnError = false
  }
  signingConfigs {
+  getByName("debug") {
+   storeFile = file("debug.keystore")
+   storePassword = "android"
+   keyAlias = "androiddebugkey"
+   keyPassword = "android"
+  }
   create("release") {
    storeFile = file("release-key.jks")
    storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
@@ -28,7 +34,10 @@ android {
   }
  }
  buildTypes {
-  debug { applicationIdSuffix = ".debug" }
+  debug {
+   applicationIdSuffix = ".debug"
+   signingConfig = signingConfigs.getByName("debug")
+  }
   release {
    isMinifyEnabled = true
    isShrinkResources = true
