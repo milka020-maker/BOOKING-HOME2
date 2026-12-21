@@ -826,7 +826,7 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 }
 
 @Composable
-private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape): Modifier {
+private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true): Modifier {
     val context = LocalContext.current
     val view = LocalView.current
     val backdrop = remember(context) {
@@ -849,6 +849,14 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 }
                 drawRect(Color(0xFF0B1220).copy(alpha = 0.30f))
                 drawRect(Color(0xFFFFFFFF).copy(alpha = 0.06f))
+                if (topHighlight) {
+                    drawLine(
+                        color = Color(0xFFFFFFFF).copy(alpha = 0.25f),
+                        start = Offset.Zero,
+                        end = Offset(size.width, 0f),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
             }
         }
 }
@@ -863,9 +871,8 @@ private fun FrostedGlassPanel(
     drawTopHighlight: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
-    Box(modifier = modifier.matteGlassBackground(shape)) {
+    Box(modifier = modifier.matteGlassBackground(shape, drawTopHighlight)) {
         content()
-        if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(GlassStyle.glassWhite.copy(alpha = 0.25f)))
         if (drawBorder) Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
 }
