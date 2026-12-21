@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
 
 root = Path(__file__).resolve().parents[1]
@@ -34,6 +35,9 @@ with Image.open(clean_target) as original:
     glass = ImageEnhance.Brightness(glass).enhance(0.55)
     glass = ImageEnhance.Color(glass).enhance(0.9)
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
+
+shutil.copy2(clean_target, diagnostics / "bg_hero_clean.jpg")
+shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")
 
 print(f"Prepared cleaned original main background: {clean_target}")
 print(f"Prepared matte-glass background: {assets / 'bg_home_blur.webp'}")
