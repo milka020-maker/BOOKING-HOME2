@@ -105,6 +105,8 @@ import java.net.HttpURLConnection
 import java.io.PrintWriter
 import java.net.URL
 import java.util.Locale
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicBoolean
 import com.bookinghome.ultra.ui.theme.*
 import androidx.core.view.WindowCompat
@@ -1150,7 +1152,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
                         .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(day.date, color = TextColors.SECONDARY, fontSize = 13.sp)
+                        Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
                         Text(day.max.toString() + "° / " + day.min + "°", color = TextColors.PRIMARY, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     }
@@ -1309,7 +1311,7 @@ private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = with
         val lows = daily.getJSONArray("temperature_2m_min")
         val codes = daily.getJSONArray("weather_code")
         WeatherPayload(currentTemp, currentCode, (0 until dates.length()).map { i ->
-            WeatherDay(dates.getString(i).substring(8,10)+"."+dates.getString(i).substring(5,7),
+            WeatherDay(dates.getString(i),
                 highs.getDouble(i).toInt(),lows.getDouble(i).toInt(),codes.getInt(i))
         })
     } finally { connection.disconnect() }
@@ -1385,3 +1387,7 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     else -> R.drawable.apartment_1_main
 }
 private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
+
+private fun formatWeatherDate(isoDate: String, english: Boolean): String = runCatching {
+    LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("EEE, d MMM", if (english) Locale.ENGLISH else Locale("ru")))
+}.getOrDefault(isoDate)
