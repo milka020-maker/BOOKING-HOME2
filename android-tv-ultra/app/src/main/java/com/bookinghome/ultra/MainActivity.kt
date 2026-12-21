@@ -276,7 +276,7 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyUp &&
-                    (event.key == Key.DirectionCenter || event.key == Key.Enter)
+                    (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)
                 ) {
                     onDismiss()
                     true
@@ -646,7 +646,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     lineTo(size.width * .60f, size.height * .92f)
                                 }
                                 drawPath(p, TextColors.HOME_ICON,
-                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx()))
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
                             }
                             Text("Booking Home", color = TextColors.PRIMARY, fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold, maxLines = 1)
