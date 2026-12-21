@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Debug APK (TV test) # Approved TV validation; Debug only, no Release
+name: Booking Home Ultra — Debug APK (TV test) # Approved TV validation; Debug only, no Release; font type fix validation
 
 on:
   workflow_dispatch:
