@@ -149,6 +149,8 @@ private object SessionRepository {
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
+private val LocalManropeFont = staticCompositionLocalOf { FontFamily.Default }
+private val LocalPlusJakartaFont = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
 private object NoRippleIndication : Indication {
     @Composable
@@ -485,6 +487,25 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             )
         }.getOrElse { FontFamily.Default }
     }
+    val manropeFontFamily = remember {
+        runCatching {
+            FontFamily(
+                Font(R.font.manrope_variable, FontWeight.Normal),
+                Font(R.font.manrope_variable, FontWeight.Medium),
+                Font(R.font.manrope_variable, FontWeight.SemiBold),
+                Font(R.font.manrope_variable, FontWeight.Bold)
+            )
+        }.getOrElse { FontFamily.Default }
+    }
+    val plusJakartaFontFamily = remember {
+        runCatching {
+            FontFamily(
+                Font(R.font.plus_jakarta_sans_variable, FontWeight.Normal),
+                Font(R.font.plus_jakarta_sans_variable, FontWeight.SemiBold),
+                Font(R.font.plus_jakarta_sans_variable, FontWeight.Bold)
+            )
+        }.getOrElse { FontFamily.Default }
+    }
     val appTypography = remember(interFontFamily) {
         val base = androidx.compose.material3.Typography()
         base.copy(
@@ -570,7 +591,12 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
         }
     }
-    CompositionLocalProvider(LocalTvKeyObserver provides keyObserver, LocalIndication provides NoRippleIndication) {
+    CompositionLocalProvider(
+        LocalTvKeyObserver provides keyObserver,
+        LocalIndication provides NoRippleIndication,
+        LocalManropeFont provides manropeFontFamily,
+        LocalPlusJakartaFont provides plusJakartaFontFamily
+    ) {
       MaterialTheme(typography = appTypography) {
         BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground)) {
             val density = LocalDensity.current
@@ -960,7 +986,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
-                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = false,
+                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current, maxLines = 2, softWrap = false,
                     overflow = TextOverflow.Visible,
                     onTextLayout = { })
                 Spacer(Modifier.height(10.dp))
@@ -1028,7 +1054,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                     verticalArrangement = Arrangement.SpaceBetween) {
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
-                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                         Spacer(Modifier.width(4.dp))
@@ -1093,7 +1119,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             .border(1.dp, GlassStyle.panelBorder, shape)
             .combinedClickable(onClick = {}, onLongClick = {}).focusable()
             .padding(24.dp).testTag("details_info")) {
-            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
             Spacer(Modifier.height(10.dp))
             Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 15.sp)
@@ -1117,7 +1143,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
     onFocused: (String)->Unit, onToggle: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     Column(Modifier.fillMaxSize().padding(top = 38.dp)) {
-        Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
             modifier = Modifier.fillMaxWidth().height(410.dp).focusRestorer { firstFocus }.focusGroup(),
@@ -1140,7 +1166,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     verticalArrangement = Arrangement.SpaceBetween) {
                     Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
                     Column {
-                        Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current)
                         Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 13.sp)
                         if (ordered) {
                             Spacer(Modifier.height(6.dp))
@@ -1231,7 +1257,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     val shape = remember { RoundedCornerShape(18.dp) }
     val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
     Column(Modifier.fillMaxSize().padding(top = 34.dp).focusProperties { up = navFocus }.focusRestorer { firstFocus }.focusGroup()) {
-        Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).matteGlassBackground(shape)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
@@ -1277,7 +1303,7 @@ private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<S
     val requesters = remember(presets) { List(presets.size) { FocusRequester() } }
     Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp)
         .focusRestorer { firstFocus }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 16.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             presets.forEachIndexed { index, preset ->
