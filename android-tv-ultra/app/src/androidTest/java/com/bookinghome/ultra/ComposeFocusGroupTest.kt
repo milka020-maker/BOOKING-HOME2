@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -18,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalComposeUiApi::class)
 class ComposeFocusGroupTest {
     @get:Rule val composeRule = createComposeRule()
 

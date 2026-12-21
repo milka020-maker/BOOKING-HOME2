@@ -18,6 +18,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
@@ -595,7 +597,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage) { screen = Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, selectedIndex, listState, cardRequesters,
-                        firstCardRequester, navRequesters[0], glowBitmap,
+                        firstCardRequester, navRequesters[0], glowBitmap, rapidDpadRepeat,
                         onSelected = { selected = it },
                         onFocused = { reportFocus(it, "home") },
                         onOpen = { index -> selected = index; photoIndex = 0; screen = Screen.DETAILS }
@@ -796,7 +798,7 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modif
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     selected: Int, listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
-    glowBitmap: ImageBitmap, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
+    glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     var heroWidth by remember { mutableStateOf(582.dp) }
     val last = (apartments.size - 1).coerceAtLeast(0)
     val heroShape = remember { RoundedCornerShape(20.dp) }
@@ -809,6 +811,8 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val leftInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
     val bringSpec = remember(leftInsetPx) {
         object : BringIntoViewSpec {
+            @Suppress("DEPRECATION")
+            override val scrollAnimationSpec = if (rapidDpadRepeat) snap() else spring()
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - leftInsetPx
         }
     }
@@ -1014,7 +1018,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                     }
                     .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(12.dp))
                     .background(if (active) GlassStyle.selectedFill else GlassStyle.panelFill)
-                    .combinedClickable(onClick = { if (selectedCity == index) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
+                    .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
                     Text(city, color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
