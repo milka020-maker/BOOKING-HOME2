@@ -389,6 +389,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         else -> 0
     }
     val activeNavRequester = navRequesters[activeNavIndex]
+    val navPanelShape = remember { RoundedCornerShape(23.dp) }
+    val navItemShape = remember { RoundedCornerShape(19.dp) }
     val contentFirstRequester = when (screen) {
         Screen.HOME -> cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester
         Screen.SERVICES -> serviceFirstRequester
@@ -686,7 +688,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                 fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Spacer(Modifier.width(94.dp))
-                        FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), RoundedCornerShape(23.dp)) {
+                        FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), navPanelShape) {
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
                                 appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
@@ -726,7 +728,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .clip(RoundedCornerShape(19.dp))
+                                            .clip(navItemShape)
                                             .background(if (focused) GlassStyle.glassWhite.copy(alpha = 0.24f) else if (active) GlassStyle.glassWhite.copy(alpha = 0.16f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
@@ -1023,6 +1025,11 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
+    val heroOverlayBrush = remember { Brush.verticalGradient(listOf(Color.Transparent, GlassStyle.navy.copy(alpha = 0.48f))) }
+    val cardFooterBrush = remember { Brush.verticalGradient(listOf(
+        GlassStyle.navy.copy(alpha = GlassStyle.cardPanelTopAlpha),
+        GlassStyle.navy.copy(alpha = GlassStyle.cardPanelBottomAlpha)
+    )) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
@@ -1030,7 +1037,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
         Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B1220).copy(alpha = 0.48f))))
+            .background(heroOverlayBrush)
             .padding(22.dp), contentAlignment = Alignment.CenterStart) {
             Column(verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 32.sp,
@@ -1097,10 +1104,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     }
                                 }
                                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
-                                    .background(Brush.verticalGradient(listOf(
-                                        Color(0xFF0B1220).copy(alpha = GlassStyle.cardPanelTopAlpha),
-                                        Color(0xFF0B1220).copy(alpha = GlassStyle.cardPanelBottomAlpha)
-                                    )))
+                                    .background(cardFooterBrush)
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                     verticalArrangement = Arrangement.SpaceBetween) {
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
