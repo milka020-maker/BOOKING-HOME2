@@ -755,7 +755,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     if (showLogoutDialog) {
-      CompositionLocalProvider(LocalTvKeyObserver provides keyObserver) {
+      CompositionLocalProvider(LocalTvKeyObserver provides keyObserver, LocalIndication provides NoRippleIndication) {
         LogoutDialog(
             en, glowBitmap,
             onDismiss = { showLogoutDialog = false; scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() } },
