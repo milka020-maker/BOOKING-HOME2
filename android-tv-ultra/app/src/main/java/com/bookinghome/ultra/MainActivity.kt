@@ -713,7 +713,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .focusRequester(navRequesters[index])
                                             .onGloballyPositioned { navAttached[index] = true }
                                             .focusProperties {
-                                                down = contentFirstRequester
+                                                down = FocusRequester.Default
                                                 if (index == 0) left = FocusRequester.Cancel
                                                 if (index == labels.lastIndex) right = FocusRequester.Cancel
                                             }
@@ -1008,7 +1008,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
-    val heroWidth = 460.dp
+    val heroWidth = if (HERO_STYLE == HeroStyle.COMPACT) 460.dp else 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
