@@ -374,10 +374,23 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val inputModeManager = LocalInputModeManager.current
     LaunchedEffect(inputModeManager) { inputModeManager.requestInputMode(InputMode.Keyboard) }
     val context = LocalContext.current
-    val apartments = remember(context) { loadApartments(context) }
-    val serviceCatalog = remember(context) { loadServices(context) }
-    val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
-    val guestBooking = remember(context, en) { loadGuestBooking(context, en) }
+    val apartments by produceState(initialValue = emptyList<Apartment>(), context) {
+        value = withContext(Dispatchers.IO) { loadApartments(context) }
+    }
+    val serviceCatalog by produceState(initialValue = emptyList<ServiceItem>(), context) {
+        value = withContext(Dispatchers.IO) { loadServices(context) }
+    }
+    val guestPresets by produceState(initialValue = emptyList<String>(), context, en) {
+        value = withContext(Dispatchers.IO) { loadGuestPresets(context, en) }
+    }
+    val guestBookingFallback = remember(context) {
+        GuestBooking("—", "—", "—",
+            localizedString(context, R.string.no_active_booking, "ru"),
+            localizedString(context, R.string.no_active_booking, "en"))
+    }
+    val guestBooking by produceState(guestBookingFallback, context, en) {
+        value = withContext(Dispatchers.IO) { loadGuestBooking(context, en) }
+    }
     val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
     val safeSelectedIndex by remember(selectedIndex, apartments) { derivedStateOf { selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0)) } }
     val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), emptyList(), "", "", R.drawable.apartment_1_main)
