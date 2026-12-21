@@ -27,8 +27,8 @@ with Image.open(source) as original:
 with Image.open(clean_target) as original:
     glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
     glass = glass.filter(ImageFilter.GaussianBlur(radius=18))
-    glass = ImageEnhance.Brightness(glass).enhance(1.1)
-    glass = ImageEnhance.Color(glass).enhance(1.1)
+    glass = ImageEnhance.Brightness(glass).enhance(0.55)
+    glass = ImageEnhance.Color(glass).enhance(0.9)
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
 
 print(f"Prepared cleaned original main background: {clean_target}")
