@@ -15,12 +15,16 @@ with Image.open(source) as original:
     sx, sy = width / 512.0, height / 288.0
     left, top, right, bottom = (round(18*sx), round(18*sy), round(120*sx), round(45*sy))
     patch_left = round(132*sx)
+    diagnostics = root / "build" / "diagnostics"
+    diagnostics.mkdir(parents=True, exist_ok=True)
+    image.crop((left, top, right, bottom)).save(diagnostics / "logo_before.png")
     patch = image.crop((patch_left, top, patch_left + (right-left), bottom))
     feather = max(2, round(4 * min(sx, sy)))
     mask = Image.new("L", patch.size, 0)
     ImageDraw.Draw(mask).rectangle((feather, feather, patch.width-feather, patch.height-feather), fill=255)
     mask = mask.filter(ImageFilter.GaussianBlur(feather))
     image.paste(patch, (left, top), mask)
+    image.crop((left, top, right, bottom)).save(diagnostics / "logo_after.png")
     image.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
     image.save(clean_target, "JPEG", quality=82, optimize=True)
 
