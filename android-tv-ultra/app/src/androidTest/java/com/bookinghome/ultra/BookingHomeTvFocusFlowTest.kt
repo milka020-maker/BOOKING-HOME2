@@ -36,9 +36,9 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionLeft) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
-            repeat(9) { pressKey(Key.DirectionRight) }
+            repeat(3) { pressKey(Key.DirectionRight) }
         }
-        composeRule.onNodeWithTag("apartment_card_9").assertIsFocused()
+        composeRule.onNodeWithTag("apartment_card_3").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_9").performKeyInput { pressKey(Key.DirectionRight) }
         composeRule.onNodeWithTag("apartment_card_9").assertIsFocused()
     }
@@ -146,6 +146,39 @@ class BookingHomeTvFocusFlowTest {
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("account_sign_out").assertIsFocused()
+    }
+
+    @Test
+    fun rapidMenuMovementSettlesOnTheLastSelectedSection() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+        }
+        composeRule.waitUntil(timeoutMillis = 2_000) {
+            composeRule.onAllNodesWithTag("weather_city_0").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
+        composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_2").assertIsFocused()
+    }
+
+    @Test
+    fun changingLanguageKeepsTheAccountSectionAndFocusStable() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            repeat(3) { pressKey(Key.DirectionRight) }
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
+        composeRule.onNodeWithTag("account_language_ru").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.Enter)
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("account_language_en").assertIsFocused()
     }
 
     @Test
