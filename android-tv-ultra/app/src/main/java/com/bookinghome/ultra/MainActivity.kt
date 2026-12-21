@@ -699,7 +699,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
       CompositionLocalProvider(LocalTvKeyObserver provides keyObserver) {
         LogoutDialog(
             en, glowBitmap,
-            onDismiss = { showLogoutDialog = false },
+            onDismiss = { showLogoutDialog = false; scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() } },
             onFocused = { focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
@@ -767,7 +767,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
                     Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .focusGlow(glowBitmap, focused)
+                        .focusGlowSmall(glowBitmap, focused)
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 13.sp)
@@ -781,7 +781,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.focusGlow(glowBitmap, focused)
+        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.focusGlowSmall(glowBitmap, focused)
             .combinedClickable(onClick = onClick, onLongClick = onClick).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
