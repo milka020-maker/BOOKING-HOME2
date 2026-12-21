@@ -981,13 +981,12 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val ratingBackground = remember { Color.Black.copy(.45f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
-        FrostedGlassPanel(Modifier.width(520.dp).height(170.dp), heroShape) {
+        FrostedGlassPanel(Modifier.width(heroWidth).height(170.dp), heroShape) {
             Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
                     lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current, maxLines = 2, softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    onTextLayout = { })
+                    overflow = TextOverflow.Visible)
                 Spacer(Modifier.height(10.dp))
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
