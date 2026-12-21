@@ -257,7 +257,7 @@ private const val OPEN_ON_SHORT_PRESS = true
 private fun UltraApp(language: String, guestName: String, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
     var cityIndex by rememberSaveable { mutableIntStateOf(0) }
     var weatherRetryToken by remember { mutableIntStateOf(0) }
@@ -299,8 +299,8 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
     val guestBooking = remember(context) { loadGuestBooking(context) }
     val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
-    val selectedIndex = selected.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
-    val current = apartments.getOrElse(selectedIndex) { fallbackApartments.first() }
+    val safeSelectedIndex = selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
+    val current = apartments.getOrElse(safeSelectedIndex) { fallbackApartments.first() }
     val glowBitmap = rememberCardGlowBitmap()
 
     val activeNavIndex = when (screen) {
@@ -378,9 +378,9 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             Screen.WELCOME -> Unit
             Screen.HOME -> {
                 if (restoreCardOnHome) {
-                    listState.scrollToItem(selectedIndex)
+                    listState.scrollToItem(safeSelectedIndex)
                     withFrameNanos { }
-                    cardRequesters.getOrNull(selectedIndex)?.requestFocus()
+                    cardRequesters.getOrNull(safeSelectedIndex)?.requestFocus()
                     restoreCardOnHome = false
                 } else {
                     navRequesters[0].requestFocus()
@@ -605,9 +605,9 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], glowBitmap, rapidDpadRepeat,
-                        onSelected = { selected = it },
+                        onSelected = { selectedIndex = it },
                         onFocused = { reportFocus(it, "home") },
-                        onOpen = { index -> selected = index; photoIndex = 0; screen = Screen.DETAILS }
+                        onOpen = { index -> selectedIndex = index; photoIndex = 0; screen = Screen.DETAILS }
                     )
                     Screen.DETAILS -> DetailScreen(
                         en, current, photoIndex, detailFirstRequester, glowBitmap,
