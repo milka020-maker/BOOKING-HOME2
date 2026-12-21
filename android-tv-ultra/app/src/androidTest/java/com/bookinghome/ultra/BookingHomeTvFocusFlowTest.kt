@@ -1,6 +1,7 @@
 package com.bookinghome.ultra
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.pressKey
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalTestApi::class)
 class BookingHomeTvFocusFlowTest {
     @get:Rule val composeRule = createAndroidComposeRule<MainActivity>()
 
