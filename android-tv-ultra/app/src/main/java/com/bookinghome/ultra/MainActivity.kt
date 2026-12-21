@@ -758,8 +758,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], navAttached[0],
-                        focusedCardIndex = { debugState.focusedApartmentIndex }, onSelected = { debugState.focusedApartmentIndex = it },
-                        glowBitmap, isRapidDpadRepeat = { debugState.rapidDpadRepeat },
+                        focusedCardIndex = { debugState.focusedApartmentIndex },
+                        onSelected = { debugState.focusedApartmentIndex = it },
+                        glowBitmap = glowBitmap,
+                        isRapidDpadRepeat = { debugState.rapidDpadRepeat },
                         onFocused = { reportFocus(it, "home") },
                         onOpen = { index -> selectedIndex = index; photoIndex = 0; screen = Screen.DETAILS }
                     )
