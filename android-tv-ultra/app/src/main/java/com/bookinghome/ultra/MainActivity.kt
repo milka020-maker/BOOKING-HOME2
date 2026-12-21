@@ -570,9 +570,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     BackHandler(enabled = screen != Screen.WELCOME) {
-        lastKeyCode = android.view.KeyEvent.KEYCODE_BACK
-        lastKeyAction = "DOWN"
-        lastRepeatCount = 0
+        debugState.keyCode = android.view.KeyEvent.KEYCODE_BACK
+        debugState.keyAction = "DOWN"
+        debugState.repeatCount = 0
+        debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
         when {
             showLogoutDialog -> { showLogoutDialog = false; scope.launch { withFrameNanos { }; requestFocusSafely(accountActionRequester, navRequesters[3]) } }
             screen == Screen.DETAILS -> {
