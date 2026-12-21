@@ -285,7 +285,7 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
             .padding(48.dp)
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
             Text(appString(R.string.crash_saved, en), color = TextColors.SECONDARY, fontSize = 17.sp)
             Text(
                 report.take(5000),
@@ -1189,7 +1189,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
     val cityRequesters = remember(cities) { List(cities.size) { FocusRequester() } }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     Column(Modifier.fillMaxSize().padding(top = 34.dp)) {
-        Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             cities.forEachIndexed { index, city ->
@@ -1353,7 +1353,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
             .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
-                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AccountAction(appString(R.string.logout_yes, en), onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
                 AccountAction(appString(R.string.logout_no, en), onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
