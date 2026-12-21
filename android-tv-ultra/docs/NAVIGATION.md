@@ -1,0 +1,36 @@
+# BOOKING HOME — Android TV navigation map
+
+Input model: Android TV D-pad. Arrows use Compose focus traversal; OK short/long activates the focused action. BACK behavior is handled by the screen-level back policy.
+
+| Screen | Element | ← | → | ↑ | ↓ | OK short | OK long | BACK |
+|---|---|---|---|---|---|---|---|---|
+| Welcome | RU language | Focus stays | EN language | Focus stays | Continue | Select Russian | Select Russian | Double BACK exits |
+| Welcome | EN language | RU language | Continue | Focus stays | Continue | Select English | Select English | Double BACK exits |
+| Welcome | Continue | RU language | Focus stays | Focus stays | Focus stays | Open Home | Open Home | Double BACK exits |
+| Home | Home menu | Focus stays | Extra services | Last card | First apartment card | Focus first card | Focus first card | Double BACK exits |
+| Home | Extra services menu | Home menu | Weather menu | Focus stays | First service card | Open Extra services | Open Extra services | Return Home menu |
+| Home | Weather menu | Extra services menu | Guest account menu | Focus stays | First city tab | Open Weather | Open Weather | Return Home menu |
+| Home | Guest account menu | Weather menu | Focus stays | Focus stays | Russian language control | Open Guest account | Open Guest account | Return Home menu |
+| Home | Apartment card 1 | Focus stays | Apartment card 2 | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
+| Home | Apartment cards 2–9 | Previous card | Next card | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
+| Home | Apartment card 10 | Previous card | Focus stays | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
+| Apartment details | Photo | Previous photo | Next photo | Focus stays | Information panel | Next photo | Previous photo | Return to same apartment card |
+| Apartment details | Information panel | Photo | Focus stays | Photo | Scroll description down | No-op | No-op | Return to same apartment card |
+| Extra services | Service cards 1–6 | Previous card or edge stays | Next card or edge stays | Menu item | Next row or edge stays | Toggle Ordered | Toggle Ordered | Return to Extra services menu |
+| Weather | City tabs 1–4 | Previous city or edge stays | Next city or edge stays | Weather menu | Forecast content | Select city | Retry forecast | Return to Weather menu |
+| Weather | Retry | Focus stays | Focus stays | City tabs | Focus stays | Retry forecast | Retry forecast | Return to Weather menu |
+| Guest account | Russian language | Focus stays | English language | Guest account menu | English language | Set Russian | Set Russian | Return to Guest account menu |
+| Guest account | English language | Russian language | Focus stays | Guest account menu | Sign in / Sign out | Set English | Set English | Return to Guest account menu |
+| Guest account | Sign in / Sign out | English language | Focus stays | Language controls | Focus stays | Open login / logout dialog | Open login / logout dialog | Return to Guest account menu |
+| Login | Guest preset 1–3 | Previous preset or edge stays | Next preset or edge stays | Account menu | Focus stays | Sign in as preset | Sign in as preset | Return to account sign-in |
+| Logout dialog | Yes | No | No | Focus stays | Focus stays | Confirm sign out | Confirm sign out | Treat as No |
+| Logout dialog | No | Yes | Yes | Focus stays | Focus stays | Cancel sign out | Cancel sign out | Cancel sign out |
+| Crash report | Report screen | Scroll report left (no-op) | Scroll report right (no-op) | Scroll report up | Scroll report down | Dismiss report | Dismiss report | Dismiss report |
+
+## Focus restoration
+- Home remembers the selected apartment index and scroll position when opening details.
+- Returning from details restores that same apartment card.
+- Each menu section restores its last focused child.
+- Weather city data is cached for 30 minutes; changing focus between sections does not force a network request when the cache is valid.
+- Account guest and booking information is plain text and is not focusable. Initial account focus is the Russian language control.
+- The logout dialog initially focuses **No**; BACK cancels the dialog.
