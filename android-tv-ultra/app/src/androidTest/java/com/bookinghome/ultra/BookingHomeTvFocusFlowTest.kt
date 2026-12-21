@@ -42,6 +42,34 @@ class BookingHomeTvFocusFlowTest {
     }
 
     @Test
+    fun dpadCenterEnterAndNumpadEnterActivateTheFocusedCard() {
+        openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionCenter) }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.NumPadEnter) }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+    }
+
+    @Test
+    fun longDpadCenterUsesCombinedClickableLongAction() {
+        openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
+            keyDown(Key.DirectionCenter)
+            advanceEventTime(700)
+            keyUp(Key.DirectionCenter)
+        }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+    }
+
+    @Test
     fun backFromDetailsRestoresSelectedCard() {
         openHome()
         composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }

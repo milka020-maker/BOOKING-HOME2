@@ -477,9 +477,11 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                     lastKeyCode = event.nativeKeyEvent.keyCode
                     lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
                     lastRepeatCount = event.nativeKeyEvent.repeatCount
-                    rapidDpadRepeat = event.type == KeyEventType.KeyDown &&
-                        event.nativeKeyEvent.repeatCount > 0 &&
-                        (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)
+                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
+                        (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
+                        rapidDpadRepeat = true
+                        scope.launch { delay(180); rapidDpadRepeat = false }
+                    }
                     false
                 }
         ) {
@@ -809,7 +811,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val ratingBackground = remember { Color.Black.copy(.48f) }
     val leftInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
-    val bringSpec = remember(leftInsetPx) {
+    val bringSpec = remember(leftInsetPx, rapidDpadRepeat) {
         object : BringIntoViewSpec {
             @Suppress("DEPRECATION")
             override val scrollAnimationSpec = if (rapidDpadRepeat) snap() else spring()

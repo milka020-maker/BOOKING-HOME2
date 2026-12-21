@@ -44,7 +44,7 @@ jobs:
       - name: Assemble Debug APK for TV testing
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon :app:compileDebugAndroidTestKotlin assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/booking-home-debug.apk
 
