@@ -304,6 +304,20 @@ private const val OPEN_ON_SHORT_PRESS = true
 private enum class HeroStyle { COMPACT }
 private val HERO_STYLE = HeroStyle.COMPACT
 
+private class TvDebugState {
+    var fps by mutableIntStateOf(0)
+    var jank by mutableIntStateOf(0)
+    var focusLatencyMs by mutableLongStateOf(0L)
+    var focusedTag by mutableStateOf("—")
+    var keyCode by mutableIntStateOf(-1)
+    var keyAction by mutableStateOf("—")
+    var repeatCount by mutableIntStateOf(0)
+    @Volatile var homeContentFocused = false
+    @Volatile var sectionContentFocused = false
+    @Volatile var lastKeyDownAt = 0L
+    @Volatile var rapidDpadRepeat = false
+}
+
 private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRequester? = null) {
     withFrameNanos { }
     val focused = runCatching { target.requestFocus() }.getOrDefault(false)
@@ -334,16 +348,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var restoreCardOnHome by remember { mutableStateOf(false) }
     var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
 
-    var lastKeyCode by remember { mutableIntStateOf(-1) }
-    var lastKeyAction by remember { mutableStateOf("—") }
-    var lastRepeatCount by remember { mutableIntStateOf(0) }
-    var rapidDpadRepeat by remember { mutableStateOf(false) }
-    var repeatGeneration by remember { mutableIntStateOf(0) }
-    var lastDpadRepeatAt by remember { mutableLongStateOf(0L) }
-    var debugFps by remember { mutableIntStateOf(0) }
-    var focusedTag by remember { mutableStateOf("—") }
-    var homeContentFocused by remember { mutableStateOf(false) }
-    var sectionContentFocused by remember { mutableStateOf(false) }
+    val debugState = remember { TvDebugState() }
+    var repeatGeneration = 0
+    var lastDpadRepeatAt = 0L
 
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
@@ -353,9 +360,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 
     val navRequesters = remember { List(4) { FocusRequester() } }
     val navAttached = remember { mutableStateListOf(false, false, false, false) }
-    var jankCount by remember { mutableIntStateOf(0) }
-    var focusLatencyMs by remember { mutableLongStateOf(0L) }
-    var lastKeyDownAt by remember { mutableLongStateOf(0L) }
     val firstCardRequester = remember { FocusRequester() }
     val serviceFirstRequester = remember { FocusRequester() }
     val weatherFirstRequester = remember { FocusRequester() }
@@ -394,13 +398,13 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         else -> firstCardRequester
     }
     val reportFocus: (String, String) -> Unit = { tag, group ->
-        focusedTag = tag
-        if (lastKeyDownAt != 0L) {
-            focusLatencyMs = (SystemClock.elapsedRealtime() - lastKeyDownAt).coerceAtLeast(0L)
-            lastKeyDownAt = 0L
+        debugState.focusedTag = tag
+        if (debugState.lastKeyDownAt != 0L) {
+            debugState.focusLatencyMs = (SystemClock.elapsedRealtime() - debugState.lastKeyDownAt).coerceAtLeast(0L)
+            debugState.lastKeyDownAt = 0L
         }
-        homeContentFocused = group == "home"
-        sectionContentFocused = group == "section" || group == "login"
+        debugState.homeContentFocused = group == "home"
+        debugState.sectionContentFocused = group == "section" || group == "login"
         if (group == "home") {
             showExitHint = false
             lastBackAt = 0L
@@ -492,11 +496,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 if (previousFrameNanos != 0L && frameNanos - previousFrameNanos > 32_000_000L) slowFrames.addLast(now)
                 previousFrameNanos = frameNanos
                 while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
-                if (jankCount != slowFrames.size) jankCount = slowFrames.size
+                if (debugState.jank != slowFrames.size) debugState.jank = slowFrames.size
                 frames++
                 if (started == 0L) started = now
                 if (now - started >= 1000L) {
-                    debugFps = frames
+                    debugState.fps = frames
                     if (frames in 1..24) android.util.Log.w("BookingHome", "TV frame rate below 25 FPS: $frames")
                     frames = 0
                     started = now
@@ -576,7 +580,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 screen = Screen.HOME
             }
             screen == Screen.LOGIN -> { if (REQUIRE_LOGIN) screen = Screen.WELCOME else { restoreAccountAction = true; screen = Screen.ACCOUNT } }
-            screen == Screen.HOME && homeContentFocused -> {
+            screen == Screen.HOME && debugState.homeContentFocused -> {
                 showExitHint = false
                 lastBackAt = 0L
                 scope.launch { requestFocusSafely(navRequesters[0]) }
@@ -593,16 +597,16 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 }
             }
             screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT -> {
-                if (sectionContentFocused) scope.launch { requestFocusSafely(activeNavRequester, navRequesters[0]) } else screen = Screen.HOME
+                if (debugState.sectionContentFocused) scope.launch { requestFocusSafely(activeNavRequester, navRequesters[0]) } else screen = Screen.HOME
             }
         }
     }
 
     val keyObserver: (KeyEvent) -> Unit = { event ->
-        lastKeyCode = event.nativeKeyEvent.keyCode
-        lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
-        lastRepeatCount = event.nativeKeyEvent.repeatCount
-        if (event.type == KeyEventType.KeyDown) lastKeyDownAt = SystemClock.elapsedRealtime()
+        debugState.keyCode = event.nativeKeyEvent.keyCode
+        debugState.keyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
+        debugState.repeatCount = event.nativeKeyEvent.repeatCount
+        if (event.type == KeyEventType.KeyDown) debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
             (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
             val now = SystemClock.elapsedRealtime()
@@ -610,11 +614,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             lastDpadRepeatAt = now
             repeatGeneration++
             val generation = repeatGeneration
-            rapidDpadRepeat = repeatInterval < 120L
+            debugState.rapidDpadRepeat = repeatInterval < 120L
             scope.launch {
                 delay(180)
                 if (generation == repeatGeneration) {
-                    rapidDpadRepeat = false
+                    debugState.rapidDpadRepeat = false
                     lastDpadRepeatAt = 0L
                 }
             }
@@ -746,17 +750,16 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 }
 
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
-                        firstCardRequester, navRequesters[0], navAttached[0], glowBitmap, rapidDpadRepeat,
-                        onSelected = { selectedIndex = it },
+                        firstCardRequester, navRequesters[0], navAttached[0], glowBitmap, isRapidDpadRepeat = { debugState.rapidDpadRepeat },
                         onFocused = { reportFocus(it, "home") },
                         onOpen = { index -> selectedIndex = index; photoIndex = 0; screen = Screen.DETAILS }
                     )
                     Screen.DETAILS -> DetailScreen(
                         en, current, photoIndex, detailFirstRequester, glowBitmap,
-                        onFocused = { focusedTag = it },
+                        onFocused = { debugState.focusedTag = it },
                         next = { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
                         previous = { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) }
                     )
@@ -799,11 +802,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
             if (BuildConfig.DEBUG) {
                 Text(
-                    "FOCUS=$focusedTag  KEY=$lastKeyCode/$lastKeyAction  REP=$lastRepeatCount  FPS=$debugFps  JANK=$jankCount  FOCUS_MS=$focusLatencyMs",
+                    debugState,
                     Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
-                    color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
                 )
             }
         }
@@ -815,7 +815,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         LogoutDialog(
             en, glowBitmap,
             onDismiss = { showLogoutDialog = false; scope.launch { requestFocusSafely(accountActionRequester, navRequesters[3]) } },
-            onFocused = { focusedTag = it },
+            onFocused = { debugState.focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName("")
@@ -826,6 +826,16 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         )
       }
     }
+}
+
+@Composable
+private fun DebugFocusIndicator(debugState: TvDebugState, modifier: Modifier = Modifier) {
+    Text(
+        "FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps}  JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
+        modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
+        color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
+    )
 }
 
 @Composable
@@ -1007,7 +1017,7 @@ private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): 
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
-    glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
+    glowBitmap: ImageBitmap, isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val heroWidth = if (HERO_STYLE == HeroStyle.COMPACT) 460.dp else 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
@@ -1050,11 +1060,10 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             .onFocusChanged {
                                 focused = it.isFocused
                                 if (it.isFocused) {
-                                    onSelected(index)
                                     onFocused("apartment_card_" + index)
                                     focusScrollScope.launch {
                                         withFrameNanos { }
-                                        if (rapidDpadRepeat) listState.scrollToItem(index)
+                                        if (isRapidDpadRepeat()) listState.scrollToItem(index)
                                         else {
                                             val itemInfo = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
                                             if (itemInfo != null) {
