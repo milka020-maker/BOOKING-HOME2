@@ -627,6 +627,12 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                         3 -> Screen.ACCOUNT
                                         else -> Screen.HOME
                                     }
+                                    LaunchedEffect(focused) {
+                                        if (focused) {
+                                            delay(150)
+                                            if (focused && screen != destination) screen = destination
+                                        }
+                                    }
                                     Box(
                                         Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
                                             .focusRequester(navRequesters[index])
