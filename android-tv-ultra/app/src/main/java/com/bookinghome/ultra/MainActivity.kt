@@ -852,8 +852,8 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 if (topHighlight) {
                     drawLine(
                         color = Color(0xFFFFFFFF).copy(alpha = 0.25f),
-                        start = Offset.Zero,
-                        end = Offset(size.width, 0f),
+                        start = Offset(0f, 0.5.dp.toPx()),
+                        end = Offset(size.width, 0.5.dp.toPx()),
                         strokeWidth = 1.dp.toPx()
                     )
                 }
