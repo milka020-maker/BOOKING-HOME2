@@ -424,7 +424,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     cardRequesters.getOrNull(safeSelectedIndex)?.requestFocus()
                     restoreCardOnHome = false
                 } else {
-                    navRequesters[0].requestFocus()
+                    cardRequesters.getOrNull(safeSelectedIndex)?.requestFocus()
                 }
             }
             Screen.DETAILS -> detailFirstRequester.requestFocus()
@@ -1050,7 +1050,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             modifier = Modifier.weight(1.2f).fillMaxHeight(.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .focusGlowSmall(glowBitmap, imageFocused).clip(shape)
+                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 16.dp).clip(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
                         previous()
@@ -1066,7 +1066,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         Column(Modifier.weight(1f).fillMaxHeight(.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
             .focusProperties { left = firstFocus; up = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-            .focusGlowSmall(glowBitmap, panelFocused).matteGlassBackground(shape)
+            .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp).matteGlassBackground(shape)
             .border(1.dp, GlassStyle.panelBorder, shape)
             .combinedClickable(onClick = {}, onLongClick = {}).focusable()
             .padding(24.dp).testTag("details_info")) {
