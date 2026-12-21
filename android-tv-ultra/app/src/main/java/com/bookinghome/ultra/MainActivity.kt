@@ -2,6 +2,7 @@ package com.bookinghome.ultra
 
 import android.os.Bundle
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.PorterDuff
@@ -33,6 +34,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -53,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -75,9 +78,13 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,6 +117,7 @@ private val GUEST_NAME = stringPreferencesKey("guest_name")
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
+private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
 @Immutable
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
@@ -744,14 +752,32 @@ private fun FrostedGlassPanel(
     content: @Composable BoxScope.() -> Unit
 ) {
 
+    val context = LocalContext.current
+    val view = LocalView.current
+    val backdrop = remember(context) {
+        runCatching {
+            GlassBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_home_blur)
+                ?.copy(Bitmap.Config.RGB_565, false)?.asImageBitmap()
+                ?.also { GlassBackdropCache.bitmap = it }
+        }.getOrNull()
+    }
+    var panelPosition by remember { mutableStateOf(Offset.Zero) }
     Box(
-        modifier = modifier
-            .clip(shape)
+        modifier = modifier.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
     ) {
-        val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
-        Box(Modifier.fillMaxSize().background(glassFill))
+        if (backdrop != null && view.width > 0 && view.height > 0) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawImage(
+                    image = backdrop,
+                    dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
+                    dstSize = IntSize(view.width, view.height)
+                )
+            }
+        }
+        Box(Modifier.fillMaxSize().background(Color(0xFF0B1220).copy(alpha = 0.30f)))
+        Box(Modifier.fillMaxSize().background(Color(0xFFFFFFFF).copy(alpha = 0.06f)))
         content()
-        if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(GlassStyle.glassWhite.copy(alpha = 0.20f)))
+        if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(GlassStyle.glassWhite.copy(alpha = 0.25f)))
         if (drawBorder) Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
 }
