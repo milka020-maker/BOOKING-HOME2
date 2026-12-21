@@ -18,8 +18,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
@@ -815,6 +813,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     var heroWidth by remember { mutableStateOf(582.dp) }
     val last = (apartments.size - 1).coerceAtLeast(0)
+    val focusScrollScope = rememberCoroutineScope()
     val heroShape = remember { RoundedCornerShape(20.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
@@ -825,9 +824,17 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val leftInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
     val bringSpec = remember(leftInsetPx, rapidDpadRepeat) {
         object : BringIntoViewSpec {
-            @Suppress("DEPRECATION")
-            override val scrollAnimationSpec = if (rapidDpadRepeat) snap() else spring()
-            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - leftInsetPx
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                if (rapidDpadRepeat) {
+                    val trailingEdge = offset + size
+                    return when {
+                        offset < 0f -> offset
+                        trailingEdge > containerSize -> trailingEdge - containerSize
+                        else -> 0f
+                    }
+                }
+                return offset - leftInsetPx
+            }
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -865,7 +872,11 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             }
                             .onFocusChanged {
                                 focused = it.isFocused
-                                if (it.isFocused) { onSelected(index); onFocused("apartment_card_" + index) }
+                                if (it.isFocused) {
+                                    onSelected(index)
+                                    onFocused("apartment_card_" + index)
+                                    if (rapidDpadRepeat) focusScrollScope.launch { listState.scrollToItem(index) }
+                                }
                             }
                             .focusGlow(glowBitmap, focused)
                             .combinedClickable(
