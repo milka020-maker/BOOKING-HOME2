@@ -177,7 +177,7 @@ class BookingHomeTvFocusFlowTest {
         println("TV_FOCUS_METRICS_ROW=$rowMetrics")
         assert(rowMetrics.contains("JANK=") && rowMetrics.contains("FOCUS_MS="))
 
-        composeRule.onNodeWithTag("apartment_card_3").performKeyInput {
+        composeRule.onNodeWithTag("apartment_card_9").performKeyInput {
             pressKey(Key.DirectionUp)
             pressKey(Key.DirectionRight)
             pressKey(Key.DirectionRight)
