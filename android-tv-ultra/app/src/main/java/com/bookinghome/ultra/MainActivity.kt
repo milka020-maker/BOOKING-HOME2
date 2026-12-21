@@ -717,7 +717,7 @@ private fun FrostedGlassPanel(
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap: ImageBitmap,
     onLanguage: (String)->Unit, onFocused: (String)->Unit, onContinue: ()->Unit) {
@@ -748,6 +748,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
