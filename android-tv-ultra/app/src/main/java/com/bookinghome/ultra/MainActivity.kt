@@ -614,7 +614,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                 appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
                             )
                             Row(
-                                Modifier.fillMaxSize().padding(horizontal = 14.dp)
+                                Modifier.fillMaxSize().padding(horizontal = 16.dp)
                                     .focusProperties { enter = { activeNavRequester } }
                                     .focusRestorer { activeNavRequester }.focusGroup(),
                                 verticalAlignment = Alignment.CenterVertically
