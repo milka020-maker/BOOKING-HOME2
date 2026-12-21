@@ -729,7 +729,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
                                             .clip(navItemShape)
-                                            .background(if (focused) GlassStyle.glassWhite.copy(alpha = 0.24f) else if (active) GlassStyle.glassWhite.copy(alpha = 0.16f) else Color.Transparent)
+                                            .background(if (focused) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuFocusedAlpha) else if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) scope.launch { requestFocusSafely(contentFirstRequester, navRequesters[index]) }
@@ -1025,7 +1025,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
-    val heroOverlayBrush = remember { Brush.verticalGradient(listOf(Color.Transparent, GlassStyle.navy.copy(alpha = 0.48f))) }
+    val heroOverlayBrush = remember { Brush.verticalGradient(listOf(Color.Transparent, GlassStyle.heroOverlay)) }
     val cardFooterBrush = remember { Brush.verticalGradient(listOf(
         GlassStyle.navy.copy(alpha = GlassStyle.cardPanelTopAlpha),
         GlassStyle.navy.copy(alpha = GlassStyle.cardPanelBottomAlpha)
