@@ -40,4 +40,16 @@
     <string name="tours_description">Private guided tours</string>
     <string name="food_description">Groceries and ready-made meals</string>
     <string name="cleaning_description">Additional apartment cleaning</string>
+    <string name="service_rental">Rental</string>
+    <string name="service_rental_description">Rent equipment and useful items for your stay</string>
+    <string name="service_late_checkin">Late check-in</string>
+    <string name="service_late_checkin_description">Arrange late arrival and apartment access</string>
+    <string name="ordered">Ordered</string>
+    <string name="retry">Retry</string>
+    <string name="logout_confirm">Sign out of the guest account?</string>
+    <string name="logout_yes">Yes</string>
+    <string name="logout_no">No</string>
+    <string name="crash_title">The app closed unexpectedly</string>
+    <string name="crash_saved">The reason was saved to crash.txt. Press OK to continue.</string>
+    <string name="crash_continue">OK — continue</string>
 </resources>
