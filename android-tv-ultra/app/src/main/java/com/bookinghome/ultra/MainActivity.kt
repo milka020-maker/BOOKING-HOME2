@@ -17,9 +17,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -76,6 +78,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.edit
@@ -267,6 +270,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     var showExitHint by remember { mutableStateOf(false) }
     var lastBackAt by remember { mutableLongStateOf(0L) }
     var restoreCardOnHome by remember { mutableStateOf(false) }
+    var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
 
     var lastKeyCode by remember { mutableIntStateOf(-1) }
     var lastKeyAction by remember { mutableStateOf("—") }
@@ -290,6 +294,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     val serviceFirstRequester = remember { FocusRequester() }
     val weatherFirstRequester = remember { FocusRequester() }
     val accountFirstRequester = remember { FocusRequester() }
+    val accountActionRequester = remember { FocusRequester() }
     val loginFirstRequester = remember { FocusRequester() }
     val detailFirstRequester = remember { FocusRequester() }
 
@@ -401,7 +406,10 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             Screen.DETAILS -> detailFirstRequester.requestFocus()
             Screen.SERVICES -> serviceFirstRequester.requestFocus()
             Screen.WEATHER -> weatherFirstRequester.requestFocus()
-            Screen.ACCOUNT -> accountFirstRequester.requestFocus()
+            Screen.ACCOUNT -> {
+                if (restoreAccountAction) { accountActionRequester.requestFocus(); restoreAccountAction = false }
+                else accountFirstRequester.requestFocus()
+            }
             Screen.LOGIN -> loginFirstRequester.requestFocus()
         }
     }
@@ -460,12 +468,12 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         lastKeyAction = "DOWN"
         lastRepeatCount = 0
         when {
-            showLogoutDialog -> showLogoutDialog = false
+            showLogoutDialog -> { showLogoutDialog = false; scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() } }
             screen == Screen.DETAILS -> {
                 restoreCardOnHome = true
                 screen = Screen.HOME
             }
-            screen == Screen.LOGIN -> screen = Screen.ACCOUNT
+            screen == Screen.LOGIN -> { restoreAccountAction = true; screen = Screen.ACCOUNT }
             screen == Screen.HOME && homeContentFocused -> {
                 showExitHint = false
                 lastBackAt = 0L
@@ -597,9 +605,9 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .focusGlow(glowBitmap, focused)
+                                            .focusGlowSmall(glowBitmap, focused)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
+                                            .background(if (focused) Color.White.copy(alpha = 0.16f) else if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) contentFirstRequester.requestFocus()
@@ -653,7 +661,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                         onRetry = { weatherCache.remove(cityIndex); weatherRetryToken++ }
                     )
                     Screen.ACCOUNT -> AccountScreen(
-                        en, guestName, guestBooking, accountFirstRequester, navRequesters[3], glowBitmap,
+                        en, guestName, guestBooking, accountFirstRequester, accountActionRequester, navRequesters[3], glowBitmap,
                         onFocused = { reportFocus(it, "section") },
                         onLanguage = onLanguage,
                         onLogin = { screen = Screen.LOGIN },
@@ -662,7 +670,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                     Screen.LOGIN -> LoginScreen(
                         en, loginFirstRequester, guestPresets, glowBitmap,
                         onFocused = { reportFocus(it, "login") },
-                        onSubmit = { onGuestName(it); screen = Screen.ACCOUNT }
+                        onSubmit = { onGuestName(it); restoreAccountAction = true; screen = Screen.ACCOUNT }
                     )
                 }
             }
@@ -696,6 +704,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName(if (en) "Guest" else "Гость")
+                restoreAccountAction = true
                 screen = Screen.LOGIN
             }
         )
@@ -809,14 +818,14 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 }
 
 @Composable
-private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modifier {
+private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 28.dp): Modifier {
     val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(180), label = "focusGlowAlpha")
-    val inset = with(LocalDensity.current) { 28.dp.roundToPx() }
+    val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(180), label = "focusGlowScale")
+    val inset = with(LocalDensity.current) { insetDp.roundToPx() }
     val keyObserver = LocalTvKeyObserver.current
     return onPreviewKeyEvent { event -> keyObserver(event); false }.graphicsLayer {
-        val factor = if (focused) 1.05f else 1f
-        scaleX = factor
-        scaleY = factor
+        scaleX = animatedScale
+        scaleY = animatedScale
         clip = false
     }.drawBehind {
         if (alpha > 0f) {
@@ -827,6 +836,10 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modif
         }
     }
 }
+
+@Composable
+private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): Modifier =
+    focusGlow(glowBitmap, focused, scaleFactor = 1.03f, insetDp = 16.dp)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -881,10 +894,16 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 if (it.isFocused) {
                                     onSelected(index)
                                     onFocused("apartment_card_" + index)
-                                    if (rapidDpadRepeat) {
-                                        focusScrollScope.launch { listState.scrollToItem(index) }
-                                    } else {
-                                        focusScrollScope.launch { listState.animateScrollToItem(index) }
+                                    focusScrollScope.launch {
+                                        withFrameNanos { }
+                                        if (rapidDpadRepeat) listState.scrollToItem(index)
+                                        else {
+                                            val itemInfo = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+                                            if (itemInfo != null) {
+                                                val distance = (itemInfo.offset - listState.layoutInfo.viewportStartOffset).toFloat()
+                                                if (distance != 0f) listState.animateScrollBy(distance, tween(200, easing = FastOutSlowInEasing))
+                                            } else listState.animateScrollToItem(index)
+                                        }
                                     }
                                 }
                             }
@@ -954,16 +973,23 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         var imageFocused by remember { mutableStateOf(false) }
         AsyncImage(model = request, contentDescription = null,
             modifier = Modifier.weight(1.2f).fillMaxHeight(.82f).focusRequester(firstFocus)
-                .focusProperties { right = panelFocus }
+                .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .focusGlow(glowBitmap, imageFocused).clip(shape)
+                .focusGlowSmall(glowBitmap, imageFocused).clip(shape)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) when (event.key) {
+                        Key.DirectionLeft -> { previous(); true }
+                        Key.DirectionRight -> { next(); true }
+                        else -> false
+                    } else false
+                }
                 .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop)
         var panelFocused by remember { mutableStateOf(false) }
         Column(Modifier.weight(1f).fillMaxHeight(.82f).focusRequester(panelFocus)
             .focusProperties { left = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-            .focusGlow(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
+            .focusGlowSmall(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
             .border(1.dp, GlassStyle.panelBorder, shape)
             .combinedClickable(onClick = {}, onLongClick = {}).focusable()
             .padding(24.dp).testTag("details_info")) {
@@ -1001,7 +1027,11 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                 val ordered = item.titleRu in orderedServices
                 Column(Modifier.width(250.dp).height(190.dp)
                     .focusRequester(if (index == 0) firstFocus else focusers[index])
-                    .focusProperties { if (index < 3) up = navFocus }
+                    .focusProperties {
+                        if (index < 3) up = navFocus
+                        if (index % 3 == 0) left = FocusRequester.Cancel
+                        if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
+                    }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
                     .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(18.dp))
                     .background(if (ordered) GlassStyle.selectedFill else GlassStyle.panelFill)
@@ -1050,7 +1080,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(12.dp))
+                    .focusGlowSmall(glowBitmap, focused).clip(RoundedCornerShape(12.dp))
                     .background(if (active) GlassStyle.selectedFill else GlassStyle.panelFill)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
@@ -1095,10 +1125,9 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking, firstFocus: FocusRequester,
-    navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
+    actionFocusRequester: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
     onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
-    val actionFocus = remember { FocusRequester() }
     val russianFocus = remember { FocusRequester() }
     val signedOut = guestName == "Гость" || guestName == "Guest"
     val shape = remember { RoundedCornerShape(18.dp) }
@@ -1125,7 +1154,7 @@ private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking,
             }
             Spacer(Modifier.height(16.dp))
             AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
-                { if (signedOut) onLogin() else onLogout() }, actionFocus, "account_sign_out", glowBitmap,
+                { if (signedOut) onLogin() else onLogout() }, actionFocusRequester, "account_sign_out", glowBitmap,
                 { onFocused("account_sign_out") })
         }
     }
@@ -1140,7 +1169,7 @@ private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusReque
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
         .then(if (navFocus != null) Modifier.focusProperties { up = navFocus } else Modifier)
         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
-        .focusGlow(glowBitmap, focused).combinedClickable(onClick = {}, onLongClick = {})
+        .focusGlowSmall(glowBitmap, focused).combinedClickable(onClick = {}, onLongClick = {})
         .focusable().padding(vertical = 5.dp).testTag(tag),
         color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
         fontSize = if (primary) 22.sp else 14.sp,
@@ -1177,7 +1206,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
             else if (captureFocus) focusRequester.freeFocus()
         }
-        .focusGlow(glowBitmap, focused).clip(shape)
+        .focusGlowSmall(glowBitmap, focused).clip(shape)
         .background(GlassStyle.panelFill)
         .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
