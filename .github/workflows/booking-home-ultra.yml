@@ -2,6 +2,9 @@ name: Booking Home Ultra — Debug APK (TV test) # Approved TV validation; Debug
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - booking-home-ultra
   push:
     branches:
       - booking-home-ultra
