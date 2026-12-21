@@ -17,22 +17,21 @@ class BookingHomeTvFocusFlowTest {
     private fun openHome() {
         composeRule.onNodeWithTag("welcome_continue").performKeyInput { pressKey(Key.Enter) }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("nav_0").assertIsFocused()
+        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
     @Test
     fun menuDownEntersCardsAndUpReturnsToMenu() {
         openHome()
-        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
-        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_0").assertIsFocused()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
     @Test
     fun firstAndLastCardEdgesDoNotLoseFocus() {
         openHome()
-        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionLeft) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
@@ -46,7 +45,6 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun dpadCenterEnterAndNumpadEnterActivateTheFocusedCard() {
         openHome()
-        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionCenter) }
         composeRule.onNodeWithTag("details_photo").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -62,7 +60,6 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun longDpadCenterUsesCombinedClickableLongAction() {
         openHome()
-        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
             keyDown(Key.DirectionCenter)
             advanceEventTime(700)
@@ -74,6 +71,7 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun servicesAndWeatherEnterFromTheirOwnMenuItems() {
         openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_0").performKeyInput {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
@@ -108,6 +106,7 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun accountFirstRowReturnsToActiveMenuItem() {
         openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_0").performKeyInput {
             pressKey(Key.DirectionRight)
             pressKey(Key.DirectionRight)
