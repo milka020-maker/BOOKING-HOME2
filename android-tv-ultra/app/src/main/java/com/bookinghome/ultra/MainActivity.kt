@@ -1178,8 +1178,8 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             else if (captureFocus) focusRequester.freeFocus()
         }
         .focusGlow(glowBitmap, focused).clip(shape)
-        .background(if (focused) GlassStyle.actionFocusedFill else GlassStyle.panelFill)
-        .border(1.dp, if (focused) GlassStyle.selected else GlassStyle.panelBorder, shape)
+        .background(GlassStyle.panelFill)
+        .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
                 event.key in listOf(Key.DirectionLeft, Key.DirectionRight, Key.DirectionUp, Key.DirectionDown)) {
