@@ -484,19 +484,43 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         when (screen) {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
-                listState.scrollToItem(safeSelectedIndex)
-                withFrameNanos { }
-                requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+                if (apartments.isNotEmpty()) {
+                    listState.scrollToItem(safeSelectedIndex)
+                    withFrameNanos { }
+                    requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+                } else {
+                    requestFocusSafely(navRequesters[0])
+                }
                 restoreCardOnHome = false
             }
             Screen.DETAILS -> requestFocusSafely(detailFirstRequester, navRequesters[0])
-            Screen.SERVICES -> requestFocusSafely(serviceFirstRequester, fallback)
+            Screen.SERVICES -> if (serviceCatalog.isNotEmpty()) requestFocusSafely(serviceFirstRequester, fallback) else requestFocusSafely(fallback)
             Screen.WEATHER -> requestFocusSafely(weatherFirstRequester, fallback)
             Screen.ACCOUNT -> {
                 requestFocusSafely(if (restoreAccountAction) accountActionRequester else accountFirstRequester, fallback)
                 restoreAccountAction = false
             }
-            Screen.LOGIN -> requestFocusSafely(loginFirstRequester, fallback)
+            Screen.LOGIN -> if (guestPresets.isNotEmpty()) requestFocusSafely(loginFirstRequester, fallback)
+        }
+    }
+
+    LaunchedEffect(apartments.size) {
+        if (screen == Screen.HOME && apartments.isNotEmpty()) {
+            listState.scrollToItem(safeSelectedIndex)
+            withFrameNanos { }
+            requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+        }
+    }
+
+    LaunchedEffect(serviceCatalog.size) {
+        if (screen == Screen.SERVICES && serviceCatalog.isNotEmpty()) {
+            requestFocusSafely(serviceFirstRequester, navRequesters[1])
+        }
+    }
+
+    LaunchedEffect(guestPresets.size) {
+        if (screen == Screen.LOGIN && guestPresets.isNotEmpty()) {
+            requestFocusSafely(loginFirstRequester)
         }
     }
 
