@@ -273,6 +273,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     var lastRepeatCount by remember { mutableIntStateOf(0) }
     var rapidDpadRepeat by remember { mutableStateOf(false) }
     var repeatGeneration by remember { mutableIntStateOf(0) }
+    var lastDpadRepeatAt by remember { mutableLongStateOf(0L) }
     var debugFps by remember { mutableIntStateOf(0) }
     var focusedTag by remember { mutableStateOf("—") }
     var homeContentFocused by remember { mutableStateOf(false) }
@@ -493,12 +494,18 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         lastRepeatCount = event.nativeKeyEvent.repeatCount
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
             (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
+            val now = SystemClock.elapsedRealtime()
+            val repeatInterval = if (lastDpadRepeatAt == 0L) Long.MAX_VALUE else now - lastDpadRepeatAt
+            lastDpadRepeatAt = now
             repeatGeneration++
             val generation = repeatGeneration
-            rapidDpadRepeat = true
+            rapidDpadRepeat = repeatInterval <= 120L
             scope.launch {
                 delay(180)
-                if (generation == repeatGeneration) rapidDpadRepeat = false
+                if (generation == repeatGeneration) {
+                    rapidDpadRepeat = false
+                    lastDpadRepeatAt = 0L
+                }
             }
         }
     }
