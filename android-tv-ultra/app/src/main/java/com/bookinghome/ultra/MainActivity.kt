@@ -709,6 +709,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     }
                                     Box(
                                         Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
+                                            .onPreviewKeyEvent { event -> keyObserver(event); false }
                                             .focusRequester(navRequesters[index])
                                             .onGloballyPositioned { navAttached[index] = true }
                                             .focusProperties {
@@ -1019,10 +1020,9 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val ratingBackground = remember { Color.Black.copy(.45f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
-        Box(Modifier.width(heroWidth).heightIn(min = 92.dp).background(
-            Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B1220).copy(alpha = 0.48f))),
-            heroShape
-        ).padding(22.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B1220).copy(alpha = 0.48f))))
+            .padding(22.dp), contentAlignment = Alignment.CenterStart) {
             Column(verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 32.sp,
                     lineHeight = 38.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
