@@ -301,6 +301,8 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
 }
 
 private const val OPEN_ON_SHORT_PRESS = true
+private enum class HeroStyle { COMPACT }
+private val HERO_STYLE = HeroStyle.COMPACT
 
 private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRequester? = null) {
     withFrameNanos { }
@@ -702,9 +704,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .focusGlowSmall(glowBitmap, focused)
                                             .clip(RoundedCornerShape(19.dp))
-                                            .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (focused) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
+                                            .background(if (focused) Color.White.copy(alpha = 0.24f) else if (active) Color.White.copy(alpha = 0.16f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) scope.launch { requestFocusSafely(contentFirstRequester, navRequesters[index]) }
@@ -716,7 +717,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(label,
-                                            color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
+                                            color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
                                             fontSize = 14.sp,
                                             fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium,
                                             maxLines = 1)
@@ -858,11 +859,11 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                         dstSize = IntSize(view.width, view.height)
                     )
                 }
-                drawRect(Color(0xFF0B1220).copy(alpha = 0.30f))
-                drawRect(Color(0xFFFFFFFF).copy(alpha = 0.06f))
+                drawRect(GlassStyle.navy.copy(alpha = GlassStyle.panelAlpha))
+                drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
                 if (topHighlight) {
                     drawLine(
-                        color = Color(0xFFFFFFFF).copy(alpha = 0.25f),
+                        color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
                         start = Offset(0f, 0.5.dp.toPx()),
                         end = Offset(size.width, 0.5.dp.toPx()),
                         strokeWidth = 1.dp.toPx()
@@ -990,7 +991,8 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
-    val heroWidth = 520.dp
+    val heroWidth = 460.dp
+    val heroStyle = HERO_STYLE
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val heroShape = remember { RoundedCornerShape(20.dp) }
@@ -1001,14 +1003,16 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val ratingBackground = remember { Color.Black.copy(.45f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
-        FrostedGlassPanel(Modifier.width(heroWidth).height(170.dp), heroShape) {
-            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 24.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.Center) {
-                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
-                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current, maxLines = 2, softWrap = false,
-                    overflow = TextOverflow.Visible)
-                Spacer(Modifier.height(10.dp))
-                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+        Box(Modifier.width(heroWidth).heightIn(min = 92.dp).background(
+            Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B1220).copy(alpha = 0.48f))),
+            heroShape
+        ).padding(22.dp), contentAlignment = Alignment.CenterStart) {
+            Column(verticalArrangement = Arrangement.Center) {
+                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 32.sp,
+                    lineHeight = 38.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
+                    maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(8.dp))
+                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 15.sp)
             }
         }
         Spacer(Modifier.height(128.dp))
@@ -1069,6 +1073,10 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     }
                                 }
                                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
+                                    .background(Brush.verticalGradient(listOf(
+                                        Color(0xFF0B1220).copy(alpha = GlassStyle.cardPanelTopAlpha),
+                                        Color(0xFF0B1220).copy(alpha = GlassStyle.cardPanelBottomAlpha)
+                                    )))
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                     verticalArrangement = Arrangement.SpaceBetween) {
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
@@ -1083,14 +1091,13 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                         }
                         Spacer(Modifier.height(6.dp))
                         if (focused) {
-                            FrostedGlassPanel(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
-                                .align(Alignment.CenterHorizontally), detailsShape) {
-                                Box(Modifier.fillMaxSize().background(GlassStyle.GLOW_COLOR.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
+                                .align(Alignment.CenterHorizontally).clip(detailsShape)
+                                .background(GlassStyle.navy.copy(alpha = GlassStyle.detailsPillAlpha)),
+                                contentAlignment = Alignment.Center) {
                                     Text(appString(R.string.details, en), color = TextColors.HINT,
                                         fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
-                            }
                         }
                     }
                 }
