@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.Rule
 import org.junit.Test
 
@@ -162,6 +163,33 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
         composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_2").assertIsFocused()
+    }
+
+    @Test
+    fun debugOverlayCapturesFastRowAndMenuFocusMetrics() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
+            repeat(3) { pressKey(Key.DirectionRight) }
+        }
+        composeRule.waitForIdle()
+        val rowMetrics = composeRule.onNodeWithTag("debug_focus_indicator")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
+        println("TV_FOCUS_METRICS_ROW=$rowMetrics")
+        assert(rowMetrics.contains("JANK=") && rowMetrics.contains("FOCUS_MS="))
+
+        composeRule.onNodeWithTag("apartment_card_3").performKeyInput {
+            pressKey(Key.DirectionUp)
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+        }
+        composeRule.waitUntil(timeoutMillis = 2_000) {
+            composeRule.onAllNodesWithTag("weather_city_0").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        val menuMetrics = composeRule.onNodeWithTag("debug_focus_indicator")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
+        println("TV_FOCUS_METRICS_MENU=$menuMetrics")
+        assert(menuMetrics.contains("JANK=") && menuMetrics.contains("FOCUS_MS="))
     }
 
     @Test
