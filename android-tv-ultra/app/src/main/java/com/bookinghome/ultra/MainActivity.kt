@@ -300,7 +300,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     val serviceCatalog = remember(context) { loadServices(context) }
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
     val guestBooking = remember(context) { loadGuestBooking(context) }
-    val cardRequesters = remember(apartments) { List(apartments.size) { FocusRequester() } }
+    val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
     val selectedIndex = selected.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
     val current = apartments.getOrElse(selectedIndex) { fallbackApartments.first() }
     val glowBitmap = rememberCardGlowBitmap()
