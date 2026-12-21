@@ -60,4 +60,5 @@
     <string name="no_active_booking">No active booking</string>
     <string name="welcome_accessibility">Booking Home welcome screen</string>
     <string-array name="weather_cities"><item>Tashkent</item><item>Samarkand</item><item>Bukhara</item><item>Khiva</item></string-array>
+    <string name="debug_guest_login">Sign in as test guest</string>
 </resources>
