@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import org.junit.Rule
@@ -117,6 +118,34 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_3").assertIsFocused()
+    }
+
+    @Test
+    fun focusingMenuItemOpensItsSectionAfterTheSettleDelay() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionRight) }
+        composeRule.waitUntil(timeoutMillis = 2_000) {
+            composeRule.onAllNodesWithTag("service_card_0").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("service_card_0").assertIsFocused()
+    }
+
+    @Test
+    fun guestAccountCanOpenDebugLoginAndReturn() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            repeat(3) { pressKey(Key.DirectionRight) }
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
+        composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithTag("account_sign_out").performKeyInput { pressKey(Key.Enter) }
+        composeRule.onNodeWithTag("login_preset_0").assertIsFocused()
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("account_sign_out").assertIsFocused()
     }
 
     @Test
