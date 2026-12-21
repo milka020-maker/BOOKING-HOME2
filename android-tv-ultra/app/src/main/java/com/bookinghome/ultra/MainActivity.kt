@@ -755,7 +755,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 when (screen) {
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
-                        en, apartments, apartmentImageRequests, listState, cardRequesters,
+                        en, apartments, apartmentImageRequests, listState, cardRequesters, safeSelectedIndex,
                         firstCardRequester, navRequesters[0], navAttached[0], glowBitmap, isRapidDpadRepeat = { debugState.rapidDpadRepeat },
                         onFocused = { reportFocus(it, "home") },
                         onOpen = { index -> selectedIndex = index; photoIndex = 0; screen = Screen.DETAILS }
@@ -1019,7 +1019,7 @@ private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): 
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
+    cardRequesters: List<FocusRequester>, selectedCardIndex: Int, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val heroWidth = if (HERO_STYLE == HeroStyle.COMPACT) 460.dp else 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
@@ -1050,7 +1050,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Spacer(Modifier.height(128.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
-                    .focusRestorer { cardRequesters.getOrNull(safeSelectedIndex) ?: firstFocus }.focusGroup(),
+                    .focusRestorer { cardRequesters.getOrNull(selectedCardIndex) ?: firstFocus }.focusGroup(),
                 state = listState, userScrollEnabled = false,
                 horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
