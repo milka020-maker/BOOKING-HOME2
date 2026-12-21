@@ -52,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Immutable
@@ -150,8 +151,8 @@ private object SessionRepository {
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
-private val LocalManropeFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
-private val LocalPlusJakartaFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
+private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
 private object NoRippleIndication : Indication {
     @Composable
