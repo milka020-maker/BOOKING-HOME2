@@ -524,28 +524,36 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
     }
 
-    LaunchedEffect(BuildConfig.DEBUG) {
-        if (BuildConfig.DEBUG) {
-            var frames = 0
-            var started = 0L
-            var previousFrameNanos = 0L
+    DisposableEffect(BuildConfig.DEBUG) {
+        if (!BuildConfig.DEBUG) {
+            onDispose { }
+        } else {
+            val choreographer = android.view.Choreographer.getInstance()
             val slowFrames = ArrayDeque<Long>()
-            while (true) {
-                val frameNanos = androidx.compose.runtime.withFrameNanos { it }
-                val now = SystemClock.elapsedRealtime()
-                if (previousFrameNanos != 0L && frameNanos - previousFrameNanos > 32_000_000L) slowFrames.addLast(now)
-                previousFrameNanos = frameNanos
-                while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
-                if (debugState.jank != slowFrames.size) debugState.jank = slowFrames.size
-                frames++
-                if (started == 0L) started = now
-                if (now - started >= 1000L) {
-                    debugState.fps = frames
-                    if (frames in 1..24) android.util.Log.w("BookingHome", "TV frame rate below 25 FPS: $frames")
-                    frames = 0
-                    started = now
+            var previousFrameNanos = 0L
+            var frames = 0
+            var started = SystemClock.elapsedRealtime()
+            val callback = object : android.view.Choreographer.FrameCallback {
+                override fun doFrame(frameTimeNanos: Long) {
+                    val now = SystemClock.elapsedRealtime()
+                    if (previousFrameNanos != 0L && frameTimeNanos - previousFrameNanos > 32_000_000L) {
+                        slowFrames.addLast(now)
+                    }
+                    previousFrameNanos = frameTimeNanos
+                    while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
+                    if (debugState.jank != slowFrames.size) debugState.jank = slowFrames.size
+                    frames++
+                    if (now - started >= 1000L) {
+                        debugState.fps = frames
+                        if (frames in 1..24) android.util.Log.w("BookingHome", "TV frame rate below 25 FPS: $frames")
+                        frames = 0
+                        started = now
+                    }
+                    choreographer.postFrameCallback(this)
                 }
             }
+            choreographer.postFrameCallback(callback)
+            onDispose { choreographer.removeFrameCallback(callback) }
         }
     }
 
