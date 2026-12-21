@@ -624,7 +624,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                         else -> Screen.HOME
                                     }
                                     Box(
-                                        Modifier.weight(1f).fillMaxHeight()
+                                        Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
                                             .focusRequester(navRequesters[index])
                                             .focusProperties {
                                                 down = contentFirstRequester
@@ -636,8 +636,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
                                             .focusGlowSmall(glowBitmap, focused)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(if (focused) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
+                                            .clip(RoundedCornerShape(19.dp))
+                                            .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (focused) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) contentFirstRequester.requestFocus()
