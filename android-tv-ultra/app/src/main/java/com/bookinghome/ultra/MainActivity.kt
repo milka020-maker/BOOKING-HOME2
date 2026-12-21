@@ -1310,7 +1310,13 @@ private fun loadServices(context: android.content.Context): List<ServiceItem> = 
     val array = JSONArray(context.assets.open("services.json").bufferedReader().use { it.readText() })
     (0 until array.length()).map { i ->
         val item = array.getJSONObject(i)
-        ServiceItem(item.getString("titleRu"),item.getString("titleEn"),item.getString("descriptionRu"),item.getString("descriptionEn"),item.optString("icon","✧"))
+        ServiceItem(
+            item.getString("title_ru"),
+            item.optString("title_en").ifBlank { android.util.Log.w("BookingHome", "Missing title_en for service $i"); item.getString("title_ru") },
+            item.getString("description_ru"),
+            item.optString("description_en").ifBlank { android.util.Log.w("BookingHome", "Missing description_en for service $i"); item.getString("description_ru") },
+            item.optString("icon", "✧")
+        )
     }
 }.getOrElse { fallbackServiceItems }
 private fun loadApartments(context: android.content.Context): List<Apartment> = runCatching {
@@ -1321,8 +1327,20 @@ private fun loadApartments(context: android.content.Context): List<Apartment> = 
         val photos = item.optJSONArray("photos")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         val image = apartmentPhotoResource(photos.firstOrNull())
         val amenities = item.optJSONArray("amenities")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
-        Apartment(id,item.getString("titleRu"),item.getString("titleEn"),item.getString("city"),item.getInt("price"),
-            item.getDouble("rating"),photos,item.optString("descriptionRu"),item.optString("descriptionEn"),amenities,item.optString("address"),image)
+        Apartment(
+            id,
+            item.getString("title_ru"),
+            item.optString("title_en").ifBlank { android.util.Log.w("BookingHome", "Missing title_en for apartment $id"); item.getString("title_ru") },
+            item.getString("city"),
+            item.getInt("price"),
+            item.getDouble("rating"),
+            photos,
+            item.optString("description_ru"),
+            item.optString("description_en").ifBlank { android.util.Log.w("BookingHome", "Missing description_en for apartment $id"); item.optString("description_ru") },
+            amenities,
+            item.optString("address"),
+            image
+        )
     }.ifEmpty { fallbackApartments }
 }.getOrElse { fallbackApartments }
 private fun Apartment.galleryImage(index: Int): Int =
