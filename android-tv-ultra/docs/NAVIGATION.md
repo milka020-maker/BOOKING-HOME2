@@ -1,6 +1,6 @@
 # BOOKING HOME — Android TV navigation map
 
-Input model: Android TV D-pad. Arrows use Compose focus traversal; OK short/long activates the focused action. BACK behavior is handled by the screen-level back policy.
+Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus onto a menu item switches to that section after 150ms if focus remains there. OK short/long activates the focused action. BACK behavior is handled by the screen-level back policy.
 
 | Screen | Element | ← | → | ↑ | ↓ | OK short | OK long | BACK |
 |---|---|---|---|---|---|---|---|---|
