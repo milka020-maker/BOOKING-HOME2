@@ -926,8 +926,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(10.dp) }
-    val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
-    val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val ratingBackground = remember { Color.Black.copy(.48f) }
     Column(Modifier.fillMaxSize()) {
@@ -1002,7 +1000,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     }
                                 }
                                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
-                                    .background(cardGlass).padding(horizontal = 12.dp, vertical = 5.dp),
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
                                     verticalArrangement = Arrangement.SpaceBetween) {
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
                                         fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
