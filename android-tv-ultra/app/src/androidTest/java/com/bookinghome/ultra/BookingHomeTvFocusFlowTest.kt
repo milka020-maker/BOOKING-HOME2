@@ -89,6 +89,21 @@ class BookingHomeTvFocusFlowTest {
     }
 
     @Test
+    fun backFromServiceContentReturnsToMenuThenHome() {
+        openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("service_card_0").assertIsFocused()
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        composeRule.onNodeWithTag("nav_1").assertIsFocused()
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_0").assertIsFocused()
+    }
+
+    @Test
     fun accountFirstRowReturnsToActiveMenuItem() {
         openHome()
         composeRule.onNodeWithTag("nav_0").performKeyInput {

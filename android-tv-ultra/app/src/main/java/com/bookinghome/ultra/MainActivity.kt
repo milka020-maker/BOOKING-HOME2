@@ -321,6 +321,10 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         focusedTag = tag
         homeContentFocused = group == "home"
         sectionContentFocused = group == "section" || group == "login"
+        if (group == "home") {
+            showExitHint = false
+            lastBackAt = 0L
+        }
     }
 
     val cities = if (en) listOf("Tashkent", "Samarkand", "Bukhara", "Khiva")
@@ -457,7 +461,11 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 screen = Screen.HOME
             }
             screen == Screen.LOGIN -> screen = Screen.ACCOUNT
-            screen == Screen.HOME && homeContentFocused -> navRequesters[0].requestFocus()
+            screen == Screen.HOME && homeContentFocused -> {
+                showExitHint = false
+                lastBackAt = 0L
+                navRequesters[0].requestFocus()
+            }
             screen == Screen.HOME -> {
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastBackAt <= 2000L) {
