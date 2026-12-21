@@ -802,7 +802,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     color = TextColors.HINT, fontSize = 14.sp)
             }
             if (BuildConfig.DEBUG) {
-                Text(
+                DebugFocusIndicator(
                     debugState,
                     Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
                 )
