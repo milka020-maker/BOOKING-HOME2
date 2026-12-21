@@ -583,7 +583,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                             Text("Booking Home", color = TextColors.PRIMARY, fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
-                        Spacer(Modifier.width(68.dp))
+                        Spacer(Modifier.width(94.dp))
                         FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), RoundedCornerShape(23.dp)) {
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
@@ -872,7 +872,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Spacer(Modifier.height(60.dp))
         FrostedGlassPanel(Modifier.width(520.dp).height(170.dp), heroShape) {
             Box(Modifier.fillMaxSize().background(heroOverlay))
-            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 28.dp, vertical = 27.dp),
+            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
                     lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = false,
@@ -988,17 +988,19 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
                 .focusGlowSmall(glowBitmap, imageFocused).clip(shape)
                 .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown) when (event.key) {
-                        Key.DirectionLeft -> { previous(); true }
-                        Key.DirectionRight -> { next(); true }
-                        else -> false
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
+                        previous()
+                        true
+                    } else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) {
+                        next()
+                        true
                     } else false
                 }
                 .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop)
         var panelFocused by remember { mutableStateOf(false) }
         Column(Modifier.weight(1f).fillMaxHeight(.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
-            .focusProperties { left = firstFocus }
+            .focusProperties { left = firstFocus; up = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
             .focusGlowSmall(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
             .border(1.dp, GlassStyle.panelBorder, shape)
@@ -1238,7 +1240,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
             .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
-            .padding(24.dp).focusRestorer { yes }.focusGroup().testTag("logout_dialog"),
+            .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
                 color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
