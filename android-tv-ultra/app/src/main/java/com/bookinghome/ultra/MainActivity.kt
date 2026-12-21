@@ -492,7 +492,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 if (previousFrameNanos != 0L && frameNanos - previousFrameNanos > 32_000_000L) slowFrames.addLast(now)
                 previousFrameNanos = frameNanos
                 while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
-                jankCount = slowFrames.size
+                if (jankCount != slowFrames.size) jankCount = slowFrames.size
                 frames++
                 if (started == 0L) started = now
                 if (now - started >= 1000L) {
@@ -1009,10 +1009,8 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val heroWidth = 460.dp
-    val heroStyle = HERO_STYLE
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
-    val heroShape = remember { RoundedCornerShape(20.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
