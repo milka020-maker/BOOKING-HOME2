@@ -701,7 +701,7 @@ private fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(76.dp))
+        Spacer(Modifier.height(68.dp))
         LazyRow(
             modifier = Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false),
             state = listState,
