@@ -7,7 +7,7 @@ APP = ROOT / "app/src/main"
 KOTLIN = APP / "java/com/bookinghome/ultra/MainActivity.kt"
 TESTS = ROOT / "app/src/androidTest/java/com/bookinghome/ultra"
 DRAWABLE_DIRS = [APP / "res/drawable", APP / "res/drawable-nodpi"]
-GENERATED_DRAWABLES = {"bg_hero_clean"}
+GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur"}
 errors = []
 
 drawable_names = set(GENERATED_DRAWABLES)
