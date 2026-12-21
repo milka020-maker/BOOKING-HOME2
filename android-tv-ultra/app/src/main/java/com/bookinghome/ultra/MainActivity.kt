@@ -766,13 +766,15 @@ private fun FrostedGlassPanel(
         modifier = modifier.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
     ) {
         if (backdrop != null && view.width > 0 && view.height > 0) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawImage(
-                    image = backdrop,
-                    dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
-                    dstSize = IntSize(view.width, view.height)
-                )
-            }
+            Box(Modifier.fillMaxSize().drawWithCache {
+                onDrawBehind {
+                    drawImage(
+                        image = backdrop,
+                        dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
+                        dstSize = IntSize(view.width, view.height)
+                    )
+                }
+            })
         }
         Box(Modifier.fillMaxSize().background(Color(0xFF0B1220).copy(alpha = 0.30f)))
         Box(Modifier.fillMaxSize().background(Color(0xFFFFFFFF).copy(alpha = 0.06f)))
