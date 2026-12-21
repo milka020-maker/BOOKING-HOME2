@@ -668,6 +668,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     }
 
     if (showLogoutDialog) {
+      CompositionLocalProvider(LocalTvKeyObserver provides keyObserver) {
         LogoutDialog(
             en, glowBitmap,
             onDismiss = { showLogoutDialog = false },
@@ -678,6 +679,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 screen = Screen.LOGIN
             }
         )
+      }
     }
 }
 
