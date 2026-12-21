@@ -701,16 +701,16 @@ private fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(108.dp))
+        Spacer(Modifier.height(76.dp))
         LazyRow(
-            modifier = Modifier.fillMaxWidth().offset(x = (-28).dp).height(286.dp).graphicsLayer(clip = false),
+            modifier = Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false),
             state = listState,
             userScrollEnabled = false,
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalAlignment = Alignment.CenterVertically,
             // LazyRow has no public clipToPadding switch; the unclipped layer and 28 dp insets keep the halo inside its viewport.
             // 32 dp top/bottom reserve the full halo area inside the LazyRow viewport.
-            contentPadding = PaddingValues(start = 28.dp, top = 32.dp, bottom = 32.dp, end = 32.dp)
+            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
         ) {
             itemsIndexed(apartments, key = { index, item -> "${item.id}-$index" }) { index, item ->
                 val active = homeZone == "CARDS" && index == selected.coerceIn(0, safeLastIndex)
@@ -725,7 +725,7 @@ private fun HomeScreen(
                     label = "selectedCardGlow"
                 )
                 Column(
-                    Modifier.width(298.dp).height(222.dp).graphicsLayer(clip = false),
+                    Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false),
                     verticalArrangement = Arrangement.Top
                 ) {
                     Box(
