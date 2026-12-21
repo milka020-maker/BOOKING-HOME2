@@ -69,3 +69,10 @@ jobs:
           name: booking-home-debug.apk
           if-no-files-found: error
           path: android-tv-ultra/app/build/outputs/apk/debug/booking-home-debug.apk
+
+      - name: Upload background logo before-and-after crops
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-home-background-logo-check
+          if-no-files-found: error
+          path: android-tv-ultra/build/diagnostics/*.png
