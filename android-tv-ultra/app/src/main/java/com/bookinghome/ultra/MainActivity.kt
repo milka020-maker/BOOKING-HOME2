@@ -464,6 +464,16 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         )
     }
 
+    BackHandler(enabled = screen == Screen.WELCOME) {
+        val now = SystemClock.elapsedRealtime()
+        if (lastBackAt != 0L && now - lastBackAt <= 2000L) onExit()
+        else {
+            lastBackAt = now
+            showExitHint = true
+            scope.launch { delay(2000); showExitHint = false; lastBackAt = 0L }
+        }
+    }
+
     BackHandler(enabled = screen != Screen.WELCOME) {
         lastKeyCode = android.view.KeyEvent.KEYCODE_BACK
         lastKeyAction = "DOWN"
@@ -676,7 +686,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 }
             }
 
-            if (showExitHint && screen == Screen.HOME) {
+            if (showExitHint && (screen == Screen.HOME || screen == Screen.WELCOME)) {
                 Text(if (en) "Press BACK again to exit" else "Нажмите ещё раз для выхода",
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
                         .background(GlassStyle.panelFill, RoundedCornerShape(10.dp))
@@ -1224,7 +1234,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
 private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Unit, onFocused: (String)->Unit, onConfirm: ()->Unit) {
     val yes = remember { FocusRequester() }
     val no = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; yes.requestFocus(); yes.captureFocus() }
+    LaunchedEffect(Unit) { withFrameNanos { }; no.requestFocus(); no.captureFocus() }
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
             .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
