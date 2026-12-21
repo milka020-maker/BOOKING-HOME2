@@ -70,6 +70,39 @@ class BookingHomeTvFocusFlowTest {
     }
 
     @Test
+    fun servicesAndWeatherEnterFromTheirOwnMenuItems() {
+        openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("service_card_0").assertIsFocused()
+        composeRule.onNodeWithTag("service_card_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_1").assertIsFocused()
+        composeRule.onNodeWithTag("nav_1").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
+        composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_2").assertIsFocused()
+    }
+
+    @Test
+    fun accountFirstRowReturnsToActiveMenuItem() {
+        openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+            pressKey(Key.Enter)
+        }
+        composeRule.onNodeWithTag("account_guest_name").assertIsFocused()
+        composeRule.onNodeWithTag("account_guest_name").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_3").assertIsFocused()
+    }
+
+    @Test
     fun backFromDetailsRestoresSelectedCard() {
         openHome()
         composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }

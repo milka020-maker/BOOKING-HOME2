@@ -19,10 +19,10 @@ for directory in DRAWABLE_DIRS:
 
 font_names = {p.stem for p in (APP / "res/font").glob("*") if p.is_file()}
 source = KOTLIN.read_text(encoding="utf-8")
-for name in sorted(set(re.findall(r"R\\.drawable\\.([A-Za-z0-9_]+)", source))):
+for name in sorted(set(re.findall(r"R\.drawable\.([A-Za-z0-9_]+)", source))):
     if name not in drawable_names:
         errors.append(f"Missing R.drawable.{name}")
-for name in sorted(set(re.findall(r"R\\.font\\.([A-Za-z0-9_]+)", source))):
+for name in sorted(set(re.findall(r"R\.font\.([A-Za-z0-9_]+)", source))):
     if name not in font_names:
         errors.append(f"Missing R.font.{name}")
 
@@ -84,7 +84,7 @@ for legacy in ("homeZone", "menuIndex", "cardIndex", "held >= 600L"):
     if legacy in source:
         errors.append(f"Legacy manual navigation must be removed: {legacy}")
 
-if re.search(r"Key\\.Direction(?:Left|Right|Up|Down)\\s*->", source):
+if re.search(r"Key\.Direction(?:Left|Right|Up|Down)\s*->", source):
     errors.append("Global/manual directional key routing remains; use Compose focus traversal")
 
 if "GLOW_COLOR = Color(0xFFDCE6F5)" not in glass_source or "GLOW_ALPHA = 0.60f" not in glass_source:

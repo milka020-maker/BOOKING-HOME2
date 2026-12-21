@@ -107,6 +107,7 @@ private val LANGUAGE = stringPreferencesKey("language")
 private val GUEST_NAME = stringPreferencesKey("guest_name")
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
+private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 @Immutable
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
@@ -238,7 +239,7 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
             .padding(48.dp)
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Приложение закрылось", color = TextColors.PRIMARY fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("Приложение закрылось", color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text("Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.", color = TextColors.SECONDARY, fontSize = 17.sp)
             Text(
                 report.take(5000),
@@ -272,6 +273,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     var lastKeyAction by remember { mutableStateOf("—") }
     var lastRepeatCount by remember { mutableIntStateOf(0) }
     var rapidDpadRepeat by remember { mutableStateOf(false) }
+    var repeatGeneration by remember { mutableIntStateOf(0) }
     var debugFps by remember { mutableIntStateOf(0) }
     var focusedTag by remember { mutableStateOf("—") }
     var homeContentFocused by remember { mutableStateOf(false) }
@@ -444,6 +446,9 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     }
 
     BackHandler(enabled = screen != Screen.WELCOME) {
+        lastKeyCode = android.view.KeyEvent.KEYCODE_BACK
+        lastKeyAction = "DOWN"
+        lastRepeatCount = 0
         when {
             showLogoutDialog -> showLogoutDialog = false
             screen == Screen.DETAILS -> {
@@ -469,22 +474,24 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         }
     }
 
-    MaterialTheme(typography = appTypography) {
-        BoxWithConstraints(
-            Modifier.fillMaxSize().background(SafeBackground)
-                // Key telemetry only; Compose focus traversal receives every directional key unchanged.
-                .onPreviewKeyEvent { event ->
-                    lastKeyCode = event.nativeKeyEvent.keyCode
-                    lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
-                    lastRepeatCount = event.nativeKeyEvent.repeatCount
-                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
-                        (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
-                        rapidDpadRepeat = true
-                        scope.launch { delay(180); rapidDpadRepeat = false }
-                    }
-                    false
-                }
-        ) {
+    val keyObserver: (KeyEvent) -> Unit = { event ->
+        lastKeyCode = event.nativeKeyEvent.keyCode
+        lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
+        lastRepeatCount = event.nativeKeyEvent.repeatCount
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
+            (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
+            repeatGeneration++
+            val generation = repeatGeneration
+            rapidDpadRepeat = true
+            scope.launch {
+                delay(180)
+                if (generation == repeatGeneration) rapidDpadRepeat = false
+            }
+        }
+    }
+    CompositionLocalProvider(LocalTvKeyObserver provides keyObserver) {
+      MaterialTheme(typography = appTypography) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground)) {
             val density = LocalDensity.current
             val verticalShade = remember(maxHeight, density) {
                 with(density) {
@@ -596,9 +603,9 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 }
 
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage) { screen = Screen.HOME }
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { focusedTag = it }) { screen = Screen.HOME }
                     Screen.HOME -> HomeScreen(
-                        en, apartments, apartmentImageRequests, selectedIndex, listState, cardRequesters,
+                        en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], glowBitmap, rapidDpadRepeat,
                         onSelected = { selected = it },
                         onFocused = { reportFocus(it, "home") },
@@ -657,12 +664,14 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
                 )
             }
         }
+      }
     }
 
     if (showLogoutDialog) {
         LogoutDialog(
             en, glowBitmap,
             onDismiss = { showLogoutDialog = false },
+            onFocused = { focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName(if (en) "Guest" else "Гость")
@@ -708,7 +717,7 @@ private fun FrostedGlassPanel(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap: ImageBitmap,
-    onLanguage: (String)->Unit, onContinue: ()->Unit) {
+    onLanguage: (String)->Unit, onFocused: (String)->Unit, onContinue: ()->Unit) {
     val continueRequester = remember { FocusRequester() }
     val panelShape = remember { RoundedCornerShape(18.dp) }
     val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
@@ -722,11 +731,11 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             .padding(horizontal = 22.dp, vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.focusRestorer { continueRequester }.focusGroup()) {
-                FocusPillText("RU", "welcome_ru", !en, glowBitmap) { onLanguage("ru") }
-                FocusPillText("EN", "welcome_en", en, glowBitmap) { onLanguage("en") }
+                FocusPillText("RU", "welcome_ru", !en, glowBitmap, { onFocused("welcome_ru") }) { onLanguage("ru") }
+                FocusPillText("EN", "welcome_en", en, glowBitmap, { onFocused("welcome_en") }) { onLanguage("en") }
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
-                    Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused }
+                    Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
                         .focusGlow(glowBitmap, focused)
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue)
                         .focusable().testTag("welcome_continue"),
@@ -737,10 +746,10 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 }
 
 @Composable
-private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onClick: ()->Unit) {
+private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier.onFocusChanged { focused = it.isFocused }.focusGlow(glowBitmap, focused)
+        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.focusGlow(glowBitmap, focused)
             .combinedClickable(onClick = onClick, onLongClick = onClick).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -780,7 +789,8 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modifier {
     val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(180), label = "focusGlowAlpha")
     val inset = with(LocalDensity.current) { 28.dp.roundToPx() }
-    return graphicsLayer {
+    val keyObserver = LocalTvKeyObserver.current
+    return onPreviewKeyEvent { event -> keyObserver(event); false }.graphicsLayer {
         val factor = if (focused) 1.05f else 1f
         scaleX = factor
         scaleY = factor
@@ -798,7 +808,7 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modif
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
-    selected: Int, listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: androidx.compose.foundation.lazy.LazyListState,
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     var heroWidth by remember { mutableStateOf(582.dp) }
@@ -890,7 +900,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        if (focused || index == selected) {
+                        if (focused) {
                             FrostedGlassPanel(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
                                 .align(Alignment.CenterHorizontally), detailsShape) {
                                 Box(Modifier.fillMaxSize().background(GlassStyle.GLOW_COLOR.copy(alpha = 0.12f)),
@@ -1163,7 +1173,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Unit, onConfirm: ()->Unit) {
+private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Unit, onFocused: (String)->Unit, onConfirm: ()->Unit) {
     val yes = remember { FocusRequester() }
     val no = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; yes.requestFocus(); yes.captureFocus() }
@@ -1175,8 +1185,8 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
             Text(if (en) "Sign out of the guest account?" else "Выйти из гостевого кабинета?",
                 color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                AccountAction(if (en) "Yes" else "Да", onConfirm, yes, "logout_yes", glowBitmap, {}, true)
-                AccountAction(if (en) "No" else "Нет", onDismiss, no, "logout_no", glowBitmap, {}, true)
+                AccountAction(if (en) "Yes" else "Да", onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
+                AccountAction(if (en) "No" else "Нет", onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
             }
         }
     }
