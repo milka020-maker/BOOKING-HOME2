@@ -22,10 +22,14 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 | Guest account | Russian language | Focus stays | English language | Guest account menu | Sign in / Sign out | Set Russian | Set Russian | Return to Guest account menu |
 | Guest account | English language | Russian language | Focus stays | Guest account menu | Sign in / Sign out | Set English | Set English | Return to Guest account menu |
 | Guest account | Sign in / Sign out | English language | Focus stays | Language controls | Focus stays | Open login / logout dialog | Open login / logout dialog | Return to Guest account menu |
-| Login | Guest preset 1–3 | Previous preset or edge stays | Next preset or edge stays | Account menu | Focus stays | Sign in as preset | Sign in as preset | Return to account sign-in |
+| Login | Debug test guest preset (single item) | Focus stays | Focus stays | Focus stays | Focus stays | Sign in as test guest | Sign in as test guest | Return to account sign-in (or Welcome when REQUIRE_LOGIN=true) |
 | Logout dialog | Yes | No | No | Focus stays | Focus stays | Confirm sign out | Confirm sign out | Treat as No |
 | Logout dialog | No | Yes | Yes | Focus stays | Focus stays | Cancel sign out | Cancel sign out | Cancel sign out |
 | Crash report | Report screen | Scroll report left (no-op) | Scroll report right (no-op) | Scroll report up | Scroll report down | Dismiss report | Dismiss report | Dismiss report |
+
+## Login scaffold
+- Debug builds expose one preset: “Sign in as test guest”. It persists a local DataStore session; it is not server authentication.
+- [0m`REQUIRE_LOGIN=false` keeps Welcome → Home as the default flow; enabling it routes Welcome → Login → Home.
 
 ## Focus restoration
 - Home remembers the selected apartment index and scroll position when opening details.
