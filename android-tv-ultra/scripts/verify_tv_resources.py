@@ -74,7 +74,7 @@ for required in (
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
     "drawTopHighlight = false", "tween(180)", "FPS=$debugFps",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
-    "FocusRequester.Cancel", "LocalBringIntoViewSpec", "scrollAnimationSpec",
+    "FocusRequester.Cancel", "LocalBringIntoViewSpec", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "testTag"
 ):
     if required not in source:
@@ -86,6 +86,8 @@ for legacy in ("homeZone", "menuIndex", "cardIndex", "held >= 600L"):
 
 if re.search(r"Key\.Direction(?:Left|Right|Up|Down)\s*->", source):
     errors.append("Global/manual directional key routing remains; use Compose focus traversal")
+if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
+    errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
 if "GLOW_COLOR = Color(0xFFDCE6F5)" not in glass_source or "GLOW_ALPHA = 0.60f" not in glass_source:
     errors.append("Card glow constants must be #DCE6F5 and alpha 0.60 in GlassStyle.kt")
