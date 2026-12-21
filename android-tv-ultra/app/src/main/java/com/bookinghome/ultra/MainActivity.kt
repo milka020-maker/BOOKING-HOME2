@@ -114,6 +114,7 @@ import java.net.HttpURLConnection
 import java.io.PrintWriter
 import java.net.URL
 import java.util.Locale
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicBoolean
@@ -1216,7 +1217,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
         }
         Spacer(Modifier.height(14.dp))
         if (!error && days.isNotEmpty()) {
-            Text(appString(R.string.weather_now, en) + ": " + current + "°  " + weatherGlyph(currentCode),
+            Text(appString(R.string.weather_now, en) + ": " + formatLocalizedNumber(current, en) + "°  " + weatherGlyph(currentCode),
                 color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(24.dp))
@@ -1236,7 +1237,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
-                        Text(day.max.toString() + "° / " + day.min + "°", color = TextColors.PRIMARY, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(formatLocalizedNumber(day.max, en) + "° / " + formatLocalizedNumber(day.min, en) + "°", color = TextColors.PRIMARY, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1264,7 +1265,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
                 color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text(appString(R.string.booking_number, en) + ": " + booking.number, color = TextColors.SECONDARY, fontSize = 14.sp)
-            Text(appString(R.string.booking_dates, en) + ": " + booking.checkIn + " — " + booking.checkOut, color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.booking_dates, en) + ": " + formatBookingDate(booking.checkIn, en) + " — " + formatBookingDate(booking.checkOut, en), color = TextColors.SECONDARY, fontSize = 14.sp)
             Text(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu), color = TextColors.SECONDARY, fontSize = 14.sp)
             Spacer(Modifier.height(20.dp))
             Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -1477,3 +1478,10 @@ private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";4
 private fun formatWeatherDate(isoDate: String, english: Boolean): String = runCatching {
     LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("EEE, d MMM", if (english) Locale.ENGLISH else Locale("ru")))
 }.getOrDefault(isoDate)
+
+private fun formatBookingDate(value: String, english: Boolean): String = runCatching {
+    LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM yyyy", if (english) Locale.ENGLISH else Locale("ru")))
+}.getOrDefault(value)
+
+private fun formatLocalizedNumber(value: Int, english: Boolean): String =
+    NumberFormat.getIntegerInstance(if (english) Locale.ENGLISH else Locale("ru")).format(value)
