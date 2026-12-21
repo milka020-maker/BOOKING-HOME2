@@ -10,8 +10,9 @@ android {
   applicationId = "com.bookinghome.ultra"
   minSdk = 31
   targetSdk = 34
-  versionCode = 2
-  versionName = "1.0.1"
+  val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+  versionCode = runNumber
+  versionName = "ultra-" + runNumber
   testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   ndk { abiFilters += "armeabi-v7a" }
  }
