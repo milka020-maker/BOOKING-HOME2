@@ -151,10 +151,13 @@ private data class Apartment(
     val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
     val amenitiesRu: List<String>, val amenitiesEn: List<String>, val addressRu: String, val addressEn: String, val imageId: Int
 )
+@Immutable
 private data class ServiceItem(val titleRu: String, val titleEn: String, val subtitleRu: String, val subtitleEn: String, val icon: String)
 @Immutable
 private data class GuestBooking(val number: String, val checkIn: String, val checkOut: String, val apartmentRu: String, val apartmentEn: String)
+@Immutable
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
+@Immutable
 private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
 private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
@@ -333,7 +336,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
     val guestBooking = remember(context, en) { loadGuestBooking(context, en) }
     val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
-    val safeSelectedIndex = selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
+    val safeSelectedIndex by remember(selectedIndex, apartments) { derivedStateOf { selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0)) } }
     val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), emptyList(), "", "", R.drawable.apartment_1_main)
     val glowBitmap = rememberCardGlowBitmap()
 
@@ -649,7 +652,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .focusGlowSmall(glowBitmap, focused)
                                             .clip(RoundedCornerShape(19.dp))
                                             .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (focused) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
-                                            .combinedClickable(
+                                            .combinedClickable(indication = null, 
                                                 onClick = {
                                                     if (screen == destination) contentFirstRequester.requestFocus()
                                                     else screen = destination
