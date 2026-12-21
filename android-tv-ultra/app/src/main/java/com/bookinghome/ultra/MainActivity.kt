@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -921,6 +922,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val detailsShape = remember { RoundedCornerShape(10.dp) }
     val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
+    val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val ratingBackground = remember { Color.Black.copy(.48f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
@@ -1032,11 +1034,13 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     val request = remember(context, apartment, photoIndex) {
         runCatching { tvImageRequest(context, apartment.galleryImage(photoIndex), 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
+    val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
     Row(Modifier.fillMaxSize().padding(top = 16.dp).focusRestorer { firstFocus }.focusGroup(),
         horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         var imageFocused by remember { mutableStateOf(false) }
         AsyncImage(model = request, contentDescription = null,
+            placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
             modifier = Modifier.weight(1.2f).fillMaxHeight(.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
