@@ -52,4 +52,12 @@
     <string name="crash_title">Приложение закрылось</string>
     <string name="crash_saved">Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.</string>
     <string name="crash_continue">OK — продолжить</string>
+    <string name="language_ru">Русский</string>
+    <string name="language_en">English</string>
+    <string name="guest_default">Гость</string>
+    <string name="guest_fallback_2">Гость 2</string>
+    <string name="guest_fallback_3">Гость 3</string>
+    <string name="no_active_booking">Нет активного бронирования</string>
+    <string name="welcome_accessibility">Стартовая страница Booking Home</string>
+    <string-array name="weather_cities"><item>Ташкент</item><item>Самарканд</item><item>Бухара</item><item>Хива</item></string-array>
 </resources>
