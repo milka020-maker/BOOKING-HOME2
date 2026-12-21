@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     if (pendingCrashReport != null) {
-                        CrashReportScreen(pendingCrashReport.orEmpty()) {
+                        CrashReportScreen(pendingCrashReport.orEmpty(), language == "en") {
                             runCatching { deleteFile("crash.txt") }
                             pendingCrashReport = null
                         }
@@ -221,9 +221,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
+private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit) {
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
+    BackHandler { onDismiss() }
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     Box(
         Modifier.fillMaxSize()
@@ -241,15 +242,15 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
             .padding(48.dp)
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Приложение закрылось", color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text("Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.", color = TextColors.SECONDARY, fontSize = 17.sp)
+            Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(appString(R.string.crash_saved, en), color = TextColors.SECONDARY, fontSize = 17.sp)
             Text(
                 report.take(5000),
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
                 color = TextColors.SECONDARY,
                 fontSize = 12.sp
             )
-            Text("OK — продолжить", color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(appString(R.string.crash_continue, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -1045,7 +1046,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 13.sp)
                         if (ordered) {
                             Spacer(Modifier.height(6.dp))
-                            Text(if (en) "Ordered" else "Заказано", color = TextColors.PRIMARY, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(appString(R.string.ordered, en), color = TextColors.PRIMARY, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -1099,7 +1100,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
         if (error) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(appString(R.string.weather_unavailable, en), color = TextColors.SECONDARY, fontSize = 16.sp)
-                AccountAction(if (en) "Retry" else "Повторить", onRetry, remember { FocusRequester() },
+                AccountAction(appString(R.string.retry, en), onRetry, remember { FocusRequester() },
                     "weather_retry", glowBitmap, { onFocused("weather_retry") })
             }
         } else if (days.isEmpty()) {
@@ -1147,7 +1148,7 @@ private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking,
             Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AccountAction("Русский", { onLanguage("ru") }, firstFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
-                AccountAction("English", { onLanguage("en") }, russianFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
+                AccountAction("English", { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
             }
             Spacer(Modifier.height(16.dp))
             AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
@@ -1166,8 +1167,7 @@ private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusReque
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
         .then(if (navFocus != null) Modifier.focusProperties { up = navFocus } else Modifier)
         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
-        .focusGlowSmall(glowBitmap, focused).combinedClickable(onClick = {}, onLongClick = {})
-        .focusable().padding(vertical = 5.dp).testTag(tag),
+        .padding(vertical = 5.dp).testTag(tag),
         color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
         fontSize = if (primary) 22.sp else 14.sp,
         fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal)
@@ -1230,11 +1230,11 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
             .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
             .padding(24.dp).focusRestorer { yes }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text(if (en) "Sign out of the guest account?" else "Выйти из гостевого кабинета?",
+            Text(appString(R.string.logout_confirm, en),
                 color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                AccountAction(if (en) "Yes" else "Да", onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
-                AccountAction(if (en) "No" else "Нет", onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
+                AccountAction(appString(R.string.logout_yes, en), onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
+                AccountAction(appString(R.string.logout_no, en), onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
             }
         }
     }
