@@ -790,8 +790,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName("")
-                restoreAccountAction = true
+                restoreAccountAction = false
                 screen = Screen.ACCOUNT
+                scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() }
             }
         )
       }
