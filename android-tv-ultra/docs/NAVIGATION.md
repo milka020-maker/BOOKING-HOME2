@@ -11,9 +11,9 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; OK short/long
 | Home | Extra services menu | Home menu | Weather menu | Focus stays | First service card | Open Extra services | Open Extra services | Return Home menu |
 | Home | Weather menu | Extra services menu | Guest account menu | Focus stays | First city tab | Open Weather | Open Weather | Return Home menu |
 | Home | Guest account menu | Weather menu | Focus stays | Focus stays | Russian language control | Open Guest account | Open Guest account | Return Home menu |
-| Home | Apartment card 1 | Focus stays | Apartment card 2 | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
-| Home | Apartment cards 2–9 | Previous card | Next card | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
-| Home | Apartment card 10 | Previous card | Focus stays | Home menu | Focus stays | Open apartment details | Open apartment details | Double BACK exits |
+| Home | Apartment card 1 (initial focus) | Focus stays | Apartment card 2 | Home menu | Focus stays | Open apartment details | Open apartment details | Focus Home menu |
+| Home | Apartment cards 2–9 | Previous card | Next card | Home menu | Focus stays | Open apartment details | Open apartment details | Focus Home menu |
+| Home | Apartment card 10 | Previous card | Focus stays | Home menu | Focus stays | Open apartment details | Open apartment details | Focus Home menu |
 | Apartment details | Photo | Previous photo | Next photo | Focus stays | Information panel | Next photo | Previous photo | Return to same apartment card |
 | Apartment details | Information panel | Photo | Focus stays | Photo | Scroll description down | No-op | No-op | Return to same apartment card |
 | Extra services | Service cards 1–6 | Previous card or edge stays | Next card or edge stays | Menu item | Next row or edge stays | Toggle Ordered | Toggle Ordered | Return to Extra services menu |
