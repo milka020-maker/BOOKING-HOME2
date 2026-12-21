@@ -38,3 +38,5 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 - Weather city data is cached for 30 minutes; changing focus between sections does not force a network request when the cache is valid.
 - Account guest and booking information is plain text and is not focusable. Initial account focus is the Russian language control.
 - The logout dialog initially focuses **No**; BACK cancels the dialog.
+
+<!-- CI validation trigger: no product or navigation changes. -->
