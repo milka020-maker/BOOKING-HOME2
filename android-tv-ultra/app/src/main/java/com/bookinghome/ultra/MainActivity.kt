@@ -34,6 +34,10 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.IndicationInstance
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,6 +75,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -145,6 +150,16 @@ private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
+private object NoRippleIndication : Indication {
+    @Composable
+    override fun rememberUpdatedInstance(interactionSource: InteractionSource): IndicationInstance {
+        return remember(interactionSource) {
+            object : IndicationInstance {
+                override fun ContentDrawScope.drawIndication() { drawContent() }
+            }
+        }
+    }
+}
 @Immutable
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
@@ -555,7 +570,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
         }
     }
-    CompositionLocalProvider(LocalTvKeyObserver provides keyObserver) {
+    CompositionLocalProvider(LocalTvKeyObserver provides keyObserver, LocalIndication provides NoRippleIndication) {
       MaterialTheme(typography = appTypography) {
         BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground)) {
             val density = LocalDensity.current
@@ -652,7 +667,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .focusGlowSmall(glowBitmap, focused)
                                             .clip(RoundedCornerShape(19.dp))
                                             .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (focused) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
-                                            .combinedClickable(indication = null, 
+                                            .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) contentFirstRequester.requestFocus()
                                                     else screen = destination
