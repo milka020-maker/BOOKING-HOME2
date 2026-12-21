@@ -473,7 +473,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             }
             screen == Screen.HOME -> {
                 val now = SystemClock.elapsedRealtime()
-                if (now - lastBackAt <= 2000L) {
+                if (lastBackAt != 0L && now - lastBackAt <= 2000L) {
                     showExitHint = false
                     onExit()
                 } else {
