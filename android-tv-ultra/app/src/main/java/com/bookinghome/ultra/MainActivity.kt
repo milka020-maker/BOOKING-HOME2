@@ -150,8 +150,8 @@ private object SessionRepository {
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
-private val LocalManropeFont = staticCompositionLocalOf { FontFamily.Default }
-private val LocalPlusJakartaFont = staticCompositionLocalOf { FontFamily.Default }
+private val LocalManropeFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+private val LocalPlusJakartaFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
 private object NoRippleIndication : Indication {
     @Composable
