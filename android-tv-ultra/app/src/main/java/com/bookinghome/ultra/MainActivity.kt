@@ -270,7 +270,7 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
     BackHandler { onDismiss() }
-    LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    LaunchedEffect(Unit) { requestFocusSafely(focusRequester) }
     Box(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(SafeBackground, SafeBackground)))
@@ -301,6 +301,19 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
 }
 
 private const val OPEN_ON_SHORT_PRESS = true
+
+private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRequester? = null) {
+    withFrameNanos { }
+    val focused = runCatching { target.requestFocus() }.getOrDefault(false)
+    if (!focused) {
+        withFrameNanos { }
+        val retried = runCatching { target.requestFocus() }.getOrDefault(false)
+        if (!retried && fallback != null) {
+            withFrameNanos { }
+            runCatching { fallback.requestFocus() }
+        }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -437,26 +450,23 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             lastBackAt = 0L
         }
         withFrameNanos { }
+        val fallback = navRequesters[activeNavIndex]
         when (screen) {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
-                if (restoreCardOnHome) {
-                    listState.scrollToItem(safeSelectedIndex)
-                    withFrameNanos { }
-                    cardRequesters.getOrNull(safeSelectedIndex)?.requestFocus()
-                    restoreCardOnHome = false
-                } else {
-                    cardRequesters.getOrNull(safeSelectedIndex)?.requestFocus()
-                }
+                listState.scrollToItem(safeSelectedIndex)
+                withFrameNanos { }
+                requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+                restoreCardOnHome = false
             }
-            Screen.DETAILS -> detailFirstRequester.requestFocus()
-            Screen.SERVICES -> serviceFirstRequester.requestFocus()
-            Screen.WEATHER -> weatherFirstRequester.requestFocus()
+            Screen.DETAILS -> requestFocusSafely(detailFirstRequester, navRequesters[0])
+            Screen.SERVICES -> requestFocusSafely(serviceFirstRequester, fallback)
+            Screen.WEATHER -> requestFocusSafely(weatherFirstRequester, fallback)
             Screen.ACCOUNT -> {
-                if (restoreAccountAction) { accountActionRequester.requestFocus(); restoreAccountAction = false }
-                else accountFirstRequester.requestFocus()
+                requestFocusSafely(if (restoreAccountAction) accountActionRequester else accountFirstRequester, fallback)
+                restoreAccountAction = false
             }
-            Screen.LOGIN -> loginFirstRequester.requestFocus()
+            Screen.LOGIN -> requestFocusSafely(loginFirstRequester, fallback)
         }
     }
 
@@ -544,7 +554,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         lastKeyAction = "DOWN"
         lastRepeatCount = 0
         when {
-            showLogoutDialog -> { showLogoutDialog = false; scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() } }
+            showLogoutDialog -> { showLogoutDialog = false; scope.launch { withFrameNanos { }; requestFocusSafely(accountActionRequester, navRequesters[3]) } }
             screen == Screen.DETAILS -> {
                 restoreCardOnHome = true
                 screen = Screen.HOME
@@ -553,7 +563,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             screen == Screen.HOME && homeContentFocused -> {
                 showExitHint = false
                 lastBackAt = 0L
-                navRequesters[0].requestFocus()
+                scope.launch { requestFocusSafely(navRequesters[0]) }
             }
             screen == Screen.HOME -> {
                 val now = SystemClock.elapsedRealtime()
@@ -567,7 +577,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 }
             }
             screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT -> {
-                if (sectionContentFocused) activeNavRequester.requestFocus() else screen = Screen.HOME
+                if (sectionContentFocused) scope.launch { requestFocusSafely(activeNavRequester, navRequesters[0]) } else screen = Screen.HOME
             }
         }
     }
@@ -676,7 +686,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     }
                                     LaunchedEffect(focused) {
                                         if (focused) {
-                                            delay(150)
+                                            delay(250)
                                             if (focused && screen != destination) screen = destination
                                         }
                                     }
@@ -697,7 +707,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else if (focused) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
-                                                    if (screen == destination) contentFirstRequester.requestFocus()
+                                                    if (screen == destination) scope.launch { requestFocusSafely(contentFirstRequester, navRequesters[index]) }
                                                     else screen = destination
                                                 },
                                                 onLongClick = { if (screen != destination) screen = destination }
@@ -885,7 +895,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     val continueRequester = remember { FocusRequester() }
     val panelShape = remember { RoundedCornerShape(18.dp) }
     val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
-    LaunchedEffect(Unit) { withFrameNanos { }; continueRequester.requestFocus() }
+    LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(continueRequester) }
     Box(Modifier.fillMaxSize().background(SafeBackground)) {
         AsyncImage(model = welcomeRequest,
             contentDescription = appString(R.string.welcome_accessibility, en),
@@ -1355,7 +1365,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
 private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Unit, onFocused: (String)->Unit, onConfirm: ()->Unit) {
     val yes = remember { FocusRequester() }
     val no = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; no.requestFocus(); no.captureFocus() }
+    LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(no); runCatching { no.captureFocus() } }
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
             .matteGlassBackground(RoundedCornerShape(18.dp)).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
