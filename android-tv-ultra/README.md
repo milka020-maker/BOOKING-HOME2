@@ -42,7 +42,7 @@ To add new apartment photos:
 No stock apartment imagery or replacement branding is used.
 
 ## Build workflow
-GitHub Actions workflow: `.github/workflows/booking-home-ultra.yml`. It is manual-only (`workflow_dispatch`); it is not started automatically by commits. It creates the Gradle wrapper, generates the blurred background, builds debug/release APKs and uploads them as an artifact.
+GitHub Actions workflow: `.github/workflows/booking-home-ultra.yml`. It supports manual dispatch (`workflow_dispatch`). A narrowly scoped push trigger is also enabled only for changes to this workflow file on `booking-home-ultra`, for an explicitly approved Debug validation run. It creates the Gradle wrapper, generates the blurred background, builds debug/release APKs and uploads them as an artifact.
 
 **The workflow is reserved for the final APK build after source-level acceptance checks.**
 
