@@ -321,11 +321,11 @@ private class TvDebugState {
 
 private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRequester? = null) {
     withFrameNanos { }
-    val focused = runCatching { target.requestFocus() }.getOrDefault(false)
-    if (!focused) {
+    val firstAttempt = runCatching { target.requestFocus() }
+    if (firstAttempt.isFailure) {
         withFrameNanos { }
-        val retried = runCatching { target.requestFocus() }.getOrDefault(false)
-        if (!retried && fallback != null) {
+        val retryAttempt = runCatching { target.requestFocus() }
+        if (retryAttempt.isFailure && fallback != null) {
             withFrameNanos { }
             runCatching { fallback.requestFocus() }
         }
