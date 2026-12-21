@@ -374,13 +374,13 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val inputModeManager = LocalInputModeManager.current
     LaunchedEffect(inputModeManager) { inputModeManager.requestInputMode(InputMode.Keyboard) }
     val context = LocalContext.current
-    val apartments by produceState(initialValue = emptyList<Apartment>(), context) {
+    val apartments by produceState(emptyList<Apartment>(), context) {
         value = withContext(Dispatchers.IO) { loadApartments(context) }
     }
-    val serviceCatalog by produceState(initialValue = emptyList<ServiceItem>(), context) {
+    val serviceCatalog by produceState(emptyList<ServiceItem>(), context) {
         value = withContext(Dispatchers.IO) { loadServices(context) }
     }
-    val guestPresets by produceState(initialValue = emptyList<String>(), context, en) {
+    val guestPresets by produceState(emptyList<String>(), context, en) {
         value = withContext(Dispatchers.IO) { loadGuestPresets(context, en) }
     }
     val guestBookingFallback = remember(context) {
