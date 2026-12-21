@@ -47,8 +47,9 @@ jobs:
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/booking-home-debug.apk"
-          apksigner verify --print-certs "$APK"
-          apk_fingerprint="$(apksigner verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK"
+          apk_fingerprint="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           key_fingerprint="$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | sed -n 's/.*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           test -n "$apk_fingerprint"
           test "$apk_fingerprint" = "$key_fingerprint"
