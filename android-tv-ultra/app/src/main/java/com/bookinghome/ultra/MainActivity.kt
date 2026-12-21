@@ -131,24 +131,8 @@ private data class WeatherDay(val date: String, val min: Int, val max: Int, val 
 private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
 private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
-private val fallbackApartments = listOf(
-    Apartment("registan-penthouse","Резиденция Регистан Пентхаус","Registan Residence Penthouse","Самарканд",150,4.9, emptyList(),"Просторные апартаменты с панорамным видом на исторический Самарканд.","Spacious apartment with panoramic views of historic Samarkand.", listOf("Wi-Fi","Кондиционер","Кухня","Парковка"),"Самарканд, центр",R.drawable.apartment_1_main),
-    Apartment("bukhara-boutique-loft","Бухара Бутик Лофт","Bukhara Boutique Loft","Бухара",120,4.9, emptyList(),"Уютный лофт в атмосфере старой Бухары.","A comfortable loft in the atmosphere of old Bukhara.",listOf("Wi-Fi","Кондиционер","Кухня"),"Бухара, старый город",R.drawable.apartment_2_main),
-    Apartment("tashkent-sky-villa","Ташкент Скай Вилла","Tashkent Sky Villa","Ташкент",210,4.9, emptyList(),"Современная вилла с просторной гостиной.","Modern villa with a spacious living room.",listOf("Wi-Fi","Кондиционер","Кухня","Парковка"),"Ташкент",R.drawable.apartment_3_main),
-    Apartment("samarkand-panorama","Самарканд Панорама","Samarkand Panorama","Самарканд",140,4.9, emptyList(),"Светлые апартаменты с видом на город.","Bright apartment overlooking the city.",listOf("Wi-Fi","Кондиционер","Кухня"),"Самарканд",R.drawable.apartment_4_main),
-    Apartment("khiva-courtyard","Хива Дворик","Khiva Courtyard","Хива",115,4.8, emptyList(),"Тихий дворик в исторической части Хивы.","A quiet courtyard in historic Khiva.",listOf("Wi-Fi","Кондиционер"),"Хива",R.drawable.apartment_1_main),
-    Apartment("silk-road-residence","Шёлковый Путь Резиденция","Silk Road Residence","Бухара",175,4.9, emptyList(),"Элегантная резиденция для спокойного отдыха.","An elegant residence for a relaxing stay.",listOf("Wi-Fi","Кухня","Парковка"),"Бухара",R.drawable.apartment_2_main),
-    Apartment("old-city-suite","Старый город Сьют","Old City Suite","Хива",105,4.8, emptyList(),"Камерные апартаменты рядом с достопримечательностями.","An intimate apartment near local sights.",listOf("Wi-Fi","Кондиционер"),"Хива",R.drawable.apartment_3_main),
-    Apartment("blue-dome-apartment","Апартаменты Голубой Купол","Blue Dome Apartment","Самарканд",160,4.9, emptyList(),"Комфортное пространство в центре города.","A comfortable space in the city centre.",listOf("Wi-Fi","Кухня","Кондиционер"),"Самарканд",R.drawable.apartment_4_main),
-    Apartment("tashkent-garden","Ташкент Гарден Резиденция","Tashkent Garden Residence","Ташкент",190,4.9, emptyList(),"Приватная резиденция с зелёной зоной.","A private residence with a garden area.",listOf("Wi-Fi","Кухня","Парковка"),"Ташкент",R.drawable.apartment_1_main),
-    Apartment("bukhara-courtyard-suite","Бухарский Дворик Сьют","Bukhara Courtyard Suite","Бухара",130,4.8, emptyList(),"Традиционная атмосфера и современный комфорт.","Traditional atmosphere with modern comfort.",listOf("Wi-Fi","Кондиционер","Кухня"),"Бухара",R.drawable.apartment_2_main)
-)
-private val fallbackServiceItems = listOf(
-    ServiceItem("Трансфер","Transfer","Встреча в аэропорту, на вокзале и поездки по городу","Airport, station pickup and city rides","↗"),
-    ServiceItem("Экскурсии","Tours","Индивидуальные экскурсии с гидом","Private guided tours","✧"),
-    ServiceItem("Еда и продукты","Food & groceries","Заказ продуктов и готовой еды","Groceries and ready-made meals","＋"),
-    ServiceItem("Уборка","Cleaning","Дополнительная уборка апартаментов","Additional apartment cleaning","⌂")
-)
+private val fallbackApartments = emptyList<Apartment>()
+private val fallbackServiceItems = emptyList<ServiceItem>()
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -170,7 +154,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalDensity provides Density(safeDensity, fontScale = 1f)) {
                     val scope = rememberCoroutineScope()
                     var language by rememberSaveable { mutableStateOf(if (Locale.getDefault().language == "ru") "ru" else "en") }
-                    var guestName by rememberSaveable { mutableStateOf("Гость") }
+                    var guestName by rememberSaveable { mutableStateOf(getString(R.string.guest_default)) }
                     var pendingCrashReport by remember {
                         mutableStateOf(
                             if (BuildConfig.DEBUG) runCatching {
@@ -187,7 +171,7 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(Unit) {
                             dataStore.data.collect { prefs ->
                                 language = prefs[LANGUAGE] ?: if (Locale.getDefault().language == "ru") "ru" else "en"
-                                guestName = prefs[GUEST_NAME] ?: if (prefs[LANGUAGE] == "en") "Guest" else "Гость"
+                                guestName = prefs[GUEST_NAME] ?: localizedString(this@MainActivity, R.string.guest_default, language)
                             }
                         }
                         UltraApp(
@@ -195,7 +179,7 @@ class MainActivity : ComponentActivity() {
                             guestName = guestName,
                             onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
                             onGuestName = { value -> scope.launch { dataStore.edit { prefs ->
-                                if (value == "Гость" || value == "Guest") prefs.remove(GUEST_NAME) else prefs[GUEST_NAME] = value
+                                if (value == localizedString(this@MainActivity, R.string.guest_default, "ru") || value == localizedString(this@MainActivity, R.string.guest_default, "en")) prefs.remove(GUEST_NAME) else prefs[GUEST_NAME] = value
                             } } },
                             onExit = { finish() }
                         )
@@ -315,10 +299,10 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
-    val guestBooking = remember(context) { loadGuestBooking(context) }
+    val guestBooking = remember(context, en) { loadGuestBooking(context, en) }
     val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
     val safeSelectedIndex = selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
-    val current = apartments.getOrElse(safeSelectedIndex) { fallbackApartments.first() }
+    val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), "", R.drawable.apartment_1_main)
     val glowBitmap = rememberCardGlowBitmap()
 
     val activeNavIndex = when (screen) {
@@ -346,8 +330,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
         }
     }
 
-    val cities = if (en) listOf("Tashkent", "Samarkand", "Bukhara", "Khiva")
-        else listOf("Ташкент", "Самарканд", "Бухара", "Хива")
+    val cities = appStringArray(R.array.weather_cities, en)
     val cityCoordinates = remember {
         listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7681 to 64.4556, 41.3775 to 60.3649)
     }
@@ -695,7 +678,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             }
 
             if (showExitHint && (screen == Screen.HOME || screen == Screen.WELCOME)) {
-                Text(if (en) "Press BACK again to exit" else "Нажмите ещё раз для выхода",
+                Text(appString(R.string.back_exit_hint, en),
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
                         .background(GlassStyle.panelFill, RoundedCornerShape(10.dp))
                         .padding(horizontal = 16.dp, vertical = 9.dp),
@@ -722,7 +705,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             onFocused = { focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
-                onGuestName(if (en) "Guest" else "Гость")
+                onGuestName(appString(R.string.guest_default, en))
                 restoreAccountAction = true
                 screen = Screen.LOGIN
             }
@@ -739,6 +722,22 @@ private fun appString(resourceId: Int, english: Boolean): String {
         configuration.setLocale(if (english) Locale.ENGLISH else Locale("ru"))
         context.createConfigurationContext(configuration).resources.getString(resourceId)
     }
+}
+
+@Composable
+private fun appStringArray(resourceId: Int, english: Boolean): List<String> {
+    val context = LocalContext.current
+    return remember(context, resourceId, english) {
+        val configuration = android.content.res.Configuration(context.resources.configuration)
+        configuration.setLocale(if (english) Locale.ENGLISH else Locale("ru"))
+        context.createConfigurationContext(configuration).resources.getStringArray(resourceId).toList()
+    }
+}
+
+private fun localizedString(context: android.content.Context, resourceId: Int, language: String): String {
+    val configuration = android.content.res.Configuration(context.resources.configuration)
+    configuration.setLocale(if (language == "en") Locale.ENGLISH else Locale("ru"))
+    return context.createConfigurationContext(configuration).resources.getString(resourceId)
 }
 
 @Composable
@@ -794,7 +793,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     LaunchedEffect(Unit) { withFrameNanos { }; continueRequester.requestFocus() }
     Box(Modifier.fillMaxSize().background(SafeBackground)) {
         AsyncImage(model = welcomeRequest,
-            contentDescription = if (en) "Booking Home welcome screen" else "Стартовая страница Booking Home",
+            contentDescription = appString(R.string.welcome_accessibility, en),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).clip(panelShape)
             .background(glassFill).border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
@@ -1170,9 +1169,9 @@ private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking,
     onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
     val russianFocus = remember { FocusRequester() }
-    val signedOut = guestName == "Гость" || guestName == "Guest"
+    val signedOut = guestName == appString(R.string.guest_default, false) || guestName == appString(R.string.guest_default, true)
     val shape = remember { RoundedCornerShape(18.dp) }
-    val displayName = if (en && guestName == "Гость") "Guest" else if (!en && guestName == "Guest") "Гость" else guestName
+    val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
     Column(Modifier.fillMaxSize().padding(top = 34.dp).focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
@@ -1187,8 +1186,8 @@ private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking,
             Spacer(Modifier.height(20.dp))
             Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AccountAction("Русский", { onLanguage("ru") }, firstFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
-                AccountAction("English", { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
+                AccountAction(appString(R.string.language_ru, en), { onLanguage("ru") }, firstFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
+                AccountAction(appString(R.string.language_en, en), { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
             }
             Spacer(Modifier.height(16.dp))
             AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
@@ -1315,24 +1314,24 @@ private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = with
         })
     } finally { connection.disconnect() }
 }
-private fun loadGuestBooking(context: android.content.Context): GuestBooking = runCatching {
+private fun loadGuestBooking(context: android.content.Context, english: Boolean): GuestBooking = runCatching {
     val root = JSONObject(context.assets.open("guest_demo.json").bufferedReader().use { it.readText() })
     val booking = root.getJSONObject("booking")
     GuestBooking(
         booking.optString("number", "—"),
         booking.optString("checkIn", "—"),
         booking.optString("checkOut", "—"),
-        booking.optString("apartmentRu", "Нет активного бронирования"),
-        booking.optString("apartmentEn", "No active booking")
+        booking.optString("apartmentRu", localizedString(context, R.string.no_active_booking, "ru")),
+        booking.optString("apartmentEn", localizedString(context, R.string.no_active_booking, "en"))
     )
-}.getOrElse { GuestBooking("—", "—", "—", "Нет активного бронирования", "No active booking") }
+}.getOrElse { GuestBooking("—", "—", "—", localizedString(context, R.string.no_active_booking, "ru"), localizedString(context, R.string.no_active_booking, "en")) }
 
 private fun loadGuestPresets(context: android.content.Context, english: Boolean): List<String> = runCatching {
     val json = JSONObject(context.assets.open("guest_demo.json").bufferedReader().use { it.readText() })
     val key = if (english) "presetsEn" else "presetsRu"
     val values = json.getJSONArray(key)
     (0 until values.length()).map { values.getString(it) }
-}.getOrElse { if (english) listOf("Guest", "Amiran", "Dalida") else listOf("Гость", "Амиран", "Далида") }
+}.getOrElse { listOf(localizedString(context, R.string.guest_default, if (english) "en" else "ru"), localizedString(context, R.string.guest_fallback_2, if (english) "en" else "ru"), localizedString(context, R.string.guest_fallback_3, if (english) "en" else "ru")) }
 
 private fun loadServices(context: android.content.Context): List<ServiceItem> = runCatching {
     val array = JSONArray(context.assets.open("services.json").bufferedReader().use { it.readText() })
