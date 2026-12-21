@@ -30,5 +30,21 @@
     "descriptionRu": "Дополнительная уборка апартаментов",
     "descriptionEn": "Additional apartment cleaning",
     "icon": "⌂"
+  },
+  {
+    "id": "rental",
+    "titleRu": "Аренда",
+    "titleEn": "Rental",
+    "descriptionRu": "Аренда оборудования и полезных вещей для проживания",
+    "descriptionEn": "Rent equipment and useful items for your stay",
+    "icon": "⌁"
+  },
+  {
+    "id": "late-check-in",
+    "titleRu": "Поздний заезд",
+    "titleEn": "Late check-in",
+    "descriptionRu": "Согласование позднего прибытия и доступа в апартаменты",
+    "descriptionEn": "Arrange late arrival and apartment access",
+    "icon": "◷"
   }
 ]
