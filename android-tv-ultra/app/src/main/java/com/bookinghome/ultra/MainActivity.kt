@@ -352,6 +352,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
 
     val navRequesters = remember { List(4) { FocusRequester() } }
+    val navAttached = remember { mutableStateListOf(false, false, false, false) }
+    var jankCount by remember { mutableIntStateOf(0) }
+    var focusLatencyMs by remember { mutableLongStateOf(0L) }
+    var lastKeyDownAt by remember { mutableLongStateOf(0L) }
     val firstCardRequester = remember { FocusRequester() }
     val serviceFirstRequester = remember { FocusRequester() }
     val weatherFirstRequester = remember { FocusRequester() }
@@ -391,6 +395,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
     val reportFocus: (String, String) -> Unit = { tag, group ->
         focusedTag = tag
+        if (lastKeyDownAt != 0L) {
+            focusLatencyMs = (SystemClock.elapsedRealtime() - lastKeyDownAt).coerceAtLeast(0L)
+            lastKeyDownAt = 0L
+        }
         homeContentFocused = group == "home"
         sectionContentFocused = group == "section" || group == "login"
         if (group == "home") {
@@ -476,10 +484,16 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         if (BuildConfig.DEBUG) {
             var frames = 0
             var started = 0L
+            var previousFrameNanos = 0L
+            val slowFrames = ArrayDeque<Long>()
             while (true) {
-                androidx.compose.runtime.withFrameNanos { }
-                frames++
+                val frameNanos = androidx.compose.runtime.withFrameNanos { it }
                 val now = SystemClock.elapsedRealtime()
+                if (previousFrameNanos != 0L && frameNanos - previousFrameNanos > 32_000_000L) slowFrames.addLast(now)
+                previousFrameNanos = frameNanos
+                while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
+                jankCount = slowFrames.size
+                frames++
                 if (started == 0L) started = now
                 if (now - started >= 1000L) {
                     debugFps = frames
@@ -588,6 +602,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         lastKeyCode = event.nativeKeyEvent.keyCode
         lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
         lastRepeatCount = event.nativeKeyEvent.repeatCount
+        if (event.type == KeyEventType.KeyDown) lastKeyDownAt = SystemClock.elapsedRealtime()
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
             (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
             val now = SystemClock.elapsedRealtime()
@@ -673,7 +688,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                             )
                             Row(
                                 Modifier.fillMaxSize().padding(horizontal = 16.dp)
-                                    .focusProperties { enter = { activeNavRequester } }
+                                    .focusProperties { enter = { if (navAttached[activeNavIndex]) activeNavRequester else FocusRequester.Default } }
                                     .focusRestorer { activeNavRequester }.focusGroup(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -695,6 +710,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     Box(
                                         Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
                                             .focusRequester(navRequesters[index])
+                                            .onGloballyPositioned { navAttached[index] = true }
                                             .focusProperties {
                                                 down = contentFirstRequester
                                                 if (index == 0) left = FocusRequester.Cancel
@@ -732,7 +748,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
-                        firstCardRequester, navRequesters[0], glowBitmap, rapidDpadRepeat,
+                        firstCardRequester, navRequesters[0], navAttached[0], glowBitmap, rapidDpadRepeat,
                         onSelected = { selectedIndex = it },
                         onFocused = { reportFocus(it, "home") },
                         onOpen = { index -> selectedIndex = index; photoIndex = 0; screen = Screen.DETAILS }
@@ -744,7 +760,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                         previous = { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) }
                     )
                     Screen.SERVICES -> ServicesScreen(
-                        en, serviceCatalog, orderedServices, serviceFirstRequester, navRequesters[1], glowBitmap,
+                        en, serviceCatalog, orderedServices, serviceFirstRequester, navRequesters[1], navAttached[1], glowBitmap,
                         onFocused = { reportFocus(it, "section") },
                         onToggle = { index ->
                             val key = serviceCatalog.getOrNull(index)?.titleRu
@@ -753,13 +769,13 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     )
                     Screen.WEATHER -> WeatherScreen(
                         en, cities, cityIndex, weatherNow, weatherCodeNow, weather, weatherError,
-                        weatherFirstRequester, navRequesters[2], glowBitmap,
+                        weatherFirstRequester, navRequesters[2], navAttached[2], glowBitmap,
                         onFocused = { reportFocus(it, "section") },
                         onSelectCity = { cityIndex = it },
                         onRetry = { weatherCache.remove(cityIndex); weatherRetryToken++ }
                     )
                     Screen.ACCOUNT -> AccountScreen(
-                        en, guestName, isLoggedIn, guestBooking, accountFirstRequester, accountActionRequester, navRequesters[3], glowBitmap,
+                        en, guestName, isLoggedIn, guestBooking, accountFirstRequester, accountActionRequester, navRequesters[3], navAttached[3], glowBitmap,
                         onFocused = { reportFocus(it, "section") },
                         onLanguage = onLanguage,
                         onLogin = { screen = Screen.LOGIN },
@@ -782,7 +798,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
             if (BuildConfig.DEBUG) {
                 Text(
-                    "FOCUS=$focusedTag  KEY=$lastKeyCode/$lastKeyAction  REP=$lastRepeatCount  FPS=$debugFps",
+                    "FOCUS=$focusedTag  KEY=$lastKeyCode/$lastKeyAction  REP=$lastRepeatCount  FPS=$debugFps  JANK=$jankCount  FOCUS_MS=$focusLatencyMs",
                     Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
                         .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
@@ -797,14 +813,14 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
       CompositionLocalProvider(LocalTvKeyObserver provides keyObserver, LocalIndication provides NoRippleIndication) {
         LogoutDialog(
             en, glowBitmap,
-            onDismiss = { showLogoutDialog = false; scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() } },
+            onDismiss = { showLogoutDialog = false; scope.launch { requestFocusSafely(accountActionRequester, navRequesters[3]) } },
             onFocused = { focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName("")
                 restoreAccountAction = false
                 screen = Screen.ACCOUNT
-                scope.launch { withFrameNanos { }; accountActionRequester.requestFocus() }
+                scope.launch { requestFocusSafely(accountActionRequester, navRequesters[3]) }
             }
         )
       }
@@ -989,7 +1005,7 @@ private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): 
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
+    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, rapidDpadRepeat: Boolean, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val heroWidth = 460.dp
     val heroStyle = HERO_STYLE
@@ -1029,7 +1045,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                         Modifier.width(298.dp).height(192.dp)
                             .focusRequester(cardRequesters[index])
                             .focusProperties {
-                                up = navFocus
+                                up = if (navAttached) navFocus else FocusRequester.Default
                                 if (index == 0) left = FocusRequester.Cancel
                                 if (index == last) right = FocusRequester.Cancel
                             }
@@ -1164,14 +1180,14 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedServices: List<String>,
-    firstFocus: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap,
+    firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean, glowBitmap: ImageBitmap,
     onFocused: (String)->Unit, onToggle: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     Column(Modifier.fillMaxSize().padding(top = 38.dp)) {
         Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().height(410.dp).focusRestorer { firstFocus }.focusGroup(),
+            modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
@@ -1179,7 +1195,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                 Column(Modifier.width(250.dp).height(190.dp)
                     .focusRequester(if (index == 0) firstFocus else focusers[index])
                     .focusProperties {
-                        if (index < 3) up = navFocus
+                        up = if (navAttached) navFocus else FocusRequester.Default
                         if (index % 3 == 0) left = FocusRequester.Cancel
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
@@ -1209,20 +1225,20 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, current: Int, currentCode: Int,
-    days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester,
+    days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
     val cityRequesters = remember(cities) { List(cities.size) { FocusRequester() } }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     Column(Modifier.fillMaxSize().padding(top = 34.dp)) {
         Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             cities.forEachIndexed { index, city ->
                 var focused by remember { mutableStateOf(false) }
                 val active = selectedCity == index
                 Box(Modifier.focusRequester(if (index == 0) firstFocus else cityRequesters[index])
-                    .focusProperties {
-                        up = navFocus
+                     .focusProperties {
+                        up = if (navAttached) navFocus else FocusRequester.Default
                         if (index == 0) left = FocusRequester.Cancel
                         if (index == cities.lastIndex) right = FocusRequester.Cancel
                     }
@@ -1276,13 +1292,13 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, booking: GuestBooking, firstFocus: FocusRequester,
-    actionFocusRequester: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
+    actionFocusRequester: FocusRequester, navFocus: FocusRequester, navAttached: Boolean, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
     onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
     val signedOut = !isLoggedIn
     val shape = remember { RoundedCornerShape(18.dp) }
     val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
-    Column(Modifier.fillMaxSize().padding(top = 34.dp).focusProperties { up = navFocus }.focusRestorer { firstFocus }.focusGroup()) {
+    Column(Modifier.fillMaxSize().padding(top = 34.dp) .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).matteGlassBackground(shape)
