@@ -84,7 +84,9 @@ for required in (
     "drawTopHighlight = false", "tween(180)", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
-    "rememberSaveable", "testTag"
+    "rememberSaveable", "testTag", "requestFocusSafely", "FocusRequester.Default",
+    "navAttached", "produceState", "Dispatchers.IO", "debugState.jank",
+    "debugState.focusLatencyMs", "HERO_STYLE"
 ):
     if required not in source:
         errors.append(f"Required Compose TV focus implementation missing: {required}")
@@ -149,7 +151,10 @@ for required_key in ("Key.DirectionCenter", "Key.Enter", "Key.NumPadEnter", "adv
     if required_key not in test_source:
         errors.append(f"Compose key test missing: {required_key}")
 for required_test in ("createComposeRule()", "performKeyInput", "menuDownEntersCardsAndUpReturnsToMenu",
-                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard"):
+                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard",
+                      "rapidMenuMovementSettlesOnTheLastSelectedSection",
+                      "changingLanguageKeepsTheAccountSectionAndFocusStable",
+                      "debugOverlayCapturesFastRowAndMenuFocusMetrics"):
     if required_test not in test_source:
         errors.append(f"Compose focus test missing: {required_test}")
 
