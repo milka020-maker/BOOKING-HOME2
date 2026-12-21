@@ -84,4 +84,7 @@ jobs:
         with:
           name: booking-home-background-logo-check
           if-no-files-found: error
-          path: android-tv-ultra/build/diagnostics/*.png
+          path: |
+            android-tv-ultra/build/diagnostics/logo_*.png
+            android-tv-ultra/build/diagnostics/bg_hero_clean.jpg
+            android-tv-ultra/build/diagnostics/bg_home_blur.webp
