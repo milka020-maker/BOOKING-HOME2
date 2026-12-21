@@ -114,8 +114,8 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
         }
-        composeRule.onNodeWithTag("account_guest_name").assertIsFocused()
-        composeRule.onNodeWithTag("account_guest_name").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
+        composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_3").assertIsFocused()
     }
 
