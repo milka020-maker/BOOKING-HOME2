@@ -499,7 +499,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
             lastDpadRepeatAt = now
             repeatGeneration++
             val generation = repeatGeneration
-            rapidDpadRepeat = repeatInterval <= 120L
+            rapidDpadRepeat = repeatInterval < 120L
             scope.launch {
                 delay(180)
                 if (generation == repeatGeneration) {
