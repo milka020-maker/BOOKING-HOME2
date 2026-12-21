@@ -310,7 +310,7 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     }
     val activeNavRequester = navRequesters[activeNavIndex]
     val contentFirstRequester = when (screen) {
-        Screen.HOME -> firstCardRequester
+        Screen.HOME -> cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester
         Screen.SERVICES -> serviceFirstRequester
         Screen.WEATHER -> weatherFirstRequester
         Screen.ACCOUNT -> accountFirstRequester
@@ -372,6 +372,10 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
     }
 
     LaunchedEffect(screen) {
+        if (screen != Screen.HOME) {
+            showExitHint = false
+            lastBackAt = 0L
+        }
         withFrameNanos { }
         when (screen) {
             Screen.WELCOME -> Unit
