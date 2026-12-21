@@ -149,7 +149,7 @@ private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
 private data class Apartment(
     val id: String, val titleRu: String, val titleEn: String, val city: String, val price: Int,
     val rating: Double, val photos: List<String>, val descriptionRu: String, val descriptionEn: String,
-    val amenities: List<String>, val address: String, val imageId: Int
+    val amenitiesRu: List<String>, val amenitiesEn: List<String>, val addressRu: String, val addressEn: String, val imageId: Int
 )
 private data class ServiceItem(val titleRu: String, val titleEn: String, val subtitleRu: String, val subtitleEn: String, val icon: String)
 @Immutable
@@ -334,7 +334,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val guestBooking = remember(context, en) { loadGuestBooking(context, en) }
     val cardRequesters = remember(apartments, firstCardRequester) { List(apartments.size) { index -> if (index == 0) firstCardRequester else FocusRequester() } }
     val safeSelectedIndex = selectedIndex.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
-    val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), "", R.drawable.apartment_1_main)
+    val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), emptyList(), "", "", R.drawable.apartment_1_main)
     val glowBitmap = rememberCardGlowBitmap()
 
     val activeNavIndex = when (screen) {
@@ -1076,9 +1076,9 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 16.sp)
             Spacer(Modifier.height(18.dp))
             Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            apartment.amenities.forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 14.sp) }
+            (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 14.sp) }
             Spacer(Modifier.height(12.dp))
-            Text(appString(R.string.address, en) + ": " + apartment.address, color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 14.sp)
             Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 12.sp)
             Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 12.sp)
         }
@@ -1387,19 +1387,23 @@ private fun loadApartments(context: android.content.Context): List<Apartment> = 
         val id = item.getString("id")
         val photos = item.optJSONArray("photos")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         val image = apartmentPhotoResource(photos.firstOrNull())
-        val amenities = item.optJSONArray("amenities")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        val amenitiesRu = item.optJSONArray("amenities_ru")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        val amenitiesEn = item.optJSONArray("amenities_en")?.let { a -> (0 until a.length()).map { a.getString(it) } }
+            ?: run { android.util.Log.w("BookingHome", "Missing amenities_en for apartment $id"); amenitiesRu }
         Apartment(
             id,
             item.getString("title_ru"),
             item.optString("title_en").ifBlank { android.util.Log.w("BookingHome", "Missing title_en for apartment $id"); item.getString("title_ru") },
-            item.getString("city"),
+            item.optString("city"),
             item.getInt("price"),
             item.getDouble("rating"),
             photos,
             item.optString("description_ru"),
             item.optString("description_en").ifBlank { android.util.Log.w("BookingHome", "Missing description_en for apartment $id"); item.optString("description_ru") },
-            amenities,
-            item.optString("address"),
+            amenitiesRu,
+            amenitiesEn,
+            item.optString("address_ru"),
+            item.optString("address_en").ifBlank { android.util.Log.w("BookingHome", "Missing address_en for apartment $id"); item.optString("address_ru") },
             image
         )
     }.ifEmpty { fallbackApartments }
