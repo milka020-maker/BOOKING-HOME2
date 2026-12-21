@@ -127,10 +127,21 @@ if "android.permission.ACCESS_NETWORK_STATE" not in manifest_source:
 if 'android:banner="@drawable/banner"' not in manifest_source or "LEANBACK_LAUNCHER" not in manifest_source:
     errors.append("Android TV launcher banner configuration is incomplete")
 
+if not (ROOT / "app/debug.keystore").is_file():
+    errors.append("Project-owned Debug keystore is missing")
+if 'storeFile = file("debug.keystore")' not in build_source or 'signingConfig = signingConfigs.getByName("debug")' not in build_source:
+    errors.append("Debug signing must use the project-owned keystore")
+if 'System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1' not in build_source or '"ultra-" + runNumber' not in build_source:
+    errors.append("Debug versionCode/versionName must use the workflow run number")
+
+if "workflow_dispatch:" not in workflow_source or "push:" in workflow_source:
+    errors.append("Debug workflow must be manual-only")
 if "assembleDebug" not in workflow_source or "assembleRelease" in workflow_source:
     errors.append("Workflow must build Debug only")
 if "booking-home-debug.apk" not in workflow_source:
     errors.append("Debug artifact name must be booking-home-debug.apk")
+if "apksigner" not in workflow_source or 'test "$apk_fingerprint" = "$key_fingerprint"' not in workflow_source:
+    errors.append("Debug APK certificate verification is missing")
 
 for required_key in ("Key.DirectionCenter", "Key.Enter", "Key.NumPadEnter", "advanceEventTime(700)"):
     if required_key not in test_source:
