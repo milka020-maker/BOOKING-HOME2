@@ -727,7 +727,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
                                             .clip(RoundedCornerShape(19.dp))
-                                            .background(if (focused) Color.White.copy(alpha = 0.24f) else if (active) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                                            .background(if (focused) GlassStyle.glassWhite.copy(alpha = 0.24f) else if (active) GlassStyle.glassWhite.copy(alpha = 0.16f) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen == destination) scope.launch { requestFocusSafely(contentFirstRequester, navRequesters[index]) }
