@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app/src/main"
@@ -49,9 +50,17 @@ if apartments_file.is_file():
     except Exception as error:
         errors.append(f"Invalid assets/apartments.json: {error}")
 
-for generated in ("bg_hero_clean.jpg",):
-    if not (APP / "res/drawable-nodpi" / generated).is_file():
+for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp"):
+    generated_path = APP / "res/drawable-nodpi" / generated
+    if not generated_path.is_file():
         errors.append(f"Generated resource missing: {generated}")
+    elif generated == "bg_home_blur.webp":
+        try:
+            with Image.open(generated_path) as image:
+                if image.size != (960, 540):
+                    errors.append(f"bg_home_blur.webp must be 960x540, got {image.size}")
+        except Exception as error:
+            errors.append(f"Invalid bg_home_blur.webp: {error}")
 
 GLASS_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
 COLOR_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/Color.kt"
