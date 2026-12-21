@@ -205,12 +205,8 @@ class MainActivity : ComponentActivity() {
                             isLoggedIn = isLoggedIn,
                             onLanguage = { value -> scope.launch { dataStore.edit { it[LANGUAGE] = value } } },
                             onGuestName = { value -> scope.launch {
-                                if (value == localizedString(this@MainActivity, R.string.guest_default, "ru") ||
-                                    value == localizedString(this@MainActivity, R.string.guest_default, "en")) {
-                                    SessionRepository.signOut(dataStore)
-                                } else {
-                                    SessionRepository.signIn(dataStore, value)
-                                }
+                                if (value.isBlank()) SessionRepository.signOut(dataStore)
+                                else SessionRepository.signIn(dataStore, value)
                             } },
                             onExit = { finish() }
                         )
@@ -703,7 +699,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Screen.LOGIN -> LoginScreen(
                         en, loginFirstRequester, guestPresets, glowBitmap,
                         onFocused = { reportFocus(it, "login") },
-                        onSubmit = { onGuestName(it); restoreAccountAction = true; screen = if (REQUIRE_LOGIN) Screen.HOME else Screen.ACCOUNT }
+                        onSubmit = { onGuestName(if (BuildConfig.DEBUG) appString(R.string.guest_default, en) else it); restoreAccountAction = true; screen = if (REQUIRE_LOGIN) Screen.HOME else Screen.ACCOUNT }
                     )
                 }
             }
@@ -736,7 +732,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             onFocused = { focusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
-                onGuestName(appString(R.string.guest_default, en))
+                onGuestName("")
                 restoreAccountAction = true
                 screen = Screen.ACCOUNT
             }
@@ -1357,7 +1353,9 @@ private fun loadGuestBooking(context: android.content.Context, english: Boolean)
     )
 }.getOrElse { GuestBooking("—", "—", "—", localizedString(context, R.string.no_active_booking, "ru"), localizedString(context, R.string.no_active_booking, "en")) }
 
-private fun loadGuestPresets(context: android.content.Context, english: Boolean): List<String> = runCatching {
+private fun loadGuestPresets(context: android.content.Context, english: Boolean): List<String> = if (BuildConfig.DEBUG) {
+    listOf(localizedString(context, R.string.debug_guest_login, if (english) "en" else "ru"))
+} else runCatching {
     val json = JSONObject(context.assets.open("guest_demo.json").bufferedReader().use { it.readText() })
     val key = if (english) "presetsEn" else "presetsRu"
     val values = json.getJSONArray(key)
