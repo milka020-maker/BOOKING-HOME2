@@ -1,50 +1,50 @@
 [
   {
     "id": "transfer",
-    "titleRu": "Трансфер",
-    "titleEn": "Transfer",
-    "descriptionRu": "Встреча в аэропорту, на вокзале и поездки по городу",
-    "descriptionEn": "Airport, station pickup and city rides",
-    "icon": "↗"
+    "icon": "↗",
+    "title_ru": "Трансфер",
+    "title_en": "Transfer",
+    "description_ru": "Встреча в аэропорту, на вокзале и поездки по городу",
+    "description_en": "Airport, station pickup and city rides"
   },
   {
     "id": "tours",
-    "titleRu": "Экскурсии",
-    "titleEn": "Tours",
-    "descriptionRu": "Индивидуальные экскурсии с гидом",
-    "descriptionEn": "Private guided tours",
-    "icon": "✧"
+    "icon": "✧",
+    "title_ru": "Экскурсии",
+    "title_en": "Tours",
+    "description_ru": "Индивидуальные экскурсии с гидом",
+    "description_en": "Private guided tours"
   },
   {
     "id": "food",
-    "titleRu": "Еда и продукты",
-    "titleEn": "Food & groceries",
-    "descriptionRu": "Заказ продуктов и готовой еды",
-    "descriptionEn": "Groceries and ready-made meals",
-    "icon": "＋"
+    "icon": "＋",
+    "title_ru": "Еда и продукты",
+    "title_en": "Food & groceries",
+    "description_ru": "Заказ продуктов и готовой еды",
+    "description_en": "Groceries and ready-made meals"
   },
   {
     "id": "cleaning",
-    "titleRu": "Уборка",
-    "titleEn": "Cleaning",
-    "descriptionRu": "Дополнительная уборка апартаментов",
-    "descriptionEn": "Additional apartment cleaning",
-    "icon": "⌂"
+    "icon": "⌂",
+    "title_ru": "Уборка",
+    "title_en": "Cleaning",
+    "description_ru": "Дополнительная уборка апартаментов",
+    "description_en": "Additional apartment cleaning"
   },
   {
     "id": "rental",
-    "titleRu": "Аренда",
-    "titleEn": "Rental",
-    "descriptionRu": "Аренда оборудования и полезных вещей для проживания",
-    "descriptionEn": "Rent equipment and useful items for your stay",
-    "icon": "⌁"
+    "icon": "⌁",
+    "title_ru": "Аренда",
+    "title_en": "Rental",
+    "description_ru": "Аренда оборудования и полезных вещей для проживания",
+    "description_en": "Rent equipment and useful items for your stay"
   },
   {
     "id": "late-check-in",
-    "titleRu": "Поздний заезд",
-    "titleEn": "Late check-in",
-    "descriptionRu": "Согласование позднего прибытия и доступа в апартаменты",
-    "descriptionEn": "Arrange late arrival and apartment access",
-    "icon": "◷"
+    "icon": "◷",
+    "title_ru": "Поздний заезд",
+    "title_en": "Late check-in",
+    "description_ru": "Согласование позднего прибытия и доступа в апартаменты",
+    "description_en": "Arrange late arrival and apartment access"
   }
 ]
