@@ -91,6 +91,7 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun backFromServiceContentReturnsToMenuThenHome() {
         openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_0").performKeyInput {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
@@ -100,7 +101,7 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("nav_1").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("nav_0").assertIsFocused()
+        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
     @Test
@@ -121,7 +122,6 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun backFromDetailsRestoresSelectedCard() {
         openHome()
-        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
         composeRule.onNodeWithTag("details_photo").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
