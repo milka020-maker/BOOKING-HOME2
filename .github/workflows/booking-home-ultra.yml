@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Debug APK (TV test) # Debug-only TV validation; compile instrumentation tests and assemble APK
+name: Booking Home Ultra — Debug APK (TV test) # Debug-only TV validation; compile instrumentation tests and assemble APK (safe focus retry)
 
 on:
   workflow_dispatch:
