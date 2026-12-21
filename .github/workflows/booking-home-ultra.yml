@@ -2,6 +2,11 @@ name: Booking Home Ultra — Debug APK (TV test) # Debug only; no Release task
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - booking-home-ultra
+    paths:
+      - '.github/workflows/booking-home-ultra.yml'
 
 permissions:
   contents: read
