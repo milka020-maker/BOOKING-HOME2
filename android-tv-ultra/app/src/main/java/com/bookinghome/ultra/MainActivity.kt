@@ -982,7 +982,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
         FrostedGlassPanel(Modifier.width(520.dp).height(170.dp), heroShape) {
-            Box(Modifier.fillMaxSize().background(heroOverlay))
             Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
@@ -1205,8 +1204,9 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlowSmall(glowBitmap, focused).clip(RoundedCornerShape(12.dp))
-                    .background(if (active) GlassStyle.selectedFill else GlassStyle.panelFill)
+                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(RoundedCornerShape(12.dp))
+                    .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else Color.Transparent)
+                    .border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(12.dp))
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
