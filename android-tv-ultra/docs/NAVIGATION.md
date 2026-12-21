@@ -41,7 +41,7 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 
 
 ## Debug performance indicators
-- The Debug overlay reports FPS, rolling jank count (frames longer than 32ms in the previous 5 seconds), and key-down-to-focus-change latency in milliseconds.
+- The Debug overlay reports FPS, rolling jank count (frames longer than 32ms in the previous 5 seconds), and key-down-to-focus-change latency in milliseconds. Frame pacing is sampled with a Choreographer callback, not a perpetual Compose animation loop.
 - Apartment, service, guest-preset and booking JSON assets load on `Dispatchers.IO` at startup and stay in Compose memory; focus is restored when a list finishes loading.
 - Rapid D-pad repeats faster than 120ms use immediate list scrolling; normal card movement uses a 200ms tween.
 - Focus/key telemetry is isolated from the app root; apartment selection is stored outside Compose state so moving focus only invalidates the old/new cards and the small Debug indicator. Reused gradients and rounded shapes are remembered.
