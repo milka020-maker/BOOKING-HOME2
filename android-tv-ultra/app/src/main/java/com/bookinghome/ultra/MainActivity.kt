@@ -1227,7 +1227,8 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
     glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
     val cityRequesters = remember(cities) { List(cities.size) { FocusRequester() } }
     val cardShape = remember { RoundedCornerShape(16.dp) }
-    Column(Modifier.fillMaxSize().padding(top = 34.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = 34.dp)
+        .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }) {
         Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
