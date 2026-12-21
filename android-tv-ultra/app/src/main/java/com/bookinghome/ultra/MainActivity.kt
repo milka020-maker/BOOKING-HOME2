@@ -1050,7 +1050,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Spacer(Modifier.height(128.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
-                    .focusRestorer { firstFocus }.focusGroup(),
+                    .focusRestorer { cardRequesters.getOrNull(safeSelectedIndex) ?: firstFocus }.focusGroup(),
                 state = listState, userScrollEnabled = false,
                 horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
@@ -1195,6 +1195,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
     firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean, glowBitmap: ImageBitmap,
     onFocused: (String)->Unit, onToggle: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
+    val serviceCardShape = remember { RoundedCornerShape(18.dp) }
     Column(Modifier.fillMaxSize().padding(top = 38.dp)) {
         Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(22.dp))
@@ -1212,8 +1213,8 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
-                    .focusGlow(glowBitmap, focused).matteGlassBackground(RoundedCornerShape(18.dp))
-                    .border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
+                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape)
+                    .border(1.dp, GlassStyle.panelBorder, serviceCardShape)
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
                     .focusable().padding(18.dp).testTag("service_card_" + index),
                     verticalArrangement = Arrangement.SpaceBetween) {
@@ -1240,6 +1241,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
     days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
     val cityRequesters = remember(cities) { List(cities.size) { FocusRequester() } }
+    val cityShape = remember { RoundedCornerShape(12.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     Column(Modifier.fillMaxSize().padding(top = 34.dp)
         .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }) {
@@ -1259,9 +1261,9 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(RoundedCornerShape(12.dp))
+                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape)
                     .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else Color.Transparent)
-                    .border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(12.dp))
+                    .border(1.dp, GlassStyle.panelBorder, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
