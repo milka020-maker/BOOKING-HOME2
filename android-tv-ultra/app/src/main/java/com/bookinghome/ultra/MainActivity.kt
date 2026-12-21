@@ -16,17 +16,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animate
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -228,63 +236,102 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
             .padding(48.dp)
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Приложение закрылось", color = White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text("Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.", color = White.copy(.82f), fontSize = 17.sp)
+            Text("Приложение закрылось", color = TextColors.PRIMARY fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("Причина сохранена в crash.txt. Нажмите OK, чтобы продолжить.", color = TextColors.SECONDARY, fontSize = 17.sp)
             Text(
                 report.take(5000),
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
-                color = White.copy(.72f),
+                color = TextColors.SECONDARY,
                 fontSize = 12.sp
             )
-            Text("OK — продолжить", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("OK — продолжить", color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
-@Composable private fun UltraApp(language: String, guestName: String, onLanguage: (String) -> Unit, onGuestName: (String) -> Unit, onExit: () -> Unit) {
+private const val OPEN_ON_SHORT_PRESS = true
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun UltraApp(language: String, guestName: String, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
     val en = language == "en"
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
     var cityIndex by rememberSaveable { mutableIntStateOf(0) }
-    val cities = if (en) listOf("Tashkent", "Samarkand", "Bukhara", "Khiva") else listOf("Ташкент", "Самарканд", "Бухара", "Хива")
-    val cityCoordinates = remember { listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7681 to 64.4556, 41.3775 to 60.3649) }
-    var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
-    var serviceRequestStatus by rememberSaveable { mutableStateOf("") }
-    var homeZone by rememberSaveable { mutableStateOf("MENU") }
-    var okPressedAt by remember { mutableLongStateOf(0L) }
+    var weatherRetryToken by remember { mutableIntStateOf(0) }
+    var orderedServices by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var showExitHint by remember { mutableStateOf(false) }
+    var lastBackAt by remember { mutableLongStateOf(0L) }
+    var restoreCardOnHome by remember { mutableStateOf(false) }
+
     var lastKeyCode by remember { mutableIntStateOf(-1) }
+    var lastKeyAction by remember { mutableStateOf("—") }
+    var lastRepeatCount by remember { mutableIntStateOf(0) }
+    var rapidDpadRepeat by remember { mutableStateOf(false) }
     var debugFps by remember { mutableIntStateOf(0) }
-    var lastCardMoveAt by remember { mutableLongStateOf(0L) }
+    var focusedTag by remember { mutableStateOf("—") }
+    var homeContentFocused by remember { mutableStateOf(false) }
+    var sectionContentFocused by remember { mutableStateOf(false) }
+
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
     var weatherCodeNow by remember { mutableIntStateOf(0) }
     var weatherError by remember { mutableStateOf(false) }
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
-    val rootFocus = remember { FocusRequester() }
-    val contentFocus = remember { FocusRequester() }
-    val navPanelShape = remember { RoundedCornerShape(18.dp) }
-    val navItemShape = remember { RoundedCornerShape(12.dp) }
+
+    val navRequesters = remember { List(4) { FocusRequester() } }
+    val firstCardRequester = remember { FocusRequester() }
+    val serviceFirstRequester = remember { FocusRequester() }
+    val weatherFirstRequester = remember { FocusRequester() }
+    val accountFirstRequester = remember { FocusRequester() }
+    val loginFirstRequester = remember { FocusRequester() }
+    val detailFirstRequester = remember { FocusRequester() }
+
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val cardStridePx = with(LocalDensity.current) { (298.dp + 15.dp).toPx() }
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
     val guestPresets = remember(context, en) { loadGuestPresets(context, en) }
     val guestBooking = remember(context) { loadGuestBooking(context) }
-    val safeApartmentCount = apartments.size.coerceAtLeast(1)
-    val selectedIndex by remember(selected, safeApartmentCount) {
-        derivedStateOf { selected.coerceIn(0, safeApartmentCount - 1) }
-    }
+    val cardRequesters = remember(apartments) { List(apartments.size) { FocusRequester() } }
+    val selectedIndex = selected.coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
     val current = apartments.getOrElse(selectedIndex) { fallbackApartments.first() }
-    val imageLoader = remember(context) { context.imageLoader }
-    val cardGlowBitmap = rememberCardGlowBitmap()
-    LaunchedEffect(cityIndex) {
-        val cached = weatherCache[cityIndex]
-        val now = SystemClock.elapsedRealtime()
-        if (cached != null && now - cached.first < 30L * 60L * 1000L) {
+    val glowBitmap = rememberCardGlowBitmap()
+
+    val activeNavIndex = when (screen) {
+        Screen.SERVICES -> 1
+        Screen.WEATHER -> 2
+        Screen.ACCOUNT, Screen.LOGIN -> 3
+        else -> 0
+    }
+    val activeNavRequester = navRequesters[activeNavIndex]
+    val contentFirstRequester = when (screen) {
+        Screen.HOME -> firstCardRequester
+        Screen.SERVICES -> serviceFirstRequester
+        Screen.WEATHER -> weatherFirstRequester
+        Screen.ACCOUNT -> accountFirstRequester
+        Screen.LOGIN -> loginFirstRequester
+        else -> firstCardRequester
+    }
+    val reportFocus: (String, String) -> Unit = { tag, group ->
+        focusedTag = tag
+        homeContentFocused = group == "home"
+        sectionContentFocused = group == "section" || group == "login"
+    }
+
+    val cities = if (en) listOf("Tashkent", "Samarkand", "Bukhara", "Khiva")
+        else listOf("Ташкент", "Самарканд", "Бухара", "Хива")
+    val cityCoordinates = remember {
+        listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7681 to 64.4556, 41.3775 to 60.3649)
+    }
+
+    LaunchedEffect(cityIndex, weatherRetryToken) {
+        val index = cityIndex.coerceIn(cityCoordinates.indices)
+        val cached = weatherCache[index]
+        if (cached != null && SystemClock.elapsedRealtime() - cached.first < 30L * 60L * 1000L) {
             weatherNow = cached.second.current
             weatherCodeNow = cached.second.currentCode
             weather = cached.second.days
@@ -292,10 +339,10 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
         } else {
             weather = emptyList()
             weatherError = false
-            val coordinates = cityCoordinates[cityIndex.coerceIn(cityCoordinates.indices)]
+            val coordinates = cityCoordinates[index]
             runCatching { loadWeather(coordinates.first, coordinates.second) }
                 .onSuccess { payload ->
-                    weatherCache[cityIndex] = SystemClock.elapsedRealtime() to payload
+                    weatherCache[index] = SystemClock.elapsedRealtime() to payload
                     weatherNow = payload.current
                     weatherCodeNow = payload.currentCode
                     weather = payload.days
@@ -307,57 +354,44 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
                 }
         }
     }
+
     val welcomeRequest = remember(context) {
         runCatching {
-            tvImageRequest(
-                context, R.drawable.welcome_screen, 1920, 1080,
-                bitmapConfig = Bitmap.Config.RGB_565,
-                memoryCacheEnabled = false,
-                diskCacheEnabled = false
-            )
+            tvImageRequest(context, R.drawable.welcome_screen, 1920, 1080,
+                bitmapConfig = Bitmap.Config.RGB_565, memoryCacheEnabled = false, diskCacheEnabled = false)
         }.getOrNull()
     }
     val mainBackgroundRequest = remember(context) {
-        runCatching {
-            tvImageRequest(context, R.drawable.bg_hero_clean, 1920, 1080, bitmapConfig = Bitmap.Config.RGB_565)
-        }.getOrNull()
+        runCatching { tvImageRequest(context, R.drawable.bg_hero_clean, 1920, 1080, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
     val apartmentImageRequests = remember(context, apartments) {
         apartments.map { apartment ->
             runCatching { tvImageRequest(context, apartment.imageId, 600, 400, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
         }
     }
-    // Only preload the first four catalogue images after Welcome has been disposed.
-    // The remaining photos are requested by LazyRow only when their cards become visible.
-    BackHandler(enabled = true) {
-        when (screen) {
-            Screen.WELCOME -> Unit
-            Screen.DETAILS -> {
-                screen = Screen.HOME
-                homeZone = "CARDS"
-                scope.launch { listState.scrollToItem(selectedIndex); delay(80); rootFocus.requestFocus() }
-            }
-            Screen.LOGIN -> { screen = Screen.ACCOUNT; scope.launch { delay(100); contentFocus.requestFocus() } }
-            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> {
-                screen = Screen.HOME
-                tab = 0
-                homeZone = "MENU"
-                scope.launch { delay(100); rootFocus.requestFocus() }
-            }
-            Screen.HOME -> {
-                if (homeZone == "CARDS") { homeZone = "MENU"; rootFocus.requestFocus() }
-                else onExit()
-            }
-        }
-    }
+
     LaunchedEffect(screen) {
-        delay(100)
+        withFrameNanos { }
         when (screen) {
             Screen.WELCOME -> Unit
-            Screen.HOME -> { listState.scrollToItem(selectedIndex); rootFocus.requestFocus() }
-            else -> contentFocus.requestFocus()
+            Screen.HOME -> {
+                if (restoreCardOnHome) {
+                    listState.scrollToItem(selectedIndex)
+                    withFrameNanos { }
+                    cardRequesters.getOrNull(selectedIndex)?.requestFocus()
+                    restoreCardOnHome = false
+                } else {
+                    navRequesters[0].requestFocus()
+                }
+            }
+            Screen.DETAILS -> detailFirstRequester.requestFocus()
+            Screen.SERVICES -> serviceFirstRequester.requestFocus()
+            Screen.WEATHER -> weatherFirstRequester.requestFocus()
+            Screen.ACCOUNT -> accountFirstRequester.requestFocus()
+            Screen.LOGIN -> loginFirstRequester.requestFocus()
         }
     }
+
     LaunchedEffect(BuildConfig.DEBUG) {
         if (BuildConfig.DEBUG) {
             var frames = 0
@@ -367,10 +401,15 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
                 frames++
                 val now = SystemClock.elapsedRealtime()
                 if (started == 0L) started = now
-                if (now - started >= 1000L) { debugFps = frames; frames = 0; started = now }
+                if (now - started >= 1000L) {
+                    debugFps = frames
+                    frames = 0
+                    started = now
+                }
             }
         }
     }
+
     val interFontFamily = remember {
         runCatching {
             FontFamily(
@@ -382,120 +421,100 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
         }.getOrElse { FontFamily.Default }
     }
     val appTypography = remember(interFontFamily) {
-        val baseTypography = androidx.compose.material3.Typography()
-        baseTypography.copy(
-            displayLarge = baseTypography.displayLarge.copy(fontFamily = interFontFamily),
-            displayMedium = baseTypography.displayMedium.copy(fontFamily = interFontFamily),
-            displaySmall = baseTypography.displaySmall.copy(fontFamily = interFontFamily),
-            headlineLarge = baseTypography.headlineLarge.copy(fontFamily = interFontFamily),
-            headlineMedium = baseTypography.headlineMedium.copy(fontFamily = interFontFamily),
-            headlineSmall = baseTypography.headlineSmall.copy(fontFamily = interFontFamily),
-            titleLarge = baseTypography.titleLarge.copy(fontFamily = interFontFamily),
-            titleMedium = baseTypography.titleMedium.copy(fontFamily = interFontFamily),
-            titleSmall = baseTypography.titleSmall.copy(fontFamily = interFontFamily),
-            bodyLarge = baseTypography.bodyLarge.copy(fontFamily = interFontFamily),
-            bodyMedium = baseTypography.bodyMedium.copy(fontFamily = interFontFamily),
-            bodySmall = baseTypography.bodySmall.copy(fontFamily = interFontFamily),
-            labelLarge = baseTypography.labelLarge.copy(fontFamily = interFontFamily),
-            labelMedium = baseTypography.labelMedium.copy(fontFamily = interFontFamily),
-            labelSmall = baseTypography.labelSmall.copy(fontFamily = interFontFamily)
+        val base = androidx.compose.material3.Typography()
+        base.copy(
+            displayLarge = base.displayLarge.copy(fontFamily = interFontFamily),
+            displayMedium = base.displayMedium.copy(fontFamily = interFontFamily),
+            displaySmall = base.displaySmall.copy(fontFamily = interFontFamily),
+            headlineLarge = base.headlineLarge.copy(fontFamily = interFontFamily),
+            headlineMedium = base.headlineMedium.copy(fontFamily = interFontFamily),
+            headlineSmall = base.headlineSmall.copy(fontFamily = interFontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = interFontFamily),
+            titleMedium = base.titleMedium.copy(fontFamily = interFontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = interFontFamily),
+            bodyLarge = base.bodyLarge.copy(fontFamily = interFontFamily),
+            bodyMedium = base.bodyMedium.copy(fontFamily = interFontFamily),
+            bodySmall = base.bodySmall.copy(fontFamily = interFontFamily),
+            labelLarge = base.labelLarge.copy(fontFamily = interFontFamily),
+            labelMedium = base.labelMedium.copy(fontFamily = interFontFamily),
+            labelSmall = base.labelSmall.copy(fontFamily = interFontFamily)
         )
     }
+
+    BackHandler(enabled = screen != Screen.WELCOME) {
+        when {
+            showLogoutDialog -> showLogoutDialog = false
+            screen == Screen.DETAILS -> {
+                restoreCardOnHome = true
+                screen = Screen.HOME
+            }
+            screen == Screen.LOGIN -> screen = Screen.ACCOUNT
+            screen == Screen.HOME && homeContentFocused -> navRequesters[0].requestFocus()
+            screen == Screen.HOME -> {
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastBackAt <= 2000L) {
+                    showExitHint = false
+                    onExit()
+                } else {
+                    lastBackAt = now
+                    showExitHint = true
+                    scope.launch { delay(2000); showExitHint = false }
+                }
+            }
+            screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT -> {
+                if (sectionContentFocused) activeNavRequester.requestFocus() else screen = Screen.HOME
+            }
+        }
+    }
+
     MaterialTheme(typography = appTypography) {
         BoxWithConstraints(
             Modifier.fillMaxSize().background(SafeBackground)
-                .focusRequester(rootFocus)
+                // Key telemetry only; Compose focus traversal receives every directional key unchanged.
                 .onPreviewKeyEvent { event ->
-                    val sectionMenu = screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT
-                    if (screen != Screen.HOME && !sectionMenu) return@onPreviewKeyEvent false
                     lastKeyCode = event.nativeKeyEvent.keyCode
-                    val down = event.type == KeyEventType.KeyDown
-                    val up = event.type == KeyEventType.KeyUp
-                    when (event.key) {
-                        Key.DirectionLeft, Key.DirectionRight -> {
-                            if (down) {
-                                val delta = if (event.key == Key.DirectionRight) 1 else -1
-                                if (homeZone == "MENU" || sectionMenu) tab = (tab + delta).coerceIn(0, 3)
-                                else {
-                                    val target = (selectedIndex + delta).coerceIn(0, apartments.lastIndex.coerceAtLeast(0))
-                                    if (target != selectedIndex) {
-                                        selected = target
-                                        val now = SystemClock.elapsedRealtime()
-                                        val rapidRepeat = event.nativeKeyEvent.repeatCount > 0 ||
-                                            (lastCardMoveAt != 0L && now - lastCardMoveAt < 120L)
-                                        lastCardMoveAt = now
-                                        scope.launch {
-                                            if (rapidRepeat) {
-                                                listState.scrollToItem(target)
-                                            } else {
-                                                listState.scroll {
-                                                    var previous = 0f
-                                                    animate(0f, cardStridePx * delta, animationSpec = tween(200)) { value, _ ->
-                                                        scrollBy(value - previous)
-                                                        previous = value
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            down || up
-                        }
-                        Key.DirectionDown -> if (down) {
-                            if (sectionMenu) contentFocus.requestFocus()
-                            else if (homeZone == "MENU") homeZone = "CARDS"
-                            true
-                        } else up
-                        Key.DirectionUp -> if (down) {
-                            if (!sectionMenu && homeZone == "CARDS") homeZone = "MENU"
-                            true
-                        } else up
-                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                            if (down) { if (okPressedAt == 0L) okPressedAt = SystemClock.elapsedRealtime(); true }
-                            else if (up) {
-                                val held = if (okPressedAt == 0L) 0L else SystemClock.elapsedRealtime() - okPressedAt
-                                okPressedAt = 0L
-                                if (homeZone == "MENU" || sectionMenu) {
-                                    val destination = when (tab) { 1 -> Screen.SERVICES; 2 -> Screen.WEATHER; 3 -> Screen.ACCOUNT; else -> Screen.HOME }
-                                    if (destination == screen) contentFocus.requestFocus()
-                                    else { screen = destination; homeZone = "MENU" }
-                                } else if (held >= 600L) { screen = Screen.DETAILS; photoIndex = 0 }
-                                true
-                            } else false
-                        }
-                        Key.Back, Key.Escape -> if (down) {
-                            if (sectionMenu) false
-                            else { if (homeZone == "CARDS") homeZone = "MENU" else onExit(); true }
-                        } else up
-                        else -> false
-                    }
+                    lastKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
+                    lastRepeatCount = event.nativeKeyEvent.repeatCount
+                    rapidDpadRepeat = event.type == KeyEventType.KeyDown &&
+                        event.nativeKeyEvent.repeatCount > 0 &&
+                        (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)
+                    false
                 }
-                .focusable()
         ) {
             val density = LocalDensity.current
             val verticalShade = remember(maxHeight, density) {
-                with(density) { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.backgroundBottomAlpha), Color.Transparent), startY = maxHeight.toPx(), endY = 0f) }
+                with(density) {
+                    Brush.verticalGradient(
+                        listOf(Navy.copy(GlassStyle.backgroundBottomAlpha), Color.Transparent),
+                        startY = maxHeight.toPx(), endY = 0f
+                    )
+                }
             }
-            val horizontalShade = remember { Brush.horizontalGradient(listOf(Navy.copy(GlassStyle.backgroundLeftAlpha), Color.Transparent)) }
-            // Keep a low-memory solid fallback under every image. Never compose the
-            // main full-screen background while Welcome is still visible.
+            val horizontalShade = remember {
+                Brush.horizontalGradient(listOf(Navy.copy(GlassStyle.backgroundLeftAlpha), Color.Transparent))
+            }
             if (screen != Screen.WELCOME) {
-                AsyncImage(
-                    model = mainBackgroundRequest,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
+                AsyncImage(model = mainBackgroundRequest, contentDescription = null,
+                    modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
             Box(Modifier.fillMaxSize().background(verticalShade))
             Box(Modifier.fillMaxSize().background(horizontalShade))
-            Column(Modifier.fillMaxSize().then(if (screen == Screen.WELCOME) Modifier else Modifier.padding(start = 45.dp, top = 44.dp, end = 28.dp, bottom = 20.dp))) {
+
+            Column(
+                Modifier.fillMaxSize().then(
+                    if (screen == Screen.WELCOME) Modifier
+                    else Modifier.padding(start = 45.dp, top = 44.dp, end = 28.dp, bottom = 20.dp)
+                )
+            ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(modifier = Modifier.width(180.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(
+                            Modifier.width(180.dp).height(48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
                             androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
-                                val homePath = Path().apply {
+                                val p = Path().apply {
                                     moveTo(size.width * .08f, size.height * .46f)
                                     lineTo(size.width * .50f, size.height * .10f)
                                     lineTo(size.width * .92f, size.height * .46f)
@@ -508,57 +527,144 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
                                     lineTo(size.width * .60f, size.height * .62f)
                                     lineTo(size.width * .60f, size.height * .92f)
                                 }
-                                drawPath(homePath, Color(0xFF5B9BF5), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx()))
+                                drawPath(p, TextColors.HOME_ICON,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx()))
                             }
-                            Text("Booking Home", color = White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text("Booking Home", color = TextColors.PRIMARY, fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Spacer(Modifier.width(68.dp))
-                        FrostedGlassPanel(
-                            modifier = Modifier.width(475.dp).height(33.dp),
-                            shape = navPanelShape
-                        ) {
-                            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en), appString(R.string.nav_weather, en), appString(R.string.nav_account, en))
+                        FrostedGlassPanel(Modifier.width(475.dp).height(33.dp), RoundedCornerShape(18.dp)) {
+                            val labels = listOf(
+                                appString(R.string.nav_home, en), appString(R.string.nav_services, en),
+                                appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
+                            )
+                            Row(
+                                Modifier.fillMaxSize().padding(horizontal = 14.dp)
+                                    .focusProperties { enter = { activeNavRequester } }
+                                    .focusRestorer { activeNavRequester }.focusGroup(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 labels.forEachIndexed { index, label ->
-                                    val active = tab == index && homeZone == "MENU"
-                                    Box(Modifier.weight(1f).fillMaxHeight().clip(navItemShape)
-                                        .background(if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent),
-                                        contentAlignment = Alignment.Center) {
-                                        Text(label, color = White.copy(if (active) 1f else .75f), fontSize = 14.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                    var focused by remember { mutableStateOf(false) }
+                                    val active = index == activeNavIndex
+                                    val destination = when (index) {
+                                        1 -> Screen.SERVICES
+                                        2 -> Screen.WEATHER
+                                        3 -> Screen.ACCOUNT
+                                        else -> Screen.HOME
+                                    }
+                                    Box(
+                                        Modifier.weight(1f).fillMaxHeight()
+                                            .focusRequester(navRequesters[index])
+                                            .focusProperties {
+                                                down = contentFirstRequester
+                                                if (index == 0) left = FocusRequester.Cancel
+                                                if (index == labels.lastIndex) right = FocusRequester.Cancel
+                                            }
+                                            .onFocusChanged {
+                                                focused = it.isFocused
+                                                if (it.isFocused) reportFocus("nav_$index", "menu")
+                                            }
+                                            .focusGlow(glowBitmap, focused)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (active) GlassStyle.GLOW_COLOR.copy(alpha = 0.14f) else Color.Transparent)
+                                            .combinedClickable(
+                                                onClick = {
+                                                    if (screen == destination) contentFirstRequester.requestFocus()
+                                                    else screen = destination
+                                                },
+                                                onLongClick = { if (screen != destination) screen = destination }
+                                            )
+                                            .focusable().testTag("nav_$index"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(label,
+                                            color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
+                                            fontSize = 14.sp,
+                                            fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium,
+                                            maxLines = 1)
                                     }
                                 }
                             }
                         }
                     }
                 }
-                // Immediate screen replacement avoids retaining Welcome and Home bitmaps together.
+
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, onLanguage = onLanguage) { screen = Screen.HOME; tab = 0; homeZone = "MENU"; scope.launch { delay(80); rootFocus.requestFocus() }}
-                    Screen.HOME -> HomeScreen(en, apartments, apartmentImageRequests, selectedIndex, homeZone, listState, cardGlowBitmap)
-                    Screen.DETAILS -> DetailScreen(en, current, photoIndex, contentFocus,
-                        { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
-                        { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) })
-                    Screen.SERVICES -> ServicesScreen(en, serviceCatalog, serviceIndex, contentFocus, rootFocus,
-                        onSelect = { serviceIndex = it },
-                        requestStatus = serviceRequestStatus,
-                        onRequest = { index ->
-                            serviceRequestStatus = if (en) "Demo service selected: ${serviceCatalog.getOrNull(index)?.titleEn.orEmpty()}" else "Услуга выбрана в демо: ${serviceCatalog.getOrNull(index)?.titleRu.orEmpty()}"
-                        })
-                    Screen.WEATHER -> WeatherScreen(en, cities[cityIndex], weatherNow, weatherCodeNow, weather, weatherError, contentFocus, rootFocus,
-                        { cityIndex = (cityIndex + 3) % 4 }, { cityIndex = (cityIndex + 1) % 4 })
-                    Screen.ACCOUNT -> AccountScreen(en, guestName, guestBooking, contentFocus, rootFocus, onLanguage = onLanguage,
-                        onLogin = { screen = Screen.LOGIN }, onLogout = { onGuestName(if(en) "Guest" else "Гость"); screen = Screen.LOGIN })
-                    Screen.LOGIN -> LoginScreen(en, contentFocus, guestPresets, onSubmit = { onGuestName(it); screen = Screen.ACCOUNT })
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage) { screen = Screen.HOME }
+                    Screen.HOME -> HomeScreen(
+                        en, apartments, apartmentImageRequests, selectedIndex, listState, cardRequesters,
+                        firstCardRequester, navRequesters[0], glowBitmap,
+                        onSelected = { selected = it },
+                        onFocused = { reportFocus(it, "home") },
+                        onOpen = { index -> selected = index; photoIndex = 0; screen = Screen.DETAILS }
+                    )
+                    Screen.DETAILS -> DetailScreen(
+                        en, current, photoIndex, detailFirstRequester, glowBitmap,
+                        onFocused = { focusedTag = it },
+                        next = { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
+                        previous = { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) }
+                    )
+                    Screen.SERVICES -> ServicesScreen(
+                        en, serviceCatalog, orderedServices, serviceFirstRequester, navRequesters[1], glowBitmap,
+                        onFocused = { reportFocus(it, "section") },
+                        onToggle = { index ->
+                            val key = serviceCatalog.getOrNull(index)?.titleRu
+                            if (key != null) orderedServices = if (key in orderedServices) orderedServices - key else orderedServices + key
+                        }
+                    )
+                    Screen.WEATHER -> WeatherScreen(
+                        en, cities, cityIndex, weatherNow, weatherCodeNow, weather, weatherError,
+                        weatherFirstRequester, navRequesters[2], glowBitmap,
+                        onFocused = { reportFocus(it, "section") },
+                        onSelectCity = { cityIndex = it },
+                        onRetry = { weatherCache.remove(cityIndex); weatherRetryToken++ }
+                    )
+                    Screen.ACCOUNT -> AccountScreen(
+                        en, guestName, guestBooking, accountFirstRequester, navRequesters[3], glowBitmap,
+                        onFocused = { reportFocus(it, "section") },
+                        onLanguage = onLanguage,
+                        onLogin = { screen = Screen.LOGIN },
+                        onLogout = { showLogoutDialog = true }
+                    )
+                    Screen.LOGIN -> LoginScreen(
+                        en, loginFirstRequester, guestPresets, glowBitmap,
+                        onFocused = { reportFocus(it, "login") },
+                        onSubmit = { onGuestName(it); screen = Screen.ACCOUNT }
+                    )
                 }
             }
+
+            if (showExitHint && screen == Screen.HOME) {
+                Text(if (en) "Press BACK again to exit" else "Нажмите ещё раз для выхода",
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
+                        .background(GlassStyle.panelFill, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                    color = TextColors.HINT, fontSize = 14.sp)
+            }
             if (BuildConfig.DEBUG) {
-                Text("ZONE=$homeZone  MENU=$tab  CARD=$selectedIndex  KEY=$lastKeyCode  FPS=$debugFps",
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                Text(
+                    "FOCUS=$focusedTag  KEY=$lastKeyCode/$lastKeyAction  REP=$lastRepeatCount  FPS=$debugFps",
+                    Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
                         .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    color = White.copy(alpha = 0.72f), fontSize = 9.sp, maxLines = 1)
+                        .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
+                    color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
+                )
             }
         }
+    }
+
+    if (showLogoutDialog) {
+        LogoutDialog(
+            en, glowBitmap,
+            onDismiss = { showLogoutDialog = false },
+            onConfirm = {
+                showLogoutDialog = false
+                onGuestName(if (en) "Guest" else "Гость")
+                screen = Screen.LOGIN
+            }
+        )
     }
 }
 
@@ -590,264 +696,202 @@ private fun FrostedGlassPanel(
         val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
         Box(Modifier.fillMaxSize().background(glassFill))
         content()
-        if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(Color.White.copy(alpha = 0.20f)))
+        if (drawTopHighlight) Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(GlassStyle.glassWhite.copy(alpha = 0.20f)))
         if (drawBorder) Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
 }
 
-@Composable private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, onLanguage: (String) -> Unit, onContinue: () -> Unit) {
-    val welcomeFocus = remember { FocusRequester() }
-    val welcomePanelShape = remember { RoundedCornerShape(18.dp) }
-    val welcomeGlassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
-    LaunchedEffect(Unit) { welcomeFocus.requestFocus() }
-    Box(
-        Modifier.fillMaxSize()
-            .background(SafeBackground)
-            .focusRequester(welcomeFocus)
-            .focusable()
-            .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0 &&
-                    (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
-                    onLanguage(if (en) "ru" else "en")
-                    true
-                } else if (event.type == KeyEventType.KeyUp && (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)) {
-                    onContinue()
-                    true
-                } else false
-            }
-    ) {
-        AsyncImage(
-            model = welcomeRequest,
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap: ImageBitmap,
+    onLanguage: (String)->Unit, onContinue: ()->Unit) {
+    val continueRequester = remember { FocusRequester() }
+    val panelShape = remember { RoundedCornerShape(18.dp) }
+    val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
+    LaunchedEffect(Unit) { withFrameNanos { }; continueRequester.requestFocus() }
+    Box(Modifier.fillMaxSize().background(SafeBackground)) {
+        AsyncImage(model = welcomeRequest,
             contentDescription = if (en) "Booking Home welcome screen" else "Стартовая страница Booking Home",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Box(
-            Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = 28.dp)
-                .clip(welcomePanelShape)
-                .background(welcomeGlassFill)
-                .border(GlassStyle.borderWidth, GlassStyle.border, welcomePanelShape)
-                .padding(horizontal = 22.dp, vertical = 10.dp)
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("RU", color = if (!en) GlassStyle.GLOW_COLOR else White.copy(.72f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("EN", color = if (en) GlassStyle.GLOW_COLOR else White.copy(.72f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(appString(R.string.welcome_language_hint, en), color = White.copy(.86f), fontSize = 13.sp)
+            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).clip(panelShape)
+            .background(glassFill).border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
+            .padding(horizontal = 22.dp, vertical = 10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.focusRestorer { continueRequester }.focusGroup()) {
+                FocusPillText("RU", "welcome_ru", !en, glowBitmap) { onLanguage("ru") }
+                FocusPillText("EN", "welcome_en", en, glowBitmap) { onLanguage("en") }
+                var focused by remember { mutableStateOf(false) }
+                Text(appString(R.string.welcome_language_hint, en),
+                    Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused }
+                        .focusGlow(glowBitmap, focused)
+                        .combinedClickable(onClick = onContinue, onLongClick = onContinue)
+                        .focusable().testTag("welcome_continue"),
+                    color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 13.sp)
             }
         }
     }
+}
+
+@Composable
+private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onClick: ()->Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(label,
+        Modifier.onFocusChanged { focused = it.isFocused }.focusGlow(glowBitmap, focused)
+            .combinedClickable(onClick = onClick, onLongClick = onClick).focusable().testTag(tag),
+        color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
+        fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
 private fun rememberCardGlowBitmap(): ImageBitmap {
     val density = LocalDensity.current
     return remember(density) {
-        val cardWidthPx = with(density) { 298.dp.roundToPx() }
-        val cardHeightPx = with(density) { 192.dp.roundToPx() }
-        val insetPx = with(density) { 28.dp.roundToPx() }
-        val blurRadiusPx = with(density) { 24.dp.toPx() }
-        val cornerRadiusPx = with(density) { 16.dp.toPx() }
-        val bitmap = Bitmap.createBitmap(
-            cardWidthPx + insetPx * 2,
-            cardHeightPx + insetPx * 2,
-            Bitmap.Config.ARGB_8888
-        )
+        val w = with(density) { 298.dp.roundToPx() }
+        val h = with(density) { 192.dp.roundToPx() }
+        val inset = with(density) { 28.dp.roundToPx() }
+        val blur = with(density) { 24.dp.toPx() }
+        val radius = with(density) { 16.dp.toPx() }
+        val bitmap = Bitmap.createBitmap(w + inset * 2, h + inset * 2, Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
-        val left = insetPx.toFloat()
-        val top = insetPx.toFloat()
-        val right = (insetPx + cardWidthPx).toFloat()
-        val bottom = (insetPx + cardHeightPx).toFloat()
-        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.argb(
                 (GlassStyle.GLOW_ALPHA * 255f).toInt(),
                 (GlassStyle.GLOW_COLOR.red * 255f).toInt(),
                 (GlassStyle.GLOW_COLOR.green * 255f).toInt(),
-                (GlassStyle.GLOW_COLOR.blue * 255f).toInt()
-            )
+                (GlassStyle.GLOW_COLOR.blue * 255f).toInt())
             style = Paint.Style.FILL
-            maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
+            maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
         }
-        canvas.drawRoundRect(left, top, right, bottom, cornerRadiusPx, cornerRadiusPx, glowPaint)
-        val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        canvas.drawRoundRect(inset.toFloat(), inset.toFloat(), (inset + w).toFloat(), (inset + h).toFloat(), radius, radius, paint)
+        val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
             xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
         }
-        canvas.drawRoundRect(left, top, right, bottom, cornerRadiusPx, cornerRadiusPx, clearPaint)
-        clearPaint.xfermode = null
+        canvas.drawRoundRect(inset.toFloat(), inset.toFloat(), (inset + w).toFloat(), (inset + h).toFloat(), radius, radius, clear)
         bitmap.asImageBitmap()
     }
 }
 
 @Composable
-private fun HomeScreen(
-    en: Boolean,
-    apartments: List<Apartment>,
-    imageRequests: List<ImageRequest?>,
-    selected: Int,
-    homeZone: String,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    cardGlowBitmap: ImageBitmap
-) {
+private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean): Modifier {
+    val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(180), label = "focusGlowAlpha")
+    val inset = with(LocalDensity.current) { 28.dp.roundToPx() }
+    return graphicsLayer {
+        val factor = if (focused) 1.05f else 1f
+        scaleX = factor
+        scaleY = factor
+        clip = false
+    }.drawBehind {
+        if (alpha > 0f) {
+            drawImage(glowBitmap,
+                dstOffset = androidx.compose.ui.unit.IntOffset(-inset, -inset),
+                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt() + inset * 2, size.height.toInt() + inset * 2),
+                alpha = alpha)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
+    selected: Int, listState: androidx.compose.foundation.lazy.LazyListState,
+    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester,
+    glowBitmap: ImageBitmap, onSelected: (Int)->Unit, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     var heroWidth by remember { mutableStateOf(582.dp) }
-    val safeLastIndex = (apartments.size - 1).coerceAtLeast(0)
+    val last = (apartments.size - 1).coerceAtLeast(0)
     val heroShape = remember { RoundedCornerShape(20.dp) }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(10.dp) }
     val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
-    val ratingChipBackground = remember { Color.Black.copy(.48f) }
-    val glowInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
-
+    val ratingBackground = remember { Color.Black.copy(.48f) }
+    val leftInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
+    val bringSpec = remember(leftInsetPx) {
+        object : BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - leftInsetPx
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(28.dp))
-        FrostedGlassPanel(
-            modifier = Modifier.width(heroWidth).heightIn(min = 190.dp, max = 230.dp),
-            shape = heroShape
-        ) {
+        FrostedGlassPanel(Modifier.width(heroWidth).heightIn(min = 190.dp, max = 230.dp), heroShape) {
             Box(Modifier.fillMaxSize().background(heroOverlay))
-            Column(
-                Modifier.align(Alignment.CenterStart).padding(horizontal = 28.dp, vertical = 27.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    appString(R.string.hero_title, en),
-                    color = White,
-                    fontSize = 48.sp,
-                    lineHeight = 52.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    softWrap = false,
+            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 28.dp, vertical = 27.dp),
+                verticalArrangement = Arrangement.Center) {
+                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 48.sp,
+                    lineHeight = 52.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = false,
                     overflow = TextOverflow.Visible,
-                    onTextLayout = { layout ->
-                        if (layout.didOverflowWidth && heroWidth != 640.dp) heroWidth = 640.dp
-                    }
-                )
+                    onTextLayout = { if (it.didOverflowWidth && heroWidth != 640.dp) heroWidth = 640.dp })
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    appString(R.string.hero_subtitle, en),
-                    color = White.copy(.88f),
-                    fontSize = 18.sp
-                )
+                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp)
             }
         }
-
         Spacer(Modifier.height(68.dp))
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false),
-            state = listState,
-            userScrollEnabled = false,
-            horizontalArrangement = Arrangement.spacedBy(15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            // LazyRow has no public clipToPadding switch; the unclipped layer and 28 dp insets keep the halo inside its viewport.
-            // 32 dp top/bottom reserve the full halo area inside the LazyRow viewport.
-            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
-        ) {
-            itemsIndexed(apartments, key = { index, item -> "${item.id}-$index" }) { index, item ->
-                val active = homeZone == "CARDS" && index == selected.coerceIn(0, safeLastIndex)
-                val scale by animateFloatAsState(
-                    targetValue = if (active) 1.05f else 1f,
-                    animationSpec = tween(180),
-                    label = "selectedCardScale"
-                )
-                val glowAlpha by animateFloatAsState(
-                    targetValue = if (active) 1f else 0f,
-                    animationSpec = tween(180),
-                    label = "selectedCardGlow"
-                )
-                Column(
-                    Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false),
-                    verticalArrangement = Arrangement.Top
-                ) {
-                    Box(
+        CompositionLocalProvider(LocalBringIntoViewSpec provides bringSpec) {
+            LazyRow(
+                Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
+                    .focusRestorer { firstFocus }.focusGroup(),
+                state = listState, userScrollEnabled = false,
+                horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
+                contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
+            ) {
+                itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }) { index, item ->
+                    var focused by remember { mutableStateOf(false) }
+                    Column(
                         Modifier.width(298.dp).height(192.dp)
-                            .graphicsLayer(clip = false)
-                            .drawBehind {
-                                if (glowAlpha > 0f) {
-                                    drawImage(
-                                        image = cardGlowBitmap,
-                                        topLeft = Offset(-glowInsetPx, -glowInsetPx),
-                                        alpha = glowAlpha
-                                    )
-                                }
-                            },
-                        contentAlignment = Alignment.Center
+                            .focusRequester(cardRequesters[index])
+                            .focusProperties {
+                                up = navFocus
+                                if (index == 0) left = FocusRequester.Cancel
+                                if (index == last) right = FocusRequester.Cancel
+                            }
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (it.isFocused) { onSelected(index); onFocused("apartment_card_" + index) }
+                            }
+                            .focusGlow(glowBitmap, focused)
+                            .combinedClickable(
+                                onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) },
+                                onLongClick = { onOpen(index) })
+                            .focusable().graphicsLayer(clip = false).testTag("apartment_card_" + index),
+                        verticalArrangement = Arrangement.Top
                     ) {
-                        FrostedGlassPanel(
-                            modifier = Modifier.width(298.dp).height(192.dp).graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                clip = false
-                            },
-                            shape = cardShape,
-                            drawBorder = false,
-                            drawTopHighlight = false
-                        ) {
-                            AsyncImage(
-                                model = imageRequests.getOrNull(index),
-                                contentDescription = item.titleRu,
-                                modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
-                                contentScale = ContentScale.Crop
-                            )
-                            Box(
-                                Modifier.align(Alignment.TopStart)
-                                    .padding(8.dp)
-                                    .clip(chipShape)
-                                    .background(ratingChipBackground)
-                                    .height(20.dp)
-                                    .padding(horizontal = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("★", color = GlassStyle.ratingGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    Text(item.rating.toString(), color = White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        Box(Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false), contentAlignment = Alignment.Center) {
+                            FrostedGlassPanel(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
+                                cardShape, drawBorder = false, drawTopHighlight = false) {
+                                AsyncImage(model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
+                                    modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
+                                    contentScale = ContentScale.Crop)
+                                Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(chipShape)
+                                    .background(ratingBackground).height(20.dp).padding(horizontal = 8.dp),
+                                    contentAlignment = Alignment.Center) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                    }
                                 }
-                            }
-                            Column(
-                                Modifier.align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .height(62.dp)
-                                    .background(cardGlass)
-                                    .padding(horizontal = 12.dp, vertical = 5.dp),
-                                verticalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    if (en) item.titleEn else item.titleRu,
-                                    color = White,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${item.price}", color = White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("/ "+appString(R.string.night, en), color = White.copy(.72f), fontSize = 12.sp)
+                                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
+                                    .background(cardGlass).padding(horizontal = 12.dp, vertical = 5.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween) {
+                                    Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
+                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 12.sp)
+                                    }
                                 }
                             }
                         }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    if (active) {
-                        FrostedGlassPanel(
-                            modifier = Modifier.width(if (en) 66.dp else 86.dp)
-                                .height(24.dp)
-                                .align(Alignment.CenterHorizontally),
-                            shape = detailsShape
-                        ) {
-                            Box(
-                                Modifier.fillMaxSize()
-                                    .background(GlassStyle.GLOW_COLOR.copy(alpha = 0.12f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    appString(R.string.details, en),
-                                    color = White,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1
-                                )
+                        Spacer(Modifier.height(6.dp))
+                        if (focused || index == selected) {
+                            FrostedGlassPanel(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
+                                .align(Alignment.CenterHorizontally), detailsShape) {
+                                Box(Modifier.fillMaxSize().background(GlassStyle.GLOW_COLOR.copy(alpha = 0.12f)),
+                                    contentAlignment = Alignment.Center) {
+                                    Text(appString(R.string.details, en), color = TextColors.HINT,
+                                        fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
                             }
                         }
                     }
@@ -857,209 +901,280 @@ private fun HomeScreen(
     }
 }
 
-@Composable private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, focusRequester: FocusRequester, next: ()->Unit, previous: ()->Unit) {
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, firstFocus: FocusRequester,
+    glowBitmap: ImageBitmap, onFocused: (String)->Unit, next: ()->Unit, previous: ()->Unit) {
     val context = LocalContext.current
-    val detailImageRequest = remember(context, apartment, photoIndex) {
-        runCatching {
-            tvImageRequest(context, apartment.galleryImage(photoIndex), 1280, 720, bitmapConfig = Bitmap.Config.RGB_565)
-        }.getOrNull()
+    val panelFocus = remember { FocusRequester() }
+    val request = remember(context, apartment, photoIndex) {
+        runCatching { tvImageRequest(context, apartment.galleryImage(photoIndex), 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
-    var focus by remember { mutableIntStateOf(0) }
-    val detailShape = remember { RoundedCornerShape(20.dp) }
-    Column(Modifier.fillMaxSize().padding(top=16.dp).focusRequester(focusRequester).focusable().onPreviewKeyEvent { event ->
-        if(event.type==KeyEventType.KeyUp) when(event.key) {
-            Key.DirectionLeft -> { previous(); true }
-            Key.DirectionRight -> { next(); true }
-            else -> false
-        } else false
-    }) {
-        Text("←  "+appString(R.string.apartment_details, en), color=White.copy(.9f), fontSize=20.sp, fontWeight=FontWeight.SemiBold)
-        Spacer(Modifier.height(18.dp))
-        Row(Modifier.fillMaxSize(), horizontalArrangement=Arrangement.spacedBy(24.dp)) {
-            AsyncImage(model=detailImageRequest, contentDescription=null, modifier=Modifier.weight(1.2f).fillMaxHeight(.82f).clip(detailShape), contentScale=ContentScale.Crop)
-            Column(Modifier.weight(1f).fillMaxHeight(.82f).clip(detailShape).background(GlassStyle.panelFill).border(1.dp,GlassStyle.panelBorder,detailShape).padding(24.dp)) {
-                Text(if(en)apartment.titleEn else apartment.titleRu,color=White,fontSize=27.sp,fontWeight=FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                Text("${apartment.price} / "+appString(R.string.night, en),color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
-                Text("★ ${apartment.rating}",color=GlassStyle.ratingGold,fontSize=15.sp)
-                Spacer(Modifier.height(18.dp))
-                Text(if(en)apartment.descriptionEn else apartment.descriptionRu,color=White.copy(.86f),fontSize=16.sp)
-                Spacer(Modifier.height(18.dp))
-                Text(appString(R.string.amenities, en),color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                apartment.amenities.forEach { Text("• $it",color=White.copy(.8f),fontSize=14.sp) }
-                Spacer(Modifier.height(12.dp))
-                Text(appString(R.string.address, en)+": "+apartment.address,color=White.copy(.8f),fontSize=14.sp)
-                Text(appString(R.string.photo_counter, en).format(photoIndex+1, apartment.photos.size.coerceAtLeast(1)),color=White.copy(.55f),fontSize=12.sp)
-                Text(appString(R.string.photo_navigation, en),color=White.copy(.55f),fontSize=12.sp)
-            }
+    val shape = remember { RoundedCornerShape(20.dp) }
+    Row(Modifier.fillMaxSize().padding(top = 16.dp).focusRestorer { firstFocus }.focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        var imageFocused by remember { mutableStateOf(false) }
+        AsyncImage(model = request, contentDescription = null,
+            modifier = Modifier.weight(1.2f).fillMaxHeight(.82f).focusRequester(firstFocus)
+                .focusProperties { right = panelFocus }
+                .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
+                .focusGlow(glowBitmap, imageFocused).clip(shape)
+                .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
+            contentScale = ContentScale.Crop)
+        var panelFocused by remember { mutableStateOf(false) }
+        Column(Modifier.weight(1f).fillMaxHeight(.82f).focusRequester(panelFocus)
+            .focusProperties { left = firstFocus }
+            .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
+            .focusGlow(glowBitmap, panelFocused).clip(shape).background(GlassStyle.panelFill)
+            .border(1.dp, GlassStyle.panelBorder, shape)
+            .combinedClickable(onClick = {}, onLongClick = {}).focusable()
+            .padding(24.dp).testTag("details_info")) {
+            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
+            Text(apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 15.sp)
+            Spacer(Modifier.height(18.dp))
+            Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 16.sp)
+            Spacer(Modifier.height(18.dp))
+            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            apartment.amenities.forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 14.sp) }
+            Spacer(Modifier.height(12.dp))
+            Text(appString(R.string.address, en) + ": " + apartment.address, color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 12.sp)
+            Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 12.sp)
         }
     }
 }
 
-@Composable private fun ServicesScreen(
-    en: Boolean,
-    items: List<ServiceItem>,
-    selected: Int,
-    firstFocus: FocusRequester,
-    navFocus: FocusRequester,
-    onSelect: (Int)->Unit,
-    requestStatus: String,
-    onRequest: (Int)->Unit
-) {
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedServices: List<String>,
+    firstFocus: FocusRequester, navFocus: FocusRequester, glowBitmap: ImageBitmap,
+    onFocused: (String)->Unit, onToggle: (Int)->Unit) {
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
-    val serviceScope = rememberCoroutineScope()
-    val serviceCardShape = remember { RoundedCornerShape(18.dp) }
-    Column(Modifier.fillMaxSize().padding(top=38.dp)) {
-        Text(appString(R.string.extra_services, en),color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+    Column(Modifier.fillMaxSize().padding(top = 38.dp)) {
+        Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(22.dp))
-        Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-            items.forEachIndexed { index, item ->
-                val active = selected==index
-                Column(
-                    Modifier.width(250.dp).height(190.dp)
-                        .focusRequester(if(index==0) firstFocus else focusers[index])
-                        .clip(serviceCardShape)
-                        .background(if(active) GlassStyle.selectedFill else GlassStyle.panelFill)
-                        .border(if(active)2.dp else 1.dp,if(active)GlassStyle.selected else GlassStyle.selectedBorder,serviceCardShape)
-                        .focusable()
-                        .onPreviewKeyEvent { e ->
-                            if(e.type==KeyEventType.KeyUp) when(e.key) {
-                                Key.DirectionLeft -> {
-                                    val target=(index-1).coerceAtLeast(0); onSelect(target)
-                                    serviceScope.launch { delay(40); if(target==0) firstFocus.requestFocus() else focusers[target].requestFocus() }; true
-                                }
-                                Key.DirectionRight -> {
-                                    val target=(index+1).coerceAtMost(items.lastIndex); onSelect(target)
-                                    serviceScope.launch { delay(40); focusers[target].requestFocus() }; true
-                                }
-                                Key.DirectionUp -> { navFocus.requestFocus(); true }
-                                Key.DirectionCenter -> { onSelect(index); onRequest(index); true }
-                                else -> false
-                            } else false
-                        }
-                        .padding(18.dp),
-                    verticalArrangement=Arrangement.SpaceBetween
-                ) {
-                    Text(item.icon,color=GlassStyle.serviceBlue,fontSize=32.sp)
+        LazyVerticalGrid(columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxWidth().height(410.dp).focusRestorer { firstFocus }.focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }) { index, item ->
+                var focused by remember { mutableStateOf(false) }
+                val ordered = item.titleRu in orderedServices
+                Column(Modifier.width(250.dp).height(190.dp)
+                    .focusRequester(if (index == 0) firstFocus else focusers[index])
+                    .focusProperties { if (index < 3) up = navFocus }
+                    .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
+                    .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(18.dp))
+                    .background(if (ordered) GlassStyle.selectedFill else GlassStyle.panelFill)
+                    .border(1.dp, if (ordered) GlassStyle.selected else GlassStyle.selectedBorder, RoundedCornerShape(18.dp))
+                    .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
+                    .focusable().padding(18.dp).testTag("service_card_" + index),
+                    verticalArrangement = Arrangement.SpaceBetween) {
+                    Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
                     Column {
-                        Text(if(en)item.titleEn else item.titleRu,color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
-                        Text(if(en)item.subtitleEn else item.subtitleRu,color=White.copy(.68f),fontSize=13.sp)
+                        Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 13.sp)
+                        if (ordered) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(if (en) "Ordered" else "Заказано", color = TextColors.PRIMARY, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
         }
         Spacer(Modifier.height(18.dp))
-        Text(appString(R.string.service_owner_approval, en),color=White.copy(.65f),fontSize=14.sp)
-        if(requestStatus.isNotBlank()) {
-            Spacer(Modifier.height(12.dp))
-            Text(requestStatus,color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-        }
+        Text(appString(R.string.service_owner_approval, en), color = TextColors.HINT, fontSize = 14.sp)
     }
 }
 
-@Composable private fun WeatherScreen(en: Boolean, city: String, current: Int, currentCode: Int, days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, previous: ()->Unit, next: ()->Unit) {
-    val weatherCardShape = remember { RoundedCornerShape(16.dp) }
-    Column(Modifier.fillMaxSize().padding(top=34.dp)) {
-        Text(appString(R.string.nav_weather, en),color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, current: Int, currentCode: Int,
+    days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester,
+    glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
+    val cityRequesters = remember(cities) { List(cities.size) { FocusRequester() } }
+    val cardShape = remember { RoundedCornerShape(16.dp) }
+    Column(Modifier.fillMaxSize().padding(top = 34.dp)) {
+        Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
-        Text("‹      $city      ›",color=White,fontSize=23.sp,fontWeight=FontWeight.SemiBold,
-            modifier=Modifier.focusRequester(firstFocus).focusable().onPreviewKeyEvent { e -> if(e.type==KeyEventType.KeyUp) when(e.key){Key.DirectionLeft->{previous();true};Key.DirectionRight->{next();true};Key.DirectionUp->{navFocus.requestFocus();true};else->false}else false })
+        Row(Modifier.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            cities.forEachIndexed { index, city ->
+                var focused by remember { mutableStateOf(false) }
+                val active = selectedCity == index
+                Box(Modifier.focusRequester(if (index == 0) firstFocus else cityRequesters[index])
+                    .focusProperties {
+                        up = navFocus
+                        if (index == 0) left = FocusRequester.Cancel
+                        if (index == cities.lastIndex) right = FocusRequester.Cancel
+                    }
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
+                    }
+                    .focusGlow(glowBitmap, focused).clip(RoundedCornerShape(12.dp))
+                    .background(if (active) GlassStyle.selectedFill else GlassStyle.panelFill)
+                    .combinedClickable(onClick = { if (selectedCity == index) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
+                    .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
+                    contentAlignment = Alignment.Center) {
+                    Text(city, color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
+                        fontSize = 18.sp, fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium)
+                }
+            }
+        }
         Spacer(Modifier.height(14.dp))
-        if(!error && days.isNotEmpty()) Text(appString(R.string.weather_now, en)+": $current°  "+weatherGlyph(currentCode),color=White,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
+        if (!error && days.isNotEmpty()) {
+            Text(appString(R.string.weather_now, en) + ": " + current + "°  " + weatherGlyph(currentCode),
+                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        }
         Spacer(Modifier.height(24.dp))
-        if(error) Text(appString(R.string.weather_unavailable, en),color=White.copy(.7f),fontSize=16.sp)
-        else if(days.isEmpty()) Text(appString(R.string.weather_loading, en),color=White.copy(.7f),fontSize=16.sp)
-        else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            days.forEach { day ->
-                Column(Modifier.width(150.dp).height(142.dp).clip(weatherCardShape).background(GlassStyle.panelFill).border(1.dp,White.copy(.15f),weatherCardShape).padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
-                    Text(day.date,color=White.copy(.7f),fontSize=13.sp)
-                    Text(weatherGlyph(day.code),color=GlassStyle.ratingGold,fontSize=28.sp)
-                    Text("${day.max}°  /  ${day.min}°",color=White,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+        if (error) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(appString(R.string.weather_unavailable, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+                AccountAction(if (en) "Retry" else "Повторить", onRetry, remember { FocusRequester() },
+                    "weather_retry", glowBitmap, { onFocused("weather_retry") })
+            }
+        } else if (days.isEmpty()) {
+            Text(appString(R.string.weather_loading, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                days.forEach { day ->
+                    Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
+                        .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, cardShape)
+                        .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                        Text(day.date, color = TextColors.SECONDARY, fontSize = 13.sp)
+                        Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
+                        Text(day.max.toString() + "° / " + day.min + "°", color = TextColors.PRIMARY, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text(appString(R.string.weather_provider, en),color=White.copy(.5f),fontSize=12.sp)
+        Text(appString(R.string.weather_provider, en), color = TextColors.HINT, fontSize = 12.sp)
     }
 }
 
-@Composable private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking, firstFocus: FocusRequester, navFocus: FocusRequester, onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun AccountScreen(en: Boolean, guestName: String, booking: GuestBooking, firstFocus: FocusRequester,
+    navFocus: FocusRequester, glowBitmap: ImageBitmap, onFocused: (String)->Unit,
+    onLanguage: (String)->Unit, onLogin: ()->Unit, onLogout: ()->Unit) {
     val englishFocus = remember { FocusRequester() }
-    val accountActionFocus = remember { FocusRequester() }
-    val signedOut = guestName=="Гость" || guestName=="Guest"
-    val accountPanelShape = remember { RoundedCornerShape(18.dp) }
-    Column(Modifier.fillMaxSize().padding(top=34.dp)) {
-        Text(appString(R.string.guest_account, en),color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
+    val actionFocus = remember { FocusRequester() }
+    val russianFocus = remember { FocusRequester() }
+    val signedOut = guestName == "Гость" || guestName == "Guest"
+    val shape = remember { RoundedCornerShape(18.dp) }
+    val displayName = if (en && guestName == "Гость") "Guest" else if (!en && guestName == "Guest") "Гость" else guestName
+    Column(Modifier.fillMaxSize().padding(top = 34.dp).focusRestorer { firstFocus }.focusGroup()) {
+        Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).clip(accountPanelShape).background(GlassStyle.panelFill).border(1.dp,GlassStyle.panelBorder,accountPanelShape).padding(22.dp)) {
-            val displayName = if(en && guestName=="Гость") "Guest" else if(!en && guestName=="Guest") "Гость" else guestName
-            Text(appString(R.string.welcome_guest, en).format(displayName),color=White,fontSize=22.sp,fontWeight=FontWeight.SemiBold)
+        Column(Modifier.width(520.dp).clip(shape).background(GlassStyle.panelFill)
+            .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
+            AccountInfoRow(appString(R.string.welcome_guest, en).format(displayName), "account_guest_name",
+                firstFocus, navFocus, glowBitmap, { onFocused("account_guest_name") }, true)
             Spacer(Modifier.height(8.dp))
-            Text(appString(R.string.booking_number, en)+": "+booking.number,color=White.copy(.78f),fontSize=14.sp)
-            Text(appString(R.string.booking_dates, en)+": "+booking.checkIn+" — "+booking.checkOut,color=White.copy(.78f),fontSize=14.sp)
-            Text(appString(R.string.booking_apartment, en)+": "+(if(en)booking.apartmentEn else booking.apartmentRu),color=White.copy(.78f),fontSize=14.sp)
+            AccountInfoRow(appString(R.string.booking_number, en) + ": " + booking.number,
+                "account_booking_number", null, null, glowBitmap, { onFocused("account_booking_number") })
+            AccountInfoRow(appString(R.string.booking_dates, en) + ": " + booking.checkIn + " — " + booking.checkOut,
+                "account_booking_dates", null, null, glowBitmap, { onFocused("account_booking_dates") })
+            AccountInfoRow(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu),
+                "account_booking_apartment", null, null, glowBitmap, { onFocused("account_booking_apartment") })
             Spacer(Modifier.height(20.dp))
-            Text(appString(R.string.language, en),color=White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
-            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                AccountAction("Русский",onClick={onLanguage("ru")},focusRequester=firstFocus,
-                    onUp={navFocus.requestFocus()},onRight={englishFocus.requestFocus()},onDown={accountActionFocus.requestFocus()})
-                AccountAction("English",onClick={onLanguage("en")},focusRequester=englishFocus,
-                    onUp={navFocus.requestFocus()},onLeft={firstFocus.requestFocus()},onDown={accountActionFocus.requestFocus()})
+            Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AccountAction("Русский", { onLanguage("ru") }, russianFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
+                AccountAction("English", { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
             }
             Spacer(Modifier.height(16.dp))
-            AccountAction(if(signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
-                onClick={if(signedOut) onLogin else onLogout},focusRequester=accountActionFocus,
-                onUp={firstFocus.requestFocus()},onLeft={firstFocus.requestFocus()},onRight={englishFocus.requestFocus()})
+            AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
+                { if (signedOut) onLogin() else onLogout() }, actionFocus, "account_sign_out", glowBitmap,
+                { onFocused("account_sign_out") })
         }
     }
 }
 
-@Composable private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<String>, onSubmit: (String)->Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(start=20.dp,top=54.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Text(appString(R.string.guest_login, en),color=White,fontSize=30.sp,fontWeight=FontWeight.Bold)
-        Text(appString(R.string.choose_guest, en),color=White.copy(.7f),fontSize=16.sp)
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusRequester?, navFocus: FocusRequester?,
+    glowBitmap: ImageBitmap, onFocused: ()->Unit, primary: Boolean = false) {
+    var focused by remember { mutableStateOf(false) }
+    Text(text, Modifier.fillMaxWidth()
+        .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+        .then(if (navFocus != null) Modifier.focusProperties { up = navFocus } else Modifier)
+        .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
+        .focusGlow(glowBitmap, focused).combinedClickable(onClick = {}, onLongClick = {})
+        .focusable().padding(vertical = 5.dp).testTag(tag),
+        color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
+        fontSize = if (primary) 22.sp else 14.sp,
+        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal)
+}
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<String>, glowBitmap: ImageBitmap,
+    onFocused: (String)->Unit, onSubmit: (String)->Unit) {
+    val requesters = remember(presets) { List(presets.size) { FocusRequester() } }
+    Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp)
+        .focusRestorer { firstFocus }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             presets.forEachIndexed { index, preset ->
-                AccountAction(preset,onClick={name=preset;onSubmit(preset)},focusRequester=if(index==0) firstFocus else null)
+                AccountAction(preset, { onSubmit(preset) }, if (index == 0) firstFocus else requesters[index],
+                    "login_preset_" + index, glowBitmap, { onFocused("login_preset_" + index) })
             }
         }
-        if(name.isNotBlank()) Text(name,color=White)
     }
 }
 
-@Composable private fun AccountAction(
-    label: String,
-    onClick: ()->Unit,
-    focusRequester: FocusRequester? = null,
-    onUp: (() -> Unit)? = null,
-    onDown: (() -> Unit)? = null,
-    onLeft: (() -> Unit)? = null,
-    onRight: (() -> Unit)? = null
-) {
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: FocusRequester, tag: String,
+    glowBitmap: ImageBitmap, onFocused: ()->Unit, captureFocus: Boolean = false) {
     var focused by remember { mutableStateOf(false) }
-    val actionShape = remember { RoundedCornerShape(12.dp) }
-    Box(Modifier.padding(top=8.dp).clip(actionShape).background(if(focused)GlassStyle.actionFocusedFill else GlassStyle.panelFill)
-        .border(1.dp,if(focused)GlassStyle.selected else GlassStyle.panelBorder,actionShape)
-        .then(if(focusRequester!=null) Modifier.focusRequester(focusRequester) else Modifier)
-        .focusable().onFocusChangedCompat { focused=it }.onPreviewKeyEvent { e ->
-            if(e.type==KeyEventType.KeyUp) when(e.key) {
-                Key.DirectionCenter -> { onClick(); true }
-                Key.DirectionUp -> { onUp?.invoke() ?: return@onPreviewKeyEvent false; true }
-                Key.DirectionDown -> { onDown?.invoke() ?: return@onPreviewKeyEvent false; true }
-                Key.DirectionLeft -> { onLeft?.invoke() ?: return@onPreviewKeyEvent false; true }
-                Key.DirectionRight -> { onRight?.invoke() ?: return@onPreviewKeyEvent false; true }
-                else -> false
-            } else false
+    val shape = remember { RoundedCornerShape(12.dp) }
+    Box(Modifier.padding(top = 8.dp).focusRequester(focusRequester)
+        .onFocusChanged {
+            focused = it.isFocused
+            if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
+            else if (captureFocus) focusRequester.freeFocus()
         }
-        .padding(horizontal=16.dp,vertical=10.dp)) {
-        Text(label,color=White,fontSize=14.sp,fontWeight=FontWeight.Medium)
+        .focusGlow(glowBitmap, focused).clip(shape)
+        .background(if (focused) GlassStyle.actionFocusedFill else GlassStyle.panelFill)
+        .border(1.dp, if (focused) GlassStyle.selected else GlassStyle.panelBorder, shape)
+        .onPreviewKeyEvent { event ->
+            if (captureFocus && event.type == KeyEventType.KeyDown &&
+                event.key in listOf(Key.DirectionLeft, Key.DirectionRight, Key.DirectionUp, Key.DirectionDown)) {
+                focusRequester.freeFocus()
+            }
+            false
+        }
+        .combinedClickable(onClick = onClick, onLongClick = onClick).focusable()
+        .padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag)) {
+        Text(label, color = TextColors.PRIMARY, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 
-private fun Modifier.onFocusChangedCompat(onChanged:(Boolean)->Unit): Modifier =
-    this.onFocusChanged { onChanged(it.isFocused) }
-
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Unit, onConfirm: ()->Unit) {
+    val yes = remember { FocusRequester() }
+    val no = remember { FocusRequester() }
+    LaunchedEffect(Unit) { withFrameNanos { }; yes.requestFocus(); yes.captureFocus() }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
+            .background(GlassStyle.panelFill).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
+            .padding(24.dp).focusRestorer { yes }.focusGroup().testTag("logout_dialog"),
+            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text(if (en) "Sign out of the guest account?" else "Выйти из гостевого кабинета?",
+                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                AccountAction(if (en) "Yes" else "Да", onConfirm, yes, "logout_yes", glowBitmap, {}, true)
+                AccountAction(if (en) "No" else "Нет", onDismiss, no, "logout_no", glowBitmap, {}, true)
+            }
+        }
+    }
+}
 private fun tvImageRequest(
     context: android.content.Context,
     drawableId: Int,

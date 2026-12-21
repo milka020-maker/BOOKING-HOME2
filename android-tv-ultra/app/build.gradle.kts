@@ -12,6 +12,7 @@ android {
   targetSdk = 34
   versionCode = 2
   versionName = "1.0.1"
+  testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   ndk { abiFilters += "armeabi-v7a" }
  }
  lint {
@@ -51,5 +52,9 @@ dependencies {
  implementation("androidx.tv:tv-material:1.0.0")
  implementation("androidx.datastore:datastore-preferences:1.1.1")
  implementation("io.coil-kt:coil-compose:2.7.0")
+ androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+ androidTestImplementation("androidx.test.ext:junit:1.2.1")
+ androidTestImplementation("androidx.test:runner:1.6.2")
+ debugImplementation("androidx.compose.ui:ui-test-manifest")
  debugImplementation("androidx.compose.ui:ui-tooling")
 }
