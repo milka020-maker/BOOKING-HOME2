@@ -16,6 +16,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.runtime.LaunchedEffect
 import org.junit.Rule
@@ -29,7 +31,11 @@ class ComposeFocusGroupTest {
     fun focusGroupMovesWithDpadAndRestoresChild() {
         val first = FocusRequester()
         composeRule.setContent {
-            LaunchedEffect(Unit) { first.requestFocus() }
+            val inputModeManager = LocalInputModeManager.current
+            LaunchedEffect(Unit) {
+                inputModeManager.requestInputMode(InputMode.Keyboard)
+                first.requestFocus()
+            }
             Row(Modifier.focusRestorer { first }.focusGroup()) {
                 androidx.compose.material3.Text("One", Modifier.focusRequester(first).focusable().testTag("focus_one"))
                 androidx.compose.material3.Text("Two", Modifier.focusable().testTag("focus_two"))

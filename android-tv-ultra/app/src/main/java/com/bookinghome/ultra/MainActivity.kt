@@ -69,6 +69,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -292,6 +294,8 @@ private fun UltraApp(language: String, guestName: String, onLanguage: (String)->
 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val inputModeManager = LocalInputModeManager.current
+    LaunchedEffect(inputModeManager) { inputModeManager.requestInputMode(InputMode.Keyboard) }
     val context = LocalContext.current
     val apartments = remember(context) { loadApartments(context) }
     val serviceCatalog = remember(context) { loadServices(context) }
