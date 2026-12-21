@@ -84,6 +84,7 @@ class BookingHomeTvFocusFlowTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("service_card_0").fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("service_card_0").assertIsFocused()
         composeRule.onNodeWithTag("service_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_1").assertIsFocused()
@@ -91,6 +92,8 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
         }
+        composeRule.waitForIdle()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
         composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_2").assertIsFocused()
@@ -122,6 +125,7 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
         }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_3").assertIsFocused()
@@ -135,6 +139,7 @@ class BookingHomeTvFocusFlowTest {
         composeRule.waitUntil(timeoutMillis = 2_000) {
             composeRule.onAllNodesWithTag("service_card_0").fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("service_card_0").assertIsFocused()
     }
 
