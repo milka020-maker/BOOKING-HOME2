@@ -134,8 +134,10 @@ if 'storeFile = file("debug.keystore")' not in build_source or 'signingConfig = 
 if 'System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1' not in build_source or '"ultra-" + runNumber' not in build_source:
     errors.append("Debug versionCode/versionName must use the workflow run number")
 
-if "workflow_dispatch:" not in workflow_source or "push:" in workflow_source:
-    errors.append("Debug workflow must be manual-only")
+if "workflow_dispatch:" not in workflow_source:
+    errors.append("Debug workflow must retain manual dispatch")
+if "push:" in workflow_source and ("branches:\n      - booking-home-ultra" not in workflow_source or "paths:\n      - '.github/workflows/booking-home-ultra.yml'" not in workflow_source):
+    errors.append("Push trigger must be restricted to the Ultra branch and its workflow file")
 if "assembleDebug" not in workflow_source or "assembleRelease" in workflow_source:
     errors.append("Workflow must build Debug only")
 if "booking-home-debug.apk" not in workflow_source:
