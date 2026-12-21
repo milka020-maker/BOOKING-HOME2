@@ -40,3 +40,4 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 - The logout dialog initially focuses **No**; BACK cancels the dialog.
 
 <!-- CI validation trigger: no product or navigation changes. -->
+<!-- CI revalidation after Kotlin FontFamily type correction; no font assets or styles changed. -->
