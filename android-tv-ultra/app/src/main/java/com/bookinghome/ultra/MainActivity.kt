@@ -449,6 +449,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 if (started == 0L) started = now
                 if (now - started >= 1000L) {
                     debugFps = frames
+                    if (frames in 1..24) android.util.Log.w("BookingHome", "TV frame rate below 25 FPS: $frames")
                     frames = 0
                     started = now
                 }
