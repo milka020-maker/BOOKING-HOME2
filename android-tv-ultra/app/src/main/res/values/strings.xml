@@ -60,4 +60,5 @@
     <string name="no_active_booking">Нет активного бронирования</string>
     <string name="welcome_accessibility">Стартовая страница Booking Home</string>
     <string-array name="weather_cities"><item>Ташкент</item><item>Самарканд</item><item>Бухара</item><item>Хива</item></string-array>
+    <string name="debug_guest_login">Войти как тестовый гость</string>
 </resources>
