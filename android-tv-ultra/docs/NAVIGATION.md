@@ -45,6 +45,6 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 - Apartment, service, guest-preset and booking JSON assets load on `Dispatchers.IO` at startup and stay in Compose memory; focus is restored when a list finishes loading.
 - Rapid D-pad repeats faster than 120ms use immediate list scrolling; normal card movement uses a 200ms tween.
 - Focus/key telemetry is isolated from the app root; apartment selection is stored outside Compose state so moving focus only invalidates the old/new cards and the small Debug indicator. Reused gradients and rounded shapes are remembered.
-- Android TV focus-flow instrumentation tests run in the Debug workflow, including rapid menu movement, details restoration, and language changes.
+- Android TV focus-flow instrumentation tests cover rapid menu movement, details restoration, language changes, and debug metrics; their sources are compiled by Debug CI. Runtime verification remains for the physical TV Box.
 - Hero text is rendered directly over the background photo with a soft lower darkening gradient; there is no separate hero plate.
 - The background preparation script exports before/after crops of the baked-in logo region for visual review and creates the darkened blurred backdrop.
