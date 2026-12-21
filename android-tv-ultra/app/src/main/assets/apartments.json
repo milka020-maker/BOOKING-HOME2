@@ -1,8 +1,6 @@
 [
   {
     "id": "registan-penthouse",
-    "titleRu": "Резиденция Регистан Пентхаус",
-    "titleEn": "Registan Residence Penthouse",
     "city": "Самарканд",
     "price": 150,
     "rating": 4.9,
@@ -10,20 +8,20 @@
       "apartment_1_main.jpg",
       "apartment_1_interior.jpg"
     ],
-    "descriptionRu": "Просторный пентхаус с панорамным видом на исторический Самарканд, продуманным интерьером и приватной атмосферой.",
-    "descriptionEn": "Spacious penthouse with panoramic views of historic Samarkand, thoughtful interiors and a private atmosphere.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер",
       "Кухня",
       "Парковка"
     ],
-    "address": "Самарканд, исторический центр"
+    "address": "Самарканд, исторический центр",
+    "title_ru": "Резиденция Регистан Пентхаус",
+    "title_en": "Registan Residence Penthouse",
+    "description_ru": "Просторный пентхаус с панорамным видом на исторический Самарканд, продуманным интерьером и приватной атмосферой.",
+    "description_en": "Spacious penthouse with panoramic views of historic Samarkand, thoughtful interiors and a private atmosphere."
   },
   {
     "id": "bukhara-boutique-loft",
-    "titleRu": "Бухара Бутик Лофт",
-    "titleEn": "Bukhara Boutique Loft",
     "city": "Бухара",
     "price": 120,
     "rating": 4.9,
@@ -31,19 +29,19 @@
       "apartment_2_main.jpg",
       "apartment_2_interior.jpg"
     ],
-    "descriptionRu": "Уютный дизайнерский лофт в атмосфере старой Бухары, рядом с историческими улицами.",
-    "descriptionEn": "A comfortable designer loft in the atmosphere of old Bukhara, close to historic streets.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер",
       "Кухня"
     ],
-    "address": "Бухара, старый город"
+    "address": "Бухара, старый город",
+    "title_ru": "Бухара Бутик Лофт",
+    "title_en": "Bukhara Boutique Loft",
+    "description_ru": "Уютный дизайнерский лофт в атмосфере старой Бухары, рядом с историческими улицами.",
+    "description_en": "A comfortable designer loft in the atmosphere of old Bukhara, close to historic streets."
   },
   {
     "id": "tashkent-sky-villa",
-    "titleRu": "Ташкент Скай Вилла",
-    "titleEn": "Tashkent Sky Villa",
     "city": "Ташкент",
     "price": 210,
     "rating": 4.9,
@@ -51,20 +49,20 @@
       "apartment_3_main.jpg",
       "apartment_3_interior.jpg"
     ],
-    "descriptionRu": "Современная вилла с просторной гостиной и комфортом для длительного проживания.",
-    "descriptionEn": "Modern villa with a spacious living room and comfort for longer stays.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер",
       "Кухня",
       "Парковка"
     ],
-    "address": "Ташкент"
+    "address": "Ташкент",
+    "title_ru": "Ташкент Скай Вилла",
+    "title_en": "Tashkent Sky Villa",
+    "description_ru": "Современная вилла с просторной гостиной и комфортом для длительного проживания.",
+    "description_en": "Modern villa with a spacious living room and comfort for longer stays."
   },
   {
     "id": "samarkand-panorama",
-    "titleRu": "Самарканд Панорама",
-    "titleEn": "Samarkand Panorama",
     "city": "Самарканд",
     "price": 140,
     "rating": 4.9,
@@ -72,125 +70,127 @@
       "apartment_4_main.jpg",
       "apartment_4_interior.jpg"
     ],
-    "descriptionRu": "Светлые апартаменты с панорамным ощущением пространства и видом на город.",
-    "descriptionEn": "Bright apartment with an open feel and city views.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер",
       "Кухня"
     ],
-    "address": "Самарканд"
+    "address": "Самарканд",
+    "title_ru": "Самарканд Панорама",
+    "title_en": "Samarkand Panorama",
+    "description_ru": "Светлые апартаменты с панорамным ощущением пространства и видом на город.",
+    "description_en": "Bright apartment with an open feel and city views."
   },
   {
     "id": "khiva-courtyard",
-    "titleRu": "Хива Дворик",
-    "titleEn": "Khiva Courtyard",
     "city": "Хива",
     "price": 115,
     "rating": 4.8,
     "photos": [
       "apartment_1_main.jpg"
     ],
-    "descriptionRu": "Тихие апартаменты с уютным внутренним двориком в исторической части Хивы.",
-    "descriptionEn": "Quiet apartment with a welcoming courtyard in historic Khiva.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер"
     ],
-    "address": "Хива, исторический центр"
+    "address": "Хива, исторический центр",
+    "title_ru": "Хива Дворик",
+    "title_en": "Khiva Courtyard",
+    "description_ru": "Тихие апартаменты с уютным внутренним двориком в исторической части Хивы.",
+    "description_en": "Quiet apartment with a welcoming courtyard in historic Khiva."
   },
   {
     "id": "silk-road-residence",
-    "titleRu": "Шёлковый Путь Резиденция",
-    "titleEn": "Silk Road Residence",
     "city": "Бухара",
     "price": 175,
     "rating": 4.9,
     "photos": [
       "apartment_2_main.jpg"
     ],
-    "descriptionRu": "Элегантная резиденция, сочетающая местный характер и современный комфорт.",
-    "descriptionEn": "Elegant residence combining local character with modern comfort.",
     "amenities": [
       "Wi-Fi",
       "Кухня",
       "Парковка"
     ],
-    "address": "Бухара"
+    "address": "Бухара",
+    "title_ru": "Шёлковый Путь Резиденция",
+    "title_en": "Silk Road Residence",
+    "description_ru": "Элегантная резиденция, сочетающая местный характер и современный комфорт.",
+    "description_en": "Elegant residence combining local character with modern comfort."
   },
   {
     "id": "old-city-suite",
-    "titleRu": "Старый город Сьют",
-    "titleEn": "Old City Suite",
     "city": "Хива",
     "price": 105,
     "rating": 4.8,
     "photos": [
       "apartment_3_main.jpg"
     ],
-    "descriptionRu": "Камерные апартаменты для знакомства с историческим городом.",
-    "descriptionEn": "An intimate apartment for discovering the historic city.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер"
     ],
-    "address": "Хива"
+    "address": "Хива",
+    "title_ru": "Старый город Сьют",
+    "title_en": "Old City Suite",
+    "description_ru": "Камерные апартаменты для знакомства с историческим городом.",
+    "description_en": "An intimate apartment for discovering the historic city."
   },
   {
     "id": "blue-dome-apartment",
-    "titleRu": "Апартаменты Голубой Купол",
-    "titleEn": "Blue Dome Apartment",
     "city": "Самарканд",
     "price": 160,
     "rating": 4.9,
     "photos": [
       "apartment_4_main.jpg"
     ],
-    "descriptionRu": "Комфортное пространство в удобной части Самарканда.",
-    "descriptionEn": "Comfortable accommodation in a convenient part of Samarkand.",
     "amenities": [
       "Wi-Fi",
       "Кухня",
       "Кондиционер"
     ],
-    "address": "Самарканд"
+    "address": "Самарканд",
+    "title_ru": "Апартаменты Голубой Купол",
+    "title_en": "Blue Dome Apartment",
+    "description_ru": "Комфортное пространство в удобной части Самарканда.",
+    "description_en": "Comfortable accommodation in a convenient part of Samarkand."
   },
   {
     "id": "tashkent-garden",
-    "titleRu": "Ташкент Гарден Резиденция",
-    "titleEn": "Tashkent Garden Residence",
     "city": "Ташкент",
     "price": 190,
     "rating": 4.9,
     "photos": [
       "apartment_1_interior.jpg"
     ],
-    "descriptionRu": "Приватная резиденция с зелёной зоной и удобной планировкой.",
-    "descriptionEn": "Private residence with a green area and a practical layout.",
     "amenities": [
       "Wi-Fi",
       "Кухня",
       "Парковка"
     ],
-    "address": "Ташкент"
+    "address": "Ташкент",
+    "title_ru": "Ташкент Гарден Резиденция",
+    "title_en": "Tashkent Garden Residence",
+    "description_ru": "Приватная резиденция с зелёной зоной и удобной планировкой.",
+    "description_en": "Private residence with a green area and a practical layout."
   },
   {
     "id": "bukhara-courtyard-suite",
-    "titleRu": "Бухарский Дворик Сьют",
-    "titleEn": "Bukhara Courtyard Suite",
     "city": "Бухара",
     "price": 130,
     "rating": 4.8,
     "photos": [
       "apartment_2_interior.jpg"
     ],
-    "descriptionRu": "Традиционная атмосфера Бухары и современный комфорт для гостей.",
-    "descriptionEn": "Traditional Bukhara atmosphere with modern guest comfort.",
     "amenities": [
       "Wi-Fi",
       "Кондиционер",
       "Кухня"
     ],
-    "address": "Бухара"
+    "address": "Бухара",
+    "title_ru": "Бухарский Дворик Сьют",
+    "title_en": "Bukhara Courtyard Suite",
+    "description_ru": "Традиционная атмосфера Бухары и современный комфорт для гостей.",
+    "description_en": "Traditional Bukhara atmosphere with modern guest comfort."
   }
 ]
