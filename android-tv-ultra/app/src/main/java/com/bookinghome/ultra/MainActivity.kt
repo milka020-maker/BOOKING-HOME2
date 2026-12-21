@@ -248,6 +248,8 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
     var cityIndex by rememberSaveable { mutableIntStateOf(0) }
+    val cities = if (en) listOf("Tashkent", "Samarkand", "Bukhara", "Khiva") else listOf("Ташкент", "Самарканд", "Бухара", "Хива")
+    val cityCoordinates = remember { listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7681 to 64.4556, 41.3775 to 60.3649) }
     var serviceIndex by rememberSaveable { mutableIntStateOf(0) }
     var serviceRequestStatus by rememberSaveable { mutableStateOf("") }
     var homeZone by rememberSaveable { mutableStateOf("MENU") }
@@ -260,6 +262,10 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
     var weatherCodeNow by remember { mutableIntStateOf(0) }
     var weatherError by remember { mutableStateOf(false) }
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
+    val rootFocus = remember { FocusRequester() }
+    val contentFocus = remember { FocusRequester() }
+    val navPanelShape = remember { RoundedCornerShape(18.dp) }
+    val navItemShape = remember { RoundedCornerShape(12.dp) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -275,6 +281,32 @@ private fun CrashReportScreen(report: String, onDismiss: () -> Unit) {
     val current = apartments.getOrElse(selectedIndex) { fallbackApartments.first() }
     val imageLoader = remember(context) { context.imageLoader }
     val cardGlowBitmap = rememberCardGlowBitmap()
+    LaunchedEffect(cityIndex) {
+        val cached = weatherCache[cityIndex]
+        val now = SystemClock.elapsedRealtime()
+        if (cached != null && now - cached.first < 30L * 60L * 1000L) {
+            weatherNow = cached.second.current
+            weatherCodeNow = cached.second.currentCode
+            weather = cached.second.days
+            weatherError = false
+        } else {
+            weather = emptyList()
+            weatherError = false
+            val coordinates = cityCoordinates[cityIndex.coerceIn(cityCoordinates.indices)]
+            runCatching { loadWeather(coordinates.first, coordinates.second) }
+                .onSuccess { payload ->
+                    weatherCache[cityIndex] = SystemClock.elapsedRealtime() to payload
+                    weatherNow = payload.current
+                    weatherCodeNow = payload.currentCode
+                    weather = payload.days
+                    weatherError = false
+                }
+                .onFailure {
+                    weather = emptyList()
+                    weatherError = true
+                }
+        }
+    }
     val welcomeRequest = remember(context) {
         runCatching {
             tvImageRequest(
