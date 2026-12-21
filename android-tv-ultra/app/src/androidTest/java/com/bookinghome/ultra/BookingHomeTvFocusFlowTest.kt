@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.semantics.SemanticsProperties
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -175,7 +176,7 @@ class BookingHomeTvFocusFlowTest {
         val rowMetrics = composeRule.onNodeWithTag("debug_focus_indicator")
             .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
         println("TV_FOCUS_METRICS_ROW=$rowMetrics")
-        assert(rowMetrics.contains("JANK=") && rowMetrics.contains("FOCUS_MS="))
+        assertTrue(rowMetrics.contains("JANK=") && rowMetrics.contains("FOCUS_MS="))
 
         composeRule.onNodeWithTag("apartment_card_9").performKeyInput {
             pressKey(Key.DirectionUp)
@@ -189,7 +190,7 @@ class BookingHomeTvFocusFlowTest {
         val menuMetrics = composeRule.onNodeWithTag("debug_focus_indicator")
             .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
         println("TV_FOCUS_METRICS_MENU=$menuMetrics")
-        assert(menuMetrics.contains("JANK=") && menuMetrics.contains("FOCUS_MS="))
+        assertTrue(menuMetrics.contains("JANK=") && menuMetrics.contains("FOCUS_MS="))
     }
 
     @Test
