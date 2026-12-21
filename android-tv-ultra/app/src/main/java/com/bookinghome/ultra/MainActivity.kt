@@ -21,8 +21,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.BringIntoViewSpec
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -821,22 +820,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val heroOverlay = remember { Brush.verticalGradient(listOf(Navy.copy(GlassStyle.heroOverlayTopAlpha), GlassStyle.heroOverlay)) }
     val cardGlass = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     val ratingBackground = remember { Color.Black.copy(.48f) }
-    val leftInsetPx = with(LocalDensity.current) { 28.dp.toPx() }
-    val bringSpec = remember(leftInsetPx, rapidDpadRepeat) {
-        object : BringIntoViewSpec {
-            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-                if (rapidDpadRepeat) {
-                    val trailingEdge = offset + size
-                    return when {
-                        offset < 0f -> offset
-                        trailingEdge > containerSize -> trailingEdge - containerSize
-                        else -> 0f
-                    }
-                }
-                return offset - leftInsetPx
-            }
-        }
-    }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(28.dp))
         FrostedGlassPanel(Modifier.width(heroWidth).heightIn(min = 190.dp, max = 230.dp), heroShape) {
@@ -852,8 +835,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             }
         }
         Spacer(Modifier.height(68.dp))
-        CompositionLocalProvider(LocalBringIntoViewSpec provides bringSpec) {
-            LazyRow(
+        LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
                     .focusRestorer { firstFocus }.focusGroup(),
                 state = listState, userScrollEnabled = false,
@@ -875,7 +857,11 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 if (it.isFocused) {
                                     onSelected(index)
                                     onFocused("apartment_card_" + index)
-                                    if (rapidDpadRepeat) focusScrollScope.launch { listState.scrollToItem(index) }
+                                    if (rapidDpadRepeat) {
+                                        focusScrollScope.launch { listState.scrollToItem(index) }
+                                    } else {
+                                        focusScrollScope.launch { listState.animateScrollToItem(index) }
+                                    }
                                 }
                             }
                             .focusGlow(glowBitmap, focused)
@@ -926,7 +912,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     }
                 }
             }
-        }
     }
 }
 

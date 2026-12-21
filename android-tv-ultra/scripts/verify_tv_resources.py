@@ -74,7 +74,7 @@ for required in (
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
     "drawTopHighlight = false", "tween(180)", "FPS=$debugFps",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
-    "FocusRequester.Cancel", "LocalBringIntoViewSpec", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
+    "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "testTag"
 ):
     if required not in source:
