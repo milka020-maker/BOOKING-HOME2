@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image, ImageFilter, ImageDraw
+from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "app/src/main/res/drawable-nodpi"
@@ -24,4 +24,12 @@ with Image.open(source) as original:
     image.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
     image.save(clean_target, "JPEG", quality=82, optimize=True)
 
+with Image.open(clean_target) as original:
+    glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
+    glass = glass.filter(ImageFilter.GaussianBlur(radius=18))
+    glass = ImageEnhance.Brightness(glass).enhance(1.1)
+    glass = ImageEnhance.Color(glass).enhance(1.1)
+    glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
+
 print(f"Prepared cleaned original main background: {clean_target}")
+print(f"Prepared matte-glass background: {assets / 'bg_home_blur.webp'}")
