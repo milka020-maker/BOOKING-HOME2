@@ -513,7 +513,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         when (screen) {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
-                if (apartments.isNotEmpty()) {
+                if (restoreCardOnHome && apartments.isNotEmpty()) {
                     listState.scrollToItem(safeSelectedIndex)
                     repeat(3) {
                         if (listState.layoutInfo.visibleItemsInfo.none { it.index == safeSelectedIndex }) withFrameNanos { }
@@ -810,10 +810,19 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .background(if (focused) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuFocusedAlpha) else if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
-                                                    if (screen == destination) scope.launch { requestFocusSafely(contentFirstRequester, navRequesters[index]) }
-                                                    else screen = destination
+                                                    if (screen != destination) {
+                                                        preserveMenuFocusOnSectionChange = true
+                                                        menuFocusLock = true
+                                                        screen = destination
+                                                    }
                                                 },
-                                                onLongClick = { if (screen != destination) screen = destination }
+                                                onLongClick = {
+                                                    if (screen != destination) {
+                                                        preserveMenuFocusOnSectionChange = true
+                                                        menuFocusLock = true
+                                                        screen = destination
+                                                    }
+                                                }
                                             )
                                             .focusable().testTag("nav_$index"),
                                         contentAlignment = Alignment.Center
