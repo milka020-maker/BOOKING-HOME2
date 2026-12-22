@@ -15,7 +15,7 @@ Policy: Debug APK only. No Release build, merge, deployment, or data deletion.
 | 5. Background/logo cleanup | Скрипт изменён: исходное фото `bg_hero.jpg` и встроенный в него логотип сохраняются; before/after crops фиксируют отсутствие любых правок/добавления второго логотипа; blur создаётся из сохранённого оригинала | `scripts/create_blur.py`, `docs/logo_cleanup` (генерируется), `docs/glass_check` (генерируется) | Просмотреть фактические before/after crops после разрешённого запуска CI |
 | 6. Matte glass | Внесено в исходники: централизованные параметры, кэш sharp/blur fragments, отдельный Welcome backdrop, shared repeated grain, flat glass для движущихся карточек/услуг | `GlassStyle.kt`, `MainActivity.kt`, `scripts/create_blur.py`, `scripts/optimize_tv_images.py` | Компиляция и визуальная проверка прозрачности/швов; подтвердить хеши ресурсов |
 | 7. Focus glow | Внесено в исходники: #DCE6F5, alpha 0.60, BlurMaskFilter, CLEAR interior, 400×300 bitmap cap, 180ms transition и scale | `MainActivity.kt`, `GlassStyle.kt` | Проверить внешний вид/кадрирование на TV Box |
-| 8. DPAD/focus | Внесено в исходники: bounded safe focus retries, onPlaced attachment для меню, LazyRow visibility wait, начальный фокус на nav_0; блокировка автофокуса контента после смены раздела стрелками/OK; явный ↓ для входа в контент; edge handling | `MainActivity.kt`, `ComposeFocusGroupTest.kt`, `BookingHomeTvFocusFlowTest.kt` | Компиляция и выполнение instrumentation tests; затем проверка физическим пультом |
+| 8. DPAD/focus | Внесено в исходники: bounded safe focus retries, onPlaced attachment для меню, LazyRow visibility wait, начальный фокус на nav_0; загрузка каталога квартир больше не перехватывает фокус; блокировка автофокуса контента после смены раздела стрелками/OK; явный ↓ для входа в контент; edge handling | `MainActivity.kt`, `ComposeFocusGroupTest.kt`, `BookingHomeTvFocusFlowTest.kt` | Компиляция и выполнение instrumentation tests; затем проверка физическим пультом |
 | 9. Details/services/weather/account | Внесено в исходники: фото над информационной панелью, вертикальная навигация, 3-колоночные услуги, 4 города и Open-Meteo cache, гостевой кабинет | `MainActivity.kt`, `assets/apartments.json`, `assets/services.json`, `assets/guest_demo.json` | Проверить сценарии и сеть на TV Box |
 | 10. Text palette | Внесено в исходники: централизованные TextColors; прямые Color.White/FFFFFF в основном UI и theme устранены | `ui/theme/Color.kt`, `ui/theme/GlassStyle.kt`, `scripts/verify_tv_resources.py` | Пройти проверку ресурсов и визуально проверить контраст |
 | 11. Login scaffold | Внесено в исходники: REQUIRE_LOGIN=false, локальный DataStore session, Debug guest preset | `MainActivity.kt`, `docs/NAVIGATION.md` | Проверить вход/выход и сохранение сессии после перезапуска |
@@ -34,9 +34,11 @@ GitHub Actions run **#66** был автоматически запущен из
 **Последние изменения по замечаниям пользователя:**
 - `f8d2da0` — удалён дополнительный нарисованный знак/название из верхнего левого угла рабочего стола; меню центрировано.
 - `4efb0ca` — после Welcome начальный фокус ставится на `nav_0` («Главная»); стрелки и OK переключают/показывают раздел, не переводя фокус вниз; контент получает фокус только по явному ↓.
-- `3d31b14`, `8d87150` — обновлены Compose focus tests под новую модель навигации.
+- `3d31b14`, `8d87150`, `9e1bd77` — обновлены Compose focus tests, добавлена регрессия: загрузка квартир не должна снимать фокус с `nav_0`.
 - `edd5f80` — карта навигации обновлена.
 - `9751480` — `create_blur.py` больше не закрашивает логотип на оригинальном фото; фон и логотип сохраняются, blur строится с оригинала.
+- `6cbc5aa` — загрузка каталога квартир больше не переводит фокус с верхнего меню на карточку; прокрутка ряда готовится без смены фокуса.
+- `9e1bd77` — добавлен отдельный тест на сохранение начального фокуса меню после загрузки квартир.
 
 Изменения подтверждены чтением коммитов и исходников. Компиляция и Compose instrumentation tests не запускались; физическая проверка TV Box не выполнена.
 
