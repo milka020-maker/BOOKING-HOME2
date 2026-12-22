@@ -426,14 +426,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val activeNavRequester = navRequesters[activeNavIndex]
     val navPanelShape = remember { RoundedCornerShape(23.dp) }
     val navItemShape = remember { RoundedCornerShape(19.dp) }
-    val contentFirstRequester = when (screen) {
-        Screen.HOME -> cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester
-        Screen.SERVICES -> serviceFirstRequester
-        Screen.WEATHER -> weatherFirstRequester
-        Screen.ACCOUNT -> accountFirstRequester
-        Screen.LOGIN -> loginFirstRequester
-        else -> firstCardRequester
-    }
     val reportFocus: (String, String) -> Unit = { tag, group ->
         debugState.focusedTag = tag
         if (debugState.lastKeyDownAt != 0L) {
