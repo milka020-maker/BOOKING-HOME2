@@ -50,6 +50,22 @@ if apartments_file.is_file():
     except Exception as error:
         errors.append(f"Invalid assets/apartments.json: {error}")
 
+for crop_name in ("sharp_400x200.png", "blur_400x200.png"):
+    crop_path = ROOT / "docs" / "glass_check" / crop_name
+    if not crop_path.is_file():
+        errors.append(f"Glass review crop missing: docs/glass_check/{crop_name}")
+    else:
+        try:
+            with Image.open(crop_path) as image:
+                if image.size != (400, 200):
+                    errors.append(f"{crop_name} must be 400x200, got {image.size}")
+        except Exception as error:
+            errors.append(f"Invalid glass review crop {crop_name}: {error}")
+
+for crop_name in ("logo_before.png", "logo_after.png", "bg_hero_clean.jpg"):
+    if not (ROOT / "docs" / "logo_cleanup" / crop_name).is_file():
+        errors.append(f"Logo cleanup review file missing: docs/logo_cleanup/{crop_name}")
+
 for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg", "welcome_screen_blur.webp"):
     generated_path = APP / "res/drawable-nodpi" / generated
     if not generated_path.is_file():
