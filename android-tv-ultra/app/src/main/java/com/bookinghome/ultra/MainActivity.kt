@@ -297,7 +297,7 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
             .padding(48.dp)
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+            Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
             Text(appString(R.string.crash_saved, en), color = TextColors.SECONDARY, fontSize = 17.sp)
             Text(
                 report.take(5000),
@@ -311,8 +311,6 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
 }
 
 private const val OPEN_ON_SHORT_PRESS = true
-private enum class HeroStyle { PANEL, SCRIM }
-private val HERO_STYLE = HeroStyle.SCRIM
 
 private class TvDebugState {
     var fps by mutableIntStateOf(0)
@@ -1355,7 +1353,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
-                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape, useBackdrop = false)
+                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape, useBackdrop = true)
                     .border(1.dp, GlassStyle.panelBorder, serviceCardShape)
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
                     .focusable().padding(18.dp).testTag("service_card_" + index),
@@ -1403,7 +1401,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape, useBackdrop = false)
+                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape, useBackdrop = true)
                     .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
                     .border(1.dp, GlassStyle.panelBorder, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
@@ -1432,7 +1430,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 days.forEach { day ->
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
-                        .matteGlassBackground(cardShape, useBackdrop = false).border(1.dp, GlassStyle.panelBorder, cardShape)
+                        .matteGlassBackground(cardShape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
@@ -1458,7 +1456,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     Column(Modifier.fillMaxSize().padding(top = 34.dp) .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).matteGlassBackground(shape, useBackdrop = false)
+        Column(Modifier.width(520.dp).matteGlassBackground(shape, useBackdrop = true)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
             Text(appString(R.string.welcome_guest, en).format(displayName),
                 color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -1525,7 +1523,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
             else if (captureFocus) focusRequester.freeFocus()
         }
-        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape, useBackdrop = false)
+        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape, useBackdrop = true)
         .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
@@ -1548,7 +1546,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(no); runCatching { no.captureFocus() } }
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
-            .matteGlassBackground(RoundedCornerShape(18.dp), useBackdrop = false).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
+            .matteGlassBackground(RoundedCornerShape(18.dp), useBackdrop = true).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
             .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
