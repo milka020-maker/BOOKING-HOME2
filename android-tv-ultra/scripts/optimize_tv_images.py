@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_DIR = ROOT / "app/src/main/res/drawable-nodpi"
@@ -24,3 +24,13 @@ for path in targets:
             image = image.resize((TARGET_WIDTH, target_height), Image.Resampling.LANCZOS)
         image.save(path, "JPEG", quality=82, optimize=True, progressive=True)
         print(f"Optimized {path.name}: {image.width}x{image.height}, {path.stat().st_size} bytes")
+
+# Create a full-resolution 16:9 decode target while preserving the supplied Welcome artwork.
+welcome_source = IMAGE_DIR / "welcome_screen.jpg"
+welcome_target = IMAGE_DIR / "welcome_screen_1920.jpg"
+if not welcome_source.exists():
+    raise SystemExit("Required Welcome artwork welcome_screen.jpg was not found.")
+with Image.open(welcome_source) as source:
+    welcome = ImageOps.fit(source.convert("RGB"), (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    welcome.save(welcome_target, "JPEG", quality=86, optimize=True, progressive=True)
+    print(f"Prepared {welcome_target.name}: {welcome.width}x{welcome.height}, {welcome_target.stat().st_size} bytes")
