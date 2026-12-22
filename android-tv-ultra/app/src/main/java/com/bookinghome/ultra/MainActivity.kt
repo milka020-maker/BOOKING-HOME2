@@ -1197,6 +1197,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Spacer(Modifier.height(60.dp))
         Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
             .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.matteGlassBackground(RoundedCornerShape(20.dp)) else Modifier.background(heroOverlayBrush))
+            .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.border(GlassStyle.borderWidth, GlassStyle.border, RoundedCornerShape(20.dp)) else Modifier)
             .padding(22.dp), contentAlignment = Alignment.CenterStart) {
             Column(verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
