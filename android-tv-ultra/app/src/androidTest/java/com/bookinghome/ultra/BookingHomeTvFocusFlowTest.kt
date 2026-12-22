@@ -178,6 +178,8 @@ class BookingHomeTvFocusFlowTest {
             composeRule.onAllNodesWithTag("weather_city_0").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("nav_2").assertIsFocused()
+        composeRule.onNodeWithTag("nav_2").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithTag("nav_2").assertIsFocused()
         composeRule.onNodeWithTag("nav_2").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
         composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
