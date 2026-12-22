@@ -113,3 +113,5 @@ jobs:
             android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_blur.webp
             android-tv-ultra/app/src/main/res/drawable-nodpi/glass_noise.png
             android-tv-ultra/docs/logo_cleanup/*
+
+# Rebuild trigger: requested by project owner on 2026-12-22.
