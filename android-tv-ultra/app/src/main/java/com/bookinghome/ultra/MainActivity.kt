@@ -160,9 +160,7 @@ private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
 private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.manrope_variable)) }
 private val LocalHeadingFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
-private object GlassSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
-private object GlassWelcomeSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassNoiseCache { @Volatile var brush: ShaderBrush? = null }
 private object NoRippleIndication : Indication {
     @Composable
@@ -944,7 +942,7 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 }
 
 @Composable
-private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true, sharpResource: Int = R.drawable.bg_hero_clean, blurResource: Int = R.drawable.bg_home_blur): Modifier {
+private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true, blurResource: Int = R.drawable.bg_home_blur): Modifier {
     val context = LocalContext.current
     val rootSize = LocalRootPixelSize.current
     val view = LocalView.current
@@ -962,8 +960,17 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     val backdropBitmap = remember(context, useBackdrop, blurResource) {
         if (!useBackdrop) null else runCatching {
             val cached = if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap else GlassBackdropCache.bitmap
-            cached ?: BitmapFactory.decodeResource(context.resources, blurResource)?.copy(Bitmap.Config.RGB_565, false)
-                ?.also { if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap = it else GlassBackdropCache.bitmap = it }
+            cached ?: BitmapFactory.decodeResource(
+                context.resources,
+                blurResource,
+                BitmapFactory.Options().apply {
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                    inScaled = false
+                }
+            )?.also {
+                if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap = it
+                else GlassBackdropCache.bitmap = it
+            }
         }.getOrNull()
     }
     val backdropImage = remember(backdropBitmap) { backdropBitmap?.asImageBitmap() }
@@ -1046,9 +1053,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     DisposableEffect(Unit) {
         onDispose {
             runCatching { GlassWelcomeBackdropCache.bitmap?.recycle() }
-            runCatching { GlassWelcomeSharpBackdropCache.bitmap?.recycle() }
             GlassWelcomeBackdropCache.bitmap = null
-            GlassWelcomeSharpBackdropCache.bitmap = null
         }
     }
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(continueRequester) }
@@ -1057,7 +1062,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             contentDescription = appString(R.string.welcome_accessibility, en),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
-            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, sharpResource = R.drawable.welcome_screen_1920, blurResource = R.drawable.welcome_screen_blur)
+            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur)
             .border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
             .padding(horizontal = 22.dp, vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
