@@ -40,6 +40,9 @@ jobs:
           test -s app/src/main/res/font/playfair_display_variable.ttf
           test -s app/src/main/res/font/manrope_variable.ttf
           grep -q 'CARD_GLASS_BLUR_SELECTED = true' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
+          grep -q 'GLOW_ALPHA = 0.55f' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
+          grep -q 'pendingFocusedTag' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'debugState.focusedTag = debugState.pendingFocusedTag' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'useBackdrop = GlassStyle.CARD_GLASS_BLUR_SELECTED' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           ! grep -q 'useBackdrop = false' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           echo "Verified ARMv7 target, Playfair Display, Manrope and active matte glass."
