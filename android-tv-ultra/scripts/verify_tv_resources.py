@@ -67,7 +67,8 @@ for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "
                 if image.size != (960, 540):
                     errors.append(f"welcome_screen_blur.webp must be 960x540, got {image.size}")
         except Exception as error:
-            errors.append(f"Invalid welcome_screen_blur.webp: {error}")\n    elif generated == "glass_noise.png":
+            errors.append(f"Invalid welcome_screen_blur.webp: {error}")
+    elif generated == "glass_noise.png":
         try:
             with Image.open(generated_path) as image:
                 if image.size != (128, 128):
