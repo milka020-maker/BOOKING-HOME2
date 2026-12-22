@@ -216,7 +216,10 @@ class BookingHomeTvFocusFlowTest {
     fun debugOverlayCapturesFastRowAndMenuFocusMetrics() {
         openHome()
         composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.Menu) }
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 2_500) {
+            val nodes = composeRule.onAllNodesWithTag("debug_focus_indicator").fetchSemanticsNodes()
+            nodes.isNotEmpty() && nodes[0].config[SemanticsProperties.Text].joinToString { it.text }.contains("FPS=")
+        }
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
             repeat(3) { pressKey(Key.DirectionRight) }
         }
