@@ -901,7 +901,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 @Composable
 private fun DebugFocusIndicator(debugState: TvDebugState, modifier: Modifier = Modifier) {
     Text(
-        "FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps} AVG=${debugState.fpsAvg} MIN=${debugState.fpsMin} JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
+        "V=${BuildConfig.VERSION_NAME}  FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps} AVG=${debugState.fpsAvg} MIN=${debugState.fpsMin} JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
         modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
         color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
