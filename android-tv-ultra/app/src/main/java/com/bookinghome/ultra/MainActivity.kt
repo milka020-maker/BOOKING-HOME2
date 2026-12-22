@@ -753,33 +753,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 )
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
-                    Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            Modifier.width(180.dp).height(48.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
-                                val p = Path().apply {
-                                    moveTo(size.width * .08f, size.height * .46f)
-                                    lineTo(size.width * .50f, size.height * .10f)
-                                    lineTo(size.width * .92f, size.height * .46f)
-                                    moveTo(size.width * .20f, size.height * .40f)
-                                    lineTo(size.width * .20f, size.height * .92f)
-                                    lineTo(size.width * .80f, size.height * .92f)
-                                    lineTo(size.width * .80f, size.height * .40f)
-                                    moveTo(size.width * .43f, size.height * .92f)
-                                    lineTo(size.width * .43f, size.height * .62f)
-                                    lineTo(size.width * .60f, size.height * .62f)
-                                    lineTo(size.width * .60f, size.height * .92f)
-                                }
-                                drawPath(p, TextColors.HOME_ICON,
-                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
-                            }
-                            Text(appString(R.string.app_name, en), color = TextColors.PRIMARY, fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        }
-                        Spacer(Modifier.width(94.dp))
+                    Row(
+                        Modifier.fillMaxWidth().height(46.dp).offset(x = (-9).dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), navPanelShape) {
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
