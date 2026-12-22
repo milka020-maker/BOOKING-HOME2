@@ -20,12 +20,24 @@ class BookingHomeTvFocusFlowTest {
     private fun openHome() {
         composeRule.onNodeWithTag("welcome_continue").performKeyInput { pressKey(Key.Enter) }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("nav_0").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("nav_0").fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodesWithTag("apartment_card_0").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("nav_0").assertIsFocused()
         composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
+    }
+
+    @Test
+    fun apartmentCatalogLoadingDoesNotStealInitialMenuFocus() {
+        composeRule.onNodeWithTag("welcome_continue").performKeyInput { pressKey(Key.Enter) }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("nav_0").fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodesWithTag("apartment_card_0").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_0").assertIsFocused()
     }
 
     @Test
