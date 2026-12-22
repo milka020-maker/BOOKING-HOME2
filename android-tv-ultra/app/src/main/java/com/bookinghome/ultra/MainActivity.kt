@@ -1129,7 +1129,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
-    val ratingBackground = remember { Color.Black.copy(.45f) }
+    val ratingBackground = remember { Color.Black.copy(.60f) }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
         Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
