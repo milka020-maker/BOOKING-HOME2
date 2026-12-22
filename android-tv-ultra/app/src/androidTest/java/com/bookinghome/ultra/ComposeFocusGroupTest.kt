@@ -38,7 +38,7 @@ class ComposeFocusGroupTest {
                 inputModeManager.requestInputMode(InputMode.Keyboard)
                 repeat(3) { attempt ->
                     withFrameNanos { }
-                    if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                    if (runCatching { first.requestFocus(); true }.getOrDefault(false)) return@LaunchedEffect
                     if (attempt < 2) delay(50)
                 }
             }
