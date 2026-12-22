@@ -156,6 +156,16 @@ if "android.permission.ACCESS_NETWORK_STATE" not in manifest_source:
     errors.append("ACCESS_NETWORK_STATE permission is missing")
 if 'android:banner="@drawable/banner"' not in manifest_source or "LEANBACK_LAUNCHER" not in manifest_source:
     errors.append("Android TV launcher banner configuration is incomplete")
+banner_path = APP / "res/drawable-xhdpi/banner.png"
+if not banner_path.is_file():
+    errors.append("Android TV banner drawable is missing")
+else:
+    try:
+        with Image.open(banner_path) as image:
+            if image.size != (320, 180):
+                errors.append(f"TV banner must be 320x180, got {image.size}")
+    except Exception as error:
+        errors.append(f"Invalid TV banner: {error}")
 
 if not (ROOT / "app/debug.keystore").is_file():
     errors.append("Project-owned Debug keystore is missing")
