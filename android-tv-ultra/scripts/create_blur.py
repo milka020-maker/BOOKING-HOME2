@@ -24,8 +24,10 @@ with Image.open(source) as original:
     patch_left = round(132*sx)
     diagnostics = root / "build" / "diagnostics"
     logo_docs = root / "docs" / "logo_cleanup"
+    glass_docs = root / "docs" / "glass_check"
     diagnostics.mkdir(parents=True, exist_ok=True)
     logo_docs.mkdir(parents=True, exist_ok=True)
+    glass_docs.mkdir(parents=True, exist_ok=True)
     image.crop((left, top, right, bottom)).save(diagnostics / "logo_before.png")
     image.crop((left, top, right, bottom)).save(logo_docs / "logo_before.png")
     patch = image.crop((patch_left, top, patch_left + (right-left), bottom))
@@ -49,6 +51,16 @@ with Image.open(clean_target) as original:
 shutil.copy2(clean_target, diagnostics / "bg_hero_clean.jpg")
 shutil.copy2(clean_target, logo_docs / "bg_hero_clean.jpg")
 shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")
+
+# Paired 400x200 source crops for visual sharp-versus-blur inspection.
+with Image.open(clean_target) as sharp_source:
+    sharp_preview = ImageOps.fit(sharp_source.convert("RGB"), (400, 200), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    sharp_preview.save(glass_docs / "sharp_400x200.png", "PNG", optimize=True)
+with Image.open(assets / "bg_home_blur.webp") as blur_source:
+    blur_preview = ImageOps.fit(blur_source.convert("RGB"), (400, 200), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    blur_preview.save(glass_docs / "blur_400x200.png", "PNG", optimize=True)
+shutil.copy2(glass_docs / "sharp_400x200.png", diagnostics / "logo_glass_sharp_400x200.png")
+shutil.copy2(glass_docs / "blur_400x200.png", diagnostics / "logo_glass_blur_400x200.png")
 
 # Deterministic 128x128 grayscale noise tile for app-wide repeated grain.
 import random
