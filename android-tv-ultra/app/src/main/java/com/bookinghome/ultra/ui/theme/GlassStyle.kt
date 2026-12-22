@@ -27,8 +27,8 @@ object GlassStyle {
     const val panelAlpha = 0.30f
     const val whiteOverlayAlpha = NOISE_ALPHA
     const val topHighlightAlpha = 0.20f
-    const val cardPanelTopAlpha = 0.68f
-    const val cardPanelBottomAlpha = 0.78f
+    const val cardPanelTopAlpha = 0.30f
+    const val cardPanelBottomAlpha = 0.30f
     const val detailsPillAlpha = 0.70f
     const val menuSelectedAlpha = 0.16f
     const val menuFocusedAlpha = 0.16f
