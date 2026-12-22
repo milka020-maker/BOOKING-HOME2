@@ -31,13 +31,13 @@ with Image.open(source) as original:
 
 with Image.open(clean_target) as original:
     glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
-    glass = glass.filter(ImageFilter.GaussianBlur(radius=18))
-    glass = ImageEnhance.Brightness(glass).enhance(0.55)
+    glass = glass.filter(ImageFilter.GaussianBlur(radius=14))
+    glass = ImageEnhance.Brightness(glass).enhance(0.85)
     glass = ImageEnhance.Color(glass).enhance(0.9)
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
 
 shutil.copy2(clean_target, diagnostics / "bg_hero_clean.jpg")
-shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")
+shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")\n\n# Deterministic 128x128 grayscale noise tile for app-wide repeated grain.\nimport random\nnoise = Image.new(\"L\", (128, 128))\npixels = noise.load()\nrandom.seed(20261222)\nfor y in range(128):\n    for x in range(128):\n        pixels[x, y] = random.randint(0, 255)\nnoise.convert(\"RGB\").save(assets / \"glass_noise.png\", \"PNG\", optimize=True)\nshutil.copy2(assets / \"glass_noise.png\", diagnostics / \"glass_noise.png\")
 
 print(f"Prepared cleaned original main background: {clean_target}")
 print(f"Prepared matte-glass background: {assets / 'bg_home_blur.webp'}")
