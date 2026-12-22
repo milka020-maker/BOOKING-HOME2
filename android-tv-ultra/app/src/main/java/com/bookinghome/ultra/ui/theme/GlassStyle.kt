@@ -11,7 +11,8 @@ object GlassStyle {
     const val STATIC_PANEL_OVERLAY_ALPHA = 0.30f
     const val NOISE_ALPHA = 0.04f
     const val CARD_GLASS_BLUR = false
-    const val CARD_GLASS_BLUR_SELECTED = true
+    const val CARD_GLASS_BLUR_SELECTED = false
+    const val GLASS_DEBUG = false
     const val SELECTED_CARD_BLUR_DISABLE_FPS = 45
     const val SELECTED_CARD_BLUR_FADE_MS = 150
     const val fillTopAlpha = 0.30f
