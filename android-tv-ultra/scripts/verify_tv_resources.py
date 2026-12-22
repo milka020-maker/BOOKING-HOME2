@@ -175,6 +175,10 @@ if "useBackdrop = false" in source:
     errors.append("Every glass panel must use its pre-blurred backdrop")
 if "FontFamily.Default" in source or "inter_variable" in source or "plus_jakarta_sans_variable" in source:
     errors.append("System/legacy font fallback remains in the Compose source")
+if "Roboto" in source or "FontWeight.Normal" in source or "FontWeight.Bold" in source:
+    errors.append("Only bundled Manrope Medium/SemiBold and Playfair Display SemiBold weights are allowed")
+if "useBackdrop = GlassStyle.CARD_GLASS_BLUR_SELECTED" not in source or "useBackdrop = GlassStyle.CARD_GLASS_BLUR" not in source:
+    errors.append("Both card glass flags must control actual card rendering")
 if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" not in source:
     errors.append("Playfair Display and Manrope must be loaded as bundled fonts")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
