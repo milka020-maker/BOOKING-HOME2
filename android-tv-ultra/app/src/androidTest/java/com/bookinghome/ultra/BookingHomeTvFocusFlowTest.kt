@@ -234,4 +234,14 @@ class BookingHomeTvFocusFlowTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
+    @Test
+    fun upFromDetailsPhotoReturnsToTheSameApartmentCard() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+        composeRule.onNodeWithTag("details_photo").performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
+    }
+
 }
