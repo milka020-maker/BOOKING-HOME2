@@ -986,6 +986,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
     var sharpPanelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
     var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
+    var lastPanelRootSize by remember { mutableStateOf(IntSize.Zero) }
     val panelPositionModifier = if (useBackdrop) Modifier.onGloballyPositioned { coordinates ->
         if (backdropBitmap != null && rootSize.width > 0 && rootSize.height > 0) {
             val position = coordinates.positionInRoot()
@@ -994,7 +995,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             val width = coordinates.size.width.coerceAtMost(rootSize.width - left)
             val height = coordinates.size.height.coerceAtMost(rootSize.height - top)
             val bounds = androidx.compose.ui.unit.IntRect(left, top, left + width, top + height)
-            if (width > 0 && height > 0 && bounds != lastPanelBounds) {
+            if (width > 0 && height > 0 && (bounds != lastPanelBounds || rootSize != lastPanelRootSize)) {
                 runCatching {
                     val scaled = Bitmap.createScaledBitmap(backdropBitmap, rootSize.width, rootSize.height, true)
                     val fragment = Bitmap.createBitmap(scaled, left, top, width, height)
@@ -1007,6 +1008,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                         sharpPanelBackdrop = sharpFragment.asImageBitmap()
                     }
                     lastPanelBounds = bounds
+                    lastPanelRootSize = rootSize
                 }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
             }
         }
