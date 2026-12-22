@@ -1016,7 +1016,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 drawImage(cachedBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
             if (!GlassStyle.GLASS_DEBUG) {
-                drawRect(GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA))
+                drawRect(tintBrush)
                 drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
                 if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
                 if (topHighlight) {
