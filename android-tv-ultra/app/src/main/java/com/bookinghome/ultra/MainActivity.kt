@@ -89,6 +89,7 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -763,6 +764,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 labels.forEachIndexed { index, label ->
+                                    DisposableEffect(navRequesters[index]) {
+                                        onDispose { navAttached[index] = false }
+                                    }
                                     var focused by remember { mutableStateOf(false) }
                                     val active = index == activeNavIndex
                                     val destination = when (index) {
@@ -781,7 +785,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                         Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
                                             .onPreviewKeyEvent { event -> keyObserver(event); false }
                                             .focusRequester(navRequesters[index])
-                                            .onGloballyPositioned { navAttached[index] = true }
+                                            .onPlaced { navAttached[index] = true }
                                             .focusProperties {
                                                 down = FocusRequester.Default
                                                 if (index == 0) left = FocusRequester.Cancel
