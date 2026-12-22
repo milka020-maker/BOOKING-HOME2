@@ -144,14 +144,13 @@ if re.search(r"Key\.Direction(?:Left|Right|Up|Down)\s*->", source):
 if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
     errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
-if "GLOW_COLOR = Color(0xFFDCE6F5)" not in glass_source or "GLOW_ALPHA = 0.60f" not in glass_source:
+if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source or "GLOW_ALPHA = 0.55f" not in glass_source:
     errors.append("Card glow constants must be #DCE6F5 and alpha 0.60 in GlassStyle.kt")
 if "FF8A50" in glass_source or "FF8A50" in color_source:
     errors.append("Old orange accent #FF8A50 remains in the theme")
 
 for color in (
-    "0xFFE3E8F0", "0xFFAEB8C8", "0xFFD5DCE8", "0xFFEEF2F8",
-    "0xFF98A4B8", "0xFF8F9BB0", "0xFFC5CFDF", "0xFF5B9BF5", "0xFFF5A623"
+    "0xFFD3DAE4", "0xFFB4BECC", "0xFFB79A67"
 ):
     if color not in color_source:
         errors.append(f"Text palette color missing: {color}")
@@ -166,11 +165,24 @@ for setting in (
     if setting not in build_source:
         errors.append(f"Android TV build setting missing: {setting}")
 
-for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 14f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.30f", "NOISE_ALPHA = 0.04f", "CARD_GLASS_BLUR = false", "CARD_GLASS_BLUR_SELECTED = false", "GLASS_DEBUG = false"):
+for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 18f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.10f", "CARD_GLASS_BLUR = true", "CARD_GLASS_BLUR_SELECTED = true", "GLOW_ALPHA = 0.55f", "GLASS_DEBUG = false"):
     if required_glass not in glass_source:
         errors.append(f"Matte glass parameter missing or incorrect: {required_glass}")
 if 'applicationIdSuffix = ".debug"' in build_source:
     errors.append("Debug applicationId must remain unchanged for update compatibility")
+
+if "useBackdrop = false" in source:
+    errors.append("Every glass panel must use its pre-blurred backdrop")
+if "FontFamily.Default" in source or "inter_variable" in source or "plus_jakarta_sans_variable" in source:
+    errors.append("System/legacy font fallback remains in the Compose source")
+if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" not in source:
+    errors.append("Playfair Display and Manrope must be loaded as bundled fonts")
+if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
+    errors.append("Debug overlay must be user-toggleable from the TV remote")
+if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "width(48.dp).height(2.dp)" not in source:
+    errors.append("Home headline geometry does not match the required 40/48sp and 48x2dp design")
+if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
+    errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
 
 if "android.permission.INTERNET" not in manifest_source:
     errors.append("INTERNET permission is missing")
