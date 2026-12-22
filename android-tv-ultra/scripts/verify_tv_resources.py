@@ -105,7 +105,7 @@ for required in (
     "drawTopHighlight = true", "tween(180)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
-    "rememberSaveable", "testTag", "requestFocusSafely", "FocusRequester.Default",
+    "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
     "navAttached", "onPlaced", "onSizeChanged", "LocalRootPixelSize", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
     "GlassNoiseCache", "ImageShader", "lastPanelBounds", "lastPanelRootSize",
     "debugState.focusLatencyMs", "HERO_STYLE"
