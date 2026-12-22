@@ -3,7 +3,6 @@ package com.bookinghome.ultra.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val Navy = Color(0xFF0B1220)
-val Blue = Color(0xFF5B9BF5)
 val Glass = Color(0x14D3DAE4)
 
 object TextColors {
