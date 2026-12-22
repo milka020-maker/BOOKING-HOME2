@@ -20,6 +20,8 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,7 +36,11 @@ class ComposeFocusGroupTest {
             val inputModeManager = LocalInputModeManager.current
             LaunchedEffect(Unit) {
                 inputModeManager.requestInputMode(InputMode.Keyboard)
-                first.requestFocus()
+                repeat(3) { attempt ->
+                    withFrameNanos { }
+                    if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                    if (attempt < 2) delay(50)
+                }
             }
             Row(Modifier.focusRestorer { first }.focusGroup()) {
                 androidx.compose.material3.Text("One", Modifier.focusRequester(first).focusable().testTag("focus_one"))
