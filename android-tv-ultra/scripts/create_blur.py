@@ -43,7 +43,18 @@ with Image.open(clean_target) as original:
 
 shutil.copy2(clean_target, diagnostics / "bg_hero_clean.jpg")
 shutil.copy2(clean_target, logo_docs / "bg_hero_clean.jpg")
-shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")\n\n# Deterministic 128x128 grayscale noise tile for app-wide repeated grain.\nimport random\nnoise = Image.new(\"L\", (128, 128))\npixels = noise.load()\nrandom.seed(20261222)\nfor y in range(128):\n    for x in range(128):\n        pixels[x, y] = random.randint(0, 255)\nnoise.convert(\"RGB\").save(assets / \"glass_noise.png\", \"PNG\", optimize=True)\nshutil.copy2(assets / \"glass_noise.png\", diagnostics / \"glass_noise.png\")
+shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")
+
+# Deterministic 128x128 grayscale noise tile for app-wide repeated grain.
+import random
+noise = Image.new("L", (128, 128))
+pixels = noise.load()
+random.seed(20261222)
+for y in range(128):
+    for x in range(128):
+        pixels[x, y] = random.randint(0, 255)
+noise.convert("RGB").save(assets / "glass_noise.png", "PNG", optimize=True)
+shutil.copy2(assets / "glass_noise.png", diagnostics / "glass_noise.png")
 
 for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.png"):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
