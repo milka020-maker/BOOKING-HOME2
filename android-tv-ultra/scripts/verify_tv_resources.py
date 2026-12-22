@@ -179,7 +179,7 @@ for required_key in ("Key.DirectionCenter", "Key.Enter", "Key.NumPadEnter", "adv
     if required_key not in test_source:
         errors.append(f"Compose key test missing: {required_key}")
 for required_test in ("createComposeRule()", "performKeyInput", "menuDownEntersCardsAndUpReturnsToMenu",
-                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard", "upFromDetailsPhotoReturnsToTheSameApartmentCard",
+                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard", "upFromDetailsPhotoReturnsToTheSameApartmentCard", "apartmentDetailsPhotoAndInformationPanelNavigateVertically",
                       "rapidMenuMovementSettlesOnTheLastSelectedSection",
                       "changingLanguageKeepsTheAccountSectionAndFocusStable",
                       "debugOverlayCapturesFastRowAndMenuFocusMetrics"):
