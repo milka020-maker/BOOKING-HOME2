@@ -1185,10 +1185,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val heroOverlayBrush = remember { Brush.verticalGradient(listOf(Color.Transparent, GlassStyle.heroOverlay)) }
-    val cardFooterBrush = remember { Brush.verticalGradient(listOf(
-        GlassStyle.navy.copy(alpha = GlassStyle.cardPanelTopAlpha),
-        GlassStyle.navy.copy(alpha = GlassStyle.cardPanelBottomAlpha)
-    )) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
@@ -1268,7 +1264,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     }
                                 }
                                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
-                                    .background(cardFooterBrush)
+                                    .matteGlassBackground(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp), topHighlight = true, useBackdrop = false)
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                     verticalArrangement = Arrangement.SpaceBetween) {
                                     Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
