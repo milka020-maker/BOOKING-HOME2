@@ -1205,7 +1205,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
         Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
             .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.matteGlassBackground(RoundedCornerShape(20.dp)) else Modifier.background(heroOverlayBrush))
             .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.border(GlassStyle.borderWidth, GlassStyle.border, RoundedCornerShape(20.dp)) else Modifier)
-            .padding(22.dp), contentAlignment = Alignment.CenterStart) {
+            .padding(24.dp), contentAlignment = Alignment.CenterStart) {
             Column(verticalArrangement = Arrangement.Center) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
                     lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
@@ -1214,7 +1214,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
         }
-        Spacer(Modifier.height(141.dp))
+        Spacer(Modifier.height(137.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
                     .focusRestorer {
