@@ -499,8 +499,12 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             Screen.HOME -> {
                 if (apartments.isNotEmpty()) {
                     listState.scrollToItem(safeSelectedIndex)
-                    withFrameNanos { }
-                    requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+                    repeat(3) {
+                        if (listState.layoutInfo.visibleItemsInfo.none { it.index == safeSelectedIndex }) withFrameNanos { }
+                    }
+                    if (listState.layoutInfo.visibleItemsInfo.any { it.index == safeSelectedIndex }) {
+                        requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+                    } else requestFocusSafely(navRequesters[0])
                 } else {
                     requestFocusSafely(navRequesters[0])
                 }
@@ -520,8 +524,12 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     LaunchedEffect(apartments.size) {
         if (screen == Screen.HOME && apartments.isNotEmpty()) {
             listState.scrollToItem(safeSelectedIndex)
-            withFrameNanos { }
-            requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+            repeat(3) {
+                if (listState.layoutInfo.visibleItemsInfo.none { it.index == safeSelectedIndex }) withFrameNanos { }
+            }
+            if (listState.layoutInfo.visibleItemsInfo.any { it.index == safeSelectedIndex }) {
+                requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
+            } else requestFocusSafely(navRequesters[0])
         }
     }
 
