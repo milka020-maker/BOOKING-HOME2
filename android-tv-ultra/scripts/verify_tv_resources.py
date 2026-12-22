@@ -61,6 +61,13 @@ for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png"):
                     errors.append(f"bg_home_blur.webp must be 960x540, got {image.size}")
         except Exception as error:
             errors.append(f"Invalid bg_home_blur.webp: {error}")
+    elif generated == "glass_noise.png":
+        try:
+            with Image.open(generated_path) as image:
+                if image.size != (128, 128):
+                    errors.append(f"glass_noise.png must be 128x128, got {image.size}")
+        except Exception as error:
+            errors.append(f"Invalid glass_noise.png: {error}")
 
 GLASS_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
 COLOR_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/Color.kt"
