@@ -1172,7 +1172,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
                     lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
                     maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
         }
