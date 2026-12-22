@@ -1093,9 +1093,9 @@ private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBit
 private fun rememberCardGlowBitmap(): ImageBitmap {
     val density = LocalDensity.current
     return remember(density) {
-        val w = with(density) { 298.dp.roundToPx() }
-        val h = with(density) { 192.dp.roundToPx() }
         val inset = with(density) { 28.dp.roundToPx() }
+        val w = 400 - inset * 2
+        val h = 300 - inset * 2
         val blur = with(density) { 24.dp.toPx() }
         val radius = with(density) { 16.dp.toPx() }
         val bitmap = Bitmap.createBitmap(w + inset * 2, h + inset * 2, Bitmap.Config.ARGB_8888)
