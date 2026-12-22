@@ -530,14 +530,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     LaunchedEffect(apartments.size) {
-        if (!menuFocusLock && screen == Screen.HOME && apartments.isNotEmpty()) {
+        // Loading the apartment catalog may prepare the row, but must never steal
+        // focus from the selected navigation tab. DOWN is the only entry to cards.
+        if (screen == Screen.HOME && apartments.isNotEmpty()) {
             listState.scrollToItem(safeSelectedIndex)
-            repeat(3) {
-                if (listState.layoutInfo.visibleItemsInfo.none { it.index == safeSelectedIndex }) withFrameNanos { }
-            }
-            if (listState.layoutInfo.visibleItemsInfo.any { it.index == safeSelectedIndex }) {
-                requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
-            } else requestFocusSafely(navRequesters[0])
         }
     }
 
