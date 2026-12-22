@@ -85,7 +85,8 @@ for required in (
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "testTag", "requestFocusSafely", "FocusRequester.Default",
-    "navAttached", "produceState", "Dispatchers.IO", "debugState.jank",
+    "navAttached", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
+    "GlassNoiseCache", "ImageShader", "lastPanelBounds",
     "debugState.focusLatencyMs", "HERO_STYLE"
 ):
     if required not in source:
