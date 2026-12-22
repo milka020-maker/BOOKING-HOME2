@@ -76,6 +76,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
@@ -934,6 +937,13 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true): Modifier {
     val context = LocalContext.current
     val view = LocalView.current
+    val noiseBrush = remember(context) {
+        runCatching {
+            BitmapFactory.decodeResource(context.resources, R.drawable.glass_noise)?.asImageBitmap()?.let {
+                ShaderBrush(ImageShader(it, TileMode.Repeated, TileMode.Repeated))
+            }
+        }.getOrNull()
+    }
     val backdrop = remember(context) {
         runCatching {
             GlassBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_home_blur)
@@ -954,6 +964,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 }
                 drawRect(GlassStyle.navy.copy(alpha = GlassStyle.panelAlpha))
                 drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
+                if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
                 if (topHighlight) {
                     drawLine(
                         color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
