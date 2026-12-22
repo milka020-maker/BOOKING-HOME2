@@ -5,8 +5,17 @@ import androidx.compose.ui.unit.dp
 
 /** Centralized dark-glass tokens for the Android TV guest UI. */
 object GlassStyle {
-    const val fillTopAlpha = 0.55f
-    const val fillBottomAlpha = 0.55f
+    const val MATTE_LEVEL = 0.10f
+    const val BACKGROUND_BLUR_RADIUS = 14f
+    const val BACKGROUND_BRIGHTNESS = 0.85f
+    const val STATIC_PANEL_OVERLAY_ALPHA = 0.30f
+    const val NOISE_ALPHA = 0.04f
+    const val CARD_GLASS_BLUR = false
+    const val CARD_GLASS_BLUR_SELECTED = true
+    const val SELECTED_CARD_BLUR_DISABLE_FPS = 45
+    const val SELECTED_CARD_BLUR_FADE_MS = 150
+    const val fillTopAlpha = 0.30f
+    const val fillBottomAlpha = 0.22f
     const val borderAlpha = 0.14f
     const val heroOverlayTopAlpha = 0.10f
     const val heroOverlayAlpha = 0.55f
@@ -14,9 +23,9 @@ object GlassStyle {
     const val backgroundLeftAlpha = 0.40f
     const val GLOW_ALPHA = 0.60f
 
-    const val panelAlpha = 0.55f
-    const val whiteOverlayAlpha = 0.04f
-    const val topHighlightAlpha = 0.18f
+    const val panelAlpha = 0.30f
+    const val whiteOverlayAlpha = NOISE_ALPHA
+    const val topHighlightAlpha = 0.20f
     const val cardPanelTopAlpha = 0.68f
     const val cardPanelBottomAlpha = 0.78f
     const val detailsPillAlpha = 0.70f
@@ -24,7 +33,7 @@ object GlassStyle {
     const val menuFocusedAlpha = 0.24f
 
     val GLOW_COLOR = Color(0xFFDCE6F5)
-    val glassWhite = Color(0xFFFFFFFF)
+    val glassWhite = Color(0xFFE3E8F0)
     val borderWidth = 1.dp
     val fillTop = Color(0xFF0B1220).copy(alpha = fillTopAlpha)
     val fillBottom = Color(0xFF0B1220).copy(alpha = fillBottomAlpha)
