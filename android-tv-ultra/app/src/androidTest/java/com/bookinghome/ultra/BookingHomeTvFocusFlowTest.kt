@@ -120,6 +120,8 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("nav_1").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_0").assertIsFocused()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
@@ -233,6 +235,8 @@ class BookingHomeTvFocusFlowTest {
             repeat(3) { pressKey(Key.DirectionRight) }
             pressKey(Key.Enter)
         }
+        composeRule.onNodeWithTag("nav_3").assertIsFocused()
+        composeRule.onNodeWithTag("nav_3").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput {
             pressKey(Key.DirectionRight)
