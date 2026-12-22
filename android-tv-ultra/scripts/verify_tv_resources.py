@@ -112,7 +112,7 @@ for color in (
 ):
     if color not in color_source:
         errors.append(f"Text palette color missing: {color}")
-if "Color.White" in source or "#FFFFFF" in source or "Color.White" in glass_source:
+if "Color.White" in source or "#FFFFFF" in source or "Color.White" in glass_source or "Color.White" in color_source or "0xFFFFFFFF" in color_source:
     errors.append("Color.White/#FFFFFF must not be used directly; use TextColors or glass tokens")
 
 for setting in (
