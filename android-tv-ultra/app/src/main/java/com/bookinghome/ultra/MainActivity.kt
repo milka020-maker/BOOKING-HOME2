@@ -1006,6 +1006,14 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
         }
     } else Modifier
     return this.clip(shape).then(panelPositionModifier).drawWithCache {
+        val tintBrush = Brush.verticalGradient(
+            colors = listOf(
+                GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA),
+                GlassStyle.navy.copy(alpha = GlassStyle.fillBottomAlpha)
+            ),
+            startY = 0f,
+            endY = size.height
+        )
         val cachedBackdrop = panelBackdrop
         val cachedSharpBackdrop = sharpPanelBackdrop
         onDrawBehind {
