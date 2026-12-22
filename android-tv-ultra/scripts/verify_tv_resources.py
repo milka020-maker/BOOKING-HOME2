@@ -126,11 +126,11 @@ for required in (
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = true",
     "drawTopHighlight = true", "tween(180)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
-    "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
+    "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
     "navAttached", "onPlaced", "onSizeChanged", "LocalRootPixelSize", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
-    "GlassNoiseCache", "ImageShader", "lastPanelBounds", "lastPanelRootSize",
-    "debugState.focusLatencyMs", "HERO_STYLE"
+    "GlassNoiseCache", "ImageShader", "panelOrigin", "srcOffset = IntOffset",
+    "debugState.focusLatencyMs", "LocalHeadingFont"
 ):
     if required not in source:
         errors.append(f"Required Compose TV focus implementation missing: {required}")
@@ -145,7 +145,7 @@ if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
     errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
 if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source or "GLOW_ALPHA = 0.55f" not in glass_source:
-    errors.append("Card glow constants must be #DCE6F5 and alpha 0.60 in GlassStyle.kt")
+    errors.append("Card glow constants must be #B9C6D8 and alpha 0.55 in GlassStyle.kt")
 if "FF8A50" in glass_source or "FF8A50" in color_source:
     errors.append("Old orange accent #FF8A50 remains in the theme")
 
