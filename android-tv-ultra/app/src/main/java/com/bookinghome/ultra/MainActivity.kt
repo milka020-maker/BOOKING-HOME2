@@ -367,6 +367,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var restoreCardOnHome by remember { mutableStateOf(false) }
     var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
     var preserveMenuFocusOnSectionChange by remember { mutableStateOf(false) }
+    var menuFocusLock by remember { mutableStateOf(false) }
 
     val debugState = remember { TvDebugState() }
     var rootSizePx by remember { mutableStateOf(IntSize.Zero) }
@@ -441,6 +442,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
         debugState.homeContentFocused = group == "home"
         debugState.sectionContentFocused = group == "section" || group == "login"
+        if (group != "menu") menuFocusLock = false
         if (group == "home") {
             showExitHint = false
             lastBackAt = 0L
@@ -501,6 +503,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
         if (preserveMenuFocusOnSectionChange) {
             preserveMenuFocusOnSectionChange = false
+            menuFocusLock = true
             withFrameNanos { }
             requestFocusSafely(navRequesters[activeNavIndex])
             return@LaunchedEffect
@@ -535,7 +538,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     LaunchedEffect(apartments.size) {
-        if (screen == Screen.HOME && apartments.isNotEmpty()) {
+        if (!menuFocusLock && screen == Screen.HOME && apartments.isNotEmpty()) {
             listState.scrollToItem(safeSelectedIndex)
             repeat(3) {
                 if (listState.layoutInfo.visibleItemsInfo.none { it.index == safeSelectedIndex }) withFrameNanos { }
@@ -547,7 +550,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     LaunchedEffect(serviceCatalog.size) {
-        if (screen == Screen.SERVICES && serviceCatalog.isNotEmpty()) {
+        if (!menuFocusLock && screen == Screen.SERVICES && serviceCatalog.isNotEmpty()) {
             requestFocusSafely(serviceFirstRequester, navRequesters[1])
         }
     }
@@ -805,6 +808,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             delay(150)
                                             if (focused && screen != destination) {
                                                 preserveMenuFocusOnSectionChange = true
+                                                menuFocusLock = true
                                                 screen = destination
                                             }
                                         }
