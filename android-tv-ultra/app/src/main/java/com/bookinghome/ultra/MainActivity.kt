@@ -157,6 +157,7 @@ private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { 
 private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
+private object GlassNoiseCache { @Volatile var brush: ShaderBrush? = null }
 private object NoRippleIndication : Indication {
     @Composable
     override fun rememberUpdatedInstance(interactionSource: InteractionSource): IndicationInstance {
@@ -939,8 +940,10 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     val view = LocalView.current
     val noiseBrush = remember(context) {
         runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.glass_noise)?.asImageBitmap()?.let {
-                ShaderBrush(ImageShader(it, TileMode.Repeated, TileMode.Repeated))
+            GlassNoiseCache.brush ?: BitmapFactory.decodeResource(context.resources, R.drawable.glass_noise)?.asImageBitmap()?.let {
+                ShaderBrush(ImageShader(it, TileMode.Repeated, TileMode.Repeated)).also { brush ->
+                    GlassNoiseCache.brush = brush
+                }
             }
         }.getOrNull()
     }
