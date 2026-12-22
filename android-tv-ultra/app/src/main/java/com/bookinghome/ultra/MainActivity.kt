@@ -158,6 +158,7 @@ private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { 
 private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
+private object GlassSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassNoiseCache { @Volatile var brush: ShaderBrush? = null }
 private object NoRippleIndication : Indication {
     @Composable
@@ -967,7 +968,15 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 ?.also { GlassBackdropCache.bitmap = it }
         }.getOrNull()
     }
+    val sharpBackdropBitmap = remember(context) {
+        runCatching {
+            GlassSharpBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_hero_clean)
+                ?.copy(Bitmap.Config.RGB_565, false)
+                ?.also { GlassSharpBackdropCache.bitmap = it }
+        }.getOrNull()
+    }
     var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
+    var sharpPanelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
     var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
     val panelPositionModifier = if (useBackdrop) Modifier.onGloballyPositioned { coordinates ->
         if (backdropBitmap != null && view.width > 0 && view.height > 0) {
@@ -983,6 +992,12 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                     val fragment = Bitmap.createBitmap(scaled, left, top, width, height)
                     if (scaled !== backdropBitmap) scaled.recycle()
                     panelBackdrop = fragment.asImageBitmap()
+                    if (sharpBackdropBitmap != null) {
+                        val sharpScaled = Bitmap.createScaledBitmap(sharpBackdropBitmap, view.width, view.height, true)
+                        val sharpFragment = Bitmap.createBitmap(sharpScaled, left, top, width, height)
+                        if (sharpScaled !== sharpBackdropBitmap) sharpScaled.recycle()
+                        sharpPanelBackdrop = sharpFragment.asImageBitmap()
+                    }
                     lastPanelBounds = bounds
                 }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
             }
@@ -990,7 +1005,11 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     } else Modifier
     return this.clip(shape).then(panelPositionModifier).drawWithCache {
         val cachedBackdrop = panelBackdrop
+        val cachedSharpBackdrop = sharpPanelBackdrop
         onDrawBehind {
+            if (useBackdrop && cachedSharpBackdrop != null) {
+                drawImage(cachedSharpBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()), alpha = 0.12f)
+            }
             if (useBackdrop && cachedBackdrop != null) {
                 drawImage(cachedBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
