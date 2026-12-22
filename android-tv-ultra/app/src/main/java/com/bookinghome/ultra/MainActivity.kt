@@ -1331,7 +1331,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
             .focusProperties { up = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-            .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp).matteGlassBackground(shape)
+            .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp).matteGlassBackground(shape, useBackdrop = false)
             .border(1.dp, GlassStyle.panelBorder, shape)
             .combinedClickable(onClick = {}, onLongClick = {}).focusable()
             .padding(24.dp).testTag("details_info")) {
@@ -1377,7 +1377,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
-                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape)
+                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape, useBackdrop = false)
                     .border(1.dp, GlassStyle.panelBorder, serviceCardShape)
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
                     .focusable().padding(18.dp).testTag("service_card_" + index),
@@ -1425,7 +1425,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape)
+                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape, useBackdrop = false)
                     .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
                     .border(1.dp, GlassStyle.panelBorder, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
@@ -1454,7 +1454,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 days.forEach { day ->
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
-                        .matteGlassBackground(cardShape).border(1.dp, GlassStyle.panelBorder, cardShape)
+                        .matteGlassBackground(cardShape, useBackdrop = false).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
@@ -1547,7 +1547,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
             else if (captureFocus) focusRequester.freeFocus()
         }
-        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape)
+        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape, useBackdrop = false)
         .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
@@ -1570,7 +1570,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(no); runCatching { no.captureFocus() } }
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
-            .matteGlassBackground(RoundedCornerShape(18.dp)).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
+            .matteGlassBackground(RoundedCornerShape(18.dp), useBackdrop = false).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
             .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
