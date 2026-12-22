@@ -475,7 +475,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 
     val welcomeRequest = remember(context) {
         runCatching {
-            tvImageRequest(context, R.drawable.welcome_screen, 1920, 1080,
+            tvImageRequest(context, R.drawable.welcome_screen_1920, 1920, 1080,
                 bitmapConfig = Bitmap.Config.RGB_565, memoryCacheEnabled = false, diskCacheEnabled = false)
         }.getOrNull()
     }
