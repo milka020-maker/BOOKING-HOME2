@@ -677,7 +677,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         debugState.pendingKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
         debugState.pendingRepeatCount = event.nativeKeyEvent.repeatCount
         if (event.type == KeyEventType.KeyDown) debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
-        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0 && event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
             debugPanelEnabled = !debugPanelEnabled
         }
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
