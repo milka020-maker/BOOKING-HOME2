@@ -844,6 +844,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Screen.DETAILS -> DetailScreen(
                         en, current, photoIndex, detailFirstRequester, glowBitmap,
                         onFocused = { debugState.focusedTag = it },
+                        onBack = { restoreCardOnHome = true; screen = Screen.HOME },
                         next = { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
                         previous = { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) }
                     )
@@ -1269,7 +1270,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, firstFocus: FocusRequester,
-    glowBitmap: ImageBitmap, onFocused: (String)->Unit, next: ()->Unit, previous: ()->Unit) {
+    glowBitmap: ImageBitmap, onFocused: (String)->Unit, onBack: ()->Unit, next: ()->Unit, previous: ()->Unit) {
     val context = LocalContext.current
     val panelFocus = remember { FocusRequester() }
     val request = remember(context, apartment, photoIndex) {
@@ -1292,6 +1293,9 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                         true
                     } else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) {
                         next()
+                        true
+                    } else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
+                        onBack()
                         true
                     } else false
                 }
