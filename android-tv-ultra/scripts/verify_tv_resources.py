@@ -123,7 +123,7 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
 
 for required in (
     "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "val inset = with(density) { 14.dp.roundToPx() }", "val blur = with(density) { 14.dp.toPx() }", "val w = 400 - inset * 2", "val h = 300 - inset * 2", "BlurMaskFilter",
-    "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = true",
+    "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
     "drawTopHighlight = true", "tween(180)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
