@@ -8,7 +8,7 @@ APP = ROOT / "app/src/main"
 KOTLIN = APP / "java/com/bookinghome/ultra/MainActivity.kt"
 TESTS = ROOT / "app/src/androidTest/java/com/bookinghome/ultra"
 DRAWABLE_DIRS = [APP / "res/drawable", APP / "res/drawable-nodpi"]
-GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur"}
+GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur", "glass_noise", "welcome_screen_1920"}
 errors = []
 
 drawable_names = set(GENERATED_DRAWABLES)
@@ -50,7 +50,7 @@ if apartments_file.is_file():
     except Exception as error:
         errors.append(f"Invalid assets/apartments.json: {error}")
 
-for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png"):
+for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg"):
     generated_path = APP / "res/drawable-nodpi" / generated
     if not generated_path.is_file():
         errors.append(f"Generated resource missing: {generated}")
@@ -68,6 +68,13 @@ for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png"):
                     errors.append(f"glass_noise.png must be 128x128, got {image.size}")
         except Exception as error:
             errors.append(f"Invalid glass_noise.png: {error}")
+    elif generated in ("bg_hero_clean.jpg", "welcome_screen_1920.jpg"):
+        try:
+            with Image.open(generated_path) as image:
+                if image.size != (1920, 1080):
+                    errors.append(f"{generated} must be 1920x1080, got {image.size}")
+        except Exception as error:
+            errors.append(f"Invalid {generated}: {error}")
 
 GLASS_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
 COLOR_STYLE = APP / "java/com/bookinghome/ultra/ui/theme/Color.kt"
