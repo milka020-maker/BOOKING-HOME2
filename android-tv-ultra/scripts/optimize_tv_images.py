@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 import re
 from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 
@@ -44,3 +45,6 @@ with Image.open(welcome_source) as source:
     welcome_glass = ImageEnhance.Brightness(welcome_glass).enhance(BLUR_BRIGHTNESS)
     welcome_glass.save(IMAGE_DIR / "welcome_screen_blur.webp", "WEBP", quality=88, method=6)
     print(f"Prepared welcome_screen_blur.webp: {welcome_glass.width}x{welcome_glass.height}")
+    for asset in (welcome_target, IMAGE_DIR / "welcome_screen_blur.webp"):
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+        print(f"RESOURCE name={asset.name} size={asset.stat().st_size} sha256={digest}")
