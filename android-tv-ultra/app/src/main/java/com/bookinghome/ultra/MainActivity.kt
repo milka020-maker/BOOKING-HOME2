@@ -366,6 +366,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var lastBackAt by remember { mutableLongStateOf(0L) }
     var restoreCardOnHome by remember { mutableStateOf(false) }
     var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
+    var preserveMenuFocusOnSectionChange by remember { mutableStateOf(false) }
 
     val debugState = remember { TvDebugState() }
     var rootSizePx by remember { mutableStateOf(IntSize.Zero) }
@@ -497,6 +498,12 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         if (screen != Screen.HOME) {
             showExitHint = false
             lastBackAt = 0L
+        }
+        if (preserveMenuFocusOnSectionChange) {
+            preserveMenuFocusOnSectionChange = false
+            withFrameNanos { }
+            requestFocusSafely(navRequesters[activeNavIndex])
+            return@LaunchedEffect
         }
         withFrameNanos { }
         val fallback = navRequesters[activeNavIndex]
@@ -796,7 +803,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     LaunchedEffect(focused) {
                                         if (focused) {
                                             delay(150)
-                                            if (focused && screen != destination) screen = destination
+                                            if (focused && screen != destination) {
+                                                preserveMenuFocusOnSectionChange = true
+                                                screen = destination
+                                            }
                                         }
                                     }
                                     Box(
