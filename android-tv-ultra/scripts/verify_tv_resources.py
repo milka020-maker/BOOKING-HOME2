@@ -8,7 +8,7 @@ APP = ROOT / "app/src/main"
 KOTLIN = APP / "java/com/bookinghome/ultra/MainActivity.kt"
 TESTS = ROOT / "app/src/androidTest/java/com/bookinghome/ultra"
 DRAWABLE_DIRS = [APP / "res/drawable", APP / "res/drawable-nodpi"]
-GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur", "glass_noise", "welcome_screen_1920"}
+GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur", "glass_noise", "welcome_screen_1920", "welcome_screen_blur"}
 errors = []
 
 drawable_names = set(GENERATED_DRAWABLES)
@@ -50,7 +50,7 @@ if apartments_file.is_file():
     except Exception as error:
         errors.append(f"Invalid assets/apartments.json: {error}")
 
-for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg"):
+for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg", "welcome_screen_blur.webp"):
     generated_path = APP / "res/drawable-nodpi" / generated
     if not generated_path.is_file():
         errors.append(f"Generated resource missing: {generated}")
@@ -61,7 +61,7 @@ for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "
                     errors.append(f"bg_home_blur.webp must be 960x540, got {image.size}")
         except Exception as error:
             errors.append(f"Invalid bg_home_blur.webp: {error}")
-    elif generated == "glass_noise.png":
+    elif generated == "welcome_screen_blur.webp":\n        try:\n            with Image.open(generated_path) as image:\n                if image.size != (960, 540):\n                    errors.append(f"welcome_screen_blur.webp must be 960x540, got {image.size}")\n        except Exception as error:\n            errors.append(f"Invalid welcome_screen_blur.webp: {error}")\n    elif generated == "glass_noise.png":
         try:
             with Image.open(generated_path) as image:
                 if image.size != (128, 128):
