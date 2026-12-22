@@ -994,16 +994,18 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             if (useBackdrop && cachedBackdrop != null) {
                 drawImage(cachedBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
-            drawRect(GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA))
-            drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
-            if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
-            if (topHighlight) {
-                drawLine(
-                    color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
-                    start = Offset(0f, 0.5.dp.toPx()),
-                    end = Offset(size.width, 0.5.dp.toPx()),
-                    strokeWidth = 1.dp.toPx()
-                )
+            if (!GlassStyle.GLASS_DEBUG) {
+                drawRect(GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA))
+                drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
+                if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
+                if (topHighlight) {
+                    drawLine(
+                        color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
+                        start = Offset(0f, 0.5.dp.toPx()),
+                        end = Offset(size.width, 0.5.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
             }
         }
     }
