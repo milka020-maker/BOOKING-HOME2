@@ -159,6 +159,8 @@ private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCom
 private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
+private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
+private object GlassWelcomeSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassNoiseCache { @Volatile var brush: ShaderBrush? = null }
 private object NoRippleIndication : Indication {
     @Composable
@@ -949,7 +951,7 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 }
 
 @Composable
-private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true): Modifier {
+private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true, sharpResource: Int = R.drawable.bg_hero_clean, blurResource: Int = R.drawable.bg_home_blur): Modifier {
     val context = LocalContext.current
     val view = LocalView.current
     val noiseBrush = remember(context) {
@@ -961,18 +963,18 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             }
         }.getOrNull()
     }
-    val backdropBitmap = remember(context, useBackdrop) {
+    val backdropBitmap = remember(context, useBackdrop, blurResource) {
         if (!useBackdrop) null else runCatching {
-            GlassBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_home_blur)
-                ?.copy(Bitmap.Config.RGB_565, false)
-                ?.also { GlassBackdropCache.bitmap = it }
+            val cached = if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap else GlassBackdropCache.bitmap
+            cached ?: BitmapFactory.decodeResource(context.resources, blurResource)?.copy(Bitmap.Config.RGB_565, false)
+                ?.also { if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap = it else GlassBackdropCache.bitmap = it }
         }.getOrNull()
     }
-    val sharpBackdropBitmap = remember(context, useBackdrop) {
+    val sharpBackdropBitmap = remember(context, useBackdrop, sharpResource) {
         if (!useBackdrop) null else runCatching {
-            GlassSharpBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_hero_clean)
-                ?.copy(Bitmap.Config.RGB_565, false)
-                ?.also { GlassSharpBackdropCache.bitmap = it }
+            val cached = if (sharpResource == R.drawable.welcome_screen_1920) GlassWelcomeSharpBackdropCache.bitmap else GlassSharpBackdropCache.bitmap
+            cached ?: BitmapFactory.decodeResource(context.resources, sharpResource)?.copy(Bitmap.Config.RGB_565, false)
+                ?.also { if (sharpResource == R.drawable.welcome_screen_1920) GlassWelcomeSharpBackdropCache.bitmap = it else GlassSharpBackdropCache.bitmap = it }
         }.getOrNull()
     }
     var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -1059,7 +1061,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             contentDescription = appString(R.string.welcome_accessibility, en),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
-            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = false)
+            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, sharpResource = R.drawable.welcome_screen_1920, blurResource = R.drawable.welcome_screen_blur)
             .border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
             .padding(horizontal = 22.dp, vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
