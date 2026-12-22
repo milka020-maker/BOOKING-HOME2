@@ -21,23 +21,19 @@ with Image.open(source) as original:
     width, height = image.size
     sx, sy = width / 512.0, height / 288.0
     left, top, right, bottom = (round(18*sx), round(18*sy), round(120*sx), round(45*sy))
-    patch_left = round(132*sx)
     diagnostics = root / "build" / "diagnostics"
     logo_docs = root / "docs" / "logo_cleanup"
     glass_docs = root / "docs" / "glass_check"
     diagnostics.mkdir(parents=True, exist_ok=True)
     logo_docs.mkdir(parents=True, exist_ok=True)
     glass_docs.mkdir(parents=True, exist_ok=True)
-    image.crop((left, top, right, bottom)).save(diagnostics / "logo_before.png")
-    image.crop((left, top, right, bottom)).save(logo_docs / "logo_before.png")
-    patch = image.crop((patch_left, top, patch_left + (right-left), bottom))
-    feather = max(2, round(4 * min(sx, sy)))
-    mask = Image.new("L", patch.size, 0)
-    ImageDraw.Draw(mask).rectangle((feather, feather, patch.width-feather, patch.height-feather), fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(feather))
-    image.paste(patch, (left, top), mask)
-    image.crop((left, top, right, bottom)).save(diagnostics / "logo_after.png")
-    image.crop((left, top, right, bottom)).save(logo_docs / "logo_after.png")
+    # The user's logo is already part of bg_hero.jpg. Preserve those pixels;
+    # the before/after crops document that no second logo or cleanup patch is applied.
+    logo_crop = image.crop((left, top, right, bottom))
+    logo_crop.save(diagnostics / "logo_before.png")
+    logo_crop.save(logo_docs / "logo_before.png")
+    logo_crop.save(diagnostics / "logo_after.png")
+    logo_crop.save(logo_docs / "logo_after.png")
     image = ImageOps.fit(image, (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     image.save(clean_target, "JPEG", quality=86, optimize=True, progressive=True)
 
@@ -77,5 +73,5 @@ for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.p
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     print(f"RESOURCE name={path.name} size={path.stat().st_size} sha256={digest}")
 print(f"Logo cleanup review files: {logo_docs}")
-print(f"Prepared cleaned original main background: {clean_target}")
+print(f"Prepared original main background with its embedded logo preserved: {clean_target}")
 print(f"Prepared matte-glass background: {assets / 'bg_home_blur.webp'}")
