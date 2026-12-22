@@ -20,9 +20,11 @@ class BookingHomeTvFocusFlowTest {
     private fun openHome() {
         composeRule.onNodeWithTag("welcome_continue").performKeyInput { pressKey(Key.Enter) }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("apartment_card_0").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("nav_0").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_0").assertIsFocused()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
 
@@ -86,6 +88,8 @@ class BookingHomeTvFocusFlowTest {
             composeRule.onAllNodesWithTag("service_card_0").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_1").assertIsFocused()
+        composeRule.onNodeWithTag("nav_1").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("service_card_0").assertIsFocused()
         composeRule.onNodeWithTag("service_card_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_1").assertIsFocused()
@@ -94,6 +98,8 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.Enter)
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_2").assertIsFocused()
+        composeRule.onNodeWithTag("nav_2").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("weather_city_0").assertIsFocused()
         composeRule.onNodeWithTag("weather_city_0").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_2").assertIsFocused()
@@ -107,6 +113,8 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.DirectionRight)
             pressKey(Key.Enter)
         }
+        composeRule.onNodeWithTag("nav_1").assertIsFocused()
+        composeRule.onNodeWithTag("nav_1").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("service_card_0").assertIsFocused()
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.onNodeWithTag("nav_1").assertIsFocused()
@@ -126,6 +134,8 @@ class BookingHomeTvFocusFlowTest {
             pressKey(Key.Enter)
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_3").assertIsFocused()
+        composeRule.onNodeWithTag("nav_3").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.onNodeWithTag("nav_3").assertIsFocused()
@@ -153,6 +163,8 @@ class BookingHomeTvFocusFlowTest {
             repeat(3) { pressKey(Key.DirectionRight) }
             pressKey(Key.Enter)
         }
+        composeRule.onNodeWithTag("nav_3").assertIsFocused()
+        composeRule.onNodeWithTag("nav_3").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("account_language_ru").assertIsFocused()
         composeRule.onNodeWithTag("account_language_ru").performKeyInput { pressKey(Key.DirectionDown) }
         composeRule.onNodeWithTag("account_sign_out").performKeyInput { pressKey(Key.Enter) }
