@@ -1237,7 +1237,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     Box(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false }, contentAlignment = Alignment.Center) {
                         FrostedGlassPanel(
                             Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
-                            cardShape, drawBorder = true, drawTopHighlight = true, useBackdrop = true
+                            cardShape, drawBorder = true, drawTopHighlight = true, useBackdrop = GlassStyle.CARD_GLASS_BLUR_SELECTED
                         ) {
                             AsyncImage(
                                 model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
@@ -1256,7 +1256,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             }
                             Column(
                                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
-                                    .matteGlassBackground(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp), topHighlight = true, useBackdrop = true)
+                                    .matteGlassBackground(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp), topHighlight = true, useBackdrop = GlassStyle.CARD_GLASS_BLUR)
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
