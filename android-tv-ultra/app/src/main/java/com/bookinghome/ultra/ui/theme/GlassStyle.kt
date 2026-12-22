@@ -13,8 +13,6 @@ object GlassStyle {
     const val CARD_GLASS_BLUR = true
     const val CARD_GLASS_BLUR_SELECTED = true
     const val GLASS_DEBUG = false
-    const val SELECTED_CARD_BLUR_DISABLE_FPS = 0
-    const val SELECTED_CARD_BLUR_FADE_MS = 0
     const val fillTopAlpha = 0.10f
     const val fillBottomAlpha = 0.10f
     const val borderAlpha = 0.12f
