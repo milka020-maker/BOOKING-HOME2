@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 val Navy = Color(0xFF0B1220)
 val Blue = Color(0xFF5B9BF5)
-val Glass = Color(0x14FFFFFF)
+val Glass = Color(0x14E3E8F0)
 
 object TextColors {
     val PRIMARY = Color(0xFFE3E8F0)
