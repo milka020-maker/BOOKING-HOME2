@@ -1,12 +1,17 @@
 from pathlib import Path
 import shutil
 import hashlib
+import re
 from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "app/src/main/res/drawable-nodpi"
 source = assets / "bg_hero.jpg"
 clean_target = assets / "bg_hero_clean.jpg"
+style_file = root / "app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
+style_text = style_file.read_text(encoding="utf-8")
+blur_radius = float(re.search(r"BACKGROUND_BLUR_RADIUS = ([0-9.]+)f", style_text).group(1))
+brightness = float(re.search(r"BACKGROUND_BRIGHTNESS = ([0-9.]+)f", style_text).group(1))
 
 if not source.exists():
     raise SystemExit("Required main background bg_hero.jpg was not found.")
@@ -36,8 +41,8 @@ with Image.open(source) as original:
 
 with Image.open(clean_target) as original:
     glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
-    glass = glass.filter(ImageFilter.GaussianBlur(radius=14))
-    glass = ImageEnhance.Brightness(glass).enhance(0.85)
+    glass = glass.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+    glass = ImageEnhance.Brightness(glass).enhance(brightness)
     glass = ImageEnhance.Color(glass).enhance(0.9)
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
 
