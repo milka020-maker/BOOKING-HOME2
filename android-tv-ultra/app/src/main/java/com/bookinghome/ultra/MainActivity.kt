@@ -322,6 +322,11 @@ private class TvDebugState {
     var keyCode by mutableIntStateOf(-1)
     var keyAction by mutableStateOf("—")
     var repeatCount by mutableIntStateOf(0)
+    @Volatile var pendingFocusedTag = "—"
+    @Volatile var pendingFocusLatencyMs = 0L
+    @Volatile var pendingKeyCode = -1
+    @Volatile var pendingKeyAction = "—"
+    @Volatile var pendingRepeatCount = 0
     @Volatile var homeContentFocused = false
     @Volatile var sectionContentFocused = false
     @Volatile var lastKeyDownAt = 0L
@@ -426,9 +431,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val navPanelShape = remember { RoundedCornerShape(23.dp) }
     val navItemShape = remember { RoundedCornerShape(19.dp) }
     val reportFocus: (String, String) -> Unit = { tag, group ->
-        debugState.focusedTag = tag
+        debugState.pendingFocusedTag = tag
         if (debugState.lastKeyDownAt != 0L) {
-            debugState.focusLatencyMs = (SystemClock.elapsedRealtime() - debugState.lastKeyDownAt).coerceAtLeast(0L)
+            debugState.pendingFocusLatencyMs = (SystemClock.elapsedRealtime() - debugState.lastKeyDownAt).coerceAtLeast(0L)
             debugState.lastKeyDownAt = 0L
         }
         debugState.homeContentFocused = group == "home"
@@ -570,6 +575,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     if (now - started >= 1000L) {
                         debugState.fps = frames
                         debugState.jank = slowFrames.size
+                        debugState.focusedTag = debugState.pendingFocusedTag
+                        debugState.focusLatencyMs = debugState.pendingFocusLatencyMs
+                        debugState.keyCode = debugState.pendingKeyCode
+                        debugState.keyAction = debugState.pendingKeyAction
+                        debugState.repeatCount = debugState.pendingRepeatCount
                         fpsSamples.add(frames)
                         if (fpsSamples.size > 5) fpsSamples.removeAt(0)
                         debugState.fpsAvg = fpsSamples.average().toInt()
@@ -629,9 +639,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     BackHandler(enabled = screen != Screen.WELCOME) {
-        debugState.keyCode = android.view.KeyEvent.KEYCODE_BACK
-        debugState.keyAction = "DOWN"
-        debugState.repeatCount = 0
+        debugState.pendingKeyCode = android.view.KeyEvent.KEYCODE_BACK
+        debugState.pendingKeyAction = "DOWN"
+        debugState.pendingRepeatCount = 0
         debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
         when {
             showLogoutDialog -> { showLogoutDialog = false; scope.launch { withFrameNanos { }; requestFocusSafely(accountActionRequester, navRequesters[3]) } }
@@ -663,9 +673,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     val keyObserver: (KeyEvent) -> Unit = { event ->
-        debugState.keyCode = event.nativeKeyEvent.keyCode
-        debugState.keyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
-        debugState.repeatCount = event.nativeKeyEvent.repeatCount
+        debugState.pendingKeyCode = event.nativeKeyEvent.keyCode
+        debugState.pendingKeyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
+        debugState.pendingRepeatCount = event.nativeKeyEvent.repeatCount
         if (event.type == KeyEventType.KeyDown) debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
             debugPanelEnabled = !debugPanelEnabled
@@ -721,6 +731,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             Column(
                 Modifier.fillMaxSize().then(
                     if (screen == Screen.WELCOME) Modifier
+                    else if (screen == Screen.DETAILS) Modifier.background(SafeBackground)
+                        .padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                     else Modifier.padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                 )
             ) {
@@ -812,7 +824,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 }
 
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.focusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], navAttached[0],
