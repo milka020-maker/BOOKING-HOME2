@@ -804,6 +804,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             .focusRequester(navRequesters[index])
                                             .onPlaced { navAttached[index] = true }
                                             .focusProperties {
+                                                up = FocusRequester.Cancel
                                                 down = FocusRequester.Default
                                                 if (index == 0) left = FocusRequester.Cancel
                                                 if (index == labels.lastIndex) right = FocusRequester.Cancel
