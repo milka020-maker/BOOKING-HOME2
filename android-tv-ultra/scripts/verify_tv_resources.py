@@ -50,7 +50,7 @@ if apartments_file.is_file():
     except Exception as error:
         errors.append(f"Invalid assets/apartments.json: {error}")
 
-for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp"):
+for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png"):
     generated_path = APP / "res/drawable-nodpi" / generated
     if not generated_path.is_file():
         errors.append(f"Generated resource missing: {generated}")
@@ -121,6 +121,12 @@ for setting in (
 ):
     if setting not in build_source:
         errors.append(f"Android TV build setting missing: {setting}")
+
+for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 14f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.30f", "NOISE_ALPHA = 0.04f", "CARD_GLASS_BLUR = false"):
+    if required_glass not in glass_source:
+        errors.append(f"Matte glass parameter missing or incorrect: {required_glass}")
+if 'applicationIdSuffix = ".debug"' in build_source:
+    errors.append("Debug applicationId must remain unchanged for update compatibility")
 
 if "android.permission.INTERNET" not in manifest_source:
     errors.append("INTERNET permission is missing")
