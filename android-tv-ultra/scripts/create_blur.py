@@ -27,7 +27,7 @@ with Image.open(source) as original:
     diagnostics.mkdir(parents=True, exist_ok=True)
     logo_docs.mkdir(parents=True, exist_ok=True)
     glass_docs.mkdir(parents=True, exist_ok=True)
-    # The user's logo is already part of bg_hero.jpg. Preserve those pixels;
+    # The embedded logo in bg_hero.jpg is user artwork. Preserve those pixels;
     # the before/after crops document that no second logo or cleanup patch is applied.
     logo_crop = image.crop((left, top, right, bottom))
     logo_crop.save(diagnostics / "logo_before.png")
