@@ -336,14 +336,14 @@ private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRe
     // Never let that transient state escape as an IllegalStateException.
     repeat(3) { attempt ->
         withFrameNanos { }
-        val requested = runCatching { target.requestFocus() }.getOrDefault(false)
+        val requested = runCatching { target.requestFocus(); true }.getOrDefault(false)
         if (requested) return
         if (attempt < 2) delay(50L)
     }
     if (fallback != null) {
         repeat(3) { attempt ->
             withFrameNanos { }
-            val requested = runCatching { fallback.requestFocus() }.getOrDefault(false)
+            val requested = runCatching { fallback.requestFocus(); true }.getOrDefault(false)
             if (requested) return
             if (attempt < 2) delay(50L)
         }
