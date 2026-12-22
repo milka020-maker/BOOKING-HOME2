@@ -1,5 +1,6 @@
 from pathlib import Path
 import shutil
+import hashlib
 from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
 
 root = Path(__file__).resolve().parents[1]
@@ -17,8 +18,11 @@ with Image.open(source) as original:
     left, top, right, bottom = (round(18*sx), round(18*sy), round(120*sx), round(45*sy))
     patch_left = round(132*sx)
     diagnostics = root / "build" / "diagnostics"
+    logo_docs = root / "docs" / "logo_cleanup"
     diagnostics.mkdir(parents=True, exist_ok=True)
+    logo_docs.mkdir(parents=True, exist_ok=True)
     image.crop((left, top, right, bottom)).save(diagnostics / "logo_before.png")
+    image.crop((left, top, right, bottom)).save(logo_docs / "logo_before.png")
     patch = image.crop((patch_left, top, patch_left + (right-left), bottom))
     feather = max(2, round(4 * min(sx, sy)))
     mask = Image.new("L", patch.size, 0)
@@ -26,6 +30,7 @@ with Image.open(source) as original:
     mask = mask.filter(ImageFilter.GaussianBlur(feather))
     image.paste(patch, (left, top), mask)
     image.crop((left, top, right, bottom)).save(diagnostics / "logo_after.png")
+    image.crop((left, top, right, bottom)).save(logo_docs / "logo_after.png")
     image.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
     image.save(clean_target, "JPEG", quality=82, optimize=True)
 
@@ -37,7 +42,12 @@ with Image.open(clean_target) as original:
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
 
 shutil.copy2(clean_target, diagnostics / "bg_hero_clean.jpg")
+shutil.copy2(clean_target, logo_docs / "bg_hero_clean.jpg")
 shutil.copy2(assets / "bg_home_blur.webp", diagnostics / "bg_home_blur.webp")\n\n# Deterministic 128x128 grayscale noise tile for app-wide repeated grain.\nimport random\nnoise = Image.new(\"L\", (128, 128))\npixels = noise.load()\nrandom.seed(20261222)\nfor y in range(128):\n    for x in range(128):\n        pixels[x, y] = random.randint(0, 255)\nnoise.convert(\"RGB\").save(assets / \"glass_noise.png\", \"PNG\", optimize=True)\nshutil.copy2(assets / \"glass_noise.png\", diagnostics / \"glass_noise.png\")
 
+for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.png"):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    print(f"RESOURCE name={path.name} size={path.stat().st_size} sha256={digest}")
+print(f"Logo cleanup review files: {logo_docs}")
 print(f"Prepared cleaned original main background: {clean_target}")
 print(f"Prepared matte-glass background: {assets / 'bg_home_blur.webp'}")
