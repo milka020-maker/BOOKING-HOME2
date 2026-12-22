@@ -157,8 +157,8 @@ private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
-private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
-private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
+private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.manrope_variable)) }
+private val LocalHeadingFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassSharpBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
@@ -312,7 +312,7 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
 
 private const val OPEN_ON_SHORT_PRESS = true
 private enum class HeroStyle { PANEL, SCRIM }
-private val HERO_STYLE = HeroStyle.PANEL
+private val HERO_STYLE = HeroStyle.SCRIM
 
 private class TvDebugState {
     var fps by mutableIntStateOf(0)
@@ -370,6 +370,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var menuFocusLock by remember { mutableStateOf(false) }
 
     val debugState = remember { TvDebugState() }
+    var debugPanelEnabled by rememberSaveable { mutableStateOf(false) }
     var rootSizePx by remember { mutableStateOf(IntSize.Zero) }
     var repeatGeneration = 0
     var lastDpadRepeatAt = 0L
@@ -475,16 +476,16 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 
     val welcomeRequest = remember(context) {
         runCatching {
-            tvImageRequest(context, R.drawable.welcome_screen_1920, 1920, 1080,
-                bitmapConfig = Bitmap.Config.RGB_565, memoryCacheEnabled = false, diskCacheEnabled = false)
+            tvImageRequest(context, R.drawable.welcome_screen_1920, 1280, 720,
+                bitmapConfig = Bitmap.Config.RGB_565, memoryCacheEnabled = true, diskCacheEnabled = true)
         }.getOrNull()
     }
     val mainBackgroundRequest = remember(context) {
-        runCatching { tvImageRequest(context, R.drawable.bg_hero_clean, 1920, 1080, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
+        runCatching { tvImageRequest(context, R.drawable.bg_hero_clean, 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
     val apartmentImageRequests = remember(context, apartments) {
         apartments.map { apartment ->
-            runCatching { tvImageRequest(context, apartment.imageId, 600, 400, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
+            runCatching { tvImageRequest(context, apartment.imageId, 448, 196, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
         }
     }
 
@@ -567,10 +568,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     }
                     previousFrameNanos = frameTimeNanos
                     while (slowFrames.isNotEmpty() && now - slowFrames.first() > 5_000L) slowFrames.removeFirst()
-                    if (debugState.jank != slowFrames.size) debugState.jank = slowFrames.size
                     frames++
                     if (now - started >= 1000L) {
                         debugState.fps = frames
+                        debugState.jank = slowFrames.size
                         fpsSamples.add(frames)
                         if (fpsSamples.size > 5) fpsSamples.removeAt(0)
                         debugState.fpsAvg = fpsSamples.average().toInt()
@@ -587,53 +588,35 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
     }
 
-    val interFontFamily = remember {
-        runCatching {
-            FontFamily(
-                Font(R.font.inter_variable, FontWeight.Normal),
-                Font(R.font.inter_variable, FontWeight.Medium),
-                Font(R.font.inter_variable, FontWeight.SemiBold),
-                Font(R.font.inter_variable, FontWeight.Bold)
-            )
-        }.getOrElse { FontFamily.Default }
+    val headingFontFamily = remember {
+        FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold))
     }
     val manropeFontFamily = remember {
-        runCatching {
-            FontFamily(
-                Font(R.font.manrope_variable, FontWeight.Normal),
-                Font(R.font.manrope_variable, FontWeight.Medium),
-                Font(R.font.manrope_variable, FontWeight.SemiBold),
-                Font(R.font.manrope_variable, FontWeight.Bold)
-            )
-        }.getOrElse { FontFamily.Default }
+        FontFamily(
+            Font(R.font.manrope_variable, FontWeight.Normal),
+            Font(R.font.manrope_variable, FontWeight.Medium),
+            Font(R.font.manrope_variable, FontWeight.SemiBold),
+            Font(R.font.manrope_variable, FontWeight.Bold)
+        )
     }
-    val plusJakartaFontFamily = remember {
-        runCatching {
-            FontFamily(
-                Font(R.font.plus_jakarta_sans_variable, FontWeight.Normal),
-                Font(R.font.plus_jakarta_sans_variable, FontWeight.SemiBold),
-                Font(R.font.plus_jakarta_sans_variable, FontWeight.Bold)
-            )
-        }.getOrElse { FontFamily.Default }
-    }
-    val appTypography = remember(interFontFamily) {
+    val appTypography = remember(manropeFontFamily) {
         val base = androidx.compose.material3.Typography()
         base.copy(
-            displayLarge = base.displayLarge.copy(fontFamily = interFontFamily),
-            displayMedium = base.displayMedium.copy(fontFamily = interFontFamily),
-            displaySmall = base.displaySmall.copy(fontFamily = interFontFamily),
-            headlineLarge = base.headlineLarge.copy(fontFamily = interFontFamily),
-            headlineMedium = base.headlineMedium.copy(fontFamily = interFontFamily),
-            headlineSmall = base.headlineSmall.copy(fontFamily = interFontFamily),
-            titleLarge = base.titleLarge.copy(fontFamily = interFontFamily),
-            titleMedium = base.titleMedium.copy(fontFamily = interFontFamily),
-            titleSmall = base.titleSmall.copy(fontFamily = interFontFamily),
-            bodyLarge = base.bodyLarge.copy(fontFamily = interFontFamily),
-            bodyMedium = base.bodyMedium.copy(fontFamily = interFontFamily),
-            bodySmall = base.bodySmall.copy(fontFamily = interFontFamily),
-            labelLarge = base.labelLarge.copy(fontFamily = interFontFamily),
-            labelMedium = base.labelMedium.copy(fontFamily = interFontFamily),
-            labelSmall = base.labelSmall.copy(fontFamily = interFontFamily)
+            displayLarge = base.displayLarge.copy(fontFamily = manropeFontFamily),
+            displayMedium = base.displayMedium.copy(fontFamily = manropeFontFamily),
+            displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily),
+            headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily),
+            headlineMedium = base.headlineMedium.copy(fontFamily = manropeFontFamily),
+            headlineSmall = base.headlineSmall.copy(fontFamily = manropeFontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = manropeFontFamily),
+            titleMedium = base.titleMedium.copy(fontFamily = manropeFontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = manropeFontFamily),
+            bodyLarge = base.bodyLarge.copy(fontFamily = manropeFontFamily),
+            bodyMedium = base.bodyMedium.copy(fontFamily = manropeFontFamily),
+            bodySmall = base.bodySmall.copy(fontFamily = manropeFontFamily),
+            labelLarge = base.labelLarge.copy(fontFamily = manropeFontFamily),
+            labelMedium = base.labelMedium.copy(fontFamily = manropeFontFamily),
+            labelSmall = base.labelSmall.copy(fontFamily = manropeFontFamily)
         )
     }
 
@@ -686,6 +669,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         debugState.keyAction = if (event.type == KeyEventType.KeyDown) "DOWN" else "UP"
         debugState.repeatCount = event.nativeKeyEvent.repeatCount
         if (event.type == KeyEventType.KeyDown) debugState.lastKeyDownAt = SystemClock.elapsedRealtime()
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+            debugPanelEnabled = !debugPanelEnabled
+        }
         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 &&
             (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
             val now = SystemClock.elapsedRealtime()
@@ -708,7 +694,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         LocalRootPixelSize provides rootSizePx,
         LocalIndication provides NoRippleIndication,
         LocalManropeFont provides manropeFontFamily,
-        LocalPlusJakartaFont provides plusJakartaFontFamily
+        LocalHeadingFont provides headingFontFamily
     ) {
       MaterialTheme(typography = appTypography) {
         BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground).onSizeChanged { rootSizePx = it }) {
@@ -883,7 +869,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                         .padding(horizontal = 16.dp, vertical = 9.dp),
                     color = TextColors.HINT, fontSize = 14.sp)
             }
-            if (BuildConfig.DEBUG) {
+            if (BuildConfig.DEBUG && debugPanelEnabled) {
                 DebugFocusIndicator(
                     debugState,
                     Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
@@ -970,64 +956,46 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 ?.also { if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap = it else GlassBackdropCache.bitmap = it }
         }.getOrNull()
     }
-    val sharpBackdropBitmap = remember(context, useBackdrop, sharpResource) {
-        if (!useBackdrop) null else runCatching {
-            val cached = if (sharpResource == R.drawable.welcome_screen_1920) GlassWelcomeSharpBackdropCache.bitmap else GlassSharpBackdropCache.bitmap
-            cached ?: BitmapFactory.decodeResource(context.resources, sharpResource)?.copy(Bitmap.Config.RGB_565, false)
-                ?.also { if (sharpResource == R.drawable.welcome_screen_1920) GlassWelcomeSharpBackdropCache.bitmap = it else GlassSharpBackdropCache.bitmap = it }
-        }.getOrNull()
-    }
-    var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
-    var sharpPanelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
-    var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
-    var lastPanelRootSize by remember { mutableStateOf(IntSize.Zero) }
+    val backdropImage = remember(backdropBitmap) { backdropBitmap?.asImageBitmap() }
+    var panelOrigin by remember { mutableStateOf(IntOffset.Zero) }
     val panelPositionModifier = if (useBackdrop) Modifier.onGloballyPositioned { coordinates ->
-        if (backdropBitmap != null && rootWidthPx > 0 && rootHeightPx > 0) {
-            val position = coordinates.positionInRoot()
-            val left = position.x.toInt().coerceIn(0, rootWidthPx - 1)
-            val top = position.y.toInt().coerceIn(0, rootHeightPx - 1)
-            val width = coordinates.size.width.coerceAtMost(rootWidthPx - left)
-            val height = coordinates.size.height.coerceAtMost(rootHeightPx - top)
-            val bounds = androidx.compose.ui.unit.IntRect(left, top, left + width, top + height)
-            if (width > 0 && height > 0 && (bounds != lastPanelBounds || (rootWidthPx != lastPanelRootSize.width || rootHeightPx != lastPanelRootSize.height))) {
-                runCatching {
-                    val scaled = Bitmap.createScaledBitmap(backdropBitmap, rootWidthPx, rootHeightPx, true)
-                    val fragment = Bitmap.createBitmap(scaled, left, top, width, height)
-                    if (scaled !== backdropBitmap) scaled.recycle()
-                    panelBackdrop = fragment.asImageBitmap()
-                    if (sharpBackdropBitmap != null) {
-                        val sharpScaled = Bitmap.createScaledBitmap(sharpBackdropBitmap, rootWidthPx, rootHeightPx, true)
-                        val sharpFragment = Bitmap.createBitmap(sharpScaled, left, top, width, height)
-                        if (sharpScaled !== sharpBackdropBitmap) sharpScaled.recycle()
-                        sharpPanelBackdrop = sharpFragment.asImageBitmap()
-                    }
-                    lastPanelBounds = bounds
-                    lastPanelRootSize = IntSize(rootWidthPx, rootHeightPx)
-                }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
-            }
-        }
+        val position = coordinates.positionInRoot()
+        val nextOrigin = IntOffset(position.x.toInt(), position.y.toInt())
+        if (nextOrigin != panelOrigin) panelOrigin = nextOrigin
     } else Modifier
     return this.clip(shape).then(panelPositionModifier).drawWithCache {
         val tintBrush = Brush.verticalGradient(
             colors = listOf(
-                GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA),
-                GlassStyle.navy.copy(alpha = GlassStyle.fillBottomAlpha)
+                GlassStyle.navy.copy(alpha = GlassStyle.MATTE_LEVEL),
+                GlassStyle.navy.copy(alpha = GlassStyle.MATTE_LEVEL)
             ),
             startY = 0f,
             endY = size.height
         )
-        val cachedBackdrop = panelBackdrop
-        val cachedSharpBackdrop = sharpPanelBackdrop
+        val cachedBackdrop = backdropImage
+        val sourceLeft = if (cachedBackdrop != null && rootWidthPx > 0) {
+            (panelOrigin.x.toFloat() / rootWidthPx * cachedBackdrop.width).toInt().coerceIn(0, cachedBackdrop.width - 1)
+        } else 0
+        val sourceTop = if (cachedBackdrop != null && rootHeightPx > 0) {
+            (panelOrigin.y.toFloat() / rootHeightPx * cachedBackdrop.height).toInt().coerceIn(0, cachedBackdrop.height - 1)
+        } else 0
+        val sourceWidth = if (cachedBackdrop != null && rootWidthPx > 0) {
+            (size.width / rootWidthPx * cachedBackdrop.width).toInt().coerceAtLeast(1).coerceAtMost(cachedBackdrop.width - sourceLeft)
+        } else 1
+        val sourceHeight = if (cachedBackdrop != null && rootHeightPx > 0) {
+            (size.height / rootHeightPx * cachedBackdrop.height).toInt().coerceAtLeast(1).coerceAtMost(cachedBackdrop.height - sourceTop)
+        } else 1
         onDrawBehind {
-            if (!GlassStyle.GLASS_DEBUG && useBackdrop && cachedSharpBackdrop != null) {
-                drawImage(cachedSharpBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()), alpha = 0.12f)
+            if (useBackdrop && cachedBackdrop != null && rootWidthPx > 0 && rootHeightPx > 0) {
+                drawImage(
+                    cachedBackdrop,
+                    srcOffset = IntOffset(sourceLeft, sourceTop),
+                    srcSize = IntSize(sourceWidth, sourceHeight),
+                    dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
+                )
             }
-            if (useBackdrop && cachedBackdrop != null) {
-                drawImage(cachedBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
-            }
+            drawRect(tintBrush)
             if (!GlassStyle.GLASS_DEBUG) {
-                drawRect(tintBrush)
-                drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
                 if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
                 if (topHighlight) {
                     drawLine(
@@ -1170,116 +1138,135 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     focusedCardIndex: () -> Int, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
-    val heroWidth = if (HERO_STYLE == HeroStyle.PANEL) 500.dp else 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
-    val heroOverlayBrush = remember { Brush.verticalGradient(listOf(Color.Transparent, GlassStyle.heroOverlay)) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
-    val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
-    val ratingBackground = remember { Color.Black.copy(.60f) }
-    Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(60.dp))
-        Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
-            .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.matteGlassBackground(RoundedCornerShape(20.dp)) else Modifier.background(heroOverlayBrush))
-            .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.border(GlassStyle.borderWidth, GlassStyle.border, RoundedCornerShape(20.dp)) else Modifier)
-            .padding(24.dp), contentAlignment = Alignment.CenterStart) {
+    val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.align(Alignment.CenterStart).offset(y = (-128).dp)
+                .padding(start = 46.dp).width(620.dp).height(220.dp)
+                .background(Brush.horizontalGradient(listOf(
+                    GlassStyle.navy.copy(alpha = 0.42f),
+                    GlassStyle.navy.copy(alpha = 0.22f),
+                    Color.Transparent
+                ))),
+            contentAlignment = Alignment.CenterStart
+        ) {
             Column(verticalArrangement = Arrangement.Center) {
-                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
-                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
-                    maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(10.dp))
-                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+                Text(
+                    appString(R.string.hero_title, en),
+                    color = TextColors.PRIMARY,
+                    fontSize = 40.sp,
+                    lineHeight = 48.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = LocalHeadingFont.current,
+                    maxLines = 2,
+                    softWrap = true,
+                    overflow = TextOverflow.Clip
+                )
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.width(48.dp).height(2.dp).background(Color(0xFFB79A67)))
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    appString(R.string.hero_subtitle, en),
+                    color = TextColors.SECONDARY,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = LocalManropeFont.current,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip
+                )
             }
         }
-        Spacer(Modifier.height(137.dp))
         LazyRow(
-                Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
-                    .focusRestorer {
-                        cardRequesters.getOrNull(focusedCardIndex())
-                            ?: if (apartments.isNotEmpty()) firstFocus else FocusRequester.Default
-                    }.focusGroup(),
-                state = listState, userScrollEnabled = false,
-                horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
-                contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
-            ) {
-                itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }, contentType = { _, _ -> "apartment" }) { index, item ->
-                    var focused by remember { mutableStateOf(false) }
-                    Column(
-                        Modifier.width(298.dp).height(192.dp)
-                            .focusRequester(cardRequesters[index])
-                            .focusProperties {
-                                up = if (navAttached) navFocus else FocusRequester.Default
-                                if (index == 0) left = FocusRequester.Cancel
-                                if (index == last) right = FocusRequester.Cancel
-                            }
-                            .onFocusChanged {
-                                focused = it.isFocused
-                                if (it.isFocused) {
-                                    onSelected(index)
-                                    onFocused("apartment_card_" + index)
-                                    focusScrollScope.launch {
-                                        withFrameNanos { }
-                                        if (isRapidDpadRepeat()) listState.scrollToItem(index)
-                                        else {
-                                            val itemInfo = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-                                            if (itemInfo != null) {
-                                                val distance = (itemInfo.offset - listState.layoutInfo.viewportStartOffset).toFloat()
-                                                if (distance != 0f) listState.animateScrollBy(distance, tween(200, easing = FastOutSlowInEasing))
-                                            } else listState.animateScrollToItem(index)
-                                        }
-                                    }
-                                }
-                            }
-                            .focusGlow(glowBitmap, focused)
-                            .combinedClickable(
-                                onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) },
-                                onLongClick = { onOpen(index) })
-                            .focusable().graphicsLayer(clip = false).testTag("apartment_card_" + index),
-                        verticalArrangement = Arrangement.Top
-                    ) {
-                        Box(Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false), contentAlignment = Alignment.Center) {
-                            FrostedGlassPanel(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
-                                cardShape, drawBorder = true, drawTopHighlight = true, useBackdrop = false) {
-                                AsyncImage(model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
-                                    modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
-                                    contentScale = ContentScale.Crop)
-                                Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(chipShape)
-                                    .background(ratingBackground).height(20.dp).padding(horizontal = 8.dp),
-                                    contentAlignment = Alignment.Center) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                    }
-                                }
-                                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
-                                    .matteGlassBackground(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp), topHighlight = true, useBackdrop = false)
-                                    .padding(horizontal = 12.dp, vertical = 5.dp),
-                                    verticalArrangement = Arrangement.SpaceBetween) {
-                                    Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY,
-                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 12.sp)
-                                    }
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(256.dp).graphicsLayer { clip = false }
+                .focusRestorer {
+                    cardRequesters.getOrNull(focusedCardIndex())
+                        ?: if (apartments.isNotEmpty()) firstFocus else FocusRequester.Default
+                }.focusGroup(),
+            state = listState,
+            userScrollEnabled = false,
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
+        ) {
+            itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }, contentType = { _, _ -> "apartment" }) { index, item ->
+                var focused by remember { mutableStateOf(false) }
+                Column(
+                    Modifier.width(298.dp).height(192.dp)
+                        .focusRequester(cardRequesters[index])
+                        .focusProperties {
+                            up = if (navAttached) navFocus else FocusRequester.Default
+                            if (index == 0) left = FocusRequester.Cancel
+                            if (index == last) right = FocusRequester.Cancel
+                        }
+                        .onFocusChanged {
+                            focused = it.isFocused
+                            if (it.isFocused) {
+                                onSelected(index)
+                                onFocused("apartment_card_" + index)
+                                focusScrollScope.launch {
+                                    withFrameNanos { }
+                                    listState.scrollToItem(index)
                                 }
                             }
                         }
-                        Spacer(Modifier.height(6.dp))
-                        if (focused) {
-                            Box(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
-                                .align(Alignment.CenterHorizontally).clip(detailsShape)
-                                .background(GlassStyle.navy.copy(alpha = GlassStyle.detailsPillAlpha)),
-                                contentAlignment = Alignment.Center) {
-                                    Text(appString(R.string.details, en), color = TextColors.HINT,
-                                        fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        .focusGlow(glowBitmap, focused)
+                        .combinedClickable(onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) }, onLongClick = { onOpen(index) })
+                        .focusable().graphicsLayer { clip = false }.testTag("apartment_card_" + index),
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    Box(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false }, contentAlignment = Alignment.Center) {
+                        FrostedGlassPanel(
+                            Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
+                            cardShape, drawBorder = true, drawTopHighlight = true, useBackdrop = true
+                        ) {
+                            AsyncImage(
+                                model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
+                                modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
+                                contentScale = ContentScale.Crop
+                            )
+                            Box(
+                                Modifier.align(Alignment.TopStart).padding(8.dp).clip(chipShape)
+                                    .background(ratingBackground).height(20.dp).padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 }
+                            }
+                            Column(
+                                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(62.dp)
+                                    .matteGlassBackground(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp), topHighlight = true, useBackdrop = true)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    if (focused) {
+                        Box(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
+                            .align(Alignment.CenterHorizontally).clip(detailsShape)
+                            .background(GlassStyle.navy.copy(alpha = GlassStyle.detailsPillAlpha)),
+                            contentAlignment = Alignment.Center) {
+                            Text(appString(R.string.details, en), color = TextColors.HINT, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
             }
+        }
     }
 }
 
@@ -1290,49 +1277,50 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     val context = LocalContext.current
     val panelFocus = remember { FocusRequester() }
     val request = remember(context, apartment, photoIndex) {
-        runCatching { tvImageRequest(context, apartment.galleryImage(photoIndex), 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
+        runCatching { tvImageRequest(context, apartment.galleryImage(photoIndex), 800, 600, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
-    Column(Modifier.fillMaxSize().padding(top = 16.dp).focusRestorer { firstFocus }.focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp)
+            .focusRestorer { firstFocus }.focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         var imageFocused by remember { mutableStateOf(false) }
-        AsyncImage(model = request, contentDescription = null,
-            placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
-            modifier = Modifier.fillMaxWidth().height(340.dp).focusRequester(firstFocus)
+        AsyncImage(
+            model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
+            modifier = Modifier.weight(1.2f).fillMaxHeight(0.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
                 .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 16.dp).clip(shape)
                 .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
-                        previous()
-                        true
-                    } else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) {
-                        next()
-                        true
-                    } else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
-                        onBack()
-                        true
-                    } else false
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
+                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
+                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
+                    else false
                 }
                 .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
-            contentScale = ContentScale.Crop)
+            contentScale = ContentScale.Crop
+        )
         var panelFocused by remember { mutableStateOf(false) }
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
-            .focusProperties { up = firstFocus }
-            .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-            .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp).matteGlassBackground(shape, useBackdrop = false)
-            .border(1.dp, GlassStyle.panelBorder, shape)
-            .combinedClickable(onClick = {}, onLongClick = {}).focusable()
-            .padding(24.dp).testTag("details_info")) {
-            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+        Column(
+            Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
+                .focusProperties { left = firstFocus; up = firstFocus }
+                .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
+                .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp)
+                .matteGlassBackground(shape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, shape)
+                .combinedClickable(onClick = {}, onLongClick = {}).focusable().padding(24.dp).testTag("details_info")
+        ) {
+            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
+                fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
             Spacer(Modifier.height(10.dp))
             Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 15.sp)
             Spacer(Modifier.height(18.dp))
             Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 16.sp)
             Spacer(Modifier.height(18.dp))
-            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
             (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 14.sp) }
             Spacer(Modifier.height(12.dp))
             Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 14.sp)
