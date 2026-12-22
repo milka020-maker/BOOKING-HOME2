@@ -27,7 +27,7 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 | Logout dialog | No | Yes | Yes | Focus stays | Focus stays | Cancel sign out | Cancel sign out | Cancel sign out |
 | Crash report | Report screen | Scroll report left (no-op) | Scroll report right (no-op) | Scroll report up | Scroll report down | Dismiss report | Dismiss report | Dismiss report |
 
-## Login scaffold
+Apartment details uses a full-width photo above the glass information panel. The photo receives LEFT/RIGHT for gallery navigation, DOWN enters the information panel, UP returns to the same selected apartment card, and UP from the information panel returns to the photo.\n\n## Login scaffold
 - Debug builds expose one preset: “Sign in as test guest”. It persists a local DataStore session; it is not server authentication.
 - `REQUIRE_LOGIN=false` keeps Welcome → Home as the default flow; enabling it routes Welcome → Login → Home.
 
