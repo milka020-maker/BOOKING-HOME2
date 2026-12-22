@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_DIR = ROOT / "app/src/main/res/drawable-nodpi"
@@ -34,3 +34,8 @@ with Image.open(welcome_source) as source:
     welcome = ImageOps.fit(source.convert("RGB"), (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     welcome.save(welcome_target, "JPEG", quality=86, optimize=True, progressive=True)
     print(f"Prepared {welcome_target.name}: {welcome.width}x{welcome.height}, {welcome_target.stat().st_size} bytes")
+    welcome_glass = welcome.resize((960, 540), Image.Resampling.LANCZOS)
+    welcome_glass = welcome_glass.filter(ImageFilter.GaussianBlur(radius=14))
+    welcome_glass = ImageEnhance.Brightness(welcome_glass).enhance(0.85)
+    welcome_glass.save(IMAGE_DIR / "welcome_screen_blur.webp", "WEBP", quality=88, method=6)
+    print(f"Prepared welcome_screen_blur.webp: {welcome_glass.width}x{welcome_glass.height}")
