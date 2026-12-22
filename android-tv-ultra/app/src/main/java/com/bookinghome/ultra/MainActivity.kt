@@ -548,8 +548,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
     }
 
-    DisposableEffect(BuildConfig.DEBUG) {
-        if (!BuildConfig.DEBUG) {
+    DisposableEffect(BuildConfig.DEBUG, debugPanelEnabled) {
+        if (!BuildConfig.DEBUG || !debugPanelEnabled) {
             onDispose { }
         } else {
             val choreographer = android.view.Choreographer.getInstance()
@@ -1336,7 +1336,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
     val focusers = remember(items) { List(items.size) { FocusRequester() } }
     val serviceCardShape = remember { RoundedCornerShape(18.dp) }
     Column(Modifier.fillMaxSize().padding(top = 38.dp)) {
-        Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+        Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
             modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
@@ -1385,7 +1385,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
     val cardShape = remember { RoundedCornerShape(16.dp) }
     Column(Modifier.fillMaxSize().padding(top = 34.dp)
         .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }) {
-        Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+        Text(appString(R.string.nav_weather, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             cities.forEachIndexed { index, city ->
@@ -1454,7 +1454,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     val shape = remember { RoundedCornerShape(18.dp) }
     val displayName = if (signedOut) appString(R.string.guest_default, en) else guestName
     Column(Modifier.fillMaxSize().padding(top = 34.dp) .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup()) {
-        Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+        Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.width(520.dp).matteGlassBackground(shape, useBackdrop = true)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
@@ -1500,7 +1500,7 @@ private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<S
     val requesters = remember(presets) { List(presets.size) { FocusRequester() } }
     Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp)
         .focusRestorer { if (presets.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
+        Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 16.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             presets.forEachIndexed { index, preset ->
