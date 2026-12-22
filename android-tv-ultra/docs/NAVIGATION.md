@@ -7,7 +7,7 @@ Input model: Android TV D-pad. Arrows use Compose focus traversal; moving focus 
 | Welcome | RU language | Focus stays | EN language | Focus stays | Focus stays | Select Russian | Select Russian | Double BACK exits |
 | Welcome | EN language | RU language | Focus stays | Focus stays | Focus stays | Select English | Select English | Double BACK exits |
 | Welcome | Continue | RU language | Focus stays | Focus stays | Focus stays | Open Home | Open Home | Double BACK exits |
-| Home | Home menu | Focus stays | Extra services | Last card | First apartment card | Focus first card | Focus first card | Double BACK exits |
+| Home | Home menu | Focus stays | Extra services | Focus stays | First apartment card | Focus first card | Focus first card | Double BACK exits |
 | Home | Extra services menu | Home menu | Weather menu | Focus stays | First service card | Open Extra services | Open Extra services | Return Home, focus first apartment card |
 | Home | Weather menu | Extra services menu | Guest account menu | Focus stays | First city tab | Open Weather | Open Weather | Return Home, focus first apartment card |
 | Home | Guest account menu | Weather menu | Focus stays | Focus stays | Russian language control | Open Guest account | Open Guest account | Return Home, focus first apartment card |
