@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -6,6 +7,10 @@ IMAGE_DIR = ROOT / "app/src/main/res/drawable-nodpi"
 MAX_BYTES = 2 * 1024 * 1024
 MAX_SOURCE_WIDTH = 2560
 TARGET_WIDTH = 1920
+STYLE_FILE = ROOT / "app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
+STYLE_TEXT = STYLE_FILE.read_text(encoding="utf-8")
+BLUR_RADIUS = float(re.search(r"BACKGROUND_BLUR_RADIUS = ([0-9.]+)f", STYLE_TEXT).group(1))
+BLUR_BRIGHTNESS = float(re.search(r"BACKGROUND_BRIGHTNESS = ([0-9.]+)f", STYLE_TEXT).group(1))
 
 targets = [IMAGE_DIR / "bg_hero.jpg", IMAGE_DIR / "welcome_screen.jpg"]
 targets.extend(sorted(IMAGE_DIR.glob("apartment_*.jpg")))
@@ -35,7 +40,7 @@ with Image.open(welcome_source) as source:
     welcome.save(welcome_target, "JPEG", quality=86, optimize=True, progressive=True)
     print(f"Prepared {welcome_target.name}: {welcome.width}x{welcome.height}, {welcome_target.stat().st_size} bytes")
     welcome_glass = welcome.resize((960, 540), Image.Resampling.LANCZOS)
-    welcome_glass = welcome_glass.filter(ImageFilter.GaussianBlur(radius=14))
-    welcome_glass = ImageEnhance.Brightness(welcome_glass).enhance(0.85)
+    welcome_glass = welcome_glass.filter(ImageFilter.GaussianBlur(radius=BLUR_RADIUS))
+    welcome_glass = ImageEnhance.Brightness(welcome_glass).enhance(BLUR_BRIGHTNESS)
     welcome_glass.save(IMAGE_DIR / "welcome_screen_blur.webp", "WEBP", quality=88, method=6)
     print(f"Prepared welcome_screen_blur.webp: {welcome_glass.width}x{welcome_glass.height}")
