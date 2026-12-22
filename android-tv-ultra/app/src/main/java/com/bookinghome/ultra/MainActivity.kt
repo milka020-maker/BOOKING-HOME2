@@ -791,6 +791,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
+                                            .focusGlowSmall(glowBitmap, focused)
                                             .clip(navItemShape)
                                             .background(if (focused) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuFocusedAlpha) else if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
