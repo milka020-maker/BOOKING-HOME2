@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 import hashlib
 import re
-from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
+from PIL import Image, ImageFilter, ImageDraw, ImageEnhance, ImageOps
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "app/src/main/res/drawable-nodpi"
@@ -36,8 +36,8 @@ with Image.open(source) as original:
     image.paste(patch, (left, top), mask)
     image.crop((left, top, right, bottom)).save(diagnostics / "logo_after.png")
     image.crop((left, top, right, bottom)).save(logo_docs / "logo_after.png")
-    image.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
-    image.save(clean_target, "JPEG", quality=82, optimize=True)
+    image = ImageOps.fit(image, (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    image.save(clean_target, "JPEG", quality=86, optimize=True, progressive=True)
 
 with Image.open(clean_target) as original:
     glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
