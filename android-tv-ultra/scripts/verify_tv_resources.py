@@ -122,7 +122,7 @@ for setting in (
     if setting not in build_source:
         errors.append(f"Android TV build setting missing: {setting}")
 
-for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 14f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.30f", "NOISE_ALPHA = 0.04f", "CARD_GLASS_BLUR = false"):
+for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 14f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.30f", "NOISE_ALPHA = 0.04f", "CARD_GLASS_BLUR = false", "CARD_GLASS_BLUR_SELECTED = false", "GLASS_DEBUG = false"):
     if required_glass not in glass_source:
         errors.append(f"Matte glass parameter missing or incorrect: {required_glass}")
 if 'applicationIdSuffix = ".debug"' in build_source:
