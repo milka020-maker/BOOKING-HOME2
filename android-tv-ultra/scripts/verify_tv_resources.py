@@ -116,7 +116,7 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
         errors.append(f"Forbidden UI implementation remains: {forbidden}")
 
 for required in (
-    "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "BlurMaskFilter",
+    "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "val w = 400 - inset * 2", "val h = 300 - inset * 2", "BlurMaskFilter",
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = true",
     "drawTopHighlight = true", "tween(180)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
