@@ -773,7 +773,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     }
                                     LaunchedEffect(focused) {
                                         if (focused) {
-                                            delay(250)
+                                            delay(150)
                                             if (focused && screen != destination) screen = destination
                                         }
                                     }
