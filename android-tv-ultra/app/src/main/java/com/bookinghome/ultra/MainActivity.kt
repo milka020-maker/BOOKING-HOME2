@@ -1123,7 +1123,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
         }
-        Spacer(Modifier.height(206.dp))
+        Spacer(Modifier.height(143.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
                     .focusRestorer {
