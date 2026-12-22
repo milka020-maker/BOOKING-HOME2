@@ -956,8 +956,8 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     }
     var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
     var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
-    val panelPositionModifier = onGloballyPositioned { coordinates ->
-        if (useBackdrop && backdropBitmap != null && view.width > 0 && view.height > 0) {
+    val panelPositionModifier = if (useBackdrop) Modifier.onGloballyPositioned { coordinates ->
+        if (backdropBitmap != null && view.width > 0 && view.height > 0) {
             val position = coordinates.positionInRoot()
             val left = position.x.toInt().coerceIn(0, view.width - 1)
             val top = position.y.toInt().coerceIn(0, view.height - 1)
@@ -974,7 +974,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
             }
         }
-    }
+    } else Modifier
     return this.clip(shape).then(panelPositionModifier).drawWithCache {
         val cachedBackdrop = panelBackdrop
         onDrawBehind {
