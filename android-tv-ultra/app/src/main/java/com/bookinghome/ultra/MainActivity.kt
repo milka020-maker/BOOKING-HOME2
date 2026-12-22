@@ -1075,6 +1075,14 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     onLanguage: (String)->Unit, onFocused: (String)->Unit, onContinue: ()->Unit) {
     val continueRequester = remember { FocusRequester() }
     val panelShape = remember { RoundedCornerShape(18.dp) }
+    DisposableEffect(Unit) {
+        onDispose {
+            runCatching { GlassWelcomeBackdropCache.bitmap?.recycle() }
+            runCatching { GlassWelcomeSharpBackdropCache.bitmap?.recycle() }
+            GlassWelcomeBackdropCache.bitmap = null
+            GlassWelcomeSharpBackdropCache.bitmap = null
+        }
+    }
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(continueRequester) }
     Box(Modifier.fillMaxSize().background(SafeBackground)) {
         AsyncImage(model = welcomeRequest,
