@@ -320,14 +320,20 @@ private class TvDebugState {
 }
 
 private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRequester? = null) {
-    withFrameNanos { }
-    val firstAttempt = runCatching { target.requestFocus() }
-    if (firstAttempt.isFailure) {
+    // A requester may be detached during screen transitions or LazyRow recycling.
+    // Never let that transient state escape as an IllegalStateException.
+    repeat(3) { attempt ->
         withFrameNanos { }
-        val retryAttempt = runCatching { target.requestFocus() }
-        if (retryAttempt.isFailure && fallback != null) {
+        val requested = runCatching { target.requestFocus() }.getOrDefault(false)
+        if (requested) return
+        if (attempt < 2) delay(50L)
+    }
+    if (fallback != null) {
+        repeat(3) { attempt ->
             withFrameNanos { }
-            runCatching { fallback.requestFocus() }
+            val requested = runCatching { fallback.requestFocus() }.getOrDefault(false)
+            if (requested) return
+            if (attempt < 2) delay(50L)
         }
     }
 }
