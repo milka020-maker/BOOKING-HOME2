@@ -924,7 +924,7 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 }
 
 @Composable
-private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true): Modifier {
+private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true): Modifier {
     val context = LocalContext.current
     val view = LocalView.current
     val backdrop = remember(context) {
@@ -938,7 +938,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     return this.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
         .drawWithCache {
             onDrawBehind {
-                if (backdrop != null && view.width > 0 && view.height > 0) {
+                if (useBackdrop && backdrop != null && view.width > 0 && view.height > 0) {
                     drawImage(
                         image = backdrop,
                         dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
@@ -967,9 +967,10 @@ private fun FrostedGlassPanel(
     borderColor: Color = GlassStyle.border,
     drawBorder: Boolean = true,
     drawTopHighlight: Boolean = true,
+    useBackdrop: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
-    Box(modifier = modifier.matteGlassBackground(shape, drawTopHighlight)) {
+    Box(modifier = modifier.matteGlassBackground(shape, drawTopHighlight, useBackdrop)) {
         content()
         if (drawBorder) Box(Modifier.fillMaxSize().border(borderWidth, borderColor, shape))
     }
@@ -1152,7 +1153,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     ) {
                         Box(Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false), contentAlignment = Alignment.Center) {
                             FrostedGlassPanel(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
-                                cardShape, drawBorder = false, drawTopHighlight = false) {
+                                cardShape, drawBorder = false, drawTopHighlight = true, useBackdrop = false) {
                                 AsyncImage(model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
                                     modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
                                     contentScale = ContentScale.Crop)
