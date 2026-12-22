@@ -81,7 +81,7 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
 for required in (
     "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "BlurMaskFilter",
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
-    "drawTopHighlight = false", "tween(180)", "FPS=${debugState.fps}",
+    "drawTopHighlight = true", "tween(180)", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "testTag", "requestFocusSafely", "FocusRequester.Default",
