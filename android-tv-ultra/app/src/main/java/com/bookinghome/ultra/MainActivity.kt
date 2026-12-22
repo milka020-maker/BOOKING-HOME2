@@ -1480,7 +1480,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     Column(Modifier.fillMaxSize().padding(top = 34.dp) .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = LocalManropeFont.current)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).matteGlassBackground(shape)
+        Column(Modifier.width(520.dp).matteGlassBackground(shape, useBackdrop = false)
             .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
             Text(appString(R.string.welcome_guest, en).format(displayName),
                 color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
