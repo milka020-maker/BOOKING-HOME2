@@ -1,0 +1,34 @@
+# BOOKING HOME Android TV — implementation status
+
+Branch: `booking-home-ultra`  
+Policy: Debug APK only. No Release build, merge, deployment, or data deletion.
+
+**Status meaning:** “Внесено в исходники” is not the same as “проверено”. No item is marked runtime-verified until a successful Debug compile/test and the user's physical TV Box check where applicable.
+
+| ТЗ | Текущий статус | Основные файлы | Что ещё требуется для подтверждения |
+|---|---|---|---|
+| 0. Debug/signing/version | Внесено в исходники: удалён Debug `.debug` suffix; сохранён исходный applicationId; проверены Debug-only workflow, постоянный keystore, versionCode/versionName и ABI | `app/build.gradle.kts`, `app/debug.keystore`, `.github/workflows/booking-home-ultra.yml`, `docs/DEBUG_SIGNING.md` | Успешно собрать Debug APK, сверить подпись APK с SHA-256 keystore и проверить обновление поверх предыдущего APK |
+| 1. Android TV / density / images | Внесено в исходники: root pixel size через `onSizeChanged`, density/fontScale, 1920×1080 home/Welcome targets, 600×400 RGB_565 card requests | `MainActivity.kt`, `scripts/optimize_tv_images.py`, `scripts/create_blur.py` | Компиляция и проверка памяти/кадров на TV Box |
+| 2. Welcome / language | Внесено в исходники: RU/EN, собственный Welcome blur, стартовый фокус Continue, очистка Welcome bitmap-кэшей при выходе | `MainActivity.kt`, `values/strings.xml`, `values-en/strings.xml`, `scripts/optimize_tv_images.py` | Проверить на TV Box обрезку фото, фокус, сохранение языка и освобождение памяти |
+| 3. Main menu | Внесено в исходники: четыре раздела; нет дополнительных пунктов меню; меню сохраняет фокус при смене раздела стрелками | `MainActivity.kt`, `NAVIGATION.md` | Запустить Compose focus tests и проверить пультом |
+| 4. Home layout/cards | Внесено в исходники: размеры карточек/меню, hero PANEL, 10 карточных позиций из JSON, рейтинг, цена, details pill, scroll/focus | `MainActivity.kt`, `assets/apartments.json` | Проверить реальные координаты, видимость следующей карточки и нижний отступ на TV Box |
+| 5. Background/logo cleanup | Скрипт подготовлен: удаление встроенного логотипа соседним фрагментом с feathering; создаются before/after crops и blur | `scripts/create_blur.py`, `docs/logo_cleanup` (генерируется), `docs/glass_check` (генерируется) | Просмотреть фактические before/after crops после разрешённого запуска CI |
+| 6. Matte glass | Внесено в исходники: централизованные параметры, кэш sharp/blur fragments, отдельный Welcome backdrop, shared repeated grain, flat glass для движущихся карточек/услуг | `GlassStyle.kt`, `MainActivity.kt`, `scripts/create_blur.py`, `scripts/optimize_tv_images.py` | Компиляция и визуальная проверка прозрачности/швов; подтвердить хеши ресурсов |
+| 7. Focus glow | Внесено в исходники: #DCE6F5, alpha 0.60, BlurMaskFilter, CLEAR interior, 400×300 bitmap cap, 180ms transition и scale | `MainActivity.kt`, `GlassStyle.kt` | Проверить внешний вид/кадрирование на TV Box |
+| 8. DPAD/focus | Внесено в исходники: bounded safe focus retries, onPlaced attachment для меню, LazyRow visibility wait, menu focus retention, edge handling | `MainActivity.kt`, `ComposeFocusGroupTest.kt`, `BookingHomeTvFocusFlowTest.kt` | Компиляция и выполнение instrumentation tests; затем проверка физическим пультом |
+| 9. Details/services/weather/account | Внесено в исходники: фото над информационной панелью, вертикальная навигация, 3-колоночные услуги, 4 города и Open-Meteo cache, гостевой кабинет | `MainActivity.kt`, `assets/apartments.json`, `assets/services.json`, `assets/guest_demo.json` | Проверить сценарии и сеть на TV Box |
+| 10. Text palette | Внесено в исходники: централизованные TextColors; прямые Color.White/FFFFFF в основном UI и theme устранены | `ui/theme/Color.kt`, `ui/theme/GlassStyle.kt`, `scripts/verify_tv_resources.py` | Пройти проверку ресурсов и визуально проверить контраст |
+| 11. Login scaffold | Внесено в исходники: REQUIRE_LOGIN=false, локальный DataStore session, Debug guest preset | `MainActivity.kt`, `docs/NAVIGATION.md` | Проверить вход/выход и сохранение сессии после перезапуска |
+| 12. Banner/crash/debug overlay | Внесено в исходники: banner 320×180 проверяется; crash.txt flow; Debug overlay с version, focus/key, REP, FPS/AVG/MIN, JANK и FOCUS_MS | `AndroidManifest.xml`, `res/drawable-xhdpi/banner.png`, `MainActivity.kt`, `scripts/verify_tv_resources.py` | Проверить crash recovery и фактические метрики на TV Box |
+| 13. Performance | Определены пять source-level hotspots и меры; FPS≥50/JANK<10 не заявляются без измерения | `docs/TV_PERFORMANCE.md`, `MainActivity.kt` | Измерить удержание RIGHT на TV Box; selected-card blur остаётся выключенным |
+| 14. Docs/tests/evidence | Документация и Compose instrumentation tests добавлены; список требований ведётся здесь | `docs/NAVIGATION.md`, `docs/TV_PERFORMANCE.md`, `docs/IMPLEMENTATION_STATUS.md`, `app/src/androidTest` | Выполнить разрешённую Debug проверку, получить SHA APK/keystore и проверить на TV Box |
+
+## Selected-card glass addendum
+
+`CARD_GLASS_BLUR_SELECTED=false`. FPS/JANK на целевом устройстве ещё не измерены; включать selected-card blur до подтверждения FPS≥50 и JANK<10 нельзя.
+
+## Build note
+
+GitHub Actions run **#66** был автоматически запущен изменением workflow-файла (не ручной командой пользователя) на старом commit `2e1c699`. Он завершился ошибкой компиляции: результат `requestFocus()` был использован как Boolean, хотя API возвращает Unit. Исправление внесено: safe wrapper теперь возвращает `true` только после успешного вызова внутри `runCatching`. Этот старый запуск не проверяет текущий HEAD; повторная сборка не запускалась.
+
+**Текущий вывод:** исходники продолжают изменяться; Debug APK не подтверждён; runtime-проверка на Android TV Box не выполнена. Никакой пункт не объявляется полностью готовым до получения соответствующего доказательства.
