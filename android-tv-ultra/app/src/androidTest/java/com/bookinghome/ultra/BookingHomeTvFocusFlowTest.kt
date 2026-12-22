@@ -215,6 +215,8 @@ class BookingHomeTvFocusFlowTest {
     @Test
     fun debugOverlayCapturesFastRowAndMenuFocusMetrics() {
         openHome()
+        composeRule.onNodeWithTag("nav_0").performKeyInput { pressKey(Key.Menu) }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput {
             repeat(3) { pressKey(Key.DirectionRight) }
         }
