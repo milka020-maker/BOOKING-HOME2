@@ -747,7 +747,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                 drawPath(p, TextColors.HOME_ICON,
                                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
                             }
-                            Text("Booking Home", color = TextColors.PRIMARY, fontSize = 20.sp,
+                            Text(appString(R.string.app_name, en), color = TextColors.PRIMARY, fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Spacer(Modifier.width(94.dp))
