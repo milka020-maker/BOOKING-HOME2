@@ -1009,7 +1009,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
         val cachedBackdrop = panelBackdrop
         val cachedSharpBackdrop = sharpPanelBackdrop
         onDrawBehind {
-            if (useBackdrop && cachedSharpBackdrop != null) {
+            if (!GlassStyle.GLASS_DEBUG && useBackdrop && cachedSharpBackdrop != null) {
                 drawImage(cachedSharpBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()), alpha = 0.12f)
             }
             if (useBackdrop && cachedBackdrop != null) {
