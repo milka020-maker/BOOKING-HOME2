@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -960,6 +961,9 @@ private fun localizedString(context: android.content.Context, resourceId: Int, l
 private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Shape, topHighlight: Boolean = true, useBackdrop: Boolean = true, sharpResource: Int = R.drawable.bg_hero_clean, blurResource: Int = R.drawable.bg_home_blur): Modifier {
     val context = LocalContext.current
     val rootSize = LocalRootPixelSize.current
+    val view = LocalView.current
+    val rootWidthPx = rootSize.width.takeIf { it > 0 } ?: view.width
+    val rootHeightPx = rootSize.height.takeIf { it > 0 } ?: view.height
     val noiseBrush = remember(context) {
         runCatching {
             GlassNoiseCache.brush ?: BitmapFactory.decodeResource(context.resources, R.drawable.glass_noise)?.asImageBitmap()?.let {
@@ -988,27 +992,27 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
     var lastPanelRootSize by remember { mutableStateOf(IntSize.Zero) }
     val panelPositionModifier = if (useBackdrop) Modifier.onGloballyPositioned { coordinates ->
-        if (backdropBitmap != null && rootSize.width > 0 && rootSize.height > 0) {
+        if (backdropBitmap != null && rootWidthPx > 0 && rootHeightPx > 0) {
             val position = coordinates.positionInRoot()
-            val left = position.x.toInt().coerceIn(0, rootSize.width - 1)
-            val top = position.y.toInt().coerceIn(0, rootSize.height - 1)
-            val width = coordinates.size.width.coerceAtMost(rootSize.width - left)
-            val height = coordinates.size.height.coerceAtMost(rootSize.height - top)
+            val left = position.x.toInt().coerceIn(0, rootWidthPx - 1)
+            val top = position.y.toInt().coerceIn(0, rootHeightPx - 1)
+            val width = coordinates.size.width.coerceAtMost(rootWidthPx - left)
+            val height = coordinates.size.height.coerceAtMost(rootHeightPx - top)
             val bounds = androidx.compose.ui.unit.IntRect(left, top, left + width, top + height)
-            if (width > 0 && height > 0 && (bounds != lastPanelBounds || rootSize != lastPanelRootSize)) {
+            if (width > 0 && height > 0 && (bounds != lastPanelBounds || (rootWidthPx != lastPanelRootSize.width || rootHeightPx != lastPanelRootSize.height))) {
                 runCatching {
-                    val scaled = Bitmap.createScaledBitmap(backdropBitmap, rootSize.width, rootSize.height, true)
+                    val scaled = Bitmap.createScaledBitmap(backdropBitmap, rootWidthPx, rootHeightPx, true)
                     val fragment = Bitmap.createBitmap(scaled, left, top, width, height)
                     if (scaled !== backdropBitmap) scaled.recycle()
                     panelBackdrop = fragment.asImageBitmap()
                     if (sharpBackdropBitmap != null) {
-                        val sharpScaled = Bitmap.createScaledBitmap(sharpBackdropBitmap, rootSize.width, rootSize.height, true)
+                        val sharpScaled = Bitmap.createScaledBitmap(sharpBackdropBitmap, rootWidthPx, rootHeightPx, true)
                         val sharpFragment = Bitmap.createBitmap(sharpScaled, left, top, width, height)
                         if (sharpScaled !== sharpBackdropBitmap) sharpScaled.recycle()
                         sharpPanelBackdrop = sharpFragment.asImageBitmap()
                     }
                     lastPanelBounds = bounds
-                    lastPanelRootSize = rootSize
+                    lastPanelRootSize = IntSize(rootWidthPx, rootHeightPx)
                 }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
             }
         }
