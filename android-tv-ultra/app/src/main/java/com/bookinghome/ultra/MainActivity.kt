@@ -156,7 +156,7 @@ private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
-private object GlassBackdropCache { @Volatile var bitmap: ImageBitmap? = null }
+private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object NoRippleIndication : Indication {
     @Composable
     override fun rememberUpdatedInstance(interactionSource: InteractionSource): IndicationInstance {
@@ -944,37 +944,53 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             }
         }.getOrNull()
     }
-    val backdrop = remember(context) {
+    val backdropBitmap = remember(context) {
         runCatching {
             GlassBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_home_blur)
-                ?.copy(Bitmap.Config.RGB_565, false)?.asImageBitmap()
+                ?.copy(Bitmap.Config.RGB_565, false)
                 ?.also { GlassBackdropCache.bitmap = it }
         }.getOrNull()
     }
-    var panelPosition by remember { mutableStateOf(Offset.Zero) }
-    return this.clip(shape).onGloballyPositioned { panelPosition = it.positionInRoot() }
-        .drawWithCache {
-            onDrawBehind {
-                if (useBackdrop && backdrop != null && view.width > 0 && view.height > 0) {
-                    drawImage(
-                        image = backdrop,
-                        dstOffset = IntOffset(-panelPosition.x.toInt(), -panelPosition.y.toInt()),
-                        dstSize = IntSize(view.width, view.height)
-                    )
-                }
-                drawRect(GlassStyle.navy.copy(alpha = GlassStyle.panelAlpha))
-                drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
-                if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
-                if (topHighlight) {
-                    drawLine(
-                        color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
-                        start = Offset(0f, 0.5.dp.toPx()),
-                        end = Offset(size.width, 0.5.dp.toPx()),
-                        strokeWidth = 1.dp.toPx()
-                    )
-                }
+    var panelBackdrop by remember { mutableStateOf<ImageBitmap?>(null) }
+    var lastPanelBounds by remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
+    val panelPositionModifier = onGloballyPositioned { coordinates ->
+        if (useBackdrop && backdropBitmap != null && view.width > 0 && view.height > 0) {
+            val position = coordinates.positionInRoot()
+            val left = position.x.toInt().coerceIn(0, view.width - 1)
+            val top = position.y.toInt().coerceIn(0, view.height - 1)
+            val width = coordinates.size.width.coerceAtMost(view.width - left)
+            val height = coordinates.size.height.coerceAtMost(view.height - top)
+            val bounds = androidx.compose.ui.unit.IntRect(left, top, left + width, top + height)
+            if (width > 0 && height > 0 && bounds != lastPanelBounds) {
+                runCatching {
+                    val scaled = Bitmap.createScaledBitmap(backdropBitmap, view.width, view.height, true)
+                    val fragment = Bitmap.createBitmap(scaled, left, top, width, height)
+                    if (scaled !== backdropBitmap) scaled.recycle()
+                    panelBackdrop = fragment.asImageBitmap()
+                    lastPanelBounds = bounds
+                }.onFailure { android.util.Log.w("BookingHome", "Glass fragment cache skipped", it) }
             }
         }
+    }
+    return this.clip(shape).then(panelPositionModifier).drawWithCache {
+        val cachedBackdrop = panelBackdrop
+        onDrawBehind {
+            if (useBackdrop && cachedBackdrop != null) {
+                drawImage(cachedBackdrop, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+            }
+            drawRect(GlassStyle.navy.copy(alpha = GlassStyle.STATIC_PANEL_OVERLAY_ALPHA))
+            drawRect(GlassStyle.glassWhite.copy(alpha = GlassStyle.whiteOverlayAlpha))
+            if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
+            if (topHighlight) {
+                drawLine(
+                    color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
+                    start = Offset(0f, 0.5.dp.toPx()),
+                    end = Offset(size.width, 0.5.dp.toPx()),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+        }
+    }
 }
 
 @Composable
