@@ -73,7 +73,7 @@ for y in range(128):
 noise.convert("RGB").save(assets / "glass_noise.png", "PNG", optimize=True)
 shutil.copy2(assets / "glass_noise.png", diagnostics / "glass_noise.png")
 
-for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.png"):
+for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.png", glass_docs / "sharp_400x200.png", glass_docs / "blur_400x200.png"):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     print(f"RESOURCE name={path.name} size={path.stat().st_size} sha256={digest}")
 print(f"Logo cleanup review files: {logo_docs}")
