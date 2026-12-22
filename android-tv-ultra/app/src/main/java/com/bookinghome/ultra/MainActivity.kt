@@ -90,6 +90,7 @@ import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -155,6 +156,7 @@ private object SessionRepository {
 private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
+private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
 private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private val LocalPlusJakartaFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily.Default }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
@@ -366,6 +368,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
 
     val debugState = remember { TvDebugState() }
+    var rootSizePx by remember { mutableStateOf(IntSize.Zero) }
     var repeatGeneration = 0
     var lastDpadRepeatAt = 0L
 
@@ -704,23 +707,27 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
     CompositionLocalProvider(
         LocalTvKeyObserver provides keyObserver,
+        LocalRootPixelSize provides rootSizePx,
         LocalIndication provides NoRippleIndication,
         LocalManropeFont provides manropeFontFamily,
         LocalPlusJakartaFont provides plusJakartaFontFamily
     ) {
       MaterialTheme(typography = appTypography) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(SafeBackground).onSizeChanged { rootSizePx = it }) {
             val density = LocalDensity.current
-            val verticalShade = remember(maxHeight, density) {
-                with(density) {
-                    Brush.verticalGradient(
-                        listOf(Navy.copy(GlassStyle.backgroundBottomAlpha), Color.Transparent),
-                        startY = maxHeight.toPx(), endY = 0f
-                    )
-                }
+            val rootHeightPx = rootSizePx.height.takeIf { it > 0 }?.toFloat() ?: with(density) { maxHeight.toPx() }
+            val rootWidthPx = rootSizePx.width.takeIf { it > 0 }?.toFloat() ?: with(density) { maxWidth.toPx() }
+            val verticalShade = remember(rootHeightPx) {
+                Brush.verticalGradient(
+                    listOf(Navy.copy(GlassStyle.backgroundBottomAlpha), Color.Transparent),
+                    startY = rootHeightPx, endY = 0f
+                )
             }
-            val horizontalShade = remember {
-                Brush.horizontalGradient(listOf(Navy.copy(GlassStyle.backgroundLeftAlpha), Color.Transparent))
+            val horizontalShade = remember(rootWidthPx) {
+                Brush.horizontalGradient(
+                    listOf(Navy.copy(GlassStyle.backgroundLeftAlpha), Color.Transparent),
+                    startX = 0f, endX = rootWidthPx
+                )
             }
             if (screen != Screen.WELCOME) {
                 AsyncImage(model = mainBackgroundRequest, contentDescription = null,
