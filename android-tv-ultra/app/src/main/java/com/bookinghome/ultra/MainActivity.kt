@@ -599,30 +599,28 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
     val manropeFontFamily = remember {
         FontFamily(
-            Font(R.font.manrope_variable, FontWeight.Normal),
             Font(R.font.manrope_variable, FontWeight.Medium),
             Font(R.font.manrope_variable, FontWeight.SemiBold),
-            Font(R.font.manrope_variable, FontWeight.Bold)
         )
     }
     val appTypography = remember(manropeFontFamily) {
         val base = androidx.compose.material3.Typography()
         base.copy(
-            displayLarge = base.displayLarge.copy(fontFamily = manropeFontFamily),
-            displayMedium = base.displayMedium.copy(fontFamily = manropeFontFamily),
-            displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily),
-            headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily),
-            headlineMedium = base.headlineMedium.copy(fontFamily = manropeFontFamily),
-            headlineSmall = base.headlineSmall.copy(fontFamily = manropeFontFamily),
-            titleLarge = base.titleLarge.copy(fontFamily = manropeFontFamily),
-            titleMedium = base.titleMedium.copy(fontFamily = manropeFontFamily),
-            titleSmall = base.titleSmall.copy(fontFamily = manropeFontFamily),
-            bodyLarge = base.bodyLarge.copy(fontFamily = manropeFontFamily),
-            bodyMedium = base.bodyMedium.copy(fontFamily = manropeFontFamily),
-            bodySmall = base.bodySmall.copy(fontFamily = manropeFontFamily),
-            labelLarge = base.labelLarge.copy(fontFamily = manropeFontFamily),
-            labelMedium = base.labelMedium.copy(fontFamily = manropeFontFamily),
-            labelSmall = base.labelSmall.copy(fontFamily = manropeFontFamily)
+            displayLarge = base.displayLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            displayMedium = base.displayMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            headlineMedium = base.headlineMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            headlineSmall = base.headlineSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            titleLarge = base.titleLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            titleMedium = base.titleMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            titleSmall = base.titleSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            bodyLarge = base.bodyLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            bodyMedium = base.bodyMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            bodySmall = base.bodySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            labelLarge = base.labelLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            labelMedium = base.labelMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            labelSmall = base.labelSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium)
         )
     }
 
@@ -1250,7 +1248,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                     Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
@@ -1507,7 +1505,7 @@ private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusReque
         .padding(vertical = 5.dp).testTag(tag),
         color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
         fontSize = if (primary) 22.sp else 14.sp,
-        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal)
+        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium)
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
