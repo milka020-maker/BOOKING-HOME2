@@ -1209,7 +1209,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
             ) {
-                itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }) { index, item ->
+                itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }, contentType = { _, _ -> "apartment" }) { index, item ->
                     var focused by remember { mutableStateOf(false) }
                     Column(
                         Modifier.width(298.dp).height(192.dp)
@@ -1361,7 +1361,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
             modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
                 .focusRestorer { if (items.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }) { index, item ->
+            itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }, contentType = { _, _ -> "service" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
                 val ordered = item.titleRu in orderedServices
                 Column(Modifier.width(250.dp).height(190.dp)
