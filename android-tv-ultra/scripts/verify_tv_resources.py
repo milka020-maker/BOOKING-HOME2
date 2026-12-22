@@ -92,7 +92,7 @@ for required in (
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "animateScrollToItem(index)", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "testTag", "requestFocusSafely", "FocusRequester.Default",
-    "navAttached", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
+    "navAttached", "onPlaced", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
     "GlassNoiseCache", "ImageShader", "lastPanelBounds",
     "debugState.focusLatencyMs", "HERO_STYLE"
 ):
@@ -165,7 +165,7 @@ for required_key in ("Key.DirectionCenter", "Key.Enter", "Key.NumPadEnter", "adv
     if required_key not in test_source:
         errors.append(f"Compose key test missing: {required_key}")
 for required_test in ("createComposeRule()", "performKeyInput", "menuDownEntersCardsAndUpReturnsToMenu",
-                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard",
+                      "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard", "upFromDetailsPhotoReturnsToTheSameApartmentCard",
                       "rapidMenuMovementSettlesOnTheLastSelectedSection",
                       "changingLanguageKeepsTheAccountSectionAndFocusStable",
                       "debugOverlayCapturesFastRowAndMenuFocusMetrics"):
