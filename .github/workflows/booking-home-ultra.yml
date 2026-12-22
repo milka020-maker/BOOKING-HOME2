@@ -79,4 +79,7 @@ jobs:
             android-tv-ultra/build/diagnostics/logo_*.png
             android-tv-ultra/build/diagnostics/bg_hero_clean.jpg
             android-tv-ultra/build/diagnostics/bg_home_blur.webp
+            android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_1920.jpg
+            android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_blur.webp
+            android-tv-ultra/app/src/main/res/drawable-nodpi/glass_noise.png
             android-tv-ultra/docs/logo_cleanup/*
