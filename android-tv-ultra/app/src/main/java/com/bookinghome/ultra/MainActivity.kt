@@ -721,7 +721,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
             if (screen != Screen.WELCOME) {
                 AsyncImage(model = mainBackgroundRequest, contentDescription = null,
-                    modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    modifier = Modifier.fillMaxSize().graphicsLayer { clip = false }, contentScale = ContentScale.Crop)
             }
             Box(Modifier.fillMaxSize().background(verticalShade))
             Box(Modifier.fillMaxSize().background(horizontalShade))
