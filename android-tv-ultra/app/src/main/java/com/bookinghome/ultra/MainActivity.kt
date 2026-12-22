@@ -301,8 +301,8 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
 }
 
 private const val OPEN_ON_SHORT_PRESS = true
-private enum class HeroStyle { COMPACT }
-private val HERO_STYLE = HeroStyle.COMPACT
+private enum class HeroStyle { PANEL, SCRIM }
+private val HERO_STYLE = HeroStyle.PANEL
 
 private class TvDebugState {
     var fps by mutableIntStateOf(0)
@@ -794,7 +794,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     ) {
                                         Text(label,
                                             color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
-                                            fontSize = 14.sp,
+                                            fontSize = 16.sp,
                                             fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium,
                                             maxLines = 1)
                                     }
@@ -1078,7 +1078,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     focusedCardIndex: () -> Int, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
-    val heroWidth = if (HERO_STYLE == HeroStyle.COMPACT) 460.dp else 520.dp
+    val heroWidth = if (HERO_STYLE == HeroStyle.PANEL) 500.dp else 520.dp
     val last = (apartments.size - 1).coerceAtLeast(0)
     val focusScrollScope = rememberCoroutineScope()
     val cardShape = remember { RoundedCornerShape(16.dp) }
@@ -1094,17 +1094,17 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(60.dp))
         Box(Modifier.width(heroWidth).heightIn(min = 92.dp)
-            .background(heroOverlayBrush)
+            .then(if (HERO_STYLE == HeroStyle.PANEL) Modifier.matteGlassBackground(RoundedCornerShape(20.dp)) else Modifier.background(heroOverlayBrush))
             .padding(22.dp), contentAlignment = Alignment.CenterStart) {
             Column(verticalArrangement = Arrangement.Center) {
-                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 32.sp,
-                    lineHeight = 38.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
+                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 36.sp,
+                    lineHeight = 42.sp, fontWeight = FontWeight.Bold, fontFamily = LocalPlusJakartaFont.current,
                     maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(8.dp))
-                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 15.sp)
+                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 16.sp)
             }
         }
-        Spacer(Modifier.height(128.dp))
+        Spacer(Modifier.height(206.dp))
         LazyRow(
                 Modifier.fillMaxWidth().height(256.dp).graphicsLayer(clip = false)
                     .focusRestorer {
@@ -1324,7 +1324,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
                     .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape)
-                    .background(if (active) Color(0xFFFFFFFF).copy(alpha = 0.16f) else Color.Transparent)
+                    .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
                     .border(1.dp, GlassStyle.panelBorder, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
