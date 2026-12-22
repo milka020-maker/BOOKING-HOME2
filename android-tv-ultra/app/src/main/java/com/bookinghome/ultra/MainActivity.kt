@@ -961,15 +961,15 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             }
         }.getOrNull()
     }
-    val backdropBitmap = remember(context) {
-        runCatching {
+    val backdropBitmap = remember(context, useBackdrop) {
+        if (!useBackdrop) null else runCatching {
             GlassBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_home_blur)
                 ?.copy(Bitmap.Config.RGB_565, false)
                 ?.also { GlassBackdropCache.bitmap = it }
         }.getOrNull()
     }
-    val sharpBackdropBitmap = remember(context) {
-        runCatching {
+    val sharpBackdropBitmap = remember(context, useBackdrop) {
+        if (!useBackdrop) null else runCatching {
             GlassSharpBackdropCache.bitmap ?: BitmapFactory.decodeResource(context.resources, R.drawable.bg_hero_clean)
                 ?.copy(Bitmap.Config.RGB_565, false)
                 ?.also { GlassSharpBackdropCache.bitmap = it }
@@ -1053,14 +1053,14 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     onLanguage: (String)->Unit, onFocused: (String)->Unit, onContinue: ()->Unit) {
     val continueRequester = remember { FocusRequester() }
     val panelShape = remember { RoundedCornerShape(18.dp) }
-    val glassFill = remember { Brush.verticalGradient(listOf(GlassStyle.fillTop, GlassStyle.fillBottom)) }
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(continueRequester) }
     Box(Modifier.fillMaxSize().background(SafeBackground)) {
         AsyncImage(model = welcomeRequest,
             contentDescription = appString(R.string.welcome_accessibility, en),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).clip(panelShape)
-            .background(glassFill).border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
+            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = false)
+            .border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
             .padding(horizontal = 22.dp, vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.focusRestorer { continueRequester }.focusGroup()) {
