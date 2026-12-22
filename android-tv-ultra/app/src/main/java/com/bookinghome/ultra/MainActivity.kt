@@ -1176,7 +1176,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     lineHeight = 48.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalHeadingFont.current,
-                    maxLines = 2,
+                    maxLines = 3,
                     softWrap = true,
                     overflow = TextOverflow.Clip
                 )
