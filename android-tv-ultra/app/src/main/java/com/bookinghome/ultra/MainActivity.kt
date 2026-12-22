@@ -1224,7 +1224,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     ) {
                         Box(Modifier.width(298.dp).height(192.dp).graphicsLayer(clip = false), contentAlignment = Alignment.Center) {
                             FrostedGlassPanel(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
-                                cardShape, drawBorder = false, drawTopHighlight = true, useBackdrop = false) {
+                                cardShape, drawBorder = true, drawTopHighlight = true, useBackdrop = false) {
                                 AsyncImage(model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
                                     modifier = Modifier.fillMaxWidth().height(130.dp).align(Alignment.TopCenter),
                                     contentScale = ContentScale.Crop)
