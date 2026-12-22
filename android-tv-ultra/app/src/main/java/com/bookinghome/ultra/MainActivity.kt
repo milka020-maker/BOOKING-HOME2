@@ -1287,12 +1287,12 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
-    Row(Modifier.fillMaxSize().padding(top = 16.dp).focusRestorer { firstFocus }.focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = 16.dp).focusRestorer { firstFocus }.focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         var imageFocused by remember { mutableStateOf(false) }
         AsyncImage(model = request, contentDescription = null,
             placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
-            modifier = Modifier.weight(1.2f).fillMaxHeight(.82f).focusRequester(firstFocus)
+            modifier = Modifier.fillMaxWidth().height(340.dp).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
                 .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 16.dp).clip(shape)
@@ -1311,8 +1311,8 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .combinedClickable(onClick = next, onLongClick = previous).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop)
         var panelFocused by remember { mutableStateOf(false) }
-        Column(Modifier.weight(1f).fillMaxHeight(.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
-            .focusProperties { left = firstFocus; up = firstFocus }
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
+            .focusProperties { up = firstFocus }
             .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
             .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp).matteGlassBackground(shape)
             .border(1.dp, GlassStyle.panelBorder, shape)
