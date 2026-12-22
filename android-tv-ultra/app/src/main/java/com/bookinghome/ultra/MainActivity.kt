@@ -792,7 +792,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     }
                                     Box(
                                         Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
-                                            .onPreviewKeyEvent { event -> keyObserver(event); false }
                                             .focusRequester(navRequesters[index])
                                             .onPlaced { navAttached[index] = true }
                                             .focusProperties {
