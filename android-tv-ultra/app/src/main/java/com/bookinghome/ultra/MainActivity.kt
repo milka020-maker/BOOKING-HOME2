@@ -837,7 +837,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     )
                     Screen.DETAILS -> DetailScreen(
                         en, current, photoIndex, detailFirstRequester, glowBitmap,
-                        onFocused = { debugState.focusedTag = it },
+                        onFocused = { debugState.pendingFocusedTag = it },
                         onBack = { restoreCardOnHome = true; screen = Screen.HOME },
                         next = { photoIndex = (photoIndex + 1) % current.photos.size.coerceAtLeast(1) },
                         previous = { photoIndex = (photoIndex - 1 + current.photos.size.coerceAtLeast(1)) % current.photos.size.coerceAtLeast(1) }
@@ -894,7 +894,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         LogoutDialog(
             en, glowBitmap,
             onDismiss = { showLogoutDialog = false; scope.launch { requestFocusSafely(accountActionRequester, navRequesters[3]) } },
-            onFocused = { debugState.focusedTag = it },
+            onFocused = { debugState.pendingFocusedTag = it },
             onConfirm = {
                 showLogoutDialog = false
                 onGuestName("")
