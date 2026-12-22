@@ -306,6 +306,8 @@ private val HERO_STYLE = HeroStyle.PANEL
 
 private class TvDebugState {
     var fps by mutableIntStateOf(0)
+    var fpsAvg by mutableIntStateOf(0)
+    var fpsMin by mutableIntStateOf(0)
     var jank by mutableIntStateOf(0)
     var focusLatencyMs by mutableLongStateOf(0L)
     var focusedTag by mutableStateOf("—")
@@ -538,6 +540,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             val slowFrames = ArrayDeque<Long>()
             var previousFrameNanos = 0L
             var frames = 0
+            val fpsSamples = mutableListOf<Int>()
             var started = SystemClock.elapsedRealtime()
             val callback = object : android.view.Choreographer.FrameCallback {
                 override fun doFrame(frameTimeNanos: Long) {
@@ -551,6 +554,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     frames++
                     if (now - started >= 1000L) {
                         debugState.fps = frames
+                        fpsSamples.add(frames)
+                        if (fpsSamples.size > 5) fpsSamples.removeAt(0)
+                        debugState.fpsAvg = fpsSamples.average().toInt()
+                        debugState.fpsMin = fpsSamples.minOrNull() ?: frames
                         if (frames in 1..24) android.util.Log.w("BookingHome", "TV frame rate below 25 FPS: $frames")
                         frames = 0
                         started = now
@@ -890,7 +897,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 @Composable
 private fun DebugFocusIndicator(debugState: TvDebugState, modifier: Modifier = Modifier) {
     Text(
-        "FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps}  JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
+        "FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps} AVG=${debugState.fpsAvg} MIN=${debugState.fpsMin} JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
         modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
         color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
