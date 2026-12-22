@@ -1121,7 +1121,7 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 }
 
 @Composable
-private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 28.dp): Modifier {
+private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 14.dp): Modifier {
     val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(180), label = "focusGlowAlpha")
     val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(180), label = "focusGlowScale")
     val inset = with(LocalDensity.current) { insetDp.roundToPx() }
@@ -1142,7 +1142,7 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleF
 
 @Composable
 private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): Modifier =
-    focusGlow(glowBitmap, focused, scaleFactor = 1.03f, insetDp = 16.dp)
+    focusGlow(glowBitmap, focused, scaleFactor = 1.03f, insetDp = 14.dp)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -1305,7 +1305,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             modifier = Modifier.weight(1.2f).fillMaxHeight(0.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 16.dp).clip(shape)
+                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 14.dp).clip(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
                     else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
