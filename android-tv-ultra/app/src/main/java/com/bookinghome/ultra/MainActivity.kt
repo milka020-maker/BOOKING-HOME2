@@ -1117,29 +1117,33 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
             clip = false
         }
         .drawWithCache {
-            val padPx = 36.dp.toPx()
-            val pad = padPx.roundToInt()
-            val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
-            val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
-            val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(bitmap)
-            val cornerRadius = radius.toPx()
-            val left = padPx
-            val top = padPx
-            val right = padPx + size.width
-            val bottom = padPx + size.height
-            listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
-                    alpha = (opacity * 255f).roundToInt()
-                    style = Paint.Style.FILL
-                    maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
+            if (!focused) {
+                // Non-focused controls need no cached glow bitmap. This avoids
+                // allocating a blurred bitmap for every apartment card up front.
+                onDrawBehind { }
+            } else {
+                val padPx = 36.dp.toPx()
+                val pad = padPx.roundToInt()
+                val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
+                val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
+                val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+                val canvas = android.graphics.Canvas(bitmap)
+                val cornerRadius = radius.toPx()
+                val left = padPx
+                val top = padPx
+                val right = padPx + size.width
+                val bottom = padPx + size.height
+                listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
+                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
+                        alpha = (opacity * 255f).roundToInt()
+                        style = Paint.Style.FILL
+                        maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
+                    }
+                    canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
                 }
-                canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
-            }
-            val glowImage = bitmap.asImageBitmap()
-            onDrawBehind {
-                if (focused) {
+                val glowImage = bitmap.asImageBitmap()
+                onDrawBehind {
                     drawImage(
                         glowImage,
                         dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad),
