@@ -211,6 +211,8 @@ if "menuFocusedAlpha" in glass_source or "detailsPillAlpha" in glass_source:
     errors.append("Unused focused menu fill and details focus pill styling must be removed")
 if "fontFeatureSettings" not in source or "lnum" not in source:
     errors.append("Lining numeral feature setting lnum is missing from typography")
+if "infoScrollState.animateScrollBy(infoScrollStepPx)" not in source or "Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }" not in source:
+    errors.append("Details A information panel must support D-pad scroll and return to photo")
 
 if "android.permission.INTERNET" not in manifest_source:
     errors.append("INTERNET permission is missing")
