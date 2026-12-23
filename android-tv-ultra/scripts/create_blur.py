@@ -39,7 +39,9 @@ with Image.open(source) as original:
 
 with Image.open(clean_target) as original:
     glass = original.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
-    glass = glass.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+    # Backdrop is rendered at 960x540 then displayed on the 1280x720 design canvas.
+    # Scale the radius by 0.75 so the final on-screen blur is approximately 24dp.
+    glass = glass.filter(ImageFilter.GaussianBlur(radius=blur_radius * 0.75))
     glass = ImageEnhance.Brightness(glass).enhance(brightness)
     glass = ImageEnhance.Color(glass).enhance(0.9)
     glass.save(assets / "bg_home_blur.webp", "WEBP", quality=88, method=6)
