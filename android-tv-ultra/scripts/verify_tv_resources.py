@@ -207,6 +207,8 @@ if ".zIndex(if (focused) 1f else 0f)" not in source or "scaleX = animatedScale" 
     errors.append("Focused items must be raised above neighbors and animate scale only on graphicsLayer")
 if "alpha = alpha)" in source or "focusGlowAlpha" in source:
     errors.append("Focus animation must not animate draw alpha outside graphicsLayer")
+if "menuFocusedAlpha" in glass_source or "detailsPillAlpha" in glass_source:
+    errors.append("Unused focused menu fill and details focus pill styling must be removed")
 if "fontFeatureSettings" not in source or "lnum" not in source:
     errors.append("Lining numeral feature setting lnum is missing from typography")
 
