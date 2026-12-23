@@ -157,7 +157,7 @@ private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
-private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.manrope_variable)) }
+private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private val LocalHeadingFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
@@ -603,10 +603,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             Font(R.font.manrope_variable, FontWeight.SemiBold),
         )
     }
-    val appTypography = remember(manropeFontFamily) {
+    val appTypography = remember(headingFontFamily) {
         val base = androidx.compose.material3.Typography()
         base.copy(
-            displayLarge = base.displayLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            displayLarge = base.displayLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold),
             displayMedium = base.displayMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
             displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
             headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
@@ -1094,10 +1094,10 @@ private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBit
 private fun rememberCardGlowBitmap(): ImageBitmap {
     val density = LocalDensity.current
     return remember(density) {
-        val inset = with(density) { 14.dp.roundToPx() }
+        val inset = with(density) { 16.dp.roundToPx() }
         val w = 400 - inset * 2
         val h = 300 - inset * 2
-        val blur = with(density) { 14.dp.toPx() }
+        val blur = with(density) { 16.dp.toPx() }
         val radius = with(density) { 16.dp.toPx() }
         val bitmap = Bitmap.createBitmap(w + inset * 2, h + inset * 2, Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
@@ -1122,8 +1122,8 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 
 @Composable
 private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 14.dp): Modifier {
-    val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(180), label = "focusGlowAlpha")
-    val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(180), label = "focusGlowScale")
+    val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(150), label = "focusGlowAlpha")
+    val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(150), label = "focusGlowScale")
     val inset = with(LocalDensity.current) { insetDp.roundToPx() }
     val keyObserver = LocalTvKeyObserver.current
     return onPreviewKeyEvent { event -> keyObserver(event); false }.graphicsLayer {
@@ -1142,7 +1142,7 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleF
 
 @Composable
 private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): Modifier =
-    focusGlow(glowBitmap, focused, scaleFactor = 1.03f, insetDp = 14.dp)
+    focusGlow(glowBitmap, focused, scaleFactor = 1.05f, insetDp = 16.dp)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -1158,17 +1158,11 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
     Box(Modifier.fillMaxSize()) {
-        Box(
+        Column(
             Modifier.align(Alignment.CenterStart).offset(y = (-128).dp)
-                .padding(start = 46.dp).width(620.dp).height(220.dp)
-                .background(Brush.horizontalGradient(listOf(
-                    GlassStyle.navy.copy(alpha = 0.42f),
-                    GlassStyle.navy.copy(alpha = 0.22f),
-                    Color.Transparent
-                ))),
-            contentAlignment = Alignment.CenterStart
+                .padding(start = 46.dp).width(620.dp).height(220.dp),
+            verticalArrangement = Arrangement.Center
         ) {
-            Column(verticalArrangement = Arrangement.Center) {
                 Text(
                     appString(R.string.hero_title, en),
                     color = TextColors.PRIMARY,
@@ -1192,7 +1186,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     maxLines = 1,
                     overflow = TextOverflow.Clip
                 )
-            }
         }
         LazyRow(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(256.dp).graphicsLayer { clip = false }
@@ -1235,7 +1228,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     Box(Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false }, contentAlignment = Alignment.Center) {
                         FrostedGlassPanel(
                             Modifier.width(298.dp).height(192.dp).graphicsLayer { clip = false },
-                            cardShape, drawBorder = false, drawTopHighlight = true, useBackdrop = (GlassStyle.CARD_GLASS_BLUR && GlassStyle.CARD_GLASS_BLUR_SELECTED)
+                            cardShape, drawBorder = false, drawTopHighlight = true, useBackdrop = true
                         ) {
                             AsyncImage(
                                 model = imageRequests.getOrNull(index), contentDescription = item.titleRu,
