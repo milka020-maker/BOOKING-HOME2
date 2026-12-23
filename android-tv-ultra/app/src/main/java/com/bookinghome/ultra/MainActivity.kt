@@ -66,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -1119,7 +1120,7 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleF
     val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(150), label = "focusGlowScale")
     val inset = with(LocalDensity.current) { insetDp.roundToPx() }
     val keyObserver = LocalTvKeyObserver.current
-    return onPreviewKeyEvent { event -> keyObserver(event); false }.graphicsLayer {
+    return onPreviewKeyEvent { event -> keyObserver(event); false }.zIndex(if (focused) 1f else 0f).graphicsLayer {
         scaleX = animatedScale
         scaleY = animatedScale
         clip = false
