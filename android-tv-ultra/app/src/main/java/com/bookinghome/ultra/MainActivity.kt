@@ -691,7 +691,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         LocalTvKeyObserver provides keyObserver,
         LocalRootPixelSize provides rootSizePx,
         LocalIndication provides NoRippleIndication,
-        LocalManropeFont provides manropeFontFamily,
+        LocalManropeFont provides headingFontFamily,
         LocalHeadingFont provides headingFontFamily
     ) {
       MaterialTheme(typography = appTypography) {
