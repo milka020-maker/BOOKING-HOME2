@@ -1303,7 +1303,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
                 .tvFocusGlow(panelFocused, 14.dp)
-                .matteGlassBackground(shape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, shape)
+                .matteGlassBackground(shape, useBackdrop = true)
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (event.key) {
@@ -1364,7 +1364,6 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
                     .tvFocusGlow(focused, 18.dp).matteGlassBackground(serviceCardShape, useBackdrop = true)
-                    .border(1.dp, GlassStyle.panelBorder, serviceCardShape)
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) }, indication = null)
                     .focusable().padding(18.dp).testTag("service_card_" + index),
                     verticalArrangement = Arrangement.SpaceBetween) {
@@ -1536,7 +1535,6 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             else if (captureFocus) focusRequester.freeFocus()
         }
         .tvFocusGlow(focused, 12.dp).matteGlassBackground(shape, useBackdrop = true)
-        .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
                 event.key in listOf(Key.DirectionLeft, Key.DirectionRight, Key.DirectionUp, Key.DirectionDown)) {
