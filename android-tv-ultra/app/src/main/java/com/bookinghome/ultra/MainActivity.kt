@@ -602,19 +602,19 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         base.copy(
             displayLarge = base.displayLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
             displayMedium = base.displayMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            displaySmall = base.displaySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineLarge = base.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineMedium = base.headlineMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineSmall = base.headlineSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleLarge = base.titleLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleMedium = base.titleMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleSmall = base.titleSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodyLarge = base.bodyLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodyMedium = base.bodyMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodySmall = base.bodySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelLarge = base.labelLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelMedium = base.labelMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelSmall = base.labelSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum")
+            displaySmall = base.displaySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            headlineLarge = base.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            headlineMedium = base.headlineMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            headlineSmall = base.headlineSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            titleLarge = base.titleLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            titleMedium = base.titleMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            titleSmall = base.titleSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            bodyLarge = base.bodyLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            bodyMedium = base.bodyMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            bodySmall = base.bodySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            labelLarge = base.labelLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            labelMedium = base.labelMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
+            labelSmall = base.labelSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum")
         )
     }
 
