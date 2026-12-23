@@ -300,6 +300,22 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
     }
     @Test
+    fun detailsInfoPanelUsesDpadToScrollAndReturnsToPhotoAtTop() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
+        composeRule.onNodeWithTag("details_photo").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithTag("details_info").assertIsFocused()
+        composeRule.onNodeWithTag("details_info").performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("details_info").assertIsFocused()
+        repeat(6) {
+            composeRule.onNodeWithTag("details_info").performKeyInput { pressKey(Key.DirectionUp) }
+            composeRule.waitForIdle()
+        }
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+    }
+
+    @Test
     fun apartmentDetailsPhotoAndInformationPanelNavigateVertically() {
         openHome()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
