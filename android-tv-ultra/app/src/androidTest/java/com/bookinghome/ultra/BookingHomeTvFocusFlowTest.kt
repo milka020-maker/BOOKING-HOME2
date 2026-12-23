@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -269,7 +270,7 @@ class BookingHomeTvFocusFlowTest {
         val carousel = composeRule.onNodeWithTag("apartment_card_0")
             .fetchSemanticsNode().boundsInRoot
         assertTrue("First apartment card must have visible left padding", carousel.left > 0f)
-        assertTrue("First apartment card must fit inside the viewport", carousel.right < composeRule.rootSemanticsNode.boundsInRoot.right)
+        assertTrue("First apartment card must fit inside the viewport", carousel.right < composeRule.onRoot().fetchSemanticsNode().boundsInRoot.right)
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionRight) }
         composeRule.onNodeWithTag("apartment_card_1").assertIsFocused()
         composeRule.onNodeWithTag("apartment_card_1").performKeyInput { pressKey(Key.DirectionLeft) }
