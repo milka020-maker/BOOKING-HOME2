@@ -187,6 +187,27 @@ private data class GuestBooking(val number: String, val checkIn: String, val che
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
 @Immutable
 private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
+
+private object HomeWeatherCache {
+    @Volatile var loadedAtElapsedRealtime: Long = 0L
+    @Volatile var payload: WeatherPayload? = null
+}
+
+private object FocusGlowBitmapCache {
+    private val images = java.util.LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
+
+    @Synchronized
+    fun getOrCreate(key: String, create: () -> ImageBitmap): ImageBitmap {
+        images[key]?.let { return it }
+        val image = create()
+        images[key] = image
+        if (images.size > 8) {
+            val oldest = images.entries.iterator()
+            if (oldest.hasNext()) { oldest.next(); oldest.remove() }
+        }
+        return image
+    }
+}
 private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
 private val fallbackApartments = emptyList<Apartment>()
@@ -451,10 +472,19 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     }
 
     LaunchedEffect(Unit) {
-        // Home-screen weather is always live for Bukhara, independent of the
-        // city currently selected in the dedicated weather section.
-        runCatching { loadWeather(39.7681, 64.4556) }
-            .onSuccess { homeWeather = it }
+        // Keep home weather fresh while avoiding repeated API calls for 30 minutes.
+        val now = SystemClock.elapsedRealtime()
+        val cached = HomeWeatherCache.payload
+        if (cached != null && now - HomeWeatherCache.loadedAtElapsedRealtime < 30L * 60L * 1000L) {
+            homeWeather = cached
+        } else {
+            runCatching { loadWeather(39.7747, 64.4286) }
+                .onSuccess {
+                    HomeWeatherCache.payload = it
+                    HomeWeatherCache.loadedAtElapsedRealtime = SystemClock.elapsedRealtime()
+                    homeWeather = it
+                }
+        }
     }
 
     LaunchedEffect(cityIndex, weatherRetryToken) {
@@ -789,8 +819,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .clip(navItemShape)
                                             .tvFocusGlow(focused, 19.dp)
+                                            .clip(navItemShape)
                                             .background(if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
@@ -1076,7 +1106,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
                     Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
+                        .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
@@ -1090,7 +1120,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
+        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1103,9 +1133,14 @@ private fun rememberCardGlowBitmap(): ImageBitmap =
 /** Cached, rounded two-layer Android TV launcher focus glow. */
 @Composable
 private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
+    val glowAlpha by animateFloatAsState(
+        targetValue = if (focused) 1f else 0f,
+        animationSpec = tween(durationMillis = if (focused) 130 else 0, easing = FastOutSlowInEasing),
+        label = "tvFocusGlowAlpha"
+    )
     val animatedScale by animateFloatAsState(
         targetValue = if (focused) 1.06f else 1f,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(durationMillis = if (focused) 150 else 0, easing = FastOutSlowInEasing),
         label = "tvFocusScale"
     )
     val keyObserver = LocalTvKeyObserver.current
@@ -1126,28 +1161,32 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
                 val pad = padPx.roundToInt()
                 val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
                 val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
-                val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-                val canvas = android.graphics.Canvas(bitmap)
                 val cornerRadius = radius.toPx()
-                val left = padPx
-                val top = padPx
-                val right = padPx + size.width
-                val bottom = padPx + size.height
-                listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
-                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
-                        alpha = (opacity * 255f).roundToInt()
-                        style = Paint.Style.FILL
-                        maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
+                val cacheKey = "${bitmapWidth}x${bitmapHeight}:${cornerRadius.roundToInt()}:$pad"
+                val glowImage = FocusGlowBitmapCache.getOrCreate(cacheKey) {
+                    val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+                    val canvas = android.graphics.Canvas(bitmap)
+                    val left = padPx
+                    val top = padPx
+                    val right = padPx + size.width
+                    val bottom = padPx + size.height
+                    listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
+                        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
+                            alpha = (opacity * 255f).roundToInt()
+                            style = Paint.Style.FILL
+                            maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
+                        }
+                        canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
                     }
-                    canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
+                    bitmap.asImageBitmap()
                 }
-                val glowImage = bitmap.asImageBitmap()
                 onDrawBehind {
                     drawImage(
                         glowImage,
                         dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad),
-                        dstSize = androidx.compose.ui.unit.IntSize(bitmapWidth, bitmapHeight)
+                        dstSize = androidx.compose.ui.unit.IntSize(bitmapWidth, bitmapHeight),
+                        alpha = glowAlpha
                     )
                 }
             }
@@ -1162,7 +1201,14 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     focusedCardIndex: () -> Int, homeWeather: WeatherPayload?, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val last = (apartments.size - 1).coerceAtLeast(0)
+    val context = LocalContext.current
     val focusScrollScope = rememberCoroutineScope()
+    LaunchedEffect(imageRequests) {
+        // Decode and cache the first eight TV cards before rapid D-pad traversal.
+        imageRequests.take(8).filterNotNull().forEach { request ->
+            runCatching { context.imageLoader.execute(request) }
+        }
+    }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
@@ -1201,7 +1247,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 )
         }
         Column(Modifier.width(260.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Бухара " + (homeWeather?.current?.let { formatLocalizedNumber(it, en) + "°" } ?: "—"),
+            Text((if (en) "Bukhara " else "Бухара ") + (homeWeather?.current?.let { formatHomeTemperature(it) } ?: "—"),
                 color = TextColors.PRIMARY, fontSize = 25.sp, fontWeight = FontWeight.SemiBold,
                 fontFamily = LocalHeadingFont.current, maxLines = 1)
             Text(weatherDescription(homeWeather?.currentCode, en),
@@ -1712,8 +1758,10 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
     else -> R.drawable.apartment_1_main
 }
+private fun formatHomeTemperature(value: Int): String = (if (value > 0) "+" else "") + value + "°"
+
 private fun weatherDescription(code: Int?, english: Boolean): String = when (code) {
-    0 -> if (english) "Sunny ☀" else "Солнечно ☀"
+    0 -> if (english) "Sunny ☀️" else "Солнечно ☀️"
     1, 2 -> if (english) "Partly cloudy 🌤" else "Переменная облачность 🌤"
     3 -> if (english) "Cloudy ☁" else "Облачно ☁"
     45, 48 -> if (english) "Fog ≋" else "Туман ≋"
