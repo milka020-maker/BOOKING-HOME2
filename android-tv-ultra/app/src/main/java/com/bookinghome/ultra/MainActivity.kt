@@ -1182,7 +1182,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                 )
         }
         LazyRow(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(272.dp).graphicsLayer { clip = false }
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(280.dp).graphicsLayer { clip = false }
                 .focusRestorer {
                     cardRequesters.getOrNull(focusedCardIndex())
                         ?: if (apartments.isNotEmpty()) firstFocus else FocusRequester.Default
@@ -1191,7 +1191,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             userScrollEnabled = false,
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalAlignment = Alignment.CenterVertically,
-            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 40.dp, bottom = 40.dp)
+            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 44.dp, bottom = 44.dp)
         ) {
             itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }, contentType = { _, _ -> "apartment" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
@@ -1231,7 +1231,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             )
                             Box(
                                 Modifier.align(Alignment.TopStart).padding(8.dp).clip(chipShape)
-                                    .background(ratingBackground).height(20.dp).padding(horizontal = 8.dp),
+                                    .background(ratingBackground).height(28.dp).padding(horizontal = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1351,7 +1351,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
             modifier = Modifier.fillMaxWidth().height(490.dp).graphicsLayer { clip = false }.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
                 .focusRestorer { if (items.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(40.dp)) {
+            contentPadding = PaddingValues(46.dp)) {
             itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }, contentType = { _, _ -> "service" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
                 val ordered = item.titleRu in orderedServices
@@ -1371,7 +1371,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
                     Column {
                         Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current)
-                        Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 18.sp)
+                        Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (ordered) {
                             Spacer(Modifier.height(6.dp))
                             Text(appString(R.string.ordered, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1441,7 +1441,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
                         .matteGlassBackground(cardShape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 18.sp)
+                        Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
                         Text(formatLocalizedNumber(day.max, en) + "° / " + formatLocalizedNumber(day.min, en) + "°", color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
@@ -1501,7 +1501,7 @@ private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusReque
         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
         .padding(vertical = 5.dp).testTag(tag),
         color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
-        fontSize = if (primary) 22.sp else 14.sp,
+        fontSize = if (primary) 22.sp else 18.sp,
         fontWeight = if (primary) FontWeight.SemiBold else FontWeight.SemiBold)
 }
 
