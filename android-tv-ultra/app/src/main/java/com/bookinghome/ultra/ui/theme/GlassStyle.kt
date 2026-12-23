@@ -20,7 +20,6 @@ object GlassStyle {
     const val heroOverlayAlpha = 0.42f
     const val backgroundBottomAlpha = 0.80f
     const val backgroundLeftAlpha = 0.40f
-    const val GLOW_ALPHA = 0.75f
     const val panelAlpha = 0.10f
     const val whiteOverlayAlpha = 0f
     const val topHighlightAlpha = 0.10f
