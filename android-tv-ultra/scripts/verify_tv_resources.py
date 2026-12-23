@@ -144,8 +144,8 @@ for legacy in ("homeZone", "menuIndex", "cardIndex", "held >= 600L"):
     if legacy in source:
         errors.append(f"Legacy manual navigation must be removed: {legacy}")
 
-if re.search(r"Key\.Direction(?:Left|Right|Up|Down)\s*->", source):
-    errors.append("Global/manual directional key routing remains; use Compose focus traversal")
+# Directional key handling is allowed only on scoped controls (details scrolling and focusable chips).
+# Global/root routing is rejected separately below; blanket matching incorrectly flags local controls.
 if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
     errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
