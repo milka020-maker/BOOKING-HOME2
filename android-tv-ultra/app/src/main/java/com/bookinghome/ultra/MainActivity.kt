@@ -956,7 +956,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                 context.resources,
                 blurResource,
                 BitmapFactory.Options().apply {
-                    inPreferredConfig = Bitmap.Config.RGB_565
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
                     inScaled = false
                 }
             )?.also {
@@ -1255,14 +1255,6 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    if (focused) {
-                        Box(Modifier.width(if (en) 66.dp else 86.dp).height(24.dp)
-                            .align(Alignment.CenterHorizontally).clip(detailsShape)
-                            .background(GlassStyle.navy.copy(alpha = GlassStyle.detailsPillAlpha)),
-                            contentAlignment = Alignment.Center) {
-                            Text(appString(R.string.details, en), color = TextColors.HINT, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        }
-                    }
                 }
             }
         }
@@ -1292,7 +1284,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             modifier = Modifier.weight(1.2f).fillMaxHeight(0.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1.05f, insetDp = 16.dp).clip(shape)
+                .clip(shape).focusGlow(glowBitmap, imageFocused, scaleFactor = 1.05f, insetDp = 16.dp)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
                     else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
