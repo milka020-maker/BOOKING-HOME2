@@ -602,19 +602,19 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         base.copy(
             displayLarge = base.displayLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
             displayMedium = base.displayMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            headlineMedium = base.headlineMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            headlineSmall = base.headlineSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            titleLarge = base.titleLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            titleMedium = base.titleMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            titleSmall = base.titleSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            bodyLarge = base.bodyLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            bodyMedium = base.bodyMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            bodySmall = base.bodySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            labelLarge = base.labelLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            labelMedium = base.labelMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
-            labelSmall = base.labelSmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium)
+            displaySmall = base.displaySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            headlineLarge = base.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            headlineMedium = base.headlineMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            headlineSmall = base.headlineSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            titleLarge = base.titleLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            titleMedium = base.titleMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            titleSmall = base.titleSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            bodyLarge = base.bodyLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            bodyMedium = base.bodyMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            bodySmall = base.bodySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            labelLarge = base.labelLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            labelMedium = base.labelMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium),
+            labelSmall = base.labelSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium)
         )
     }
 
