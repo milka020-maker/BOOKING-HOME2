@@ -597,17 +597,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val headingFontFamily = remember {
         FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold))
     }
-    val manropeFontFamily = remember {
-        FontFamily(
-            Font(R.font.manrope_variable, FontWeight.Medium),
-            Font(R.font.manrope_variable, FontWeight.SemiBold),
-        )
-    }
     val appTypography = remember(headingFontFamily) {
         val base = androidx.compose.material3.Typography()
         base.copy(
             displayLarge = base.displayLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
-            displayMedium = base.displayMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
+            displayMedium = base.displayMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
             displaySmall = base.displaySmall.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
             headlineLarge = base.headlineLarge.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
             headlineMedium = base.headlineMedium.copy(fontFamily = manropeFontFamily, fontWeight = FontWeight.Medium),
