@@ -122,9 +122,9 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
         errors.append(f"Forbidden UI implementation remains: {forbidden}")
 
 for required in (
-    "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "val inset = with(density) { 14.dp.roundToPx() }", "val blur = with(density) { 14.dp.toPx() }", "val w = 400 - inset * 2", "val h = 300 - inset * 2", "BlurMaskFilter",
+    "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "val inset = with(density) { 16.dp.roundToPx() }", "val blur = with(density) { 16.dp.toPx() }", "val w = 400 - inset * 2", "val h = 300 - inset * 2", "BlurMaskFilter",
     "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
-    "drawTopHighlight = true", "tween(180)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
+    "drawTopHighlight = true", "tween(150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
@@ -144,7 +144,7 @@ if re.search(r"Key\.Direction(?:Left|Right|Up|Down)\s*->", source):
 if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
     errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
-if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source or "GLOW_ALPHA = 0.55f" not in glass_source:
+if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source or "GLOW_ALPHA = 0.75f" not in glass_source:
     errors.append("Card glow constants must be #B9C6D8 and alpha 0.55 in GlassStyle.kt")
 if "FF8A50" in glass_source or "FF8A50" in color_source:
     errors.append("Old orange accent #FF8A50 remains in the theme")
@@ -165,7 +165,7 @@ for setting in (
     if setting not in build_source:
         errors.append(f"Android TV build setting missing: {setting}")
 
-for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 18f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.10f", "CARD_GLASS_BLUR = true", "CARD_GLASS_BLUR_SELECTED = true", "GLOW_ALPHA = 0.55f", "GLASS_DEBUG = false"):
+for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 24f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.10f", "CARD_GLASS_BLUR = true", "CARD_GLASS_BLUR_SELECTED = true", "GLOW_ALPHA = 0.55f", "GLASS_DEBUG = false"):
     if required_glass not in glass_source:
         errors.append(f"Matte glass parameter missing or incorrect: {required_glass}")
 if 'applicationIdSuffix = ".debug"' in build_source:
@@ -176,11 +176,11 @@ if "useBackdrop = false" in source:
 if "FontFamily.Default" in source or "inter_variable" in source or "plus_jakarta_sans_variable" in source:
     errors.append("System/legacy font fallback remains in the Compose source")
 if "Roboto" in source or "FontWeight.Normal" in source or "FontWeight.Bold" in source:
-    errors.append("Only bundled Manrope Medium/SemiBold and Playfair Display SemiBold weights are allowed")
-if "GlassStyle.CARD_GLASS_BLUR && GlassStyle.CARD_GLASS_BLUR_SELECTED" not in source:
-    errors.append("Both card glass flags must control the single apartment-card backdrop layer")
-if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" not in source:
-    errors.append("Playfair Display and Manrope must be loaded as bundled fonts")
+    errors.append("Only bundled Playfair Display weights are allowed")
+if "useBackdrop = true" not in source:
+    errors.append("Apartment cards must draw the pre-blurred glass backdrop")
+if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" in source:
+    errors.append("Playfair Display must be the sole bundled UI font; Manrope must not be referenced")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
 if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "width(48.dp).height(2.dp)" not in source:
