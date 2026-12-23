@@ -120,3 +120,5 @@ jobs:
             android-tv-ultra/docs/logo_cleanup/*
 
 # Rebuild trigger: requested by project owner on 2026-12-22.
+
+# Rebuild after Kotlin combinedClickable overload fix.
