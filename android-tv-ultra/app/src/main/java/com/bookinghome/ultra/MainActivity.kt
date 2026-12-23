@@ -157,7 +157,7 @@ private val crashHandlerInstalled = AtomicBoolean(false)
 private val SafeBackground = Color(0xFF0B1220)
 private val LocalTvKeyObserver = staticCompositionLocalOf<(KeyEvent) -> Unit> { {} }
 private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
-private val LocalManropeFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
+private val LocalUiFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private val LocalHeadingFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
@@ -691,7 +691,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         LocalTvKeyObserver provides keyObserver,
         LocalRootPixelSize provides rootSizePx,
         LocalIndication provides NoRippleIndication,
-        LocalManropeFont provides headingFontFamily,
+        LocalUiFont provides headingFontFamily,
         LocalHeadingFont provides headingFontFamily
     ) {
       MaterialTheme(typography = appTypography) {
@@ -1176,7 +1176,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     color = TextColors.SECONDARY,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
-                    fontFamily = LocalManropeFont.current,
+                    fontFamily = LocalUiFont.current,
                     maxLines = 1,
                     overflow = TextOverflow.Clip
                 )
@@ -1245,7 +1245,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(Modifier.width(4.dp))
@@ -1353,7 +1353,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     verticalArrangement = Arrangement.SpaceBetween) {
                     Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
                     Column {
-                        Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current)
+                        Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current)
                         Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 13.sp)
                         if (ordered) {
                             Spacer(Modifier.height(6.dp))
@@ -1542,7 +1542,7 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
             .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
-                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalManropeFont.current)
+                color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AccountAction(appString(R.string.logout_yes, en), onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
                 AccountAction(appString(R.string.logout_no, en), onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
