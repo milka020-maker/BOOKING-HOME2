@@ -26,9 +26,7 @@ object GlassStyle {
     const val topHighlightAlpha = 0.10f
     const val cardPanelTopAlpha = 0.10f
     const val cardPanelBottomAlpha = 0.10f
-    const val detailsPillAlpha = 0.70f
     const val menuSelectedAlpha = 0.16f
-    const val menuFocusedAlpha = 0.16f
 
     val GLOW_COLOR = Color(0xFFB9C6D8)
     val glassWhite = TextColors.PRIMARY
