@@ -1346,67 +1346,78 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
-    Row(
-        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp)
-            .focusRestorer { firstFocus }.focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(26.dp),
-        verticalAlignment = Alignment.CenterVertically
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp),
+        contentAlignment = Alignment.Center
     ) {
-        var imageFocused by remember { mutableStateOf(false) }
-        AsyncImage(
-            model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
-            modifier = Modifier.weight(1.08f).fillMaxHeight(0.738f).focusRequester(firstFocus)
-                .focusProperties { down = panelFocus }
-                .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .tvFocusGlow(imageFocused, 14.dp).clip(shape)
-                .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
-                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
-                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
-                    else false
-                }
-                .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
-            contentScale = ContentScale.Crop
-        )
-        var panelFocused by remember { mutableStateOf(false) }
-        val infoScrollState = rememberScrollState()
-        val infoScrollScope = rememberCoroutineScope()
-        val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
-        Column(
-            Modifier.weight(0.9f).fillMaxHeight(0.738f).verticalScroll(infoScrollState).focusRequester(panelFocus)
-                .focusProperties { left = firstFocus; up = firstFocus }
-                .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-                .tvFocusGlow(panelFocused, 14.dp)
-                .matteGlassBackground(shape, useBackdrop = true)
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(infoScrollStepPx) }; true }
-                        Key.DirectionUp -> {
-                            if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
-                            else infoScrollScope.launch { infoScrollState.animateScrollBy(-infoScrollStepPx) }
-                            true
-                        }
-                        Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
-                        else -> false
-                    }
-                }
-                .combinedClickable(onClick = {}, onLongClick = {}, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().padding(24.dp).testTag("details_info")
+        // Both original panels are reduced by exactly 10%; the gap grows by 10%.
+        val originalPanelWidth = (maxWidth - 26.dp).coerceAtLeast(0.dp)
+        val targetPanelsWidth = originalPanelWidth * 0.9f
+        val targetGap = 28.6.dp
+        val imageWidth = targetPanelsWidth * (1.08f / 1.98f)
+        val infoWidth = targetPanelsWidth * (0.9f / 1.98f)
+        Row(
+            Modifier.width(targetPanelsWidth + targetGap).fillMaxHeight()
+                .focusRestorer { firstFocus }.focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(targetGap),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
-                fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-            Spacer(Modifier.height(10.dp))
-            Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 18.sp)
-            Spacer(Modifier.height(18.dp))
-            Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 18.sp)
-            Spacer(Modifier.height(18.dp))
-            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-            (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 18.sp) }
-            Spacer(Modifier.height(12.dp))
-            Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
-            Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
-            Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
+            var imageFocused by remember { mutableStateOf(false) }
+            AsyncImage(
+                model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
+                modifier = Modifier.width(imageWidth).fillMaxHeight(0.6642f).focusRequester(firstFocus)
+                    .focusProperties { down = panelFocus }
+                    .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
+                    .tvFocusGlow(imageFocused, 14.dp).clip(shape)
+                    .onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
+                        else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
+                        else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
+                        else false
+                    }
+                    .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
+                contentScale = ContentScale.Crop
+            )
+            var panelFocused by remember { mutableStateOf(false) }
+            val infoScrollState = rememberScrollState()
+            val infoScrollScope = rememberCoroutineScope()
+            val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
+            Column(
+                Modifier.width(infoWidth).fillMaxHeight(0.6642f).verticalScroll(infoScrollState).focusRequester(panelFocus)
+                    .focusProperties { left = firstFocus; up = firstFocus }
+                    .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
+                    .tvFocusGlow(panelFocused, 14.dp)
+                    .matteGlassBackground(shape, useBackdrop = true)
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when (event.key) {
+                            Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(infoScrollStepPx) }; true }
+                            Key.DirectionUp -> {
+                                if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
+                                else infoScrollScope.launch { infoScrollState.animateScrollBy(-infoScrollStepPx) }
+                                true
+                            }
+                            Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
+                            else -> false
+                        }
+                    }
+                    .combinedClickable(onClick = {}, onLongClick = {}, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().padding(24.dp).testTag("details_info")
+            ) {
+                Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
+                    fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
+                Spacer(Modifier.height(10.dp))
+                Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 18.sp)
+                Spacer(Modifier.height(18.dp))
+                Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 18.sp)
+                Spacer(Modifier.height(18.dp))
+                Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
+                (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 18.sp) }
+                Spacer(Modifier.height(12.dp))
+                Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
+                Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
+                Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
+            }
         }
     }
 }
