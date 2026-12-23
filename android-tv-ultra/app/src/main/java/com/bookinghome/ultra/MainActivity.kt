@@ -1115,7 +1115,7 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 }
 
 @Composable
-private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 14.dp): Modifier {
+private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 16.dp): Modifier {
     val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(150), label = "focusGlowAlpha")
     val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(150), label = "focusGlowScale")
     val inset = with(LocalDensity.current) { insetDp.roundToPx() }
@@ -1292,7 +1292,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             modifier = Modifier.weight(1.2f).fillMaxHeight(0.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1f, insetDp = 14.dp).clip(shape)
+                .focusGlow(glowBitmap, imageFocused, scaleFactor = 1.05f, insetDp = 16.dp).clip(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
                     else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
@@ -1307,7 +1307,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-                .focusGlow(glowBitmap, panelFocused, scaleFactor = 1f, insetDp = 16.dp)
+                .focusGlow(glowBitmap, panelFocused, scaleFactor = 1.05f, insetDp = 16.dp)
                 .matteGlassBackground(shape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, shape)
                 .combinedClickable(onClick = {}, onLongClick = {}).focusable().padding(24.dp).testTag("details_info")
         ) {
