@@ -127,8 +127,8 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
         errors.append(f"Forbidden UI implementation remains: {forbidden}")
 
 for required in (
-    "GLOW_COLOR", "GLOW_ALPHA", "rememberCardGlowBitmap", "val inset = with(density) { 16.dp.roundToPx() }", "val blur = with(density) { 16.dp.toPx() }", "val w = 400 - inset * 2", "val h = 300 - inset * 2", "BlurMaskFilter",
-    "PorterDuff.Mode.CLEAR", "drawBehind", "drawBorder = false",
+    "GLOW_COLOR", "rememberCardGlowBitmap", "drawWithCache", "val padPx = 36.dp.toPx()", "listOf(18.dp to 0.6f, 6.dp to 0.9f)", "BlurMaskFilter.Blur.OUTER", "android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)",
+    "drawBorder = false",
     "drawTopHighlight = true", "tween(150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
@@ -149,8 +149,8 @@ for legacy in ("homeZone", "menuIndex", "cardIndex", "held >= 600L"):
 if re.search(r"BoxWithConstraints\([^)]*onPreviewKeyEvent", source, re.S):
     errors.append("A root/global key handler remains; keep debug observation on focus targets only")
 
-if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source or "GLOW_ALPHA = 0.75f" not in glass_source:
-    errors.append("Card glow constants must be #B9C6D8 and alpha 0.55 in GlassStyle.kt")
+if "GLOW_COLOR = Color(0xFFB9C6D8)" not in glass_source:
+    errors.append("Focus glow color must be #B9C6D8 in GlassStyle.kt")
 if "FF8A50" in glass_source or "FF8A50" in color_source:
     errors.append("Old orange accent #FF8A50 remains in the theme")
 
@@ -170,7 +170,7 @@ for setting in (
     if setting not in build_source:
         errors.append(f"Android TV build setting missing: {setting}")
 
-for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 24f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.10f", "CARD_GLASS_BLUR = true", "CARD_GLASS_BLUR_SELECTED = true", "GLOW_ALPHA = 0.75f", "GLASS_DEBUG = false"):
+for required_glass in ("MATTE_LEVEL = 0.10f", "BACKGROUND_BLUR_RADIUS = 24f", "BACKGROUND_BRIGHTNESS = 0.85f", "STATIC_PANEL_OVERLAY_ALPHA = 0.10f", "CARD_GLASS_BLUR = true", "CARD_GLASS_BLUR_SELECTED = true", "GLASS_DEBUG = false"):
     if required_glass not in glass_source:
         errors.append(f"Matte glass parameter missing or incorrect: {required_glass}")
 if 'applicationIdSuffix = ".debug"' in build_source:
@@ -192,8 +192,8 @@ if "if (focused) {\n                        Box(Modifier.width(if (en) 66.dp" in
     errors.append("Focus state must not add a filled detail pill or inner focus rectangle")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
-if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "width(48.dp).height(2.dp)" not in source:
-    errors.append("Home headline geometry does not match the required 40/48sp and 48x2dp design")
+if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "Spacer(Modifier.height(16.dp))" not in source or "width(48.dp).height(2.dp)" in source:
+    errors.append("Home hero must keep 40/48sp title, remove the divider and leave 16dp before subtitle")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
 
@@ -201,8 +201,8 @@ if "Ваш следующий\\nадрес\\nв Узбекистане" not in s
     errors.append("Hero title/subtitle copy does not match the current approved spec")
 if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alpha = 0.22f)" in source:
     errors.append("Hero text must not have a separate gradient/scrim container")
-if "scaleFactor: Float = 1.05f" not in source or "insetDp: Dp = 16.dp" not in source or "tween(150)" not in source:
-    errors.append("Unified focus treatment must use scale 1.05, 16dp glow and 150ms tween")
+if "targetValue = if (focused) 1.06f else 1f" not in source or "val padPx = 36.dp.toPx()" not in source or "BlurMaskFilter.Blur.OUTER" not in source or "tween(durationMillis = 150)" not in source or "listOf(18.dp to 0.6f, 6.dp to 0.9f)" not in source:
+    errors.append("Unified focus treatment must use 1.06 scale, 36dp pad, 2 OUTER glow layers and 150ms tween")
 if ".zIndex(if (focused) 1f else 0f)" not in source or "scaleX = animatedScale" not in source or "scaleY = animatedScale" not in source:
     errors.append("Focused items must be raised above neighbors and animate scale only on graphicsLayer")
 if "alpha = alpha)" in source or "focusGlowAlpha" in source:
