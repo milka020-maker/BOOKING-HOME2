@@ -129,7 +129,7 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
 for required in (
     "GLOW_COLOR", "rememberCardGlowBitmap", "drawWithCache", "val padPx = 36.dp.toPx()", "listOf(18.dp to 0.6f, 6.dp to 0.9f)", "BlurMaskFilter.Blur.OUTER", "android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)",
     "drawBorder = false",
-    "drawTopHighlight = true", "tween(150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
+    "drawTopHighlight = true", "tween(durationMillis = 150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
