@@ -203,6 +203,10 @@ if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alph
     errors.append("Hero text must not have a separate gradient/scrim container")
 if "scaleFactor: Float = 1.05f" not in source or "insetDp: Dp = 16.dp" not in source or "tween(150)" not in source:
     errors.append("Unified focus treatment must use scale 1.05, 16dp glow and 150ms tween")
+if ".zIndex(if (focused) 1f else 0f)" not in source or "scaleX = animatedScale" not in source or "scaleY = animatedScale" not in source:
+    errors.append("Focused items must be raised above neighbors and animate scale only on graphicsLayer")
+if "alpha = alpha)" in source or "focusGlowAlpha" in source:
+    errors.append("Focus animation must not animate draw alpha outside graphicsLayer")
 if "fontFeatureSettings" not in source or "lnum" not in source:
     errors.append("Lining numeral feature setting lnum is missing from typography")
 
