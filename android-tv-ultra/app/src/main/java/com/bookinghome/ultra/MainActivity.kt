@@ -1116,7 +1116,6 @@ private fun rememberCardGlowBitmap(): ImageBitmap {
 
 @Composable
 private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 16.dp): Modifier {
-    val alpha by animateFloatAsState(if (focused) 1f else 0f, tween(150), label = "focusGlowAlpha")
     val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(150), label = "focusGlowScale")
     val inset = with(LocalDensity.current) { insetDp.roundToPx() }
     val keyObserver = LocalTvKeyObserver.current
@@ -1125,11 +1124,10 @@ private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleF
         scaleY = animatedScale
         clip = false
     }.drawBehind {
-        if (alpha > 0f) {
+        if (focused) {
             drawImage(glowBitmap,
                 dstOffset = androidx.compose.ui.unit.IntOffset(-inset, -inset),
-                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt() + inset * 2, size.height.toInt() + inset * 2),
-                alpha = alpha)
+                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt() + inset * 2, size.height.toInt() + inset * 2))
         }
     }
 }
