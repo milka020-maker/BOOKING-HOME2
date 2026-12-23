@@ -1294,12 +1294,27 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             contentScale = ContentScale.Crop
         )
         var panelFocused by remember { mutableStateOf(false) }
+        val infoScrollState = rememberScrollState()
+        val infoScrollScope = rememberCoroutineScope()
         Column(
-            Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(rememberScrollState()).focusRequester(panelFocus)
+            Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(infoScrollState).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
                 .focusGlow(glowBitmap, panelFocused, scaleFactor = 1.05f, insetDp = 16.dp)
                 .matteGlassBackground(shape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, shape)
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(220.dp.toPx()) }; true }
+                        Key.DirectionUp -> {
+                            if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
+                            else infoScrollScope.launch { infoScrollState.animateScrollBy(-220.dp.toPx()) }
+                            true
+                        }
+                        Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
+                        else -> false
+                    }
+                }
                 .combinedClickable(onClick = {}, onLongClick = {}).focusable().padding(24.dp).testTag("details_info")
         ) {
             Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
