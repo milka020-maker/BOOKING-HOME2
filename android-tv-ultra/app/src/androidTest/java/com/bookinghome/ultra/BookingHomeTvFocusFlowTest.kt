@@ -264,6 +264,32 @@ class BookingHomeTvFocusFlowTest {
     }
 
     @Test
+    fun firstApartmentCardRemainsFullyVisibleInsideCarouselViewport() {
+        openHome()
+        val carousel = composeRule.onNodeWithTag("apartment_card_0")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("First apartment card must have visible left padding", carousel.left > 0f)
+        assertTrue("First apartment card must fit inside the viewport", carousel.right < composeRule.rootSemanticsNode.boundsInRoot.right)
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.DirectionRight) }
+        composeRule.onNodeWithTag("apartment_card_1").assertIsFocused()
+        composeRule.onNodeWithTag("apartment_card_1").performKeyInput { pressKey(Key.DirectionLeft) }
+        composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
+        val restored = composeRule.onNodeWithTag("apartment_card_0")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("Returning to item 0 must preserve its start padding", restored.left > 0f)
+    }
+
+    @Test
+    fun detailsVariantAPlacesPhotoOnLeftAndInfoPanelOnRight() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
+        val photo = composeRule.onNodeWithTag("details_photo").fetchSemanticsNode().boundsInRoot
+        val info = composeRule.onNodeWithTag("details_info").fetchSemanticsNode().boundsInRoot
+        assertTrue("Details A photo must be left of the information panel", photo.right < info.left)
+        composeRule.onNodeWithTag("details_photo").assertIsFocused()
+    }
+
+    @Test
     fun backFromDetailsRestoresSelectedCard() {
         openHome()
         composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
