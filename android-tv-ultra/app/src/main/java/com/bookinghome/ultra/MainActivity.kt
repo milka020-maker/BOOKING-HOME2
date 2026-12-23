@@ -1331,7 +1331,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
         Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().height(410.dp).focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
+            modifier = Modifier.fillMaxWidth().height(410.dp).graphicsLayer { clip = false }.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
                 .focusRestorer { if (items.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }, contentType = { _, _ -> "service" }) { index, item ->
