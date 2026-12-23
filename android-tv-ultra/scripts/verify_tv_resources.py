@@ -20,6 +20,7 @@ for directory in DRAWABLE_DIRS:
 
 font_names = {p.stem for p in (APP / "res/font").glob("*") if p.is_file()}
 source = KOTLIN.read_text(encoding="utf-8")
+strings_source = (APP / "res/values/strings.xml").read_text(encoding="utf-8")
 BACKGROUND_SCRIPT = ROOT / "scripts/create_blur.py"
 background_script = BACKGROUND_SCRIPT.read_text(encoding="utf-8")
 if "embedded logo in bg_hero.jpg" not in background_script or ".paste(" in background_script or "patch_left" in background_script:
@@ -187,6 +188,15 @@ if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "wi
     errors.append("Home headline geometry does not match the required 40/48sp and 48x2dp design")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
+
+if "Ваш следующий\\nадрес\\nв Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
+    errors.append("Hero title/subtitle copy does not match the current approved spec")
+if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alpha = 0.22f)" in source:
+    errors.append("Hero text must not have a separate gradient/scrim container")
+if "scaleFactor: Float = 1.05f" not in source or "insetDp: Dp = 16.dp" not in source or "tween(150)" not in source:
+    errors.append("Unified focus treatment must use scale 1.05, 16dp glow and 150ms tween")
+if "fontFeatureSettings = \\"lnum\\"" not in source:
+    errors.append("Lining numeral feature setting lnum is missing from typography")
 
 if "android.permission.INTERNET" not in manifest_source:
     errors.append("INTERNET permission is missing")
