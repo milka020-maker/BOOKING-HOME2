@@ -25,6 +25,8 @@ source = KOTLIN.read_text(encoding="utf-8")
 strings_source = (APP / "res/values/strings.xml").read_text(encoding="utf-8")
 BACKGROUND_SCRIPT = ROOT / "scripts/create_blur.py"
 background_script = BACKGROUND_SCRIPT.read_text(encoding="utf-8")
+if "GaussianBlur(radius=blur_radius * 0.75)" not in background_script:
+    errors.append("960x540 preblur radius must scale to approximately 24dp on the 1280x720 design canvas")
 if "embedded logo in bg_hero.jpg" not in background_script or ".paste(" in background_script or "patch_left" in background_script:
     errors.append("The supplied desktop photo and its embedded logo must be preserved without patching")
 if "appString(R.string.app_name" in source or "Canvas(Modifier.size(22.dp))" in source:
