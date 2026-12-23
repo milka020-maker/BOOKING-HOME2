@@ -36,6 +36,7 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.IndicationInstance
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -798,7 +799,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                         screen = destination
                                                     }
                                                 }
-                                            , indication = null)
+                                            , interactionSource = remember { MutableInteractionSource() }, indication = null)
                                             .focusable().testTag("nav_$index"),
                                         contentAlignment = Alignment.Center
                                     ) {
@@ -1067,7 +1068,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 Text(appString(R.string.welcome_language_hint, en),
                     Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
                         .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
-                        .combinedClickable(onClick = onContinue, onLongClick = onContinue, indication = null)
+                        .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
             }
@@ -1081,7 +1082,7 @@ private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBit
     var focused by remember { mutableStateOf(false) }
     Text(label,
         Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onClick, indication = null).focusable().testTag(tag),
+            .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
 }
@@ -1215,7 +1216,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             }
                         }
                         .tvFocusGlow(focused, 16.dp)
-                        .combinedClickable(onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) }, onLongClick = { onOpen(index) }, indication = null)
+                        .combinedClickable(onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) }, onLongClick = { onOpen(index) }, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().graphicsLayer { clip = false }.testTag("apartment_card_" + index),
                     verticalArrangement = Arrangement.Top
                 ) {
@@ -1291,7 +1292,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                     else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
                     else false
                 }
-                .combinedClickable(onClick = next, onLongClick = previous, indication = null).focusable().testTag("details_photo"),
+                .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop
         )
         var panelFocused by remember { mutableStateOf(false) }
@@ -1317,7 +1318,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                         else -> false
                     }
                 }
-                .combinedClickable(onClick = {}, onLongClick = {}, indication = null).focusable().padding(24.dp).testTag("details_info")
+                .combinedClickable(onClick = {}, onLongClick = {}, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().padding(24.dp).testTag("details_info")
         ) {
             Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
                 fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
@@ -1364,7 +1365,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
                     .tvFocusGlow(focused, 18.dp).matteGlassBackground(serviceCardShape, useBackdrop = true)
-                    .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) }, indication = null)
+                    .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) }, interactionSource = remember { MutableInteractionSource() }, indication = null)
                     .focusable().padding(18.dp).testTag("service_card_" + index),
                     verticalArrangement = Arrangement.SpaceBetween) {
                     Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
@@ -1412,7 +1413,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                     }
                     .tvFocusGlow(focused, 12.dp).matteGlassBackground(cityShape, useBackdrop = true)
                     .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
-                    .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry, indication = null)
+                    .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry, interactionSource = remember { MutableInteractionSource() }, indication = null)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
                     Text(city, color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
@@ -1542,7 +1543,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             }
             false
         }
-        .combinedClickable(onClick = onClick, onLongClick = onClick, indication = null).focusable()
+        .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable()
         .padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag)) {
         Text(label, color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
