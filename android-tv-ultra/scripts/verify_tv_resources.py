@@ -252,7 +252,7 @@ for required_test in ("createComposeRule()", "performKeyInput", "menuDownEntersC
                       "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard", "upFromDetailsPhotoReturnsToTheSameApartmentCard", "apartmentDetailsPhotoAndInformationPanelNavigateVertically",
                       "rapidMenuMovementSettlesOnTheLastSelectedSection", "apartmentCatalogLoadingDoesNotStealInitialMenuFocus",
                       "changingLanguageKeepsTheAccountSectionAndFocusStable",
-                      "debugOverlayCapturesFastRowAndMenuFocusMetrics"):
+                      "debugOverlayCapturesFastRowAndMenuFocusMetrics", "firstApartmentCardRemainsFullyVisibleInsideCarouselViewport", "detailsVariantAPlacesPhotoOnLeftAndInfoPanelOnRight"):
     if required_test not in test_source:
         errors.append(f"Compose focus test missing: {required_test}")
 
