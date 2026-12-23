@@ -39,7 +39,13 @@ jobs:
           grep -q 'abiFilters += "armeabi-v7a"' app/build.gradle.kts
           test -s app/src/main/res/font/playfair_display_variable.ttf
           grep -q 'CARD_GLASS_BLUR_SELECTED = true' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
-          grep -q 'GLOW_ALPHA = 0.75f' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
+          grep -q 'listOf(18.dp to 0.6f, 6.dp to 0.9f)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'BlurMaskFilter.Blur.OUTER' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'targetValue = if (focused) 1.06f else 1f' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'tween(durationMillis = 150)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          ! grep -q 'focusGlowSmall' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          ! grep -q 'fontSize = 1[0-7].sp' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          ! grep -q 'Box(Modifier.width(48.dp).height(2.dp)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'pendingFocusedTag' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'debugState.focusedTag = debugState.pendingFocusedTag' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'drawBorder = false' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
@@ -74,6 +80,7 @@ jobs:
             echo "APK manifest is debuggable, but debuggable=false is required."
             exit 1
           fi
+          printf '%s\n' "$BADGING" | grep -F "versionCode='${GITHUB_RUN_NUMBER}'"
           printf '%s\n' "$BADGING" | grep -F "versionName='ultra-${GITHUB_RUN_NUMBER}'"
           test -s app/build/outputs/mapping/debug/mapping.txt
           echo "Verified non-debuggable Debug APK, R8 mapping and ultra-${GITHUB_RUN_NUMBER} version."
