@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -125,6 +123,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
 import com.bookinghome.ultra.ui.theme.*
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -297,14 +296,14 @@ private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(appString(R.string.crash_title, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-            Text(appString(R.string.crash_saved, en), color = TextColors.SECONDARY, fontSize = 17.sp)
+            Text(appString(R.string.crash_saved, en), color = TextColors.SECONDARY, fontSize = 18.sp)
             Text(
                 report.take(5000),
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
                 color = TextColors.SECONDARY,
-                fontSize = 12.sp
+                fontSize = 18.sp
             )
-            Text(appString(R.string.crash_continue, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(appString(R.string.crash_continue, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -602,20 +601,20 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         val base = androidx.compose.material3.Typography()
         base.copy(
             displayLarge = base.displayLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
-            displayMedium = base.displayMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            displaySmall = base.displaySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineLarge = base.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineMedium = base.headlineMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            headlineSmall = base.headlineSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleLarge = base.titleLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleMedium = base.titleMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            titleSmall = base.titleSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodyLarge = base.bodyLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodyMedium = base.bodyMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            bodySmall = base.bodySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelLarge = base.labelLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelMedium = base.labelMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum"),
-            labelSmall = base.labelSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum")
+            displayMedium = base.displayMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            displaySmall = base.displaySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            headlineLarge = base.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            headlineMedium = base.headlineMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            headlineSmall = base.headlineSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            titleLarge = base.titleLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            titleMedium = base.titleMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            titleSmall = base.titleSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum"),
+            bodyLarge = base.bodyLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp),
+            bodyMedium = base.bodyMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp),
+            bodySmall = base.bodySmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp),
+            labelLarge = base.labelLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp),
+            labelMedium = base.labelMedium.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp),
+            labelSmall = base.labelSmall.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "lnum", fontSize = 18.sp)
         )
     }
 
@@ -733,13 +732,14 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        FrostedGlassPanel(Modifier.width(640.dp).height(46.dp), navPanelShape) {
+                        Box(Modifier.width(640.dp).height(46.dp).graphicsLayer { clip = false }) {
+                            Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
                                 appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
                             )
                             Row(
-                                Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                                Modifier.fillMaxSize().graphicsLayer { clip = false }.padding(horizontal = 16.dp)
                                     .focusProperties { enter = { if (navAttached[activeNavIndex]) activeNavRequester else FocusRequester.Default } }
                                     .focusRestorer { activeNavRequester }.focusGroup(),
                                 verticalAlignment = Alignment.CenterVertically
@@ -780,7 +780,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .focusGlowSmall(glowBitmap, focused)
+                                            .tvFocusGlow(focused, 19.dp)
                                             .clip(navItemShape)
                                             .background(if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
@@ -804,8 +804,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     ) {
                                         Text(label,
                                             color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
-                                            fontSize = 16.sp,
-                                            fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium,
+                                            fontSize = 18.sp,
+                                            fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.SemiBold,
                                             maxLines = 1)
                                     }
                                 }
@@ -868,7 +868,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
                         .background(GlassStyle.panelFill, RoundedCornerShape(10.dp))
                         .padding(horizontal = 16.dp, vertical = 9.dp),
-                    color = TextColors.HINT, fontSize = 14.sp)
+                    color = TextColors.HINT, fontSize = 18.sp)
             }
             if (BuildConfig.DEBUG && debugPanelEnabled) {
                 DebugFocusIndicator(
@@ -904,7 +904,7 @@ private fun DebugFocusIndicator(debugState: TvDebugState, modifier: Modifier = M
         "V=${BuildConfig.VERSION_NAME}  FOCUS=${debugState.focusedTag}  KEY=${debugState.keyCode}/${debugState.keyAction}  REP=${debugState.repeatCount}  FPS=${debugState.fps} AVG=${debugState.fpsAvg} MIN=${debugState.fpsMin} JANK=${debugState.jank}  FOCUS_MS=${debugState.focusLatencyMs}",
         modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp).testTag("debug_focus_indicator"),
-        color = TextColors.HINT, fontSize = 9.sp, maxLines = 1
+        color = TextColors.HINT, fontSize = 18.sp, maxLines = 1
     )
 }
 
@@ -1054,21 +1054,22 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
         AsyncImage(model = welcomeRequest,
             contentDescription = appString(R.string.welcome_accessibility, en),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
-            .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur)
-            .border(GlassStyle.borderWidth, GlassStyle.border, panelShape)
-            .padding(horizontal = 22.dp, vertical = 10.dp)) {
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).graphicsLayer { clip = false }) {
+            Box(Modifier.matchParentSize()
+                .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur)
+                .border(GlassStyle.borderWidth, GlassStyle.border, panelShape))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.focusRestorer { continueRequester }.focusGroup()) {
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp)
+                    .focusRestorer { continueRequester }.focusGroup()) {
                 FocusPillText("RU", "welcome_ru", !en, glowBitmap, { onFocused("welcome_ru") }) { onLanguage("ru") }
                 FocusPillText("EN", "welcome_en", en, glowBitmap, { onFocused("welcome_en") }) { onLanguage("en") }
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
                     Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .focusGlowSmall(glowBitmap, focused)
+                        .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue)
                         .focusable().testTag("welcome_continue"),
-                    color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 13.sp)
+                    color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
             }
         }
     }
@@ -1079,63 +1080,65 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.focusGlowSmall(glowBitmap, focused)
+        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onClick).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
-        fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
-private fun rememberCardGlowBitmap(): ImageBitmap {
-    val density = LocalDensity.current
-    return remember(density) {
-        val inset = with(density) { 16.dp.roundToPx() }
-        val w = 400 - inset * 2
-        val h = 300 - inset * 2
-        val blur = with(density) { 16.dp.toPx() }
-        val radius = with(density) { 16.dp.toPx() }
-        val bitmap = Bitmap.createBitmap(w + inset * 2, h + inset * 2, Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.argb(
-                (GlassStyle.GLOW_ALPHA * 255f).toInt(),
-                (GlassStyle.GLOW_COLOR.red * 255f).toInt(),
-                (GlassStyle.GLOW_COLOR.green * 255f).toInt(),
-                (GlassStyle.GLOW_COLOR.blue * 255f).toInt())
-            style = Paint.Style.FILL
-            maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
-        }
-        canvas.drawRoundRect(inset.toFloat(), inset.toFloat(), (inset + w).toFloat(), (inset + h).toFloat(), radius, radius, paint)
-        val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.FILL
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-        }
-        canvas.drawRoundRect(inset.toFloat(), inset.toFloat(), (inset + w).toFloat(), (inset + h).toFloat(), radius, radius, clear)
-        bitmap.asImageBitmap()
-    }
-}
+private fun rememberCardGlowBitmap(): ImageBitmap =
+    remember { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).asImageBitmap() }
 
+/** Cached, rounded two-layer Android TV launcher focus glow. */
 @Composable
-private fun Modifier.focusGlow(glowBitmap: ImageBitmap, focused: Boolean, scaleFactor: Float = 1.05f, insetDp: Dp = 16.dp): Modifier {
-    val animatedScale by animateFloatAsState(if (focused) scaleFactor else 1f, tween(150), label = "focusGlowScale")
-    val inset = with(LocalDensity.current) { insetDp.roundToPx() }
+private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
+    val animatedScale by animateFloatAsState(
+        targetValue = if (focused) 1.06f else 1f,
+        animationSpec = tween(durationMillis = 150),
+        label = "tvFocusScale"
+    )
     val keyObserver = LocalTvKeyObserver.current
-    return onPreviewKeyEvent { event -> keyObserver(event); false }.zIndex(if (focused) 1f else 0f).graphicsLayer {
-        scaleX = animatedScale
-        scaleY = animatedScale
-        clip = false
-    }.drawBehind {
-        if (focused) {
-            drawImage(glowBitmap,
-                dstOffset = androidx.compose.ui.unit.IntOffset(-inset, -inset),
-                dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt() + inset * 2, size.height.toInt() + inset * 2))
+    return onPreviewKeyEvent { event -> keyObserver(event); false }
+        .zIndex(if (focused) 1f else 0f)
+        .graphicsLayer {
+            scaleX = animatedScale
+            scaleY = animatedScale
+            clip = false
         }
-    }
+        .drawWithCache {
+            val padPx = 36.dp.toPx()
+            val pad = padPx.roundToInt()
+            val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
+            val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            val cornerRadius = radius.toPx()
+            val left = padPx
+            val top = padPx
+            val right = padPx + size.width
+            val bottom = padPx + size.height
+            listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
+                    alpha = (opacity * 255f).roundToInt()
+                    style = Paint.Style.FILL
+                    maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
+                }
+                canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
+            }
+            val glowImage = bitmap.asImageBitmap()
+            onDrawBehind {
+                if (focused) {
+                    drawImage(
+                        glowImage,
+                        dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad),
+                        dstSize = androidx.compose.ui.unit.IntSize(bitmapWidth, bitmapHeight)
+                    )
+                }
+            }
+        }
 }
-
-@Composable
-private fun Modifier.focusGlowSmall(glowBitmap: ImageBitmap, focused: Boolean): Modifier =
-    focusGlow(glowBitmap, focused, scaleFactor = 1.05f, insetDp = 16.dp)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -1167,21 +1170,19 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     softWrap = true,
                     overflow = TextOverflow.Clip
                 )
-                Spacer(Modifier.height(12.dp))
-                Box(Modifier.width(48.dp).height(2.dp).background(Color(0xFFB79A67)))
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
                     appString(R.string.hero_subtitle, en),
                     color = TextColors.SECONDARY,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalUiFont.current,
                     maxLines = 1,
                     overflow = TextOverflow.Clip
                 )
         }
         LazyRow(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(256.dp).graphicsLayer { clip = false }
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(272.dp).graphicsLayer { clip = false }
                 .focusRestorer {
                     cardRequesters.getOrNull(focusedCardIndex())
                         ?: if (apartments.isNotEmpty()) firstFocus else FocusRequester.Default
@@ -1190,7 +1191,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             userScrollEnabled = false,
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalAlignment = Alignment.CenterVertically,
-            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 32.dp, bottom = 32.dp)
+            contentPadding = PaddingValues(start = 46.dp, end = 46.dp, top = 40.dp, bottom = 40.dp)
         ) {
             itemsIndexed(apartments, key = { index, item -> item.id + "-" + index }, contentType = { _, _ -> "apartment" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
@@ -1213,7 +1214,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 }
                             }
                         }
-                        .focusGlow(glowBitmap, focused)
+                        .tvFocusGlow(focused, 16.dp)
                         .combinedClickable(onClick = { if (OPEN_ON_SHORT_PRESS) onOpen(index) }, onLongClick = { onOpen(index) })
                         .focusable().graphicsLayer { clip = false }.testTag("apartment_card_" + index),
                     verticalArrangement = Arrangement.Top
@@ -1234,8 +1235,8 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("★", color = TextColors.STAR, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                    Text("★", color = TextColors.STAR, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(item.rating.toString(), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             Column(
@@ -1243,12 +1244,12 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 16.sp,
+                                Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 18.sp,
                                     fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("$" + item.price.toString(), color = TextColors.PRICE, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                     Spacer(Modifier.width(4.dp))
-                                    Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 12.sp)
+                                    Text("/ " + appString(R.string.night, en), color = TextColors.SECONDARY, fontSize = 18.sp)
                                 }
                             }
                         }
@@ -1283,7 +1284,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             modifier = Modifier.weight(1.2f).fillMaxHeight(0.82f).focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                .clip(shape).focusGlow(glowBitmap, imageFocused, scaleFactor = 1.05f, insetDp = 16.dp)
+                .tvFocusGlow(imageFocused, 14.dp).clip(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
                     else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
@@ -1301,7 +1302,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(infoScrollState).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-                .focusGlow(glowBitmap, panelFocused, scaleFactor = 1.05f, insetDp = 16.dp)
+                .tvFocusGlow(panelFocused, 14.dp)
                 .matteGlassBackground(shape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -1322,16 +1323,16 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
             Spacer(Modifier.height(10.dp))
             Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 15.sp)
+            Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 18.sp)
             Spacer(Modifier.height(18.dp))
-            Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 16.sp)
+            Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 18.sp)
             Spacer(Modifier.height(18.dp))
-            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-            (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 14.sp) }
+            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
+            (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 18.sp) }
             Spacer(Modifier.height(12.dp))
-            Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 14.sp)
-            Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 12.sp)
-            Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 12.sp)
+            Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
+            Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
+            Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
         }
     }
 }
@@ -1347,9 +1348,10 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
         Text(appString(R.string.extra_services, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(22.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxWidth().height(410.dp).graphicsLayer { clip = false }.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
+            modifier = Modifier.fillMaxWidth().height(490.dp).graphicsLayer { clip = false }.focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }
                 .focusRestorer { if (items.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(40.dp)) {
             itemsIndexed(items, key = { index, item -> item.titleRu + "-" + index }, contentType = { _, _ -> "service" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
                 val ordered = item.titleRu in orderedServices
@@ -1361,7 +1363,7 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                         if (index % 3 == 2 || index == items.lastIndex) right = FocusRequester.Cancel
                     }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("service_card_" + index) }
-                    .focusGlow(glowBitmap, focused).matteGlassBackground(serviceCardShape, useBackdrop = true)
+                    .tvFocusGlow(focused, 18.dp).matteGlassBackground(serviceCardShape, useBackdrop = true)
                     .border(1.dp, GlassStyle.panelBorder, serviceCardShape)
                     .combinedClickable(onClick = { onToggle(index) }, onLongClick = { onToggle(index) })
                     .focusable().padding(18.dp).testTag("service_card_" + index),
@@ -1369,17 +1371,17 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
                     Text(item.icon, color = TextColors.ICON, fontSize = 32.sp)
                     Column {
                         Text(if (en) item.titleEn else item.titleRu, color = TextColors.PRIMARY, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current)
-                        Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 13.sp)
+                        Text(if (en) item.subtitleEn else item.subtitleRu, color = TextColors.SECONDARY, fontSize = 18.sp)
                         if (ordered) {
                             Spacer(Modifier.height(6.dp))
-                            Text(appString(R.string.ordered, en), color = TextColors.PRIMARY, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(appString(R.string.ordered, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(18.dp))
-        Text(appString(R.string.service_owner_approval, en), color = TextColors.HINT, fontSize = 14.sp)
+        Text(appString(R.string.service_owner_approval, en), color = TextColors.HINT, fontSize = 18.sp)
     }
 }
 
@@ -1409,13 +1411,13 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         focused = it.isFocused
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
-                    .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape, useBackdrop = true)
+                    .tvFocusGlow(focused, 12.dp).matteGlassBackground(cityShape, useBackdrop = true)
                     .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
                     Text(city, color = if (active) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
-                        fontSize = 18.sp, fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.Medium)
+                        fontSize = 18.sp, fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.SemiBold)
                 }
             }
         }
@@ -1427,27 +1429,27 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
         Spacer(Modifier.height(24.dp))
         if (error) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(appString(R.string.weather_unavailable, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+                Text(appString(R.string.weather_unavailable, en), color = TextColors.SECONDARY, fontSize = 18.sp)
                 AccountAction(appString(R.string.retry, en), onRetry, remember { FocusRequester() },
                     "weather_retry", glowBitmap, { onFocused("weather_retry") })
             }
         } else if (days.isEmpty()) {
-            Text(appString(R.string.weather_loading, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+            Text(appString(R.string.weather_loading, en), color = TextColors.SECONDARY, fontSize = 18.sp)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 days.forEach { day ->
                     Column(Modifier.width(150.dp).height(142.dp).clip(cardShape)
                         .matteGlassBackground(cardShape, useBackdrop = true).border(1.dp, GlassStyle.panelBorder, cardShape)
                         .padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 13.sp)
+                        Text(formatWeatherDate(day.date, en), color = TextColors.SECONDARY, fontSize = 18.sp)
                         Text(weatherGlyph(day.code), color = TextColors.ICON, fontSize = 28.sp)
-                        Text(formatLocalizedNumber(day.max, en) + "° / " + formatLocalizedNumber(day.min, en) + "°", color = TextColors.PRIMARY, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(formatLocalizedNumber(day.max, en) + "° / " + formatLocalizedNumber(day.min, en) + "°", color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text(appString(R.string.weather_provider, en), color = TextColors.HINT, fontSize = 12.sp)
+        Text(appString(R.string.weather_provider, en), color = TextColors.HINT, fontSize = 18.sp)
     }
 }
 
@@ -1463,16 +1465,18 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
     Column(Modifier.fillMaxSize().padding(top = 34.dp) .focusProperties { up = if (navAttached) navFocus else FocusRequester.Default }.focusRestorer { firstFocus }.focusGroup()) {
         Text(appString(R.string.guest_account, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.width(520.dp).matteGlassBackground(shape, useBackdrop = true)
-            .border(1.dp, GlassStyle.panelBorder, shape).padding(22.dp)) {
+        Box(Modifier.width(520.dp).graphicsLayer { clip = false }) {
+            Box(Modifier.matchParentSize().matteGlassBackground(shape, useBackdrop = true)
+                .border(1.dp, GlassStyle.panelBorder, shape))
+            Column(Modifier.padding(22.dp)) {
             Text(appString(R.string.welcome_guest, en).format(displayName),
                 color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            Text(appString(R.string.booking_number, en) + ": " + booking.number, color = TextColors.SECONDARY, fontSize = 14.sp)
-            Text(appString(R.string.booking_dates, en) + ": " + formatBookingDate(booking.checkIn, en) + " — " + formatBookingDate(booking.checkOut, en), color = TextColors.SECONDARY, fontSize = 14.sp)
-            Text(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu), color = TextColors.SECONDARY, fontSize = 14.sp)
+            Text(appString(R.string.booking_number, en) + ": " + booking.number, color = TextColors.SECONDARY, fontSize = 18.sp)
+            Text(appString(R.string.booking_dates, en) + ": " + formatBookingDate(booking.checkIn, en) + " — " + formatBookingDate(booking.checkOut, en), color = TextColors.SECONDARY, fontSize = 18.sp)
+            Text(appString(R.string.booking_apartment, en) + ": " + (if (en) booking.apartmentEn else booking.apartmentRu), color = TextColors.SECONDARY, fontSize = 18.sp)
             Spacer(Modifier.height(20.dp))
-            Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(appString(R.string.language, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AccountAction(appString(R.string.language_ru, en), { onLanguage("ru") }, firstFocus, "account_language_ru", glowBitmap, { onFocused("account_language_ru") })
                 AccountAction(appString(R.string.language_en, en), { onLanguage("en") }, englishFocus, "account_language_en", glowBitmap, { onFocused("account_language_en") })
@@ -1481,6 +1485,7 @@ private fun AccountScreen(en: Boolean, guestName: String, isLoggedIn: Boolean, b
             AccountAction(if (signedOut) appString(R.string.sign_in, en) else appString(R.string.sign_out, en),
                 { if (signedOut) onLogin() else onLogout() }, actionFocusRequester, "account_sign_out", glowBitmap,
                 { onFocused("account_sign_out") })
+            }
         }
     }
 }
@@ -1497,7 +1502,7 @@ private fun AccountInfoRow(text: String, tag: String, focusRequester: FocusReque
         .padding(vertical = 5.dp).testTag(tag),
         color = if (primary) TextColors.PRIMARY else TextColors.SECONDARY,
         fontSize = if (primary) 22.sp else 14.sp,
-        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium)
+        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.SemiBold)
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
@@ -1508,7 +1513,7 @@ private fun LoginScreen(en: Boolean, firstFocus: FocusRequester, presets: List<S
     Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp)
         .focusRestorer { if (presets.isNotEmpty()) firstFocus else FocusRequester.Default }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(appString(R.string.guest_login, en), color = TextColors.PRIMARY, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-        Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 16.sp)
+        Text(appString(R.string.choose_guest, en), color = TextColors.SECONDARY, fontSize = 18.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             presets.forEachIndexed { index, preset ->
                 AccountAction(preset, { onSubmit(preset) }, if (index == 0) firstFocus else requesters[index],
@@ -1530,7 +1535,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
             if (it.isFocused) { onFocused(); if (captureFocus) focusRequester.captureFocus() }
             else if (captureFocus) focusRequester.freeFocus()
         }
-        .focusGlowSmall(glowBitmap, focused).matteGlassBackground(shape, useBackdrop = true)
+        .tvFocusGlow(focused, 12.dp).matteGlassBackground(shape, useBackdrop = true)
         .border(1.dp, GlassStyle.panelBorder, shape)
         .onPreviewKeyEvent { event ->
             if (captureFocus && event.type == KeyEventType.KeyDown &&
@@ -1541,7 +1546,7 @@ private fun AccountAction(label: String, onClick: ()->Unit, focusRequester: Focu
         }
         .combinedClickable(onClick = onClick, onLongClick = onClick).focusable()
         .padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag)) {
-        Text(label, color = TextColors.PRIMARY, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -1552,15 +1557,19 @@ private fun LogoutDialog(en: Boolean, glowBitmap: ImageBitmap, onDismiss: ()->Un
     val no = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(no); runCatching { no.captureFocus() } }
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.width(420.dp).clip(RoundedCornerShape(18.dp))
-            .matteGlassBackground(RoundedCornerShape(18.dp), useBackdrop = true).border(1.dp, GlassStyle.panelBorder, RoundedCornerShape(18.dp))
-            .padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Box(Modifier.width(420.dp).graphicsLayer { clip = false }) {
+            val dialogShape = RoundedCornerShape(18.dp)
+            Box(Modifier.matchParentSize().clip(dialogShape)
+                .matteGlassBackground(dialogShape, useBackdrop = true)
+                .border(1.dp, GlassStyle.panelBorder, dialogShape))
+            Column(Modifier.padding(24.dp).focusRestorer { no }.focusGroup().testTag("logout_dialog"),
+                verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(appString(R.string.logout_confirm, en),
                 color = TextColors.PRIMARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AccountAction(appString(R.string.logout_yes, en), onConfirm, yes, "logout_yes", glowBitmap, { onFocused("logout_yes") }, true)
                 AccountAction(appString(R.string.logout_no, en), onDismiss, no, "logout_no", glowBitmap, { onFocused("logout_no") }, true)
+            }
             }
         }
     }
