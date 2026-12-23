@@ -1296,6 +1296,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         var panelFocused by remember { mutableStateOf(false) }
         val infoScrollState = rememberScrollState()
         val infoScrollScope = rememberCoroutineScope()
+        val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
         Column(
             Modifier.weight(1f).fillMaxHeight(0.82f).verticalScroll(infoScrollState).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
@@ -1305,10 +1306,10 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (event.key) {
-                        Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(220.dp.toPx()) }; true }
+                        Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(infoScrollStepPx) }; true }
                         Key.DirectionUp -> {
                             if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
-                            else infoScrollScope.launch { infoScrollState.animateScrollBy(-220.dp.toPx()) }
+                            else infoScrollScope.launch { infoScrollState.animateScrollBy(-infoScrollStepPx) }
                             true
                         }
                         Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
