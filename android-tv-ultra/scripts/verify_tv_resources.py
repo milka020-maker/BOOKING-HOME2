@@ -131,7 +131,7 @@ for required in (
     "drawBorder = false",
     "drawTopHighlight = true", "tween(durationMillis = 150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
-    "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver",
+    "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver", "indication = null",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
     "navAttached", "onPlaced", "onSizeChanged", "LocalRootPixelSize", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
     "GlassNoiseCache", "ImageShader", "panelOrigin", "srcOffset = IntOffset",
