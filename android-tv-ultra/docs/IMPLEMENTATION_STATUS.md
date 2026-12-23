@@ -13,19 +13,19 @@ Policy: Debug APK only. No Release build, merge, deployment, or data deletion.
 | 3. Main menu | Внесено в исходники: четыре раздела; нет дополнительных пунктов меню; при входе на рабочий стол начальный фокус на «Главная»; смена раздела стрелками и OK оставляет фокус на выбранном пункте; в содержимое переводит только явное ↓ | `MainActivity.kt`, `NAVIGATION.md` | Запустить Compose focus tests и проверить пультом |
 | 4. Home layout/cards | Внесено в исходники: размеры карточек/меню, hero PANEL, 10 карточных позиций из JSON, рейтинг, цена, details pill, scroll/focus | `MainActivity.kt`, `assets/apartments.json` | Проверить реальные координаты, видимость следующей карточки и нижний отступ на TV Box |
 | 5. Background/logo preservation | Скрипт изменён: исходное фото `bg_hero.jpg` и встроенный в него логотип сохраняются; before/after crops фиксируют отсутствие любых правок/добавления второго логотипа; blur создаётся из сохранённого оригинала | `scripts/create_blur.py`, `docs/logo_cleanup` (генерируется), `docs/glass_check` (генерируется) | Просмотреть фактические before/after crops после разрешённого запуска CI |
-| 6. Matte glass | Внесено в исходники: централизованные параметры, кэш sharp/blur fragments, отдельный Welcome backdrop, shared repeated grain, flat glass для движущихся карточек/услуг | `GlassStyle.kt`, `MainActivity.kt`, `scripts/create_blur.py`, `scripts/optimize_tv_images.py` | Компиляция и визуальная проверка прозрачности/швов; подтвердить хеши ресурсов |
-| 7. Focus glow | Внесено в исходники: #DCE6F5, alpha 0.60, BlurMaskFilter, CLEAR interior, 400×300 bitmap cap, 180ms transition и scale | `MainActivity.kt`, `GlassStyle.kt` | Проверить внешний вид/кадрирование на TV Box |
+| 6. Matte glass | Внесено в исходники: централизованные параметры, кэш sharp/blur fragments, отдельный Welcome backdrop, shared repeated grain, pre-blurred backdrop для карточек и услуг; selected apartment card blur включён по ТЗ | `GlassStyle.kt`, `MainActivity.kt`, `scripts/create_blur.py`, `scripts/optimize_tv_images.py` | Компиляция и визуальная проверка прозрачности/швов; подтвердить хеши ресурсов |
+| 7. Focus glow | Внесено в исходники: #DCE6F5, alpha 0.75, BlurMaskFilter, CLEAR interior, 400×300 bitmap cap, 16dp glow, 150ms tween, scale 1.05 | `MainActivity.kt`, `GlassStyle.kt` | Проверить внешний вид/кадрирование на TV Box |
 | 8. DPAD/focus | Внесено в исходники: bounded safe focus retries, onPlaced attachment для меню, LazyRow visibility wait, начальный фокус на nav_0; загрузка каталога квартир больше не перехватывает фокус; блокировка автофокуса контента после смены раздела стрелками/OK; явный ↓ для входа в контент; edge handling | `MainActivity.kt`, `ComposeFocusGroupTest.kt`, `BookingHomeTvFocusFlowTest.kt` | Компиляция и выполнение instrumentation tests; затем проверка физическим пультом |
 | 9. Details/services/weather/account | Внесено в исходники: фото над информационной панелью, вертикальная навигация, 3-колоночные услуги, 4 города и Open-Meteo cache, гостевой кабинет | `MainActivity.kt`, `assets/apartments.json`, `assets/services.json`, `assets/guest_demo.json` | Проверить сценарии и сеть на TV Box |
 | 10. Text palette | Внесено в исходники: централизованные TextColors; прямые Color.White/FFFFFF в основном UI и theme устранены | `ui/theme/Color.kt`, `ui/theme/GlassStyle.kt`, `scripts/verify_tv_resources.py` | Пройти проверку ресурсов и визуально проверить контраст |
 | 11. Login scaffold | Внесено в исходники: REQUIRE_LOGIN=false, локальный DataStore session, Debug guest preset | `MainActivity.kt`, `docs/NAVIGATION.md` | Проверить вход/выход и сохранение сессии после перезапуска |
 | 12. Banner/crash/debug overlay | Внесено в исходники: banner 320×180 проверяется; crash.txt flow; Debug overlay с version, focus/key, REP, FPS/AVG/MIN, JANK и FOCUS_MS | `AndroidManifest.xml`, `res/drawable-xhdpi/banner.png`, `MainActivity.kt`, `scripts/verify_tv_resources.py` | Проверить crash recovery и фактические метрики на TV Box |
-| 13. Performance | Определены пять source-level hotspots и меры; FPS≥50/JANK<10 не заявляются без измерения | `docs/TV_PERFORMANCE.md`, `MainActivity.kt` | Измерить удержание RIGHT на TV Box; selected-card blur остаётся выключенным |
+| 13. Performance | Определены пять source-level hotspots и меры; FPS≥50/JANK<10 не заявляются без измерения | `docs/TV_PERFORMANCE.md`, `MainActivity.kt` | Измерить удержание RIGHT на TV Box; selected-card blur включён по текущему ТЗ |
 | 14. Docs/tests/evidence | Документация и Compose instrumentation tests добавлены; список требований ведётся здесь | `docs/NAVIGATION.md`, `docs/TV_PERFORMANCE.md`, `docs/IMPLEMENTATION_STATUS.md`, `app/src/androidTest` | Выполнить разрешённую Debug проверку, получить SHA APK/keystore и проверить на TV Box |
 
 ## Selected-card glass addendum
 
-`CARD_GLASS_BLUR_SELECTED=false`. FPS/JANK на целевом устройстве ещё не измерены; включать selected-card blur до подтверждения FPS≥50 и JANK<10 нельзя.
+`CARD_GLASS_BLUR_SELECTED=true` по текущему ТЗ пользователя. FPS/JANK на целевом устройстве ещё не измерены; исходники не являются доказательством производительности.
 
 ## Build note
 
@@ -48,3 +48,23 @@ GitHub Actions run **#66** был автоматически запущен из
 Статическая проверка исходников через GitHub прошла по 12 контрольным условиям: отсутствие второго логотипа, сохранение оригинального фонового логотипа, стартовый фокус меню, отсутствие перехвата фокуса при загрузке квартир, переход в контент только по ↓, обновлённые тесты/документация и Debug-only настройки. Это не заменяет запуск `verify_tv_resources.py`, компиляцию и instrumentation tests. Они не запускались; физическая проверка TV Box не выполнена.
 
 **Текущий вывод:** исходники продолжают изменяться; Debug APK не подтверждён; runtime-проверка на Android TV Box не выполнена. Никакой пункт не объявляется полностью готовым до получения соответствующего доказательства.
+
+
+## Текущий список нового ТЗ Android TV (10 пунктов)
+
+Дата фиксации: 2026-12-23. Выбран вариант Details A: фото слева, информация справа. Никакая сборка не запускалась.
+
+| Пункт | Статус исходников | Что внесено / что осталось проверить |
+|---|---|---|
+| 1. PERFORMANCE P0 | Частично внесено; на устройстве не проверено | Обновлён focus tween до 150ms, карточные изображения запрашиваются 600×400 RGB_565, debug HUD имеет sampling 1Hz. Perfetto/gfxinfo trace, фактические FPS/JANK и memory профилирование на TV Box ещё не выполнены. |
+| 2. FROSTED GLASS | Частично внесено | CARD_GLASS_BLUR_SELECTED=true; карточки квартир, сервисы, погода, кабинет и детали используют backdrop. Blur radius выставлен 24; панели используют 10% tint. Требуется проверить визуальный crop/scale, прозрачность и отсутствие артефактов. |
+| 3. Focus noise flash | Исходники имеют стабильный общий кэш; не проверено на TV Box | Backdrop/noise caches не зависят от focused state; проверить отсутствие flash на реальном фокусе услуг. |
+| 4. TYPOGRAPHY | Внесено в исходники | Основной Compose font family — Playfair Display, убраны ссылки на Manrope, lnum добавлен в Material typography. Проверить на экране и убедиться, что шрифт/числа применены ко всем явно заданным TextStyle. |
+| 5. HERO | Внесено в исходники | Удалён отдельный hero container/gradient; строка изменена на «Ваш следующий / адрес / в Узбекистане», размер 40/48sp, divider 48×2dp, subtitle обновлён. Требуется визуальная проверка выравнивания относительно первой карточки и фактической высоты. |
+| 6. MENU | Исходный код проверен частично | В исходном меню не обнаружены две отдельные вертикальные glowing lines; визуальная проверка остаётся. |
+| 7. FOCUS | Частично внесено | Tween 150ms, scale 1.05, glow #B9C6D8 alpha 0.75, 16dp blur inset, prerendered bitmap/CLEAR interior. Нужно подтвердить 16dp внешний glow, отсутствие stroke/fill/elevation и clipping на TV Box. |
+| 8. DETAILS | Выбран A, код уже в A-подобной компоновке | Фото слева, панель информации справа, opaque screen, вертикальная DPAD навигация/scroll. Проверить clipping, overlap, сохранение фокуса/позиции. |
+| 9. CAROUSEL | Частично внесено | LazyRow сохраняет start/end contentPadding 46dp; focus scroll использует scrollToItem(index). Проверить item 0 padding и возврат с Details, чтобы карточка была целиком видна и фокус восстановлен. |
+| 10. DONE / APK | Не выполнено | VersionCode берётся из GitHub run number, R8 и non-debuggable Debug build settings уже заданы. После завершения исходников и разрешённых проверок нужен новый Debug APK; сборка пока не запускалась. |
+
+**Текущая доказательная граница:** изменения исходников подтверждены commit SHA в GitHub; compile, static script run, instrumentation tests, APK artifact и TV Box screenshots ещё не получены. Нельзя объявлять эти пункты runtime-ready.
