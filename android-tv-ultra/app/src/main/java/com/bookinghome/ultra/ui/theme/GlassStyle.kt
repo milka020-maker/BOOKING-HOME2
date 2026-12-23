@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 /** Fixed, pre-rendered dark matte-glass tokens for the Android TV UI. */
 object GlassStyle {
     const val MATTE_LEVEL = 0.10f
-    const val BACKGROUND_BLUR_RADIUS = 18f
+    const val BACKGROUND_BLUR_RADIUS = 24f
     const val BACKGROUND_BRIGHTNESS = 0.85f
     const val STATIC_PANEL_OVERLAY_ALPHA = 0.10f
     const val NOISE_ALPHA = 0.025f
@@ -20,7 +20,7 @@ object GlassStyle {
     const val heroOverlayAlpha = 0.42f
     const val backgroundBottomAlpha = 0.80f
     const val backgroundLeftAlpha = 0.40f
-    const val GLOW_ALPHA = 0.55f
+    const val GLOW_ALPHA = 0.75f
     const val panelAlpha = 0.10f
     const val whiteOverlayAlpha = 0f
     const val topHighlightAlpha = 0.10f
