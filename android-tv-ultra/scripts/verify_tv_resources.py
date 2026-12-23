@@ -19,6 +19,8 @@ for directory in DRAWABLE_DIRS:
                 drawable_names.add(path.stem)
 
 font_names = {p.stem for p in (APP / "res/font").glob("*") if p.is_file()}
+if font_names != {"playfair_display_variable"}:
+    errors.append(f"Only Playfair Display may remain in res/font; found: {sorted(font_names)}")
 source = KOTLIN.read_text(encoding="utf-8")
 strings_source = (APP / "res/values/strings.xml").read_text(encoding="utf-8")
 BACKGROUND_SCRIPT = ROOT / "scripts/create_blur.py"
@@ -182,6 +184,10 @@ if "useBackdrop = true" not in source:
     errors.append("Apartment cards must draw the pre-blurred glass backdrop")
 if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" in source:
     errors.append("Playfair Display must be the sole bundled UI font; Manrope must not be referenced")
+if "inPreferredConfig = Bitmap.Config.ARGB_8888" not in source:
+    errors.append("Shared pre-blurred backdrop must be decoded as ARGB_8888")
+if "if (focused) {\n                        Box(Modifier.width(if (en) 66.dp" in source:
+    errors.append("Focus state must not add a filled detail pill or inner focus rectangle")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
 if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "width(48.dp).height(2.dp)" not in source:
