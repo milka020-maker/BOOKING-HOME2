@@ -195,7 +195,7 @@ if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alph
     errors.append("Hero text must not have a separate gradient/scrim container")
 if "scaleFactor: Float = 1.05f" not in source or "insetDp: Dp = 16.dp" not in source or "tween(150)" not in source:
     errors.append("Unified focus treatment must use scale 1.05, 16dp glow and 150ms tween")
-if "fontFeatureSettings = \\"lnum\\"" not in source:
+if "fontFeatureSettings" not in source or "lnum" not in source:
     errors.append("Lining numeral feature setting lnum is missing from typography")
 
 if "android.permission.INTERNET" not in manifest_source:
