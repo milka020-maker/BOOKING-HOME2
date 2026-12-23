@@ -1410,7 +1410,6 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                     }
                     .focusGlowSmall(glowBitmap, focused).matteGlassBackground(cityShape, useBackdrop = true)
                     .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
-                    .border(1.dp, GlassStyle.panelBorder, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
