@@ -165,7 +165,6 @@ private val LocalRootPixelSize = staticCompositionLocalOf { IntSize.Zero }
 private val LocalUiFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private val LocalHeadingFont: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf { FontFamily(Font(R.font.playfair_display_variable, FontWeight.SemiBold)) }
 private object GlassBackdropCache { @Volatile var bitmap: Bitmap? = null }
-private object GlassWelcomeBackdropCache { @Volatile var bitmap: Bitmap? = null }
 private object GlassNoiseCache { @Volatile var brush: ShaderBrush? = null }
 private object NoRippleIndication : Indication {
     @Composable
@@ -488,7 +487,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }.getOrNull()
     }
     val mainBackgroundRequest = remember(context) {
-        runCatching { tvImageRequest(context, R.drawable.bg_hero_clean, 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
+        runCatching { tvImageRequest(context, R.drawable.background_clean, 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
     }
     val apartmentImageRequests = remember(context, apartments) {
         apartments.map { apartment ->
@@ -734,109 +733,57 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 Modifier.fillMaxSize().then(
                     if (screen == Screen.WELCOME) Modifier
                     else if (screen == Screen.DETAILS) Modifier.background(SafeBackground)
-                        .padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                     else Modifier.padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                 )
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
-                    Row(
-                        Modifier.fillMaxWidth().height(54.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.booking_home_logo),
-                            contentDescription = "Booking Home",
-                            modifier = Modifier.width(160.dp).height(42.dp),
-                            contentScale = ContentScale.Fit
-                        )
-                        Spacer(Modifier.width(34.dp))
-                        Box(Modifier.width(640.dp).height(46.dp).offset(y = 4.dp).graphicsLayer { clip = false }) {
+                    Box(Modifier.offset(x = (-46).dp).width(1280.dp).height(64.dp).graphicsLayer { clip = false }) {
+                        Image(painter = painterResource(R.drawable.booking_home_logo), contentDescription = "Booking Home",
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).width(220.dp).height(64.dp), contentScale = ContentScale.Fit)
+                        Box(Modifier.align(Alignment.Center).width(640.dp).height(46.dp).graphicsLayer { clip = false }) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
-                            val labels = listOf(
-                                appString(R.string.nav_home, en), appString(R.string.nav_services, en),
-                                appString(R.string.nav_weather, en), appString(R.string.nav_account, en)
-                            )
-                            Row(
-                                Modifier.fillMaxSize().graphicsLayer { clip = false }.padding(horizontal = 16.dp)
-                                    .focusProperties { enter = { if (navAttached[activeNavIndex]) activeNavRequester else FocusRequester.Default } }
-                                    .focusRestorer { activeNavRequester }.focusGroup(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en),
+                                appString(R.string.nav_weather, en), appString(R.string.nav_account, en))
+                            Row(Modifier.fillMaxSize().graphicsLayer { clip = false }.padding(horizontal = 16.dp)
+                                .focusProperties { enter = { if (navAttached[activeNavIndex]) activeNavRequester else FocusRequester.Default } }
+                                .focusRestorer { activeNavRequester }.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
                                 labels.forEachIndexed { index, label ->
-                                    DisposableEffect(navRequesters[index]) {
-                                        onDispose { navAttached[index] = false }
-                                    }
+                                    DisposableEffect(navRequesters[index]) { onDispose { navAttached[index] = false } }
                                     var focused by remember { mutableStateOf(false) }
                                     val active = index == activeNavIndex
-                                    val destination = when (index) {
-                                        1 -> Screen.SERVICES
-                                        2 -> Screen.WEATHER
-                                        3 -> Screen.ACCOUNT
-                                        else -> Screen.HOME
-                                    }
+                                    val destination = when (index) { 1 -> Screen.SERVICES; 2 -> Screen.WEATHER; 3 -> Screen.ACCOUNT; else -> Screen.HOME }
                                     LaunchedEffect(focused) {
-                                        if (focused) {
-                                            delay(150)
-                                            if (focused && screen != destination) {
-                                                preserveMenuFocusOnSectionChange = true
-                                                menuFocusLock = true
-                                                screen = destination
-                                            }
-                                        }
+                                        if (focused) { delay(150); if (focused && screen != destination) {
+                                            preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination
+                                        } }
                                     }
-                                    Box(
-                                        Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
-                                            .focusRequester(navRequesters[index])
-                                            .onPlaced { navAttached[index] = true }
-                                            .focusProperties {
-                                                up = FocusRequester.Cancel
-                                                down = FocusRequester.Default
-                                                if (index == 0) left = FocusRequester.Cancel
-                                                if (index == labels.lastIndex) right = FocusRequester.Cancel
-                                            }
-                                            .onFocusChanged {
-                                                focused = it.isFocused
-                                                if (it.isFocused) reportFocus("nav_$index", "menu")
-                                            }
-                                            .clip(navItemShape)
-                                            .tvFocusGlow(focused, 19.dp)
-                                            .background(if (focused) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
-                                            .combinedClickable(
-                                                onClick = {
-                                                    if (screen != destination) {
-                                                        preserveMenuFocusOnSectionChange = true
-                                                        menuFocusLock = true
-                                                        screen = destination
-                                                    }
-                                                },
-                                                onLongClick = {
-                                                    if (screen != destination) {
-                                                        preserveMenuFocusOnSectionChange = true
-                                                        menuFocusLock = true
-                                                        screen = destination
-                                                    }
-                                                }
-                                            , interactionSource = remember { MutableInteractionSource() }, indication = null)
-                                            .focusable().testTag("nav_$index"),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(label,
-                                            color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
-                                            fontSize = 18.sp,
-                                            fontWeight = if (active || focused) FontWeight.SemiBold else FontWeight.SemiBold,
-                                            maxLines = 1)
+                                    Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
+                                        .focusRequester(navRequesters[index]).onPlaced { navAttached[index] = true }
+                                        .focusProperties {
+                                            up = FocusRequester.Cancel; down = FocusRequester.Default
+                                            if (index == 0) left = FocusRequester.Cancel
+                                            if (index == labels.lastIndex) right = FocusRequester.Cancel
+                                        }
+                                        .onFocusChanged { focused = it.isFocused; if (it.isFocused) reportFocus("nav_$index", "menu") }
+                                        .tvFocusGlow(focused, 19.dp).clip(navItemShape)
+                                        .background(Color.Transparent)
+                                        .combinedClickable(
+                                            onClick = { if (screen != destination) { preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination } },
+                                            onLongClick = { if (screen != destination) { preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination } },
+                                            interactionSource = remember { MutableInteractionSource() }, indication = null
+                                        ).focusable().testTag("nav_$index"), contentAlignment = Alignment.Center) {
+                                        Text(label, color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
+                                            fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
                                 }
                             }
                         }
-                    }
-                }
+                    }                }
 
                 when (screen) {
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
-                        en, apartments, apartmentImageRequests, listState, cardRequesters, weatherNow, weatherCodeNow, weatherIsDay, weatherError, weather,
+                        en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], navAttached[0],
                         focusedCardIndex = { debugState.focusedApartmentIndex },
                         onSelected = { debugState.focusedApartmentIndex = it },
@@ -960,18 +907,9 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
     val view = LocalView.current
     val rootWidthPx = rootSize.width.takeIf { it > 0 } ?: view.width
     val rootHeightPx = rootSize.height.takeIf { it > 0 } ?: view.height
-    val noiseBrush = remember(context) {
-        runCatching {
-            GlassNoiseCache.brush ?: BitmapFactory.decodeResource(context.resources, R.drawable.glass_noise)?.asImageBitmap()?.let {
-                ShaderBrush(ImageShader(it, TileMode.Repeated, TileMode.Repeated)).also { brush ->
-                    GlassNoiseCache.brush = brush
-                }
-            }
-        }.getOrNull()
-    }
     val backdropBitmap = remember(context, useBackdrop, blurResource) {
         if (!useBackdrop) null else runCatching {
-            val cached = if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap else GlassBackdropCache.bitmap
+            val cached = GlassBackdropCache.bitmap
             cached ?: BitmapFactory.decodeResource(
                 context.resources,
                 blurResource,
@@ -980,8 +918,7 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
                     inScaled = false
                 }
             )?.also {
-                if (blurResource == R.drawable.welcome_screen_blur) GlassWelcomeBackdropCache.bitmap = it
-                else GlassBackdropCache.bitmap = it
+                GlassBackdropCache.bitmap = it
             }
         }.getOrNull()
     }
@@ -1025,7 +962,6 @@ private fun Modifier.matteGlassBackground(shape: androidx.compose.ui.graphics.Sh
             }
             drawRect(tintBrush)
             if (!GlassStyle.GLASS_DEBUG) {
-                if (noiseBrush != null) drawRect(noiseBrush, alpha = GlassStyle.NOISE_ALPHA)
                 if (topHighlight) {
                     drawLine(
                         color = GlassStyle.glassWhite.copy(alpha = GlassStyle.topHighlightAlpha),
@@ -1062,12 +998,6 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
     onLanguage: (String)->Unit, onFocused: (String)->Unit, onContinue: ()->Unit) {
     val continueRequester = remember { FocusRequester() }
     val panelShape = remember { RoundedCornerShape(18.dp) }
-    DisposableEffect(Unit) {
-        onDispose {
-            runCatching { GlassWelcomeBackdropCache.bitmap?.recycle() }
-            GlassWelcomeBackdropCache.bitmap = null
-        }
-    }
     LaunchedEffect(Unit) { withFrameNanos { }; requestFocusSafely(continueRequester) }
     Box(Modifier.fillMaxSize().background(SafeBackground)) {
         AsyncImage(model = welcomeRequest,
@@ -1075,7 +1005,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).graphicsLayer { clip = false }) {
             Box(Modifier.matchParentSize()
-                .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur))
+                .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.bg_home_blur))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp)
                     .focusRestorer { continueRequester }.focusGroup()) {
@@ -1084,7 +1014,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
                     Modifier.focusRequester(continueRequester) .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
+                        .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
@@ -1098,7 +1028,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
+        Modifier .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1154,11 +1084,7 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
         animationSpec = tween(durationMillis = if (focused) 150 else 0),
         label = "tvFocusScale"
     )
-    val glowAlpha by animateFloatAsState(
-        targetValue = if (focused) 1f else 0f,
-        animationSpec = tween(durationMillis = if (focused) 150 else 0),
-        label = "tvFocusAlpha"
-    )
+    val glowAlpha = if (focused) 1f else 0f
     val keyObserver = LocalTvKeyObserver.current
     return onPreviewKeyEvent { event -> keyObserver(event); false }
         .zIndex(if (focused) 1f else 0f)
@@ -1195,7 +1121,7 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    cardRequesters: List<FocusRequester>, weatherNow: Int, weatherCodeNow: Int, weatherIsDay: Boolean, weatherError: Boolean, weather: List<WeatherDay>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
+    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     focusedCardIndex: () -> Int, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val last = (apartments.size - 1).coerceAtLeast(0)
@@ -1205,16 +1131,12 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
     Box(Modifier.fillMaxSize()) {
-        Row(Modifier.align(Alignment.TopStart).offset(y = 82.dp).padding(start = 46.dp, end = 28.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column(Modifier.width(620.dp).alignBy(FirstBaseline), verticalArrangement = Arrangement.Top) {
-                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
-                Spacer(Modifier.height(16.dp))
-                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
-            }
-            Column(Modifier.width(280.dp).alignBy(FirstBaseline), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
-                Text((if (en) "Bukhara" else "Бухара") + if (weather.isEmpty() || weatherError) " —" else " ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 32.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 1)
-                Text(if (weather.isEmpty() || weatherError) (if (en) "Weather unavailable" else "Погода недоступна") else weatherLabel(weatherCodeNow, en, weatherIsDay) + " " + weatherGlyph(if (!weatherIsDay && weatherCodeNow == 0) -1 else weatherCodeNow), color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFamily = LocalHeadingFont.current, maxLines = 1)
-            }
+        Column(Modifier.align(Alignment.TopStart).offset(x = 46.dp, y = 82.dp).width(620.dp), verticalArrangement = Arrangement.Top) {
+            Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp,
+                fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
+            Spacer(Modifier.height(16.dp))
+            Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
         }
         LazyRow(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(280.dp).graphicsLayer { clip = false }
@@ -1307,16 +1229,13 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
-    Row(
-        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp)
-            .focusRestorer { firstFocus }.focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(26.4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Box(Modifier.fillMaxSize().background(SafeBackground), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth().fillMaxHeight(0.65f).padding(horizontal = 64.dp)
+            .focusRestorer { firstFocus }.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
         var imageFocused by remember { mutableStateOf(false) }
         AsyncImage(
             model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
-            modifier = Modifier.weight(1.08f).fillMaxHeight(0.738f).focusRequester(firstFocus)
+            modifier = Modifier.weight(46f).fillMaxHeight().focusRequester(firstFocus)
                 .focusProperties { down = panelFocus }
                 .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
                 .tvFocusGlow(imageFocused, 14.dp).clip(shape)
@@ -1329,12 +1248,13 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
                 .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
             contentScale = ContentScale.Crop
         )
+        Spacer(Modifier.weight(4f))
         var panelFocused by remember { mutableStateOf(false) }
         val infoScrollState = rememberScrollState()
         val infoScrollScope = rememberCoroutineScope()
         val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
         Column(
-            Modifier.weight(0.9f).fillMaxHeight(0.738f).verticalScroll(infoScrollState).focusRequester(panelFocus)
+            Modifier.weight(40f).fillMaxHeight().verticalScroll(infoScrollState).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
                 .tvFocusGlow(panelFocused, 14.dp)
@@ -1368,6 +1288,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
             Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
             Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
             Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
+        }
         }
     }
 }
