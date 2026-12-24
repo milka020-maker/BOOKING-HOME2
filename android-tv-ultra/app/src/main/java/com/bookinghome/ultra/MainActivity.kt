@@ -1126,6 +1126,9 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
+    val heroGlowSoft = with(LocalDensity.current) { 3.dp.toPx() }
+    val heroGlowMain = with(LocalDensity.current) { 7.dp.toPx() }
+    val heroGlowHint = with(LocalDensity.current) { 1.5.dp.toPx() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxWidth().height((maxHeight - 280.dp).coerceAtLeast(0.dp)),
@@ -1139,8 +1142,15 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     appString(R.string.hero_title, en),
                     color = Color(0xFFD3DAE4),
                     fontSize = 30.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     fontFamily = LocalHeadingFont.current,
+                    style = androidx.compose.ui.text.TextStyle(
+                        shadow = androidx.compose.ui.graphics.Shadow(
+                            color = Color(0x42DCE8F5),
+                            offset = Offset.Zero,
+                            blurRadius = heroGlowSoft
+                        )
+                    ),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip
@@ -1152,6 +1162,13 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     fontSize = 52.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalHeadingFont.current,
+                    style = androidx.compose.ui.text.TextStyle(
+                        shadow = androidx.compose.ui.graphics.Shadow(
+                            color = Color(0x66E4EDF8),
+                            offset = Offset.Zero,
+                            blurRadius = heroGlowMain
+                        )
+                    ),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip
@@ -1161,8 +1178,15 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     appString(R.string.hero_subtitle, en),
                     color = Color(0xFFB4BECC),
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Normal,
                     fontFamily = LocalHeadingFont.current,
+                    style = androidx.compose.ui.text.TextStyle(
+                        shadow = androidx.compose.ui.graphics.Shadow(
+                            color = Color(0x1FB4BECC),
+                            offset = Offset.Zero,
+                            blurRadius = heroGlowHint
+                        )
+                    ),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip
