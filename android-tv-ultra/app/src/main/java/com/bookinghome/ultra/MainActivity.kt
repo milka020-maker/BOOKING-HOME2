@@ -362,6 +362,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val defaultGuestName = appString(R.string.guest_default, en)
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+    var navSelectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
     var cityIndex by rememberSaveable { mutableIntStateOf(2) }
     var weatherRetryToken by remember { mutableIntStateOf(0) }
@@ -371,8 +372,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var lastBackAt by remember { mutableLongStateOf(0L) }
     var restoreCardOnHome by remember { mutableStateOf(false) }
     var restoreAccountAction by rememberSaveable { mutableStateOf(false) }
-    var preserveMenuFocusOnSectionChange by remember { mutableStateOf(false) }
-    var menuFocusLock by remember { mutableStateOf(false) }
 
     val debugState = remember { TvDebugState() }
     var debugPanelEnabled by rememberSaveable { mutableStateOf(false) }
@@ -431,12 +430,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val current = apartments.getOrNull(safeSelectedIndex) ?: Apartment("empty", "", "", "", 0, 0.0, emptyList(), "", "", emptyList(), emptyList(), "", "", R.drawable.apartment_1_main)
     val glowBitmap = rememberCardGlowBitmap()
 
-    val activeNavIndex = when (screen) {
-        Screen.SERVICES -> 1
-        Screen.WEATHER -> 2
-        Screen.ACCOUNT, Screen.LOGIN -> 3
-        else -> 0
-    }
+    val activeNavIndex = navSelectedIndex.coerceIn(0, navRequesters.lastIndex)
     val activeNavRequester = navRequesters[activeNavIndex]
     val navPanelShape = remember { RoundedCornerShape(23.dp) }
     val navItemShape = remember { RoundedCornerShape(19.dp) }
@@ -448,7 +442,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
         debugState.homeContentFocused = group == "home"
         debugState.sectionContentFocused = group == "section" || group == "login"
-        if (group != "menu") menuFocusLock = false
         if (group == "home") {
             showExitHint = false
             lastBackAt = 0L
@@ -500,20 +493,29 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         }
     }
 
+    // The focused tab is the single source of truth. Content changes are debounced,
+    // while D-pad focus itself moves immediately between menu items.
+    LaunchedEffect(navSelectedIndex, screen) {
+        if (screen == Screen.WELCOME || screen == Screen.DETAILS || screen == Screen.LOGIN) return@LaunchedEffect
+        val requestedIndex = navSelectedIndex.coerceIn(0, 3)
+        delay(150L)
+        if (requestedIndex == navSelectedIndex) {
+            val destination = when (requestedIndex) {
+                1 -> Screen.SERVICES
+                2 -> Screen.WEATHER
+                3 -> Screen.ACCOUNT
+                else -> Screen.HOME
+            }
+            if (screen != destination) screen = destination
+        }
+    }
+
     LaunchedEffect(screen) {
         if (screen != Screen.HOME) {
             showExitHint = false
             lastBackAt = 0L
         }
-        if (preserveMenuFocusOnSectionChange) {
-            preserveMenuFocusOnSectionChange = false
-            menuFocusLock = true
-            withFrameNanos { }
-            requestFocusSafely(navRequesters[activeNavIndex])
-            return@LaunchedEffect
-        }
         withFrameNanos { }
-        val fallback = navRequesters[activeNavIndex]
         when (screen) {
             Screen.WELCOME -> Unit
             Screen.HOME -> {
@@ -525,19 +527,13 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     if (listState.layoutInfo.visibleItemsInfo.any { it.index == safeSelectedIndex }) {
                         requestFocusSafely(cardRequesters.getOrNull(safeSelectedIndex) ?: firstCardRequester, navRequesters[0])
                     } else requestFocusSafely(navRequesters[0])
-                } else {
-                    requestFocusSafely(navRequesters[0])
-                }
+                } else requestFocusSafely(navRequesters[0])
                 restoreCardOnHome = false
             }
             Screen.DETAILS -> requestFocusSafely(detailFirstRequester, navRequesters[0])
-            Screen.SERVICES -> if (serviceCatalog.isNotEmpty()) requestFocusSafely(serviceFirstRequester, fallback) else requestFocusSafely(fallback)
-            Screen.WEATHER -> requestFocusSafely(weatherFirstRequester, fallback)
-            Screen.ACCOUNT -> {
-                requestFocusSafely(if (restoreAccountAction) accountActionRequester else accountFirstRequester, fallback)
-                restoreAccountAction = false
-            }
-            Screen.LOGIN -> if (guestPresets.isNotEmpty()) requestFocusSafely(loginFirstRequester, fallback)
+            // Section content must not steal focus from the menu after a tab change.
+            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> Unit
+            Screen.LOGIN -> if (guestPresets.isNotEmpty()) requestFocusSafely(loginFirstRequester)
         }
     }
 
@@ -546,12 +542,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         // focus from the selected navigation tab. DOWN is the only entry to cards.
         if (screen == Screen.HOME && apartments.isNotEmpty()) {
             listState.scrollToItem(safeSelectedIndex)
-        }
-    }
-
-    LaunchedEffect(serviceCatalog.size) {
-        if (!menuFocusLock && screen == Screen.SERVICES && serviceCatalog.isNotEmpty()) {
-            requestFocusSafely(serviceFirstRequester, navRequesters[1])
         }
     }
 
@@ -667,7 +657,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 }
             }
             screen == Screen.SERVICES || screen == Screen.WEATHER || screen == Screen.ACCOUNT -> {
-                if (debugState.sectionContentFocused) scope.launch { requestFocusSafely(activeNavRequester, navRequesters[0]) } else screen = Screen.HOME
+                if (debugState.sectionContentFocused) scope.launch { requestFocusSafely(activeNavRequester, navRequesters[0]) } else { navSelectedIndex = 0; screen = Screen.HOME }
             }
         }
     }
@@ -730,8 +720,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 
             Column(
                 Modifier.fillMaxSize().then(
-                    if (screen == Screen.WELCOME) Modifier
-                    else if (screen == Screen.DETAILS) Modifier.background(SafeBackground)
+                    if (screen == Screen.WELCOME || screen == Screen.DETAILS) Modifier
                     else Modifier.padding(start = 46.dp, top = 28.dp, end = 28.dp, bottom = 20.dp)
                 )
             ) {
@@ -751,11 +740,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                     var focused by remember { mutableStateOf(false) }
                                     val active = index == activeNavIndex
                                     val destination = when (index) { 1 -> Screen.SERVICES; 2 -> Screen.WEATHER; 3 -> Screen.ACCOUNT; else -> Screen.HOME }
-                                    LaunchedEffect(focused) {
-                                        if (focused) { delay(150); if (focused && screen != destination) {
-                                            preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination
-                                        } }
-                                    }
                                     Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)
                                         .focusRequester(navRequesters[index]).onPlaced { navAttached[index] = true }
                                         .focusProperties {
@@ -763,12 +747,18 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             if (index == 0) left = FocusRequester.Cancel
                                             if (index == labels.lastIndex) right = FocusRequester.Cancel
                                         }
-                                        .onFocusChanged { focused = it.isFocused; if (it.isFocused) reportFocus("nav_$index", "menu") }
+                                        .onFocusChanged {
+                                            focused = it.isFocused
+                                            if (it.isFocused) {
+                                                navSelectedIndex = index
+                                                reportFocus("nav_$index", "menu")
+                                            }
+                                        }
                                         .tvFocusGlow(focused, 19.dp).clip(navItemShape)
                                         .background(Color.Transparent)
                                         .combinedClickable(
-                                            onClick = { if (screen != destination) { preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination } },
-                                            onLongClick = { if (screen != destination) { preserveMenuFocusOnSectionChange = true; menuFocusLock = true; screen = destination } },
+                                            onClick = { navSelectedIndex = index; if (screen != destination) screen = destination },
+                                            onLongClick = { navSelectedIndex = index; if (screen != destination) screen = destination },
                                             interactionSource = remember { MutableInteractionSource() }, indication = null
                                         ).focusable().testTag("nav_$index"), contentAlignment = Alignment.Center) {
                                         Text(label, color = if (active || focused) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
@@ -780,7 +770,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     }                }
 
                 when (screen) {
-                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
+                    Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { navSelectedIndex = 0; screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
                         en, apartments, apartmentImageRequests, listState, cardRequesters,
                         firstCardRequester, navRequesters[0], navAttached[0],
@@ -1006,17 +996,19 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             Box(Modifier.matchParentSize()
                 .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.bg_home_blur))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp)
+                modifier = Modifier.padding(24.dp)
                     .focusRestorer { continueRequester }.focusGroup()) {
                 FocusPillText("RU", "welcome_ru", !en, glowBitmap, { onFocused("welcome_ru") }) { onLanguage("ru") }
                 FocusPillText("EN", "welcome_en", en, glowBitmap, { onFocused("welcome_en") }) { onLanguage("en") }
                 var focused by remember { mutableStateOf(false) }
-                Text(appString(R.string.welcome_language_hint, en),
-                    Modifier.focusRequester(continueRequester) .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
+                Text(if (en) "CONTINUE" else "ПРОДОЛЖИТЬ",
+                    Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                        .focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
                         .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
-                    color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
+                    color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
             }
         }
     }
@@ -1027,7 +1019,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
+        Modifier.padding(horizontal = 12.dp, vertical = 8.dp).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
