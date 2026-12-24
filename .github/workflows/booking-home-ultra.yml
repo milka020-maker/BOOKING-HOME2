@@ -41,10 +41,10 @@ jobs:
           grep -q 'abiFilters += "armeabi-v7a"' app/build.gradle.kts
           test -s app/src/main/res/font/playfair_display_variable.ttf
           grep -q 'CARD_GLASS_BLUR_SELECTED = true' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
-          grep -q 'listOf(18.dp to 0.6f, 6.dp to 0.9f)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'BlurMaskFilter.Blur.OUTER' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'targetValue = if (focused) 1.06f else 1f' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
-          grep -q 'tween(durationMillis = 150)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
+          grep -q 'tween(durationMillis = if (focused) 150 else 0)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           ! grep -q 'focusGlowSmall' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           ! grep -q 'fontSize = 1[0-7].sp' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           ! grep -q 'Box(Modifier.width(48.dp).height(2.dp)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
