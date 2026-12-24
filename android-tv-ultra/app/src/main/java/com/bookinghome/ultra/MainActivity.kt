@@ -90,6 +90,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -1204,13 +1205,13 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
     Box(Modifier.fillMaxSize()) {
-        Row(Modifier.align(Alignment.TopStart).offset(y = 82.dp).padding(start = 46.dp, end = 28.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Column(Modifier.width(620.dp), verticalArrangement = Arrangement.Top) {
+        Row(Modifier.align(Alignment.TopStart).offset(y = 82.dp).padding(start = 46.dp, end = 28.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.width(620.dp).alignBy(FirstBaseline), verticalArrangement = Arrangement.Top) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
                 Spacer(Modifier.height(16.dp))
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
             }
-            Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
+            Column(Modifier.width(280.dp).alignBy(FirstBaseline), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
                 Text((if (en) "Bukhara" else "Бухара") + if (weather.isEmpty() || weatherError) " —" else " ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 32.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 1)
                 Text(if (weather.isEmpty() || weatherError) (if (en) "Weather unavailable" else "Погода недоступна") else weatherLabel(weatherCodeNow, en, weatherIsDay) + " " + weatherGlyph(if (!weatherIsDay && weatherCodeNow == 0) -1 else weatherCodeNow), color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFamily = LocalHeadingFont.current, maxLines = 1)
             }
