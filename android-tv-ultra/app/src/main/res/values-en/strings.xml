@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="hero_title">Your next address</string>
-    <string name="hero_location">in Uzbekistan</string>
-    <string name="hero_subtitle">Feel at home</string>
+    <string name="hero_location">Uzbekistan</string>
+    <string name="hero_subtitle">Feel the eastern\nhospitality</string>
 </resources>
