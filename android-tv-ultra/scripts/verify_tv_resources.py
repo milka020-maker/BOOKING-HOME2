@@ -206,13 +206,20 @@ if "if (focused) {\n                        Box(Modifier.width(if (en) 66.dp" in
     errors.append("Focus state must not add a filled detail pill or inner focus rectangle")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
-if "fontSize = 40.sp" not in source or "lineHeight = 48.sp" not in source or "Spacer(Modifier.height(16.dp))" not in source or "width(48.dp).height(2.dp)" in source:
-    errors.append("Home hero must keep 40/48sp title, remove the divider and leave 16dp before subtitle")
+if "Modifier.offset(x = 32.dp).width(700.dp)" not in source:
+    errors.append("Home hero must align at the approved 32dp left edge")
+if "fontSize = 30.sp" not in source or "fontSize = 52.sp" not in source or "fontSize = 20.sp" not in source:
+    errors.append("Home hero must use 30sp / 52sp / 20sp typography")
+if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(20.dp))" not in source:
+    errors.append("Home hero line spacing must be 4dp and 20dp")
+if "Ваш следующий адрес" not in strings_source or "в Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
+    errors.append("Russian hero copy does not match the approved three-line specification")
+if "Your next address" not in strings_source or "in Uzbekistan" not in strings_source or "Feel at home" not in strings_source:
+    errors.append("English hero copy does not match the approved three-line specification")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
 
-if "Ваш следующий\\nадрес\\nв Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
-    errors.append("Hero title/subtitle copy does not match the current approved spec")
+
 if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alpha = 0.22f)" in source:
     errors.append("Hero text must not have a separate gradient/scrim container")
 if "targetValue = if (focused) 1.06f else 1f" not in source or "val padPx = 36.dp.toPx()" not in source or "BlurMaskFilter.Blur.OUTER" not in source or "tween(durationMillis = if (focused) 150 else 0)" not in source or "listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f)" not in source:
