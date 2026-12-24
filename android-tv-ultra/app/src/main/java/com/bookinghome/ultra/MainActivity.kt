@@ -5,10 +5,13 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
+import android.util.LruCache
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -186,7 +189,7 @@ private data class GuestBooking(val number: String, val checkIn: String, val che
 @Immutable
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
 @Immutable
-private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
+private data class WeatherPayload(val current: Int, val currentCode: Int, val isDay: Boolean, val days: List<WeatherDay>)
 private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
 private val fallbackApartments = emptyList<Apartment>()
@@ -380,8 +383,17 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var weather by remember { mutableStateOf<List<WeatherDay>>(emptyList()) }
     var weatherNow by remember { mutableIntStateOf(0) }
     var weatherCodeNow by remember { mutableIntStateOf(0) }
+    var weatherIsDay by remember { mutableStateOf(true) }
     var weatherError by remember { mutableStateOf(false) }
+    var weatherRefreshToken by remember { mutableIntStateOf(0) }
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
+    DisposableEffect(context) {
+        val activity = context as? ComponentActivity
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) weatherRefreshToken++ }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose { activity?.lifecycle?.removeObserver(observer) }
+    }
+    LaunchedEffect(Unit) { while (true) { delay(15L * 60L * 1000L); weatherRefreshToken++ } }
 
     val navRequesters = remember { List(4) { FocusRequester() } }
     val navAttached = remember { mutableStateListOf(false, false, false, false) }
@@ -449,31 +461,23 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
         listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7747 to 64.4286, 41.3775 to 60.3649)
     }
 
-    LaunchedEffect(cityIndex, weatherRetryToken) {
+    LaunchedEffect(cityIndex, weatherRetryToken, weatherRefreshToken) {
         val index = cityIndex.coerceIn(cityCoordinates.indices)
-        val cached = weatherCache[index]
-        if (cached != null && SystemClock.elapsedRealtime() - cached.first < 30L * 60L * 1000L) {
-            weatherNow = cached.second.current
-            weatherCodeNow = cached.second.currentCode
-            weather = cached.second.days
-            weatherError = false
-        } else {
-            weather = emptyList()
-            weatherError = false
-            val coordinates = cityCoordinates[index]
-            runCatching { loadWeather(coordinates.first, coordinates.second) }
-                .onSuccess { payload ->
-                    weatherCache[index] = SystemClock.elapsedRealtime() to payload
-                    weatherNow = payload.current
-                    weatherCodeNow = payload.currentCode
-                    weather = payload.days
-                    weatherError = false
-                }
-                .onFailure {
-                    weather = emptyList()
-                    weatherError = true
-                }
+        val cachedPayload = weatherCache[index]?.second ?: readWeatherCache(context, index)
+        if (cachedPayload != null) {
+            weatherNow = cachedPayload.current; weatherCodeNow = cachedPayload.currentCode
+            weatherIsDay = cachedPayload.isDay; weather = cachedPayload.days
         }
+        weatherError = false
+        val coordinates = cityCoordinates[index]
+        runCatching { loadWeather(coordinates.first, coordinates.second) }
+            .onSuccess { payload ->
+                weatherCache[index] = SystemClock.elapsedRealtime() to payload
+                writeWeatherCache(context, index, payload)
+                weatherNow = payload.current; weatherCodeNow = payload.currentCode
+                weatherIsDay = payload.isDay; weather = payload.days; weatherError = false
+            }
+            .onFailure { weatherError = cachedPayload == null }
     }
 
     val welcomeRequest = remember(context) {
@@ -490,13 +494,10 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             runCatching { tvImageRequest(context, apartment.imageId, 448, 196, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
         }
     }
-    // Warm the first eight apartment thumbnails off the UI thread so D-pad card
-    // navigation doesn't trigger simultaneous image decoding on the main thread.
+    // Prefetch every thumbnail at the same target dimensions/config before card focus navigation.
     LaunchedEffect(apartmentImageRequests) {
         withContext(Dispatchers.IO) {
-            apartmentImageRequests.take(8).filterNotNull().forEach { request ->
-                runCatching { context.imageLoader.execute(request) }
-            }
+            apartmentImageRequests.filterNotNull().forEach { request -> runCatching { context.imageLoader.execute(request) } }
         }
     }
 
@@ -797,8 +798,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                                 focused = it.isFocused
                                                 if (it.isFocused) reportFocus("nav_$index", "menu")
                                             }
-                                            .tvFocusGlow(focused, 19.dp)
                                             .clip(navItemShape)
+                                            .tvFocusGlow(focused, 19.dp)
                                             .background(if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
@@ -834,7 +835,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 when (screen) {
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
-                        en, apartments, apartmentImageRequests, listState, cardRequesters, weatherNow, weatherCodeNow, weatherError, weather,
+                        en, apartments, apartmentImageRequests, listState, cardRequesters, weatherNow, weatherCodeNow, weatherIsDay, weatherError, weather,
                         firstCardRequester, navRequesters[0], navAttached[0],
                         focusedCardIndex = { debugState.focusedApartmentIndex },
                         onSelected = { debugState.focusedApartmentIndex = it },
@@ -1073,8 +1074,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).graphicsLayer { clip = false }) {
             Box(Modifier.matchParentSize()
-                .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur)
-                .border(GlassStyle.borderWidth, GlassStyle.border, panelShape))
+                .matteGlassBackground(panelShape, topHighlight = true, useBackdrop = true, blurResource = R.drawable.welcome_screen_blur))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp)
                     .focusRestorer { continueRequester }.focusGroup()) {
@@ -1167,7 +1167,7 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    cardRequesters: List<FocusRequester>, weatherNow: Int, weatherCodeNow: Int, weatherError: Boolean, weather: List<WeatherDay>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
+    cardRequesters: List<FocusRequester>, weatherNow: Int, weatherCodeNow: Int, weatherIsDay: Boolean, weatherError: Boolean, weather: List<WeatherDay>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     focusedCardIndex: () -> Int, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val last = (apartments.size - 1).coerceAtLeast(0)
@@ -1177,16 +1177,15 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
     Box(Modifier.fillMaxSize()) {
-        Row(Modifier.align(Alignment.CenterStart).offset(y = (-128).dp).padding(start = 46.dp).fillMaxWidth().height(220.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(620.dp).height(220.dp), verticalArrangement = Arrangement.Center) {
+        Row(Modifier.align(Alignment.TopStart).offset(y = 82.dp).padding(start = 46.dp, end = 28.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Column(Modifier.width(620.dp), verticalArrangement = Arrangement.Top) {
                 Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
                 Spacer(Modifier.height(16.dp))
                 Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
             }
-            Spacer(Modifier.width(40.dp))
-            Column(Modifier.width(250.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(if (weather.isEmpty() || weatherError) "Бухара —" else "Бухара ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1)
-                Text(if (weather.isEmpty() || weatherError) "Погода недоступна" else weatherLabelRu(weatherCodeNow) + " " + weatherGlyph(weatherCodeNow), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.Medium, fontFamily = LocalUiFont.current, maxLines = 1)
+            Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
+                Text((if (en) "Bukhara" else "Бухара") + if (weather.isEmpty() || weatherError) " —" else " ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 32.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 1)
+                Text(if (weather.isEmpty() || weatherError) (if (en) "Weather unavailable" else "Погода недоступна") else weatherLabel(weatherCodeNow, en) + " " + weatherGlyph(if (weatherIsDay) weatherCodeNow else -1), color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFamily = LocalHeadingFont.current, maxLines = 1)
             }
         }
         LazyRow(
@@ -1612,24 +1611,46 @@ private fun tvImageRequest(
     .build()
 
 private suspend fun loadWeather(lat: Double, lon: Double): WeatherPayload = withContext(Dispatchers.IO) {
-    val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
+    val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto")
     val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout=8000; readTimeout=8000; requestMethod="GET" }
     try {
         val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
         val current = json.getJSONObject("current")
         val currentTemp = current.getDouble("temperature_2m").toInt()
         val currentCode = current.getInt("weather_code")
+        val isDay = current.optInt("is_day", 1) == 1
         val daily = json.getJSONObject("daily")
         val dates = daily.getJSONArray("time")
         val highs = daily.getJSONArray("temperature_2m_max")
         val lows = daily.getJSONArray("temperature_2m_min")
         val codes = daily.getJSONArray("weather_code")
-        WeatherPayload(currentTemp, currentCode, (0 until dates.length()).map { i ->
+        WeatherPayload(currentTemp, currentCode, isDay, (0 until dates.length()).map { i ->
             WeatherDay(dates.getString(i),
                 highs.getDouble(i).toInt(),lows.getDouble(i).toInt(),codes.getInt(i))
         })
     } finally { connection.disconnect() }
 }
+
+private fun readWeatherCache(context: android.content.Context, index: Int): WeatherPayload? = runCatching {
+    val raw = context.getSharedPreferences("booking_home_weather", android.content.Context.MODE_PRIVATE).getString("city_$index", null) ?: return null
+    val json = JSONObject(raw)
+    val daysArray = json.optJSONArray("days") ?: JSONArray()
+    val days = (0 until daysArray.length()).map { i ->
+        val d = daysArray.getJSONObject(i)
+        WeatherDay(d.getString("date"), d.getInt("min"), d.getInt("max"), d.getInt("code"))
+    }
+    WeatherPayload(json.getInt("current"), json.getInt("code"), json.optInt("isDay", 1) == 1, days)
+}.getOrNull()
+
+private fun writeWeatherCache(context: android.content.Context, index: Int, payload: WeatherPayload) {
+    runCatching {
+        val days = JSONArray()
+        payload.days.forEach { d -> days.put(JSONObject().put("date", d.date).put("min", d.min).put("max", d.max).put("code", d.code)) }
+        val json = JSONObject().put("current", payload.current).put("code", payload.currentCode).put("isDay", payload.isDay).put("days", days)
+        context.getSharedPreferences("booking_home_weather", android.content.Context.MODE_PRIVATE).edit().putString("city_$index", json.toString()).apply()
+    }
+}
+
 private fun loadGuestBooking(context: android.content.Context, english: Boolean): GuestBooking = runCatching {
     val root = JSONObject(context.assets.open("guest_demo.json").bufferedReader().use { it.readText() })
     val booking = root.getJSONObject("booking")
@@ -1706,7 +1727,11 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
     else -> R.drawable.apartment_1_main
 }
-private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
+private fun weatherLabel(code: Int, en: Boolean): String = if (en) when (code) {
+    0 -> "Sunny"; 1, 2 -> "Partly cloudy"; 3 -> "Cloudy"; 45, 48 -> "Fog"; 51, 53, 55, 56, 57 -> "Drizzle";
+    61, 63, 65, 66, 67 -> "Rain"; 71, 73, 75, 77 -> "Snow"; 80, 81, 82 -> "Showers"; 85, 86 -> "Snow showers"; 95, 96, 99 -> "Thunderstorm"; else -> "Weather"
+} else weatherLabelRu(code)
+private fun weatherGlyph(code:Int) = when(code) { -1 -> "☾"; 0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
 
 private fun formatWeatherDate(isoDate: String, english: Boolean): String = runCatching {
     LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("EEE, d MMM", if (english) Locale.ENGLISH else Locale("ru")))
