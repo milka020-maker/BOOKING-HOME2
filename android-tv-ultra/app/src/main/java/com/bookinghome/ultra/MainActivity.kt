@@ -411,7 +411,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     val scope = rememberCoroutineScope()
     val inputModeManager = LocalInputModeManager.current
     LaunchedEffect(inputModeManager) { inputModeManager.requestInputMode(InputMode.Keyboard) }
-    val context = LocalContext.current
     val apartments by produceState(emptyList<Apartment>(), context) {
         value = withContext(Dispatchers.IO) { loadApartments(context) }
     }
