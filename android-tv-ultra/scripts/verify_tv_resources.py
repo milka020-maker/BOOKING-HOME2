@@ -214,8 +214,13 @@ if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(20.d
     errors.append("Home hero line spacing must be 4dp and 20dp")
 if "Ваш следующий адрес" not in strings_source or "в Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
     errors.append("Russian hero copy does not match the approved three-line specification")
-if "Your next address" not in strings_source or "in Uzbekistan" not in strings_source or "Feel at home" not in strings_source:
-    errors.append("English hero copy does not match the approved three-line specification")
+english_strings_path = APP / "res/values-en/strings.xml"
+if not english_strings_path.is_file():
+    errors.append("English localized hero resources are missing: res/values-en/strings.xml")
+else:
+    english_strings_source = english_strings_path.read_text(encoding="utf-8")
+    if "Your next address" not in english_strings_source or "in Uzbekistan" not in english_strings_source or "Feel at home" not in english_strings_source:
+        errors.append("English hero copy does not match the approved three-line specification")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
 
