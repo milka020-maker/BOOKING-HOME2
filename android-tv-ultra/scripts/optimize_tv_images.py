@@ -40,5 +40,5 @@ with Image.open(welcome_source) as source:
     welcome = ImageOps.fit(source.convert("RGB"), (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     welcome.save(welcome_target, "JPEG", quality=86, optimize=True, progressive=True)
     print(f"Prepared {welcome_target.name}: {welcome.width}x{welcome.height}, {welcome_target.stat().st_size} bytes")
-    digest = hashlib.sha256(asset.read_bytes()).hexdigest()
-        print(f"RESOURCE name={asset.name} size={asset.stat().st_size} sha256={digest}")
+    digest = hashlib.sha256(welcome_target.read_bytes()).hexdigest()
+    print(f"RESOURCE name={welcome_target.name} size={welcome_target.stat().st_size} sha256={digest}")
