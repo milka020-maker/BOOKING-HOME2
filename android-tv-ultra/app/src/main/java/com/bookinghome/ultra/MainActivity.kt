@@ -359,6 +359,7 @@ private suspend fun requestFocusSafely(target: FocusRequester, fallback: FocusRe
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, onLanguage: (String)->Unit, onGuestName: (String)->Unit, onExit: ()->Unit) {
+    val context = LocalContext.current
     val en = language == "en"
     val defaultGuestName = appString(R.string.guest_default, en)
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
@@ -1419,8 +1420,6 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
-@Composable
 private fun weatherLabelRu(code: Int): String = when (code) {
     0 -> "Солнечно"
     1, 2 -> "Переменная облачность"
@@ -1435,6 +1434,8 @@ private fun weatherLabelRu(code: Int): String = when (code) {
     else -> "Погодные условия"
 }
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
 private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, current: Int, currentCode: Int,
     days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
