@@ -750,7 +750,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                             contentScale = ContentScale.Fit
                         )
                         Spacer(Modifier.width(34.dp))
-                        Box(Modifier.width(640.dp).height(46.dp).offset(y = 4.dp).graphicsLayer { clip = false }) {
+                        Box(Modifier.width(640.dp).height(46.dp).graphicsLayer { clip = false }) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(
                                 appString(R.string.nav_home, en), appString(R.string.nav_services, en),
@@ -800,7 +800,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                                             }
                                             .clip(navItemShape)
                                             .tvFocusGlow(focused, 19.dp)
-                                            .background(if (active) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
+                                            .background(if (focused) GlassStyle.glassWhite.copy(alpha = GlassStyle.menuSelectedAlpha) else Color.Transparent)
                                             .combinedClickable(
                                                 onClick = {
                                                     if (screen != destination) {
