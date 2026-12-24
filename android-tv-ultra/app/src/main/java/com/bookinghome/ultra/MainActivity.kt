@@ -1132,7 +1132,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
-                Modifier.offset(x = (-14).dp).width(700.dp),
+                Modifier.offset(x = 32.dp).width(700.dp),
                 verticalArrangement = Arrangement.Top
             ) {
                 Text(
