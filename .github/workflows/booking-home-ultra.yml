@@ -12,6 +12,7 @@ on:
       - '.github/workflows/booking-home-ultra.yml'
       - 'android-tv-ultra/app/src/main/java/**'
       - 'android-tv-ultra/app/build.gradle.kts'
+      - 'android-tv-ultra/scripts/verify_tv_resources.py'
 
 permissions:
   contents: read
