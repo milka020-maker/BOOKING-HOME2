@@ -1142,7 +1142,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     appString(R.string.hero_title, en),
                     color = Color(0xFFD3DAE4),
                     fontSize = 30.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalHeadingFont.current,
                     style = androidx.compose.ui.text.TextStyle(
                         shadow = androidx.compose.ui.graphics.Shadow(
@@ -1178,7 +1178,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     appString(R.string.hero_subtitle, en),
                     color = Color(0xFFB4BECC),
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalHeadingFont.current,
                     style = androidx.compose.ui.text.TextStyle(
                         shadow = androidx.compose.ui.graphics.Shadow(
