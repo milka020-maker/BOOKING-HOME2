@@ -1163,7 +1163,15 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                                 onFocused("apartment_card_" + index)
                                 focusScrollScope.launch {
                                     withFrameNanos { }
-                                    listState.scrollToItem(index)
+                                    val layout = listState.layoutInfo
+                                    val itemInfo = layout.visibleItemsInfo.firstOrNull { it.index == index }
+                                    val fullyVisible = itemInfo != null &&
+                                        itemInfo.offset >= layout.viewportStartOffset &&
+                                        itemInfo.offset + itemInfo.size <= layout.viewportEndOffset
+                                    if (!fullyVisible) {
+                                        if (isRapidDpadRepeat()) listState.scrollToItem(index)
+                                        else listState.animateScrollToItem(index)
+                                    }
                                 }
                             }
                         }
