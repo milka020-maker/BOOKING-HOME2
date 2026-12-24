@@ -1135,7 +1135,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
-                Modifier.offset(x = 32.dp).width(700.dp),
+                Modifier.offset(x = 32.dp).width(560.dp),
                 verticalArrangement = Arrangement.Top
             ) {
                 Text(
@@ -1173,11 +1173,12 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                     softWrap = false,
                     overflow = TextOverflow.Clip
                 )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     appString(R.string.hero_subtitle, en),
                     color = Color(0xFFB4BECC),
                     fontSize = 17.sp,
+                    lineHeight = 20.sp,
                     fontWeight = FontWeight.Normal,
                     fontFamily = LocalHeadingFont.current,
                     style = androidx.compose.ui.text.TextStyle(
@@ -1187,8 +1188,8 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             blurRadius = heroGlowHint
                         )
                     ),
-                    maxLines = 1,
-                    softWrap = false,
+                    maxLines = 2,
+                    softWrap = true,
                     overflow = TextOverflow.Clip
                 )
             }
