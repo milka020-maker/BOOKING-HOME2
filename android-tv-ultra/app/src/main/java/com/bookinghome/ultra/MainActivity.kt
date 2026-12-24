@@ -62,6 +62,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
@@ -732,8 +733,14 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Box(Modifier.fillMaxWidth().height(64.dp).graphicsLayer { clip = false }) {
+                        val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+                        val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
                         Image(painter = painterResource(R.drawable.booking_home_logo), contentDescription = "Booking Home",
-                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(x = (-46).dp).height(64.dp).testTag("booking_home_logo"), contentScale = ContentScale.Fit)
+                            modifier = Modifier.align(Alignment.TopStart)
+                                .offset(x = (screenWidthDp * 0.0365f - 46f).dp, y = (screenHeightDp * 0.0675f - 28f).dp)
+                                .width((screenWidthDp * 0.207f).dp)
+                                .height((screenHeightDp * 0.066f).dp)
+                                .testTag("booking_home_logo"), contentScale = ContentScale.Fit)
                         Box(Modifier.align(Alignment.Center).offset(x = (-9).dp).width(640.dp).height(46.dp).graphicsLayer { clip = false }.testTag("main_navigation")) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en),
