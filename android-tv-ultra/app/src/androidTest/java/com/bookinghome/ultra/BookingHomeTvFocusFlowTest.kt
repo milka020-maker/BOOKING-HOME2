@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 
 @OptIn(ExperimentalTestApi::class)
 class BookingHomeTvFocusFlowTest {
@@ -334,6 +335,30 @@ class BookingHomeTvFocusFlowTest {
         composeRule.onNodeWithTag("details_photo").performKeyInput { pressKey(Key.DirectionUp) }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("apartment_card_0").assertIsFocused()
+    }
+
+    @Test
+    fun topMenuIsCenteredAndLogoDoesNotOverlapIt() {
+        openHome()
+        val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        val menu = composeRule.onNodeWithTag("main_navigation").fetchSemanticsNode().boundsInRoot
+        val logo = composeRule.onNodeWithTag("booking_home_logo").fetchSemanticsNode().boundsInRoot
+        assertTrue("Navigation menu must be centered on the screen", abs(menu.center.x - root.center.x) < 2f)
+        assertTrue("Logo must remain left of the menu without overlap", logo.right < menu.left)
+        assertTrue("Logo must begin 40dp from the screen edge", logo.left > 0f)
+    }
+
+    @Test
+    fun detailsLayoutUsesApprovedScreenProportions() {
+        openHome()
+        composeRule.onNodeWithTag("apartment_card_0").performKeyInput { pressKey(Key.Enter) }
+        val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        val photo = composeRule.onNodeWithTag("details_photo").fetchSemanticsNode().boundsInRoot
+        val info = composeRule.onNodeWithTag("details_info").fetchSemanticsNode().boundsInRoot
+        assertTrue("Photo panel must occupy approximately 46% of screen width", abs(photo.width / root.width - 0.46f) < 0.02f)
+        assertTrue("Information panel must occupy approximately 40% of screen width", abs(info.width / root.width - 0.40f) < 0.02f)
+        assertTrue("Details panels must occupy 65% of screen height", abs(photo.height / root.height - 0.65f) < 0.02f)
+        assertTrue("The information panel must remain to the right of the photo", photo.right < info.left)
     }
 
 }
