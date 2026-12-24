@@ -13,7 +13,7 @@ STYLE_TEXT = STYLE_FILE.read_text(encoding="utf-8")
 BLUR_RADIUS = float(re.search(r"BACKGROUND_BLUR_RADIUS = ([0-9.]+)f", STYLE_TEXT).group(1))
 BLUR_BRIGHTNESS = float(re.search(r"BACKGROUND_BRIGHTNESS = ([0-9.]+)f", STYLE_TEXT).group(1))
 
-targets = [IMAGE_DIR / "bg_hero.jpg", IMAGE_DIR / "welcome_screen.jpg"]
+targets = [IMAGE_DIR / "welcome_screen.jpg"]
 targets.extend(sorted(IMAGE_DIR.glob("apartment_*.jpg")))
 
 for path in targets:
