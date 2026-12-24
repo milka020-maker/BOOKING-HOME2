@@ -1009,7 +1009,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 Text(if (en) "CONTINUE" else "ПРОДОЛЖИТЬ",
                     Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
                         .focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp,
