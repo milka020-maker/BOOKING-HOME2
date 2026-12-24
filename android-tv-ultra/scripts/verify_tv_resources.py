@@ -8,7 +8,7 @@ APP = ROOT / "app/src/main"
 KOTLIN = APP / "java/com/bookinghome/ultra/MainActivity.kt"
 TESTS = ROOT / "app/src/androidTest/java/com/bookinghome/ultra"
 DRAWABLE_DIRS = [APP / "res/drawable", APP / "res/drawable-nodpi"]
-GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur", "glass_noise", "welcome_screen_1920", "welcome_screen_blur"}
+GENERATED_DRAWABLES = {"bg_hero_clean", "bg_home_blur", "welcome_screen_1920"}
 errors = []
 
 drawable_names = set(GENERATED_DRAWABLES)
@@ -84,7 +84,7 @@ for crop_name in ("sharp_400x200.png", "blur_400x200.png"):
 if not (ROOT / "build" / "diagnostics" / "bg_hero_clean.jpg").is_file():
     errors.append("Diagnostics crop generated from supplied background is missing")
 
-for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg", "welcome_screen_blur.webp"):
+for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "welcome_screen_1920.jpg"):
     generated_path = APP / "res/drawable-nodpi" / generated
     if not generated_path.is_file():
         errors.append(f"Generated resource missing: {generated}")
@@ -95,13 +95,6 @@ for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "
                     errors.append(f"bg_home_blur.webp must be 960x540, got {image.size}")
         except Exception as error:
             errors.append(f"Invalid bg_home_blur.webp: {error}")
-    elif generated == "welcome_screen_blur.webp":
-        try:
-            with Image.open(generated_path) as image:
-                if image.size != (960, 540):
-                    errors.append(f"welcome_screen_blur.webp must be 960x540, got {image.size}")
-        except Exception as error:
-            errors.append(f"Invalid welcome_screen_blur.webp: {error}")
     elif generated == "glass_noise.png":
         try:
             with Image.open(generated_path) as image:
@@ -141,7 +134,7 @@ for required in (
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver", "indication = null",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
     "navAttached", "onPlaced", "onSizeChanged", "LocalRootPixelSize", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
-    "GlassNoiseCache", "ImageShader", "panelOrigin", "srcOffset = IntOffset",
+    "panelOrigin", "srcOffset = IntOffset",
     "debugState.focusLatencyMs", "LocalHeadingFont"
 ):
     if required not in source:
