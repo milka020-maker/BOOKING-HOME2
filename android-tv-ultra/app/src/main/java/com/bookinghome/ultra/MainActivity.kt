@@ -277,12 +277,15 @@ class MainActivity : ComponentActivity() {
 private fun CrashReportScreen(report: String, en: Boolean, onDismiss: () -> Unit) {
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
+    var focused by remember { mutableStateOf(false) }
     BackHandler { onDismiss() }
     LaunchedEffect(Unit) { requestFocusSafely(focusRequester) }
     Box(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(SafeBackground, SafeBackground)))
             .focusRequester(focusRequester)
+            .onFocusChanged { focused = it.isFocused }
+            .tvFocusGlow(focused, 18.dp)
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyUp &&
