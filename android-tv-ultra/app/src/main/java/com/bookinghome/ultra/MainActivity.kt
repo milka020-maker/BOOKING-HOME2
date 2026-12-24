@@ -1212,7 +1212,7 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
             }
             Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
                 Text((if (en) "Bukhara" else "Бухара") + if (weather.isEmpty() || weatherError) " —" else " ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 32.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 1)
-                Text(if (weather.isEmpty() || weatherError) (if (en) "Weather unavailable" else "Погода недоступна") else weatherLabel(weatherCodeNow, en) + " " + weatherGlyph(if (weatherIsDay) weatherCodeNow else -1), color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFamily = LocalHeadingFont.current, maxLines = 1)
+                Text(if (weather.isEmpty() || weatherError) (if (en) "Weather unavailable" else "Погода недоступна") else weatherLabel(weatherCodeNow, en, weatherIsDay) + " " + weatherGlyph(if (!weatherIsDay && weatherCodeNow == 0) -1 else weatherCodeNow), color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFamily = LocalHeadingFont.current, maxLines = 1)
             }
         }
         LazyRow(
@@ -1754,10 +1754,10 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
     else -> R.drawable.apartment_1_main
 }
-private fun weatherLabel(code: Int, en: Boolean): String = if (en) when (code) {
-    0 -> "Sunny"; 1, 2 -> "Partly cloudy"; 3 -> "Cloudy"; 45, 48 -> "Fog"; 51, 53, 55, 56, 57 -> "Drizzle";
+private fun weatherLabel(code: Int, en: Boolean, isDay: Boolean = true): String = if (en) when (code) {
+    0 -> if (isDay) "Sunny" else "Clear"; 1, 2 -> "Partly cloudy"; 3 -> "Cloudy"; 45, 48 -> "Fog"; 51, 53, 55, 56, 57 -> "Drizzle";
     61, 63, 65, 66, 67 -> "Rain"; 71, 73, 75, 77 -> "Snow"; 80, 81, 82 -> "Showers"; 85, 86 -> "Snow showers"; 95, 96, 99 -> "Thunderstorm"; else -> "Weather"
-} else weatherLabelRu(code)
+} else if (code == 0 && !isDay) "Ясно" else weatherLabelRu(code)
 private fun weatherGlyph(code:Int) = when(code) { -1 -> "☾"; 0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
 
 private fun formatWeatherDate(isoDate: String, english: Boolean): String = runCatching {
