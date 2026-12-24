@@ -190,7 +190,7 @@ if "noiseBrush" in source or "drawRect(noiseBrush" in source:
     errors.append("Noise texture must not be drawn over glass panels")
 if "val glowAlpha = if (focused) 1f else 0f" not in source:
     errors.append("Focus glow must disappear immediately when focus exits")
-if "Modifier.offset(x = (-46).dp).width(1280.dp)" not in source or "Alignment.Center).width(640.dp)" not in source:
+if "Modifier.offset(x = (-46).dp).requiredWidth(1280.dp)" not in source or "Alignment.Center).width(640.dp)" not in source:
     errors.append("Top menu must be centered independently of the left logo")
 if "padding(start = 40.dp).width(220.dp).height(64.dp)" not in source:
     errors.append("Supplied logo must be Fit, 64dp high and 40dp from the left edge")
@@ -249,6 +249,8 @@ if not (ROOT / "app/debug.keystore").is_file():
     errors.append("Project-owned Debug keystore is missing")
 if 'storeFile = file("debug.keystore")' not in build_source or 'signingConfig = signingConfigs.getByName("debug")' not in build_source:
     errors.append("Debug signing must use the project-owned keystore")
+if 'release {' not in build_source or 'isDebuggable = false' not in build_source or 'signingConfig = signingConfigs.getByName("debug")' not in build_source:
+    errors.append("Release variant must be non-debuggable and signed with the project debug key")
 if 'System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2' not in build_source or '"ultra-" + runNumber' not in build_source:
     errors.append("Debug versionCode/versionName must use the workflow run number")
 
@@ -256,9 +258,9 @@ if "workflow_dispatch:" not in workflow_source:
     errors.append("Debug workflow must retain manual dispatch")
 if "push:" in workflow_source and ("branches:\n      - booking-home-ultra" not in workflow_source or "paths:\n      - '.github/workflows/booking-home-ultra.yml'" not in workflow_source):
     errors.append("Push trigger must be restricted to the Ultra branch and its workflow file")
-if "assembleDebug" not in workflow_source or "assembleRelease" in workflow_source:
+if "assembleRelease" not in workflow_source or "assembleDebug" in workflow_source:
     errors.append("Workflow must build Debug only")
-if "booking-home-debug.apk" not in workflow_source:
+if "booking-home-release.apk" not in workflow_source:
     errors.append("Debug artifact name must be booking-home-debug.apk")
 if "apksigner" not in workflow_source or 'test "$apk_fingerprint" = "$key_fingerprint"' not in workflow_source:
     errors.append("Debug APK certificate verification is missing")
@@ -270,7 +272,7 @@ for required_test in ("createComposeRule()", "performKeyInput", "menuDownEntersC
                       "firstAndLastCardEdgesDoNotLoseFocus", "backFromDetailsRestoresSelectedCard", "upFromDetailsPhotoReturnsToTheSameApartmentCard", "apartmentDetailsPhotoAndInformationPanelNavigateVertically",
                       "rapidMenuMovementSettlesOnTheLastSelectedSection", "apartmentCatalogLoadingDoesNotStealInitialMenuFocus",
                       "changingLanguageKeepsTheAccountSectionAndFocusStable",
-                      "debugOverlayCapturesFastRowAndMenuFocusMetrics", "firstApartmentCardRemainsFullyVisibleInsideCarouselViewport", "detailsVariantAPlacesPhotoOnLeftAndInfoPanelOnRight", "detailsInfoPanelUsesDpadToScrollAndReturnsToPhotoAtTop"):
+                      "debugOverlayCapturesFastRowAndMenuFocusMetrics", "firstApartmentCardRemainsFullyVisibleInsideCarouselViewport", "detailsVariantAPlacesPhotoOnLeftAndInfoPanelOnRight", "detailsInfoPanelUsesDpadToScrollAndReturnsToPhotoAtTop", "topMenuIsCenteredAndLogoDoesNotOverlapIt", "detailsLayoutUsesApprovedScreenProportions"):
     if required_test not in test_source:
         errors.append(f"Compose focus test missing: {required_test}")
 
