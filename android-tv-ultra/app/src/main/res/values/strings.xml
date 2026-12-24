@@ -6,8 +6,8 @@
     <string name="nav_weather">Погода</string>
     <string name="nav_account">Кабинет гостя</string>
     <string name="hero_title">Ваш следующий адрес</string>
-    <string name="hero_location">в Узбекистане</string>
-    <string name="hero_subtitle">Почувствуйте атмосферу дома</string>
+    <string name="hero_location">Узбекистан</string>
+    <string name="hero_subtitle">Почувствуй восточное\nгостеприимство</string>
     <string name="details">Подробнее</string>
     <string name="night">ночь</string>
     <string name="apartment_details">Подробнее об апартаментах</string>
