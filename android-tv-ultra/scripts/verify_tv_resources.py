@@ -27,8 +27,16 @@ BACKGROUND_SCRIPT = ROOT / "scripts/create_blur.py"
 background_script = BACKGROUND_SCRIPT.read_text(encoding="utf-8")
 if "GaussianBlur(radius=blur_radius * 0.75)" not in background_script:
     errors.append("960x540 preblur radius must scale to approximately 24dp on the 1280x720 design canvas")
-if "embedded logo in bg_hero.jpg" not in background_script or ".paste(" in background_script or "patch_left" in background_script:
-    errors.append("The supplied desktop photo and its embedded logo must be preserved without patching")
+if 'source = assets / "background_clean.png"' not in background_script or "with Image.open(source) as original" not in background_script:
+    errors.append("The supplied background_clean.png must be the source of the single pre-blurred bitmap")
+if not (APP / "res/drawable-nodpi/background_clean.png").is_file():
+    errors.append("Supplied background_clean.png is missing")
+if not (APP / "res/drawable-nodpi/booking_home_logo.png").is_file():
+    errors.append("Supplied booking_home_logo.png is missing")
+if (APP / "res/drawable-nodpi/booking_home_logo.PNG").exists():
+    errors.append("Duplicate legacy booking_home_logo.PNG must be removed")
+if "R.drawable.background_clean" not in source:
+    errors.append("Main screen must render the supplied background_clean.png directly")
 if "appString(R.string.app_name" in source or "Canvas(Modifier.size(22.dp))" in source:
     errors.append("A second app logo/wordmark must not be drawn over the desktop background")
 for name in sorted(set(re.findall(r"R\.drawable\.([A-Za-z0-9_]+)", source))):
@@ -73,9 +81,8 @@ for crop_name in ("sharp_400x200.png", "blur_400x200.png"):
         except Exception as error:
             errors.append(f"Invalid glass review crop {crop_name}: {error}")
 
-for crop_name in ("logo_before.png", "logo_after.png", "bg_hero_clean.jpg"):
-    if not (ROOT / "docs" / "logo_cleanup" / crop_name).is_file():
-        errors.append(f"Logo cleanup review file missing: docs/logo_cleanup/{crop_name}")
+if not (ROOT / "build" / "diagnostics" / "bg_hero_clean.jpg").is_file():
+    errors.append("Diagnostics crop generated from supplied background is missing")
 
 for generated in ("bg_hero_clean.jpg", "bg_home_blur.webp", "glass_noise.png", "welcome_screen_1920.jpg", "welcome_screen_blur.webp"):
     generated_path = APP / "res/drawable-nodpi" / generated
@@ -155,7 +162,7 @@ if "FF8A50" in glass_source or "FF8A50" in color_source:
     errors.append("Old orange accent #FF8A50 remains in the theme")
 
 for color in (
-    "0xFFD3DAE4", "0xFFB4BECC", "0xFFB79A67"
+    "0xFFD3DAE4", "0xFFB4BECC"
 ):
     if color not in color_source:
         errors.append(f"Text palette color missing: {color}")
@@ -184,6 +191,20 @@ if "Roboto" in source or "FontWeight.Normal" in source or "FontWeight.Bold" in s
     errors.append("Only bundled Playfair Display weights are allowed")
 if "useBackdrop = true" not in source:
     errors.append("Apartment cards must draw the pre-blurred glass backdrop")
+if "GlassWelcomeBackdropCache" in source or "welcome_screen_blur" in source:
+    errors.append("Only one shared pre-blurred bitmap may be used across the app")
+if "noiseBrush" in source or "drawRect(noiseBrush" in source:
+    errors.append("Noise texture must not be drawn over glass panels")
+if "val glowAlpha = if (focused) 1f else 0f" not in source:
+    errors.append("Focus glow must disappear immediately when focus exits")
+if "Modifier.offset(x = (-46).dp).width(1280.dp)" not in source or "Alignment.Center).width(640.dp)" not in source:
+    errors.append("Top menu must be centered independently of the left logo")
+if "padding(start = 40.dp).width(220.dp).height(64.dp)" not in source:
+    errors.append("Supplied logo must be Fit, 64dp high and 40dp from the left edge")
+if "cardRequesters: List<FocusRequester>, firstFocus: FocusRequester" not in source:
+    errors.append("Home hero must not receive or display weather data")
+if "Modifier.fillMaxWidth().fillMaxHeight(0.65f).padding(horizontal = 64.dp)" not in source or "Modifier.weight(46f)" not in source or "Modifier.weight(40f)" not in source or "Spacer(Modifier.weight(4f))" not in source:
+    errors.append("Details screen must use 46/40/4 proportions, 5% side margins and 65% height")
 if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" in source:
     errors.append("Playfair Display must be the sole bundled UI font; Manrope must not be referenced")
 if "inPreferredConfig = Bitmap.Config.ARGB_8888" not in source:
