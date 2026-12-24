@@ -1103,11 +1103,49 @@ private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBit
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
-@Composable
-private fun rememberCardGlowBitmap(): ImageBitmap =
-    remember { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).asImageBitmap() }
+private object FocusGlowBitmapCache : LruCache<String, Bitmap>(10 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+}
 
-/** Cached, rounded two-layer Android TV launcher focus glow. */
+private fun sharedFocusGlowBitmap(width: Int, height: Int, pad: Int, radiusPx: Float, blurOuterPx: Float, blurInnerPx: Float): Bitmap {
+    val key = "${width}x${height}:pad=$pad:r=${radiusPx.roundToInt()}:b=${blurOuterPx.roundToInt()},${blurInnerPx.roundToInt()}"
+    FocusGlowBitmapCache.get(key)?.let { return it }
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    val left = pad.toFloat()
+    val top = pad.toFloat()
+    val right = left + width - pad * 2
+    val bottom = top + height - pad * 2
+    listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f).forEach { (blur, opacity) ->
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
+            alpha = (opacity * 255f).roundToInt()
+            style = Paint.Style.FILL
+            maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.OUTER)
+        }
+        canvas.drawRoundRect(left, top, right, bottom, radiusPx, radiusPx, paint)
+    }
+    return FocusGlowBitmapCache.put(key, bitmap) ?: bitmap
+}
+
+@Composable
+private fun rememberCardGlowBitmap(): ImageBitmap {
+    val density = LocalDensity.current
+    val cardWidth = with(density) { 298.dp.roundToPx() }
+    val cardHeight = with(density) { 192.dp.roundToPx() }
+    val pad = with(density) { 36.dp.roundToPx() }
+    val radius = with(density) { 16.dp.toPx() }
+    val outerBlur = with(density) { 18.dp.toPx() }
+    val innerBlur = with(density) { 6.dp.toPx() }
+    LaunchedEffect(cardWidth, cardHeight, pad, radius, outerBlur, innerBlur) {
+        withContext(Dispatchers.Default) {
+            sharedFocusGlowBitmap(cardWidth + pad * 2, cardHeight + pad * 2, pad, radius, outerBlur, innerBlur)
+        }
+    }
+    return remember { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).asImageBitmap() }
+}
+
+/** Shared LruCache glow; blur is generated once per measured size/radius and reused by cards. */
 @Composable
 private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
     val animatedScale by animateFloatAsState(
@@ -1133,22 +1171,11 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
             val pad = padPx.roundToInt()
             val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
             val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
-            val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(bitmap)
             val cornerRadius = radius.toPx()
-            val left = padPx
-            val top = padPx
-            val right = padPx + size.width
-            val bottom = padPx + size.height
-            listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
-                    alpha = (opacity * 255f).roundToInt()
-                    style = Paint.Style.FILL
-                    maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
-                }
-                canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
-            }
+            val bitmap = sharedFocusGlowBitmap(
+                bitmapWidth, bitmapHeight, pad, cornerRadius,
+                18.dp.toPx(), 6.dp.toPx()
+            )
             val glowImage = bitmap.asImageBitmap()
             onDrawBehind {
                 if (glowAlpha > 0f) {
