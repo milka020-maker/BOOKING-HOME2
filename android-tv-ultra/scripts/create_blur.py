@@ -48,18 +48,7 @@ with Image.open(assets / "bg_home_blur.webp") as blur_source:
     blur_preview = ImageOps.fit(blur_source.convert("RGB"), (400, 200), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     blur_preview.save(glass_docs / "blur_400x200.png", "PNG", optimize=True)
 
-# Deterministic 128x128 grayscale noise tile for app-wide repeated grain.
-import random
-noise = Image.new("L", (128, 128))
-pixels = noise.load()
-random.seed(20261222)
-for y in range(128):
-    for x in range(128):
-        pixels[x, y] = random.randint(0, 255)
-noise.convert("RGB").save(assets / "glass_noise.png", "PNG", optimize=True)
-shutil.copy2(assets / "glass_noise.png", diagnostics / "glass_noise.png")
-
-for path in (clean_target, assets / "bg_home_blur.webp", assets / "glass_noise.png", glass_docs / "sharp_400x200.png", glass_docs / "blur_400x200.png"):
+for path in (clean_target, assets / "bg_home_blur.webp", glass_docs / "sharp_400x200.png", glass_docs / "blur_400x200.png"):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     print(f"RESOURCE name={path.name} size={path.stat().st_size} sha256={digest}")
 print(f"Prepared diagnostics-only crop from supplied background: {clean_target}")
