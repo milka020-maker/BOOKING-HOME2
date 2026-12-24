@@ -127,9 +127,9 @@ for forbidden in ("FF8A50", "radialGradient", "Modifier.blur", "Modifier.shadow"
         errors.append(f"Forbidden UI implementation remains: {forbidden}")
 
 for required in (
-    "rememberCardGlowBitmap", "drawWithCache", "val padPx = 36.dp.toPx()", "listOf(18.dp to 0.6f, 6.dp to 0.9f)", "BlurMaskFilter.Blur.OUTER", "android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)",
+    "rememberCardGlowBitmap", "drawWithCache", "val padPx = 36.dp.toPx()", "listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f)", "BlurMaskFilter.Blur.OUTER", "android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)",
     "drawBorder = false",
-    "drawTopHighlight = true", "tween(durationMillis = 150)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
+    "drawTopHighlight = true", "tween(durationMillis = if (focused) 150 else 0)", "V=${BuildConfig.VERSION_NAME}", "FPS=${debugState.fps}",
     "focusGroup()", "focusRestorer", "focusProperties", "combinedClickable",
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver", "indication = null",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
@@ -201,7 +201,7 @@ if "Ваш следующий\\nадрес\\nв Узбекистане" not in s
     errors.append("Hero title/subtitle copy does not match the current approved spec")
 if "GlassStyle.navy.copy(alpha = 0.42f)" in source or "GlassStyle.navy.copy(alpha = 0.22f)" in source:
     errors.append("Hero text must not have a separate gradient/scrim container")
-if "targetValue = if (focused) 1.06f else 1f" not in source or "val padPx = 36.dp.toPx()" not in source or "BlurMaskFilter.Blur.OUTER" not in source or "tween(durationMillis = 150)" not in source or "listOf(18.dp to 0.6f, 6.dp to 0.9f)" not in source:
+if "targetValue = if (focused) 1.06f else 1f" not in source or "val padPx = 36.dp.toPx()" not in source or "BlurMaskFilter.Blur.OUTER" not in source or "tween(durationMillis = if (focused) 150 else 0)" not in source or "listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f)" not in source:
     errors.append("Unified focus treatment must use 1.06 scale, 36dp pad, 2 OUTER glow layers and 150ms tween")
 if ".zIndex(if (focused) 1f else 0f)" not in source or "scaleX = animatedScale" not in source or "scaleY = animatedScale" not in source:
     errors.append("Focused items must be raised above neighbors and animate scale only on graphicsLayer")
@@ -235,7 +235,7 @@ if not (ROOT / "app/debug.keystore").is_file():
     errors.append("Project-owned Debug keystore is missing")
 if 'storeFile = file("debug.keystore")' not in build_source or 'signingConfig = signingConfigs.getByName("debug")' not in build_source:
     errors.append("Debug signing must use the project-owned keystore")
-if 'System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1' not in build_source or '"ultra-" + runNumber' not in build_source:
+if 'System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2' not in build_source or '"ultra-" + runNumber' not in build_source:
     errors.append("Debug versionCode/versionName must use the workflow run number")
 
 if "workflow_dispatch:" not in workflow_source:
