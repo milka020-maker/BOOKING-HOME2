@@ -214,7 +214,7 @@ if "fontSize = 26.sp" not in source or "fontSize = 46.sp" not in source or "font
     errors.append("Home hero must use 26sp / 46sp / 17sp typography")
 if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(2.dp))" not in source or "lineHeight = 20.sp" not in source:
     errors.append("Home hero line spacing must be 4dp and 20dp")
-if "Ваш следующий адрес" not in strings_source or "Узбекистан" not in strings_source or "Почувствуй восточное\\\\nгостеприимство" not in strings_source:
+if "Ваш следующий адрес" not in strings_source or "Узбекистан" not in strings_source or "Почувствуй восточное\\nгостеприимство" not in strings_source:
     errors.append("Russian hero copy does not match the approved three-line specification")
 english_strings_path = APP / "res/values-en/strings.xml"
 if not english_strings_path.is_file():
