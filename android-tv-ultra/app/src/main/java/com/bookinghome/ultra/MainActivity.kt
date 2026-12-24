@@ -994,6 +994,7 @@ private fun FrostedGlassPanel(
     }
 }
 
+@Composable
 private fun Modifier.welcomeContinueGlow(focused: Boolean): Modifier {
     val glowAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
