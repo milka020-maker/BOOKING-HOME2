@@ -273,9 +273,9 @@ if "workflow_dispatch:" not in workflow_source:
 if "push:" in workflow_source and ("branches:\n      - booking-home-ultra" not in workflow_source or "paths:\n      - '.github/workflows/booking-home-ultra.yml'" not in workflow_source):
     errors.append("Push trigger must be restricted to the Ultra branch and its workflow file")
 if "assembleRelease" not in workflow_source or "assembleDebug" in workflow_source:
-    errors.append("Workflow must build Debug only")
+    errors.append("Workflow must build the Release variant only")
 if "booking-home-release.apk" not in workflow_source:
-    errors.append("Debug artifact name must be booking-home-debug.apk")
+    errors.append("Release APK artifact booking-home-release.apk is missing from the workflow")
 if "apksigner" not in workflow_source or 'test "$apk_fingerprint" = "$key_fingerprint"' not in workflow_source:
     errors.append("Debug APK certificate verification is missing")
 
