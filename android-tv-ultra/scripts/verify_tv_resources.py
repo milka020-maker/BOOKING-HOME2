@@ -180,8 +180,10 @@ if "useBackdrop = false" in source:
     errors.append("Every glass panel must use its pre-blurred backdrop")
 if "FontFamily.Default" in source or "inter_variable" in source or "plus_jakarta_sans_variable" in source:
     errors.append("System/legacy font fallback remains in the Compose source")
-if "Roboto" in source or "FontWeight.Normal" in source or "FontWeight.Bold" in source:
+if "Roboto" in source or "FontWeight.Bold" in source:
     errors.append("Only bundled Playfair Display weights are allowed")
+if "fontSize = 26.sp" not in source or "fontWeight = FontWeight.Medium" not in source or "fontSize = 46.sp" not in source or "fontWeight = FontWeight.SemiBold" not in source or "fontSize = 17.sp" not in source or "fontWeight = FontWeight.Normal" not in source:
+    errors.append("Home hero must use approved 26sp Medium / 46sp SemiBold / 17sp Normal typography")
 if "useBackdrop = true" not in source:
     errors.append("Apartment cards must draw the pre-blurred glass backdrop")
 if "GlassWelcomeBackdropCache" in source or "welcome_screen_blur" in source:
@@ -208,8 +210,8 @@ if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
 if "Modifier.offset(x = 32.dp).width(700.dp)" not in source:
     errors.append("Home hero must align at the approved 32dp left edge")
-if "fontSize = 30.sp" not in source or "fontSize = 52.sp" not in source or "fontSize = 20.sp" not in source:
-    errors.append("Home hero must use 30sp / 52sp / 20sp typography")
+if "fontSize = 26.sp" not in source or "fontSize = 46.sp" not in source or "fontSize = 17.sp" not in source:
+    errors.append("Home hero must use 26sp / 46sp / 17sp typography")
 if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(20.dp))" not in source:
     errors.append("Home hero line spacing must be 4dp and 20dp")
 if "Ваш следующий адрес" not in strings_source or "в Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
