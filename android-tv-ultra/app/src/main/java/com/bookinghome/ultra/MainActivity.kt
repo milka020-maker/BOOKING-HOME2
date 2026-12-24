@@ -532,7 +532,11 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             }
             Screen.DETAILS -> requestFocusSafely(detailFirstRequester, navRequesters[0])
             // Section content must not steal focus from the menu after a tab change.
-            Screen.SERVICES, Screen.WEATHER, Screen.ACCOUNT -> Unit
+            Screen.SERVICES, Screen.WEATHER -> Unit
+            Screen.ACCOUNT -> if (restoreAccountAction) {
+                requestFocusSafely(accountActionRequester, navRequesters[3])
+                restoreAccountAction = false
+            }
             Screen.LOGIN -> if (guestPresets.isNotEmpty()) requestFocusSafely(loginFirstRequester)
         }
     }
@@ -998,8 +1002,9 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(24.dp)
                     .focusRestorer { continueRequester }.focusGroup()) {
-                FocusPillText("RU", "welcome_ru", !en, glowBitmap, { onFocused("welcome_ru") }) { onLanguage("ru") }
-                FocusPillText("EN", "welcome_en", en, glowBitmap, { onFocused("welcome_en") }) { onLanguage("en") }
+                FocusPillText("RU / EN", "welcome_language", true, glowBitmap, { onFocused("welcome_language") }) {
+                    onLanguage(if (en) "ru" else "en")
+                }
                 var focused by remember { mutableStateOf(false) }
                 Text(if (en) "CONTINUE" else "ПРОДОЛЖИТЬ",
                     Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
@@ -1008,7 +1013,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp,
-                    maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                    maxLines = 1, softWrap = false)
             }
         }
     }
