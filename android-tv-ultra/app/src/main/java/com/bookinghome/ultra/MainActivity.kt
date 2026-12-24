@@ -731,7 +731,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Box(Modifier.fillMaxWidth().height(64.dp).graphicsLayer { clip = false }) {
                         Image(painter = painterResource(R.drawable.booking_home_logo), contentDescription = "Booking Home",
-                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(x = (-46).dp).height(64.dp).testTag("booking_home_logo"), contentScale = ContentScale.Fit)
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(x = (-46).dp).height(76.dp).testTag("booking_home_logo"), contentScale = ContentScale.Fit)
                         Box(Modifier.align(Alignment.Center).offset(x = (-9).dp).width(640.dp).height(46.dp).graphicsLayer { clip = false }.testTag("main_navigation")) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en),
