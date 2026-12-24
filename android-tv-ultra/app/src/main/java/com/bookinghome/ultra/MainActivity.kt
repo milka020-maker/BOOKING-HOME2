@@ -67,6 +67,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.FocusRequester
@@ -731,7 +733,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Box(Modifier.fillMaxWidth().height(64.dp).graphicsLayer { clip = false }) {
                         Image(painter = painterResource(R.drawable.booking_home_logo), contentDescription = "Booking Home",
-                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(x = (-46).dp).height(76.dp).testTag("booking_home_logo"), contentScale = ContentScale.Fit)
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(x = (-46).dp).height(48.dp).testTag("booking_home_logo"), contentScale = ContentScale.Fit)
                         Box(Modifier.align(Alignment.Center).offset(x = (-9).dp).width(640.dp).height(46.dp).graphicsLayer { clip = false }.testTag("main_navigation")) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en),
@@ -985,6 +987,32 @@ private fun FrostedGlassPanel(
     }
 }
 
+private fun Modifier.welcomeContinueGlow(focused: Boolean): Modifier {
+    val glowAlpha by animateFloatAsState(
+        targetValue = if (focused) 1f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "welcomeContinueGlow"
+    )
+    return graphicsLayer { clip = false }.drawBehind {
+        if (glowAlpha > 0.01f) {
+            val blur = 22.dp.toPx()
+            val spread = 7.dp.toPx()
+            val corner = 18.dp.toPx()
+            drawIntoCanvas { canvas ->
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.argb((glowAlpha * 92f).roundToInt(), 205, 225, 250)
+                    style = Paint.Style.FILL
+                    maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
+                }
+                canvas.nativeCanvas.drawRoundRect(
+                    -spread, -spread, size.width + spread, size.height + spread,
+                    corner + spread / 2f, corner + spread / 2f, paint
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap: ImageBitmap,
@@ -1009,6 +1037,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 Text(if (en) "CONTINUE" else "ПРОДОЛЖИТЬ",
                     Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
                         .focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
+                        .welcomeContinueGlow(focused)
                         .clip(RoundedCornerShape(20.dp))
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
