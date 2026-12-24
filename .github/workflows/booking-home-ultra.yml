@@ -10,6 +10,8 @@ on:
       - booking-home-ultra
     paths:
       - '.github/workflows/booking-home-ultra.yml'
+      - 'android-tv-ultra/app/src/main/java/**'
+      - 'android-tv-ultra/app/build.gradle.kts'
 
 permissions:
   contents: read
