@@ -345,7 +345,7 @@ class BookingHomeTvFocusFlowTest {
         val logo = composeRule.onNodeWithTag("booking_home_logo").fetchSemanticsNode().boundsInRoot
         assertTrue("Navigation menu must be centered on the screen", abs(menu.center.x - root.center.x) < 2f)
         assertTrue("Logo must remain left of the menu without overlap", logo.right < menu.left)
-        assertTrue("Logo must begin 40dp from the screen edge", logo.left > 0f)
+        assertTrue("Logo must begin 40dp from the screen edge", abs(logo.left / root.width - (40f / 1280f)) < 0.01f)
     }
 
     @Test
