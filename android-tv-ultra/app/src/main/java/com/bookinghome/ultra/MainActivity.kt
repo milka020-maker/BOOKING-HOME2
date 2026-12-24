@@ -490,6 +490,15 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             runCatching { tvImageRequest(context, apartment.imageId, 448, 196, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
         }
     }
+    // Warm the first eight apartment thumbnails off the UI thread so D-pad card
+    // navigation doesn't trigger simultaneous image decoding on the main thread.
+    LaunchedEffect(apartmentImageRequests) {
+        withContext(Dispatchers.IO) {
+            apartmentImageRequests.take(8).filterNotNull().forEach { request ->
+                runCatching { context.imageLoader.execute(request) }
+            }
+        }
+    }
 
     LaunchedEffect(screen) {
         if (screen != Screen.HOME) {
