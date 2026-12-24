@@ -1459,7 +1459,7 @@ private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, 
                         if (it.isFocused) { onSelectCity(index); onFocused("weather_city_" + index) }
                     }
                     .tvFocusGlow(focused, 12.dp).matteGlassBackground(cityShape, useBackdrop = true)
-                    .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent)
+                    .background(if (active) TextColors.MENU_ACTIVE.copy(alpha = 0.16f) else Color.Transparent, cityShape)
                     .combinedClickable(onClick = { if (error) onRetry() else onSelectCity(index) }, onLongClick = onRetry, interactionSource = remember { MutableInteractionSource() }, indication = null)
                     .focusable().padding(horizontal = 14.dp, vertical = 10.dp).testTag("weather_city_" + index),
                     contentAlignment = Alignment.Center) {
