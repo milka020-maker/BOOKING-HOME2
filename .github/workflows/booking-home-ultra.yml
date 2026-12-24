@@ -125,3 +125,5 @@ jobs:
 # Rebuild trigger: requested by project owner on 2026-12-22.
 
 # Rebuild after Kotlin combinedClickable overload fix.
+
+# Rebuild after weather Compose compile fixes.
