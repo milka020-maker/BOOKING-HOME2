@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Debug APK (TV test) # Debug-only TV validation; compile instrumentation tests and assemble APK (safe focus retry)
+name: Booking Home Ultra — Release APK (TV test)
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 jobs:
-  debug:
+  release:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,6 +40,9 @@ jobs:
         run: |
           set -euo pipefail
           grep -q 'abiFilters += "armeabi-v7a"' app/build.gradle.kts
+          grep -q 'isDebuggable = false' app/build.gradle.kts
+          grep -q 'isMinifyEnabled = true' app/build.gradle.kts
+          grep -q 'signingConfig = signingConfigs.getByName("debug")' app/build.gradle.kts
           test -s app/src/main/res/font/playfair_display_variable.ttf
           grep -q 'CARD_GLASS_BLUR_SELECTED = true' app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt
           grep -q 'listOf(blurOuterPx to 0.6f, blurInnerPx to 0.9f)' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
@@ -65,17 +68,17 @@ jobs:
       - name: Generate Gradle wrapper
         run: gradle wrapper --gradle-version 8.9
 
-      - name: Assemble Debug APK for TV testing
+      - name: Assemble Release APK for TV testing
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon :app:compileDebugAndroidTestKotlin assembleDebug
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/booking-home-debug.apk
+          ./gradlew --no-daemon :app:compileDebugAndroidTestKotlin assembleRelease
+          test -s app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/booking-home-release.apk
 
-      - name: Verify non-debuggable R8 Debug package and version
+      - name: Verify non-debuggable R8 Release package and version
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/booking-home-debug.apk"
+          APK="app/build/outputs/apk/release/booking-home-release.apk"
           BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           AAPT="$BUILD_TOOLS/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
@@ -85,10 +88,10 @@ jobs:
           fi
           printf '%s\n' "$BADGING" | grep -F "versionCode='${GITHUB_RUN_NUMBER}'"
           printf '%s\n' "$BADGING" | grep -F "versionName='ultra-${GITHUB_RUN_NUMBER}'"
-          test -s app/build/outputs/mapping/debug/mapping.txt
-          echo "Verified non-debuggable Debug APK, R8 mapping and ultra-${GITHUB_RUN_NUMBER} version."
+          test -s app/build/outputs/mapping/release/mapping.txt
+          echo "Verified non-debuggable Release APK, R8 mapping and ultra-${GITHUB_RUN_NUMBER} version."
 
-      - name: Verify Debug APK signature
+      - name: Verify Release APK signature
         working-directory: android-tv-ultra
         run: |
           set -euo pipefail
@@ -101,26 +104,22 @@ jobs:
           test "$apk_fingerprint" = "$key_fingerprint"
           echo "Verified Debug signing certificate SHA-256: $apk_fingerprint"
 
-      - name: Upload Debug APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-debug.apk
+          name: booking-home-release.apk
           if-no-files-found: error
-          path: android-tv-ultra/app/build/outputs/apk/debug/booking-home-debug.apk
+          path: android-tv-ultra/app/build/outputs/apk/release/booking-home-release.apk
 
-      - name: Upload background logo before-and-after crops
+      - name: Upload supplied background and glass diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-background-logo-check
+          name: booking-home-background-glass-check
           if-no-files-found: error
           path: |
-            android-tv-ultra/build/diagnostics/logo_*.png
             android-tv-ultra/build/diagnostics/bg_hero_clean.jpg
             android-tv-ultra/build/diagnostics/bg_home_blur.webp
             android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_1920.jpg
-            android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_blur.webp
-            android-tv-ultra/app/src/main/res/drawable-nodpi/glass_noise.png
-            android-tv-ultra/docs/logo_cleanup/*
 
 # Rebuild trigger: requested by project owner on 2026-12-22.
 
