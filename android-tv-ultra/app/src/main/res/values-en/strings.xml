@@ -5,8 +5,9 @@
     <string name="nav_services">Extra services</string>
     <string name="nav_weather">Weather</string>
     <string name="nav_account">Guest account</string>
-    <string name="hero_title">Your\nNext address\nin Uzbekistan</string>
-    <string name="hero_subtitle">Feel the atmosphere of home</string>
+    <string name="hero_title">Your next address</string>
+    <string name="hero_location">in Uzbekistan</string>
+    <string name="hero_subtitle">Feel at home</string>
     <string name="details">Details</string>
     <string name="night">night</string>
     <string name="apartment_details">Apartment details</string>
