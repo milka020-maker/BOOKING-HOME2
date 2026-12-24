@@ -134,7 +134,7 @@ for required in (
     "FocusRequester.Cancel", "scrollToItem(index)", "rapidDpadRepeat", "LocalTvKeyObserver", "indication = null",
     "rememberSaveable", "contentType = { _, _ ->", "testTag", "requestFocusSafely", "FocusRequester.Default",
     "navAttached", "onPlaced", "onSizeChanged", "LocalRootPixelSize", "produceState", "Dispatchers.IO", "debugState.jank", "debugState.fpsAvg", "debugState.fpsMin",
-    "panelOrigin", "srcOffset = IntOffset",
+    "panelOrigin", "srcOffset = IntOffset", "listState.animateScrollToItem(index)", "layout.visibleItemsInfo", "context.imageLoader.execute(request)", "tvImageRequest(context, apartment.imageId, 448, 196",
     "debugState.focusLatencyMs", "LocalHeadingFont"
 ):
     if required not in source:
