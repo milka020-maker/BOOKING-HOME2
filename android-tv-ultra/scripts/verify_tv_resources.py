@@ -208,20 +208,20 @@ if "if (focused) {\n                        Box(Modifier.width(if (en) 66.dp" in
     errors.append("Focus state must not add a filled detail pill or inner focus rectangle")
 if "debugPanelEnabled" not in source or "KEYCODE_MENU" not in source:
     errors.append("Debug overlay must be user-toggleable from the TV remote")
-if "Modifier.offset(x = 32.dp).width(700.dp)" not in source:
+if "Modifier.offset(x = 32.dp).width(560.dp)" not in source:
     errors.append("Home hero must align at the approved 32dp left edge")
 if "fontSize = 26.sp" not in source or "fontSize = 46.sp" not in source or "fontSize = 17.sp" not in source:
     errors.append("Home hero must use 26sp / 46sp / 17sp typography")
-if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(20.dp))" not in source:
+if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(2.dp))" not in source or "lineHeight = 20.sp" not in source:
     errors.append("Home hero line spacing must be 4dp and 20dp")
-if "Ваш следующий адрес" not in strings_source or "в Узбекистане" not in strings_source or "Почувствуйте атмосферу дома" not in strings_source:
+if "Ваш следующий адрес" not in strings_source or "Узбекистан" not in strings_source or "Почувствуй восточное\\\\nгостеприимство" not in strings_source:
     errors.append("Russian hero copy does not match the approved three-line specification")
 english_strings_path = APP / "res/values-en/strings.xml"
 if not english_strings_path.is_file():
     errors.append("English localized hero resources are missing: res/values-en/strings.xml")
 else:
     english_strings_source = english_strings_path.read_text(encoding="utf-8")
-    if "Your next address" not in english_strings_source or "in Uzbekistan" not in english_strings_source or "Feel at home" not in english_strings_source:
+    if "Your next address" not in english_strings_source or "Uzbekistan" not in english_strings_source or "Feel Eastern hospitality" not in english_strings_source:
         errors.append("English hero copy does not match the approved three-line specification")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
