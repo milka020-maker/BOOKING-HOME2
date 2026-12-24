@@ -1126,13 +1126,48 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.align(Alignment.TopStart).offset(x = 46.dp, y = 82.dp).width(620.dp), verticalArrangement = Arrangement.Top) {
-            Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp,
-                fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
-            Spacer(Modifier.height(16.dp))
-            Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxWidth().height((maxHeight - 280.dp).coerceAtLeast(0.dp)),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Column(
+                Modifier.offset(x = (-14).dp).width(700.dp),
+                verticalArrangement = Arrangement.Top
+            ) {
+                Text(
+                    appString(R.string.hero_title, en),
+                    color = Color(0xFFD3DAE4),
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = LocalHeadingFont.current,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    appString(R.string.hero_location, en),
+                    color = Color(0xFFD3DAE4),
+                    fontSize = 52.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = LocalHeadingFont.current,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    appString(R.string.hero_subtitle, en),
+                    color = Color(0xFFB4BECC),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = LocalHeadingFont.current,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+            }
         }
         LazyRow(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(280.dp).graphicsLayer { clip = false }
