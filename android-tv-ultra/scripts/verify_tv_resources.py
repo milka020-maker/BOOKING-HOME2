@@ -190,7 +190,7 @@ if "noiseBrush" in source or "drawRect(noiseBrush" in source:
     errors.append("Noise texture must not be drawn over glass panels")
 if "val glowAlpha = if (focused) 1f else 0f" not in source:
     errors.append("Focus glow must disappear immediately when focus exits")
-if "Modifier.offset(x = (-46).dp).requiredWidth(1280.dp)" not in source or "Alignment.Center).width(640.dp)" not in source:
+if "Modifier.fillMaxWidth().height(64.dp)" not in source or "Alignment.Center).offset(x = (-9).dp).width(640.dp)" not in source:
     errors.append("Top menu must be centered independently of the left logo")
 if "padding(start = 40.dp).width(220.dp).height(64.dp)" not in source:
     errors.append("Supplied logo must be Fit, 64dp high and 40dp from the left edge")
