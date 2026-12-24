@@ -214,14 +214,14 @@ if "fontSize = 26.sp" not in source or "fontSize = 46.sp" not in source or "font
     errors.append("Home hero must use 26sp / 46sp / 17sp typography")
 if "Spacer(Modifier.height(4.dp))" not in source or "Spacer(Modifier.height(2.dp))" not in source or "lineHeight = 20.sp" not in source:
     errors.append("Home hero line spacing must be 4dp and 20dp")
-if "Ваш следующий адрес" not in strings_source or "Узбекистан" not in strings_source or not re.search(r'<string name="hero_subtitle">Почувствуй восточное(?:\\\\n|\s+)гостеприимство</string>', strings_source):
+if "Ваш следующий адрес" not in strings_source or "Узбекистан" not in strings_source or not re.search(r'<string name="hero_subtitle">Почувствуй восточное(?:\\n|\s+)гостеприимство</string>', strings_source):
     errors.append("Russian hero copy does not match the approved three-line specification")
 english_strings_path = APP / "res/values-en/strings.xml"
 if not english_strings_path.is_file():
     errors.append("English localized hero resources are missing: res/values-en/strings.xml")
 else:
     english_strings_source = english_strings_path.read_text(encoding="utf-8")
-    if "Your next address" not in english_strings_source or "Uzbekistan" not in english_strings_source or not re.search(r'<string name="hero_subtitle">Feel the eastern(?:\\\\n|\s+)hospitality</string>', english_strings_source):
+    if "Your next address" not in english_strings_source or "Uzbekistan" not in english_strings_source or not re.search(r'<string name="hero_subtitle">Feel the eastern(?:\\n|\s+)hospitality</string>', english_strings_source):
         errors.append("English hero copy does not match the approved three-line specification")
 if "isDebuggable = false" not in build_source or "isMinifyEnabled = true" not in build_source or "isShrinkResources = true" not in build_source:
     errors.append("Debug APK must be non-debuggable with R8 and resource shrinking enabled")
