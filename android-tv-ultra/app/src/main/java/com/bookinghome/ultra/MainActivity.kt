@@ -187,27 +187,6 @@ private data class GuestBooking(val number: String, val checkIn: String, val che
 private data class WeatherDay(val date: String, val min: Int, val max: Int, val code: Int)
 @Immutable
 private data class WeatherPayload(val current: Int, val currentCode: Int, val days: List<WeatherDay>)
-
-private object HomeWeatherCache {
-    @Volatile var loadedAtElapsedRealtime: Long = 0L
-    @Volatile var payload: WeatherPayload? = null
-}
-
-private object FocusGlowBitmapCache {
-    private val images = java.util.LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
-
-    @Synchronized
-    fun getOrCreate(key: String, create: () -> ImageBitmap): ImageBitmap {
-        images[key]?.let { return it }
-        val image = create()
-        images[key] = image
-        if (images.size > 8) {
-            val oldest = images.entries.iterator()
-            if (oldest.hasNext()) { oldest.next(); oldest.remove() }
-        }
-        return image
-    }
-}
 private enum class Screen { WELCOME, HOME, DETAILS, SERVICES, WEATHER, ACCOUNT, LOGIN }
 
 private val fallbackApartments = emptyList<Apartment>()
@@ -381,7 +360,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var screen by rememberSaveable { mutableStateOf(Screen.WELCOME) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var photoIndex by rememberSaveable { mutableIntStateOf(0) }
-    var cityIndex by rememberSaveable { mutableIntStateOf(0) }
+    var cityIndex by rememberSaveable { mutableIntStateOf(2) }
     var weatherRetryToken by remember { mutableIntStateOf(0) }
     var orderedServices by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
@@ -402,7 +381,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
     var weatherNow by remember { mutableIntStateOf(0) }
     var weatherCodeNow by remember { mutableIntStateOf(0) }
     var weatherError by remember { mutableStateOf(false) }
-    var homeWeather by remember { mutableStateOf<WeatherPayload?>(null) }
     val weatherCache = remember { mutableStateMapOf<Int, Pair<Long, WeatherPayload>>() }
 
     val navRequesters = remember { List(4) { FocusRequester() } }
@@ -468,23 +446,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
 
     val cities = appStringArray(R.array.weather_cities, en)
     val cityCoordinates = remember {
-        listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7681 to 64.4556, 41.3775 to 60.3649)
-    }
-
-    LaunchedEffect(Unit) {
-        // Keep home weather fresh while avoiding repeated API calls for 30 minutes.
-        val now = SystemClock.elapsedRealtime()
-        val cached = HomeWeatherCache.payload
-        if (cached != null && now - HomeWeatherCache.loadedAtElapsedRealtime < 30L * 60L * 1000L) {
-            homeWeather = cached
-        } else {
-            runCatching { loadWeather(39.7747, 64.4286) }
-                .onSuccess {
-                    HomeWeatherCache.payload = it
-                    HomeWeatherCache.loadedAtElapsedRealtime = SystemClock.elapsedRealtime()
-                    homeWeather = it
-                }
-        }
+        listOf(41.2995 to 69.2401, 39.6542 to 66.9597, 39.7747 to 64.4286, 41.3775 to 60.3649)
     }
 
     LaunchedEffect(cityIndex, weatherRetryToken) {
@@ -767,8 +729,8 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Row(
-                        Modifier.fillMaxWidth().height(46.dp),
-                        horizontalArrangement = Arrangement.Start,
+                        Modifier.fillMaxWidth().height(46.dp).offset(x = (-9).dp),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(Modifier.width(640.dp).height(46.dp).graphicsLayer { clip = false }) {
@@ -856,10 +818,9 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 when (screen) {
                     Screen.WELCOME -> WelcomeScreen(en, welcomeRequest, glowBitmap, onLanguage, onFocused = { debugState.pendingFocusedTag = it }) { screen = if (REQUIRE_LOGIN) Screen.LOGIN else Screen.HOME }
                     Screen.HOME -> HomeScreen(
-                        en, apartments, apartmentImageRequests, listState, cardRequesters,
+                        en, apartments, apartmentImageRequests, listState, cardRequesters, weatherNow, weatherCodeNow, weatherError, weather,
                         firstCardRequester, navRequesters[0], navAttached[0],
                         focusedCardIndex = { debugState.focusedApartmentIndex },
-                        homeWeather = homeWeather,
                         onSelected = { debugState.focusedApartmentIndex = it },
                         glowBitmap = glowBitmap,
                         isRapidDpadRepeat = { debugState.rapidDpadRepeat },
@@ -1105,8 +1066,8 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
                 FocusPillText("EN", "welcome_en", en, glowBitmap, { onFocused("welcome_en") }) { onLanguage("en") }
                 var focused by remember { mutableStateOf(false) }
                 Text(appString(R.string.welcome_language_hint, en),
-                    Modifier.focusRequester(continueRequester).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
-                        .tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
+                    Modifier.focusRequester(continueRequester) .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused("welcome_continue") }
+                        .clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
                         .combinedClickable(onClick = onContinue, onLongClick = onContinue, interactionSource = remember { MutableInteractionSource() }, indication = null)
                         .focusable().testTag("welcome_continue"),
                     color = if (focused) TextColors.PRIMARY else TextColors.HINT, fontSize = 18.sp)
@@ -1120,7 +1081,7 @@ private fun WelcomeScreen(en: Boolean, welcomeRequest: ImageRequest?, glowBitmap
 private fun FocusPillText(label: String, tag: String, selected: Boolean, glowBitmap: ImageBitmap, onFocused: ()->Unit, onClick: ()->Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(label,
-        Modifier.onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.tvFocusGlow(focused, 20.dp).clip(RoundedCornerShape(20.dp))
+        Modifier .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }.clip(RoundedCornerShape(20.dp)).tvFocusGlow(focused, 20.dp)
             .combinedClickable(onClick = onClick, onLongClick = onClick, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag(tag),
         color = if (selected) TextColors.MENU_ACTIVE else TextColors.MENU_INACTIVE,
         fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1133,15 +1094,15 @@ private fun rememberCardGlowBitmap(): ImageBitmap =
 /** Cached, rounded two-layer Android TV launcher focus glow. */
 @Composable
 private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
-    val glowAlpha by animateFloatAsState(
-        targetValue = if (focused) 1f else 0f,
-        animationSpec = tween(durationMillis = if (focused) 130 else 0, easing = FastOutSlowInEasing),
-        label = "tvFocusGlowAlpha"
-    )
     val animatedScale by animateFloatAsState(
         targetValue = if (focused) 1.06f else 1f,
-        animationSpec = tween(durationMillis = if (focused) 150 else 0, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = if (focused) 150 else 0),
         label = "tvFocusScale"
+    )
+    val glowAlpha by animateFloatAsState(
+        targetValue = if (focused) 1f else 0f,
+        animationSpec = tween(durationMillis = if (focused) 150 else 0),
+        label = "tvFocusAlpha"
     )
     val keyObserver = LocalTvKeyObserver.current
     return onPreviewKeyEvent { event -> keyObserver(event); false }
@@ -1152,36 +1113,29 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
             clip = false
         }
         .drawWithCache {
-            if (!focused) {
-                // Non-focused controls need no cached glow bitmap. This avoids
-                // allocating a blurred bitmap for every apartment card up front.
-                onDrawBehind { }
-            } else {
-                val padPx = 36.dp.toPx()
-                val pad = padPx.roundToInt()
-                val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
-                val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
-                val cornerRadius = radius.toPx()
-                val cacheKey = "${bitmapWidth}x${bitmapHeight}:${cornerRadius.roundToInt()}:$pad"
-                val glowImage = FocusGlowBitmapCache.getOrCreate(cacheKey) {
-                    val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-                    val canvas = android.graphics.Canvas(bitmap)
-                    val left = padPx
-                    val top = padPx
-                    val right = padPx + size.width
-                    val bottom = padPx + size.height
-                    listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
-                        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                            color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
-                            alpha = (opacity * 255f).roundToInt()
-                            style = Paint.Style.FILL
-                            maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
-                        }
-                        canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
-                    }
-                    bitmap.asImageBitmap()
+            val padPx = 36.dp.toPx()
+            val pad = padPx.roundToInt()
+            val bitmapWidth = (size.width + padPx * 2f).roundToInt().coerceAtLeast(1)
+            val bitmapHeight = (size.height + padPx * 2f).roundToInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            val cornerRadius = radius.toPx()
+            val left = padPx
+            val top = padPx
+            val right = padPx + size.width
+            val bottom = padPx + size.height
+            listOf(18.dp to 0.6f, 6.dp to 0.9f).forEach { (blur, opacity) ->
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.rgb(0xB9, 0xC6, 0xD8)
+                    alpha = (opacity * 255f).roundToInt()
+                    style = Paint.Style.FILL
+                    maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.OUTER)
                 }
-                onDrawBehind {
+                canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint)
+            }
+            val glowImage = bitmap.asImageBitmap()
+            onDrawBehind {
+                if (glowAlpha > 0f) {
                     drawImage(
                         glowImage,
                         dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad),
@@ -1197,62 +1151,27 @@ private fun Modifier.tvFocusGlow(focused: Boolean, radius: Dp): Modifier {
 @Composable
 private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: List<ImageRequest?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    cardRequesters: List<FocusRequester>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
-    focusedCardIndex: () -> Int, homeWeather: WeatherPayload?, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
+    cardRequesters: List<FocusRequester>, weatherNow: Int, weatherCodeNow: Int, weatherError: Boolean, weather: List<WeatherDay>, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
+    focusedCardIndex: () -> Int, onSelected: (Int)->Unit, glowBitmap: ImageBitmap,
     isRapidDpadRepeat: () -> Boolean, onFocused: (String)->Unit, onOpen: (Int)->Unit) {
     val last = (apartments.size - 1).coerceAtLeast(0)
-    val context = LocalContext.current
     val focusScrollScope = rememberCoroutineScope()
-    LaunchedEffect(imageRequests) {
-        // Decode and cache the first eight TV cards before rapid D-pad traversal.
-        imageRequests.take(8).filterNotNull().forEach { request ->
-            runCatching { context.imageLoader.execute(request) }
-        }
-    }
     val cardShape = remember { RoundedCornerShape(16.dp) }
     val chipShape = remember { RoundedCornerShape(10.dp) }
     val detailsShape = remember { RoundedCornerShape(14.dp) }
     val ratingBackground = remember { Color.Black.copy(alpha = 0.60f) }
     Box(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.align(Alignment.CenterStart).offset(y = (-128).dp)
-                .padding(start = 46.dp).width(1050.dp).height(220.dp),
-            horizontalArrangement = Arrangement.spacedBy(44.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-        Column(
-            Modifier.width(620.dp).height(220.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-                Text(
-                    appString(R.string.hero_title, en),
-                    color = TextColors.PRIMARY,
-                    fontSize = 40.sp,
-                    lineHeight = 48.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = LocalHeadingFont.current,
-                    maxLines = 3,
-                    softWrap = true,
-                    overflow = TextOverflow.Clip
-                )
+        Row(Modifier.align(Alignment.CenterStart).offset(y = (-128).dp).padding(start = 46.dp).fillMaxWidth().height(220.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.width(620.dp).height(220.dp), verticalArrangement = Arrangement.Center) {
+                Text(appString(R.string.hero_title, en), color = TextColors.PRIMARY, fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
                 Spacer(Modifier.height(16.dp))
-                Text(
-                    appString(R.string.hero_subtitle, en),
-                    color = TextColors.SECONDARY,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = LocalUiFont.current,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip
-                )
-        }
-        Column(Modifier.width(260.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text((if (en) "Bukhara " else "Бухара ") + (homeWeather?.current?.let { formatHomeTemperature(it) } ?: "—"),
-                color = TextColors.PRIMARY, fontSize = 25.sp, fontWeight = FontWeight.SemiBold,
-                fontFamily = LocalHeadingFont.current, maxLines = 1)
-            Text(weatherDescription(homeWeather?.currentCode, en),
-                color = TextColors.SECONDARY, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        }
+                Text(appString(R.string.hero_subtitle, en), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1, overflow = TextOverflow.Clip)
+            }
+            Spacer(Modifier.width(40.dp))
+            Column(Modifier.width(250.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(if (weather.isEmpty() || weatherError) "Бухара —" else "Бухара ${if (weatherNow > 0) "+" else ""}${weatherNow}°", color = TextColors.PRIMARY, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalUiFont.current, maxLines = 1)
+                Text(if (weather.isEmpty() || weatherError) "Погода недоступна" else weatherLabelRu(weatherCodeNow) + " " + weatherGlyph(weatherCodeNow), color = TextColors.SECONDARY, fontSize = 18.sp, fontWeight = FontWeight.Medium, fontFamily = LocalUiFont.current, maxLines = 1)
+            }
         }
         LazyRow(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(280.dp).graphicsLayer { clip = false }
@@ -1281,10 +1200,9 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
                             if (it.isFocused) {
                                 onSelected(index)
                                 onFocused("apartment_card_" + index)
-                                // LazyRow reveals the focused card automatically; avoid forcing
-                                // a full list reposition for every D-pad focus transition.
-                                if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
-                                    focusScrollScope.launch { listState.scrollToItem(index) }
+                                focusScrollScope.launch {
+                                    withFrameNanos { }
+                                    listState.scrollToItem(index)
                                 }
                             }
                         }
@@ -1346,78 +1264,67 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     }
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp),
-        contentAlignment = Alignment.Center
+    Row(
+        Modifier.fillMaxSize().background(SafeBackground).padding(top = 16.dp)
+            .focusRestorer { firstFocus }.focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(26.4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Both original panels are reduced by exactly 10%; the gap grows by 10%.
-        val originalPanelWidth = (maxWidth - 26.dp).coerceAtLeast(0.dp)
-        val targetPanelsWidth = originalPanelWidth * 0.9f
-        val targetGap = 28.6.dp
-        val imageWidth = targetPanelsWidth * (1.08f / 1.98f)
-        val infoWidth = targetPanelsWidth * (0.9f / 1.98f)
-        Row(
-            Modifier.width(targetPanelsWidth + targetGap).fillMaxHeight()
-                .focusRestorer { firstFocus }.focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(targetGap),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            var imageFocused by remember { mutableStateOf(false) }
-            AsyncImage(
-                model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
-                modifier = Modifier.width(imageWidth).fillMaxHeight(0.6642f).focusRequester(firstFocus)
-                    .focusProperties { down = panelFocus }
-                    .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
-                    .tvFocusGlow(imageFocused, 14.dp).clip(shape)
-                    .onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
-                        else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
-                        else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
-                        else false
-                    }
-                    .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
-                contentScale = ContentScale.Crop
-            )
-            var panelFocused by remember { mutableStateOf(false) }
-            val infoScrollState = rememberScrollState()
-            val infoScrollScope = rememberCoroutineScope()
-            val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
-            Column(
-                Modifier.width(infoWidth).fillMaxHeight(0.6642f).verticalScroll(infoScrollState).focusRequester(panelFocus)
-                    .focusProperties { left = firstFocus; up = firstFocus }
-                    .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
-                    .tvFocusGlow(panelFocused, 14.dp)
-                    .matteGlassBackground(shape, useBackdrop = true)
-                    .onPreviewKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        when (event.key) {
-                            Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(infoScrollStepPx) }; true }
-                            Key.DirectionUp -> {
-                                if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
-                                else infoScrollScope.launch { infoScrollState.animateScrollBy(-infoScrollStepPx) }
-                                true
-                            }
-                            Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
-                            else -> false
+        var imageFocused by remember { mutableStateOf(false) }
+        AsyncImage(
+            model = request, contentDescription = null, placeholder = fallbackApartmentPainter, error = fallbackApartmentPainter,
+            modifier = Modifier.weight(1.08f).fillMaxHeight(0.738f).focusRequester(firstFocus)
+                .focusProperties { down = panelFocus }
+                .onFocusChanged { imageFocused = it.isFocused; if (it.isFocused) onFocused("details_photo") }
+                .tvFocusGlow(imageFocused, 14.dp).clip(shape)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) { previous(); true }
+                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionRight) { next(); true }
+                    else if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) { onBack(); true }
+                    else false
+                }
+                .combinedClickable(onClick = next, onLongClick = previous, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().testTag("details_photo"),
+            contentScale = ContentScale.Crop
+        )
+        var panelFocused by remember { mutableStateOf(false) }
+        val infoScrollState = rememberScrollState()
+        val infoScrollScope = rememberCoroutineScope()
+        val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
+        Column(
+            Modifier.weight(0.9f).fillMaxHeight(0.738f).verticalScroll(infoScrollState).focusRequester(panelFocus)
+                .focusProperties { left = firstFocus; up = firstFocus }
+                .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
+                .tvFocusGlow(panelFocused, 14.dp)
+                .matteGlassBackground(shape, useBackdrop = true)
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.DirectionDown -> { infoScrollScope.launch { infoScrollState.animateScrollBy(infoScrollStepPx) }; true }
+                        Key.DirectionUp -> {
+                            if (infoScrollState.value <= 0) infoScrollScope.launch { requestFocusSafely(firstFocus) }
+                            else infoScrollScope.launch { infoScrollState.animateScrollBy(-infoScrollStepPx) }
+                            true
                         }
+                        Key.DirectionLeft -> { infoScrollScope.launch { requestFocusSafely(firstFocus) }; true }
+                        else -> false
                     }
-                    .combinedClickable(onClick = {}, onLongClick = {}, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().padding(24.dp).testTag("details_info")
-            ) {
-                Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
-                    fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-                Spacer(Modifier.height(10.dp))
-                Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 18.sp)
-                Spacer(Modifier.height(18.dp))
-                Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 18.sp)
-                Spacer(Modifier.height(18.dp))
-                Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
-                (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 18.sp) }
-                Spacer(Modifier.height(12.dp))
-                Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
-                Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
-                Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
-            }
+                }
+                .combinedClickable(onClick = {}, onLongClick = {}, interactionSource = remember { MutableInteractionSource() }, indication = null).focusable().padding(24.dp).testTag("details_info")
+        ) {
+            Text(if (en) apartment.titleEn else apartment.titleRu, color = TextColors.PRIMARY, fontSize = 27.sp,
+                fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
+            Spacer(Modifier.height(10.dp))
+            Text("$" + apartment.price.toString() + " / " + appString(R.string.night, en), color = TextColors.PRICE, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("★ " + apartment.rating, color = TextColors.STAR, fontSize = 18.sp)
+            Spacer(Modifier.height(18.dp))
+            Text(if (en) apartment.descriptionEn else apartment.descriptionRu, color = TextColors.SECONDARY, fontSize = 18.sp)
+            Spacer(Modifier.height(18.dp))
+            Text(appString(R.string.amenities, en), color = TextColors.PRIMARY, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalHeadingFont.current)
+            (if (en) apartment.amenitiesEn else apartment.amenitiesRu).forEach { Text("• " + it, color = TextColors.SECONDARY, fontSize = 18.sp) }
+            Spacer(Modifier.height(12.dp))
+            Text(appString(R.string.address, en) + ": " + (if (en) apartment.addressEn else apartment.addressRu), color = TextColors.SECONDARY, fontSize = 18.sp)
+            Text(appString(R.string.photo_counter, en).format(photoIndex + 1, apartment.photos.size.coerceAtLeast(1)), color = TextColors.HINT, fontSize = 18.sp)
+            Text(appString(R.string.photo_navigation, en), color = TextColors.HINT, fontSize = 18.sp)
         }
     }
 }
@@ -1471,6 +1378,20 @@ private fun ServicesScreen(en: Boolean, items: List<ServiceItem>, orderedService
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
+private fun weatherLabelRu(code: Int): String = when (code) {
+    0 -> "Солнечно"
+    1, 2 -> "Переменная облачность"
+    3 -> "Облачно"
+    45, 48 -> "Туман"
+    51, 53, 55, 56, 57 -> "Морось"
+    61, 63, 65, 66, 67 -> "Дождь"
+    71, 73, 75, 77 -> "Снег"
+    80, 81, 82 -> "Ливень"
+    85, 86 -> "Снегопад"
+    95, 96, 99 -> "Гроза"
+    else -> "Погодные условия"
+}
+
 private fun WeatherScreen(en: Boolean, cities: List<String>, selectedCity: Int, current: Int, currentCode: Int,
     days: List<WeatherDay>, error: Boolean, firstFocus: FocusRequester, navFocus: FocusRequester, navAttached: Boolean,
     glowBitmap: ImageBitmap, onFocused: (String)->Unit, onSelectCity: (Int)->Unit, onRetry: ()->Unit) {
@@ -1768,19 +1689,6 @@ private fun apartmentPhotoResource(fileName: String?): Int = when(fileName) {
     "apartment_4_main.jpg" -> R.drawable.apartment_4_main
     "apartment_4_interior.jpg" -> R.drawable.apartment_4_interior
     else -> R.drawable.apartment_1_main
-}
-private fun formatHomeTemperature(value: Int): String = (if (value > 0) "+" else "") + value + "°"
-
-private fun weatherDescription(code: Int?, english: Boolean): String = when (code) {
-    0 -> if (english) "Sunny ☀️" else "Солнечно ☀️"
-    1, 2 -> if (english) "Partly cloudy 🌤" else "Переменная облачность 🌤"
-    3 -> if (english) "Cloudy ☁" else "Облачно ☁"
-    45, 48 -> if (english) "Fog ≋" else "Туман ≋"
-    51, 53, 55, 61, 63, 65, 80, 81, 82 -> if (english) "Rain ☂" else "Дождь ☂"
-    71, 73, 75, 85, 86 -> if (english) "Snow ❄" else "Снег ❄"
-    95, 96, 99 -> if (english) "Thunderstorm ⚡" else "Гроза ⚡"
-    null -> if (english) "Loading weather…" else "Загрузка погоды…"
-    else -> if (english) "Weather" else "Погода"
 }
 private fun weatherGlyph(code:Int) = when(code) {0->"☀";1,2->"🌤";3->"☁";45,48->"≋";51,53,55,61,63,65,80,81,82->"☂";71,73,75,85,86->"❄";95,96,99->"⚡";else->"☁"}
 
