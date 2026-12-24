@@ -739,7 +739,7 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                             modifier = Modifier.align(Alignment.TopStart)
                                 .offset(x = (screenWidthDp * 0.039f - 46f).dp, y = (screenHeightDp * 0.068f - 28f).dp)
                                 .width((screenWidthDp * 0.208f).dp)
-                                .aspectRatio(4.785714f)
+                                .aspectRatio(4.625f)
                                 .testTag("booking_home_logo"), contentScale = ContentScale.Fit)
                         Box(Modifier.align(Alignment.Center).offset(x = (-9).dp).width(640.dp).height(46.dp).graphicsLayer { clip = false }.testTag("main_navigation")) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
