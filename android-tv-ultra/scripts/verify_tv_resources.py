@@ -194,7 +194,7 @@ if "val glowAlpha = if (focused) 1f else 0f" not in source:
     errors.append("Focus glow must disappear immediately when focus exits")
 if "Modifier.fillMaxWidth().height(64.dp)" not in source or "Alignment.Center).offset(x = (-9).dp).width(640.dp)" not in source:
     errors.append("Top menu must be centered independently of the left logo")
-if "screenWidthDp * 0.207f" not in source or "screenHeightDp * 0.066f" not in source or "screenWidthDp * 0.0365f" not in source or "screenHeightDp * 0.0675f" not in source or "Alignment.TopStart" not in source or 'testTag("booking_home_logo")' not in source:
+if "screenWidthDp * 0.208f" not in source or "screenWidthDp * 0.039f" not in source or "screenHeightDp * 0.068f" not in source or ".aspectRatio(4.625f)" not in source or "Alignment.TopStart" not in source or 'testTag("booking_home_logo")' not in source:
     errors.append("Supplied horizontal logo must follow the measured screen-relative size and position with ContentScale.Fit")
 if "cardRequesters: List<FocusRequester>, firstFocus: FocusRequester" not in source:
     errors.append("Home hero must not receive or display weather data")
