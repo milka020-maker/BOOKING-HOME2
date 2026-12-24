@@ -126,3 +126,5 @@ jobs:
 # Rebuild after Kotlin combinedClickable overload fix.
 
 # Rebuild after weather Compose compile fixes.
+
+# Rebuild after approved hero typography validator update.
