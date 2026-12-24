@@ -73,7 +73,7 @@ jobs:
           set -euo pipefail
           ./gradlew --no-daemon :app:compileDebugAndroidTestKotlin assembleRelease
           test -s app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/booking-home-release.apk
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/booking-home-release.apk
 
       - name: Verify non-debuggable R8 Release package and version
         run: |
@@ -95,14 +95,14 @@ jobs:
         working-directory: android-tv-ultra
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/booking-home-debug.apk"
+          APK="app/build/outputs/apk/release/booking-home-release.apk"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
           "$APKSIGNER" verify --print-certs "$APK"
           apk_fingerprint="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           key_fingerprint="$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | sed -n 's/.*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           test -n "$apk_fingerprint"
           test "$apk_fingerprint" = "$key_fingerprint"
-          echo "Verified Debug signing certificate SHA-256: $apk_fingerprint"
+          echo "Verified Release APK signature matches project debug key SHA-256: $apk_fingerprint"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
