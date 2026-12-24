@@ -14,5 +14,5 @@ object TextColors {
     val HINT = SECONDARY
     val ICON = PRIMARY
     val HOME_ICON = PRIMARY
-    val STAR = Color(0xFFB79A67)
+    val STAR = PRIMARY
 }
