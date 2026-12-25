@@ -601,85 +601,221 @@ class BookingPage extends StatefulWidget {
   @override
   State<BookingPage> createState() => _BookingPageState();
 }
+
 class _BookingPageState extends State<BookingPage> {
   late DateTimeRange selectedDates;
-  int get nights => selectedDates.duration.inDays;
+  late DateTime visibleMonth;
+  int guests = 1;
   final selected = <String>{};
   final wishes = TextEditingController();
-  final prices = {'Встреча и трансфер': 80000, 'Обратный трансфер': 80000, 'Поиск гида': 150000, 'Автомобиль с водителем': 200000};
+  final prices = {
+    'Встреча и трансфер': 80000,
+    'Обратный трансфер': 80000,
+    'Поиск гида': 150000,
+    'Автомобиль с водителем': 200000,
+    'Продукты к приезду': 0,
+  };
+  int get nights => selectedDates.duration.inDays;
   int get extra => selected.fold(0, (sum, name) => sum + (prices[name] ?? 0));
   int get total => widget.stay.nightlyRateUzs * nights + extra;
+
   @override
   void initState() {
     super.initState();
-    final checkIn = DateTime.now().add(const Duration(days: 1));
-    selectedDates = DateTimeRange(start: DateTime(checkIn.year, checkIn.month, checkIn.day),
-      end: DateTime(checkIn.year, checkIn.month, checkIn.day).add(const Duration(days: 2)));
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day);
+    selectedDates = DateTimeRange(start: start, end: start.add(const Duration(days: 1)));
+    visibleMonth = DateTime(start.year, start.month);
   }
-  Future<void> _chooseDates() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 2),
-      initialDateRange: selectedDates,
-      helpText: 'Выберите даты проживания',
-      saveText: 'ПРИМЕНИТЬ',
-      builder: (context, child) => Theme(
-        data: Theme.of(context),
-        child: child!,
-      ),
-    );
-    if (picked != null && mounted) setState(() => selectedDates = picked);
-    if (picked != null) AppLog.userAction('Выбор дат', 'Заезд: ${picked.start.toIso8601String()} · Выезд: ${picked.end.toIso8601String()}');
-  }
+
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
+
+  void _selectDate(DateTime date) {
+    setState(() {
+      if (date.isBefore(DateTime.now().subtract(const Duration(days: 1))) ||
+          date.month != visibleMonth.month || date.year != visibleMonth.year) return;
+      if (date.isBefore(selectedDates.start) || selectedDates.duration.inDays > 0 &&
+          date.isAtSameMomentAs(selectedDates.start)) {
+        selectedDates = DateTimeRange(start: date, end: date.add(const Duration(days: 1)));
+      } else {
+        selectedDates = DateTimeRange(start: selectedDates.start, end: date);
+      }
+    });
+    AppLog.userAction('Выбор даты', 'Заезд: ${selectedDates.start.toIso8601String()} · Выезд: ${selectedDates.end.toIso8601String()}');
+  }
+
+  String _monthName(DateTime date) {
+    const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    return '${months[date.month - 1]} ${date.year}';
+  }
+
+  Widget _calendar() {
+    final firstWeekday = DateTime(visibleMonth.year, visibleMonth.month, 1).weekday - 1;
+    final daysInMonth = DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xB820293B),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: Colors.white.withValues(alpha: .10)),
+      ),
+      child: Column(children: [
+        Row(children: [
+          const Text('Выберите даты', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          const Spacer(),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month - 1)),
+            icon: const Icon(Icons.chevron_left, size: 20),
+          ),
+          Text(_monthName(visibleMonth), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1)),
+            icon: const Icon(Icons.chevron_right, size: 20),
+          ),
+        ]),
+        const SizedBox(height: 5),
+        const Row(children: [
+          'Пн','Вт','Ср','Чт','Пт','Сб','Вс'
+        ].map((day) => Expanded(child: Center(child: Text(day,
+          style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w600))))).toList()),
+        const SizedBox(height: 7),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 42,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7, mainAxisSpacing: 3, crossAxisSpacing: 2, childAspectRatio: 1.2,
+          ),
+          itemBuilder: (context, index) {
+            final day = index - firstWeekday + 1;
+            if (day < 1 || day > daysInMonth) return const SizedBox.shrink();
+            final date = DateTime(visibleMonth.year, visibleMonth.month, day);
+            final start = DateUtils.isSameDay(date, selectedDates.start);
+            final end = DateUtils.isSameDay(date, selectedDates.end);
+            final inRange = date.isAfter(selectedDates.start) && date.isBefore(selectedDates.end);
+            final disabled = date.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+            return Center(child: Material(
+              color: start || end ? lime : inRange ? const Color(0x554078F8) : Colors.transparent,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: disabled ? null : () => _selectDate(date),
+                child: SizedBox(width: 31, height: 31, child: Center(child: Text('$day',
+                  style: TextStyle(
+                    color: start || end ? Colors.white : disabled ? Colors.white30 : Colors.white,
+                    fontSize: 11, fontWeight: start || end ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ))),
+              ),
+            ));
+          },
+        ),
+      ]),
+    );
+  }
+
+  Widget _serviceTile(String title, String subtitle, IconData icon, bool value, ValueChanged<bool> onChanged) =>
+    Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      decoration: BoxDecoration(
+        color: const Color(0x99242F43),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: .09)),
+      ),
+      child: SwitchListTile(
+        value: value,
+        onChanged: onChanged,
+        activeColor: lime,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+        secondary: Container(
+          width: 38, height: 38,
+          decoration: BoxDecoration(color: const Color(0x553D67B8), borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+        title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
+      ),
+    );
+
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Детали бронирования')),
-    body: Frame(child: ListView(padding: const EdgeInsets.all(20), children: [
-      Text(widget.stay.title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
-      Text(widget.stay.place, style: const TextStyle(color: muted)),
-      const SizedBox(height: 18), const Text('ПРОЖИВАНИЕ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
-      Card(color: panel, child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: _chooseDates,
-        child: Padding(padding: const EdgeInsets.all(15), child: Row(children: [
-          const Icon(Icons.calendar_month_outlined, color: lime),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Даты проживания', style: TextStyle(color: muted, fontSize: 11)),
-            Text('${selectedDates.start.day.toString().padLeft(2, '0')}.${selectedDates.start.month.toString().padLeft(2, '0')}.${selectedDates.start.year} — ${selectedDates.end.day.toString().padLeft(2, '0')}.${selectedDates.end.month.toString().padLeft(2, '0')}.${selectedDates.end.year}',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text('$nights ночи', style: const TextStyle(color: muted, fontSize: 11)),
-          ])),
-          const Icon(Icons.edit_calendar_outlined, color: muted),
-        ])),
-      )),
-      const Divider(color: Colors.white12), const SizedBox(height: 10),
-      const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
-      ...prices.entries.map((e) => CheckboxListTile(value: selected.contains(e.key), onChanged: (v) => setState(() => v == true ? selected.add(e.key) : selected.remove(e.key)),
-        activeColor: lime, checkColor: bg, contentPadding: EdgeInsets.zero, title: Text(e.key), subtitle: Text('${e.value} UZS', style: const TextStyle(color: muted, fontSize: 11)))),
-      CheckboxListTile(value: selected.contains('Продукты к приезду'), onChanged: (v) => setState(() => v == true ? selected.add('Продукты к приезду') : selected.remove('Продукты к приезду')),
-        activeColor: lime, checkColor: bg, contentPadding: EdgeInsets.zero, title: const Text('Продукты к приезду'), subtitle: const Text('По запросу, после согласования')),
-      if (selected.contains('Продукты к приезду')) TextField(controller: wishes, maxLines: 3, decoration: const InputDecoration(hintText: 'Молоко, яблоки, детский сок…', border: OutlineInputBorder())),
-      const SizedBox(height: 14),
-      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel.withValues(alpha: .72), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .12))), child: Column(children: [
-        const Row(children: [Icon(Icons.local_drink_outlined, color: lime), SizedBox(width: 8), Expanded(child: Text('Вода, чай, кофе и сахар включены в проживание'))]),
-        const Divider(color: Colors.white12, height: 24),
-        Row(children: [const Text('Проживание'), const Spacer(), Text('${widget.stay.nightlyRateUzs * nights} UZS')]),
-        Row(children: [const Text('Дополнительные услуги'), const Spacer(), Text('$extra UZS')]),
-        const Divider(color: Colors.white12, height: 22),
-        Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: lime, fontWeight: FontWeight.bold)), const Spacer(), Text('$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: bg,
+    body: SafeArea(child: Column(children: [
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 18), children: [
+        Row(children: [
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+          const Expanded(child: Text('Бронирование', textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+          const SizedBox(width: 44),
+        ]),
+        const SizedBox(height: 8),
+        _calendar(),
+        const SizedBox(height: 9),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+          decoration: BoxDecoration(color: const Color(0xB820293B), borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.white.withValues(alpha: .10))),
+          child: Row(children: [
+            const Text('Гости', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Spacer(),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: guests > 1 ? () => setState(() => guests--) : null,
+              icon: const Icon(Icons.remove_circle_outline, size: 21),
+            ),
+            Text('$guests ${guests == 1 ? 'гость' : 'гостей'}', style: const TextStyle(fontSize: 11)),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: guests < 8 ? () => setState(() => guests++) : null,
+              icon: const Icon(Icons.add_circle_outline, size: 21),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 18),
+        const Text('Дополнительные услуги', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 9),
+        _serviceTile('Магазин', 'Продукты и товары к приезду', Icons.shopping_cart_outlined,
+          selected.contains('Продукты к приезду'), (v) => setState(() => v ? selected.add('Продукты к приезду') : selected.remove('Продукты к приезду'))),
+        _serviceTile('Водитель', 'Трансфер и поездки по городу', selected.contains('Автомобиль с водителем') ? Icons.directions_car_filled : Icons.directions_car_outlined,
+          selected.contains('Встреча и трансфер') || selected.contains('Автомобиль с водителем'), (v) => setState(() {
+            if (v) { selected.add('Встреча и трансфер'); selected.add('Автомобиль с водителем'); }
+            else { selected.remove('Встреча и трансфер'); selected.remove('Обратный трансфер'); selected.remove('Автомобиль с водителем'); }
+          })),
+        _serviceTile('Гид', 'Экскурсии по Бухаре', Icons.tour_outlined,
+          selected.contains('Поиск гида'), (v) => setState(() => v ? selected.add('Поиск гида') : selected.remove('Поиск гида'))),
+        if (selected.contains('Продукты к приезду'))
+          Padding(padding: const EdgeInsets.only(top: 4), child: TextField(
+            controller: wishes, maxLines: 2,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+            decoration: InputDecoration(
+              hintText: 'Что подготовить к приезду?',
+              filled: true, fillColor: const Color(0x99242F43),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none),
+            ),
+          )),
       ])),
-      const SizedBox(height: 15),
-      FilledButton(onPressed: () {
-        AppLog.userAction('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
-        widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
-        Navigator.pop(context);
-      }, style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(16)), child: const Text('Подтвердить DEMO-бронирование')),
-      const SizedBox(height: 8), const Text('Тестовая бронь. Реальная оплата не производится.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
-    ])));
+      Container(
+        padding: const EdgeInsets.fromLTRB(17, 10, 17, 10),
+        decoration: BoxDecoration(color: const Color(0xEE151E2D),
+          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+        child: SizedBox(width: double.infinity, height: 48, child: FilledButton(
+          onPressed: () {
+            AppLog.userAction('Создание DEMO-брони',
+              'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $total UZS; услуги: ${selected.join(', ')}');
+            widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $total UZS' +
+              (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
+            Navigator.pop(context);
+          },
+          style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+          child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        )),
+      ),
+    ])),
+  );
 }
 
 class OwnerPage extends StatelessWidget {
