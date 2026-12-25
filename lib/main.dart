@@ -791,6 +791,7 @@ class _BookingPageState extends State<BookingPage> {
           try {
             final catalogue = await BookingBackend.loadAvailableServices(widget.stay.backendOwnerId!);
             final requested = <Map<String, dynamic>>[];
+            final usedServiceIds = <String>{};
             for (final selection in services) {
               final name = selection.toLowerCase();
               final candidates = name.contains('гид')
@@ -801,12 +802,13 @@ class _BookingPageState extends State<BookingPage> {
               BookingService? match;
               for (final item in catalogue) {
                 final serviceName = item.name.toLowerCase();
-                if (candidates.any(serviceName.contains)) {
+                if (!usedServiceIds.contains(item.id) && candidates.any(serviceName.contains)) {
                   match = item;
                   break;
                 }
               }
               if (match != null) {
+                usedServiceIds.add(match.id);
                 requested.add({
                   'service_id': match.id,
                   'quantity': 1,
@@ -1017,7 +1019,14 @@ class _BookingPageState extends State<BookingPage> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
               stay: widget.stay,
               selectedServices: Set<String>.from(selected),
-              onDone: (selection) { _finishBooking(selection.services, selection.details); },
+              onDone: (selection) {
+                setState(() {
+                  selected
+                    ..clear()
+                    ..addAll(selection.services);
+                });
+                _finishBooking(selection.services, selection.details);
+              },
             )));
           },
           child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
