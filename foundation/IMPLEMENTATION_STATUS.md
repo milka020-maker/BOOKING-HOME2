@@ -49,7 +49,7 @@ Default/production branch: unchanged.
 - Server-side diagnostic ingestion, report journal synchronization and automatic email delivery to `amiran.khalilov@yandex.com`.
 - Owner operations, apartment editing/photo management, task reminders and competitor price data ingestion.
 - Complete visual comparison against all eight approved reference screens on iPhone and iPad only.
-- Bundled Plus Jakarta Sans, Manrope and Inter variable TTF files with their OFL notices and registered them in Flutter. Runtime iOS font rendering still needs screenshot verification.
+- Bundled Plus Jakarta Sans, Manrope and Inter variable TTF files with their OFL notices and registered them in Flutter. The original square premium mark is configured for the iOS launcher icon. Runtime iOS font rendering and icon appearance still need screenshot verification.
 - iOS Human Interface Guidelines adaptation: safe areas, Dynamic Type, VoiceOver, touch-target sizing, Reduce Motion, native navigation gestures and iOS responsiveness profiling.
 - App Store privacy/review gates: privacy policy, explicit consent for user-activity logging, permission-purpose strings, account deletion when account creation is enabled, reviewer access and complete non-placeholder flows.
 - iOS native project generation, macOS build workflow and signing/export setup.

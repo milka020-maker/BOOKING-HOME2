@@ -205,7 +205,7 @@ The repository already contains several original images. Their presence is verif
   - `assets/branding/IMG_1146.jpeg`
   - `assets/branding/IMG_1190.PNG`
   - `assets/branding/.gitkeep`
-- The expected app icon path `assets/branding/booking_home_icon.png` is not in that directory listing. Do not rename either generic image until its actual visual content and intended role are confirmed.
+- The original square premium Booking Home mark `assets/branding/IMG_1146.jpeg` is present and is configured for the iOS launcher icon. The separate in-screen transparent house-mark/wordmark remains deferred until explicitly authorized.
 
 ### Assets still not located in the inspected directories
 
