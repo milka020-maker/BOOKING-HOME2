@@ -244,8 +244,14 @@ class _HomePageState extends State<HomePage> {
   ];
 
   void book(Stay stay) {
-    AppLog.add('Открытие квартиры', stay.title);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(stay: stay, onSave: (v) => setState(() => reservations.add(v)))));
+    AppLog.add('Открытие карточки квартиры', stay.title);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ApartmentDetailsPage(
+      stay: stay,
+      onBook: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
+        stay: stay,
+        onSave: (v) => setState(() => reservations.add(v)),
+      ))),
+    )));
   }
 }
 
@@ -297,6 +303,145 @@ class GuestPage extends StatelessWidget {
     const SizedBox(height: 12),
     const Text('Доступность и итоговая стоимость подтверждаются при бронировании.', style: TextStyle(color: muted, fontSize: 11)),
   ]));
+}
+
+class ApartmentDetailsPage extends StatefulWidget {
+  final Stay stay;
+  final VoidCallback onBook;
+  const ApartmentDetailsPage({super.key, required this.stay, required this.onBook});
+  @override
+  State<ApartmentDetailsPage> createState() => _ApartmentDetailsPageState();
+}
+
+class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
+  bool favorite = false;
+  @override
+  Widget build(BuildContext context) {
+    final interior = widget.stay.imageAsset.replaceFirst('-main', '-interior');
+    final gallery = [widget.stay.imageAsset, interior];
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Stack(children: [
+        Container(decoration: const BoxDecoration(image: DecorationImage(
+          image: AssetImage('assets/backgrounds/booking-home-background.jpg'),
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
+        ))),
+        SafeArea(child: Frame(child: CustomScrollView(slivers: [
+          SliverToBoxAdapter(child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Row(children: [
+              IconButton(tooltip: 'Назад', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+              const Expanded(child: Text('Апартаменты', textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+              IconButton(tooltip: favorite ? 'Убрать из избранного' : 'В избранное',
+                onPressed: () => setState(() => favorite = !favorite),
+                icon: Icon(favorite ? Icons.favorite : Icons.favorite_border, color: favorite ? lime : null)),
+            ]),
+          )),
+          SliverToBoxAdapter(child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: SizedBox(height: MediaQuery.sizeOf(context).width > 700 ? 360 : 245,
+              child: PageView.builder(
+                itemCount: gallery.length,
+                itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(color: panel,
+                    child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
+                ),
+              ),
+            ),
+          )),
+          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 20, 18, 120),
+            sliver: SliverList(delegate: SliverChildListDelegate([
+              Text(widget.stay.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 7),
+              Row(children: [
+                const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 19),
+                const SizedBox(width: 5),
+                Text(widget.stay.details, style: const TextStyle(color: muted, fontSize: 12)),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                const Icon(Icons.location_on_outlined, color: muted, size: 17),
+                const SizedBox(width: 5),
+                Expanded(child: Text(widget.stay.place, style: const TextStyle(color: muted))),
+              ]),
+              const SizedBox(height: 22),
+              const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              SizedBox(height: 92, child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: gallery.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) => ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(color: panel,
+                      child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
+                ),
+              )),
+              const SizedBox(height: 22),
+              const Text('Описание', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Text(widget.stay.title + ' — частные апартаменты в Бухаре. Подробные сведения об удобствах, вместимости и правилах проживания будут показаны после подтверждения данных объекта владельцем.',
+                style: const TextStyle(color: muted, height: 1.55)),
+              const SizedBox(height: 20),
+              const Text('Отзывы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              const InfoPanel('Рейтинг из каталога', 'Показатель пока хранится в исходной карточке. Подключение подтверждённых отзывов и автоматический пересчёт рейтинга ещё не выполнены.'),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
+                icon: const Icon(Icons.rate_review_outlined), label: const Text('Открыть отзывы'),
+              ),
+            ]))),
+          ),
+        ]))),
+        Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
+          decoration: BoxDecoration(color: const Color(0xF0182232),
+            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .12)))),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('от ' + widget.stay.displayPrice, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              const Text('за ночь', style: TextStyle(color: muted, fontSize: 11)),
+            ])),
+            FilledButton(onPressed: widget.onBook,
+              style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
+              child: const Text('Забронировать')),
+          ]),
+        ))),
+      ]),
+    );
+  }
+}
+
+class ApartmentReviewsPage extends StatelessWidget {
+  final Stay stay;
+  const ApartmentReviewsPage({super.key, required this.stay});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Отзывы')),
+    body: Frame(child: ListView(padding: const EdgeInsets.all(20), children: [
+      Text(stay.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 14),
+      Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
+        color: panel, borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: .1))),
+        child: Column(children: [
+          Text(stay.details, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          const Text('Данные рейтинга из текущей карточки объекта', style: TextStyle(color: muted, fontSize: 11)),
+        ]),
+      ),
+      const SizedBox(height: 18),
+      const InfoPanel('Отзывы гостей', 'Подтверждённые тексты отзывов ещё не загружены. Мы не показываем вымышленные имена, фотографии или комментарии. После подключения аккаунтов и хранилища здесь появятся отзывы гостей, связанные с проживанием.'),
+      const SizedBox(height: 8),
+      const Text('Оставить отзыв можно будет после подтверждённого проживания и входа в личный аккаунт.',
+        style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+    ])),
+  );
 }
 
 class SearchPanel extends StatelessWidget {
