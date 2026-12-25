@@ -27,16 +27,16 @@ BACKGROUND_SCRIPT = ROOT / "scripts/create_blur.py"
 background_script = BACKGROUND_SCRIPT.read_text(encoding="utf-8")
 if "GaussianBlur(radius=blur_radius * 0.75)" not in background_script:
     errors.append("960x540 preblur radius must scale to approximately 24dp on the 1280x720 design canvas")
-if 'source = assets / "background_clean.png"' not in background_script or "with Image.open(source) as original" not in background_script:
-    errors.append("The supplied background_clean.png must be the source of the single pre-blurred bitmap")
-if not (APP / "res/drawable-nodpi/background_clean.png").is_file():
-    errors.append("Supplied background_clean.png is missing")
-if not (APP / "res/drawable-nodpi/booking_home_logo.png").is_file():
-    errors.append("Supplied booking_home_logo.png is missing")
+if 'source = assets / "background_clean.jpg"' not in background_script or "with Image.open(source) as original" not in background_script:
+    errors.append("The supplied background_clean.jpg must be the source of the single pre-blurred bitmap")
+if not (APP / "res/drawable-nodpi/background_clean.jpg").is_file():
+    errors.append("Supplied background_clean.jpg is missing")
+if False:
+    errors.append("Main screen must not require a logo asset")
 if (APP / "res/drawable-nodpi/booking_home_logo.PNG").exists():
     errors.append("Duplicate legacy booking_home_logo.PNG must be removed")
-if "R.drawable.background_clean" not in source:
-    errors.append("Main screen must render the supplied background_clean.png directly")
+if "model = R.drawable.background_clean" not in source:
+    errors.append("Main screen must render the supplied background_clean.jpg directly")
 if "appString(R.string.app_name" in source or "Canvas(Modifier.size(22.dp))" in source:
     errors.append("A second app logo/wordmark must not be drawn over the desktop background")
 for name in sorted(set(re.findall(r"R\.drawable\.([A-Za-z0-9_]+)", source))):
@@ -194,8 +194,8 @@ if "val glowAlpha = if (focused) 1f else 0f" not in source:
     errors.append("Focus glow must disappear immediately when focus exits")
 if "Modifier.fillMaxWidth().height(64.dp)" not in source or "Alignment.Center).offset(x = (-9).dp).width(640.dp)" not in source:
     errors.append("Top menu must be centered independently of the left logo")
-if "screenWidthDp * 0.208f" not in source or "screenWidthDp * 0.039f" not in source or "screenHeightDp * 0.068f" not in source or ".aspectRatio(4.625f)" not in source or "Alignment.TopStart" not in source or 'testTag("booking_home_logo")' not in source:
-    errors.append("Supplied horizontal logo must follow the measured screen-relative size and position with ContentScale.Fit")
+if 'testTag("booking_home_logo")' in source:
+    errors.append("Main screen must not render the removed logo")
 if "cardRequesters: List<FocusRequester>, firstFocus: FocusRequester" not in source:
     errors.append("Home hero must not receive or display weather data")
 if "Modifier.fillMaxWidth().fillMaxHeight(0.65f).padding(horizontal = 64.dp)" not in source or "Modifier.weight(46f)" not in source or "Modifier.weight(40f)" not in source or "Spacer(Modifier.weight(4f))" not in source:
