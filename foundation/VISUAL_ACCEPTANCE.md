@@ -19,15 +19,11 @@ Do not substitute assets, icons, fonts, labels, visual effects or layout choices
 
 The user has expressly instructed that the logo must **not** be inserted into the screen composition shown by the photo template at this stage. Do not add, reposition, scale, overlay, or imitate a logo in the mockup-based UI until the user gives a separate explicit instruction. Existing logo/branding assets and launcher-icon configuration are not permission to place the logo inside app screens. Keep this item pending and do not mark it accepted.
 
-## Platform adaptation
+## Platform scope
 
-The iPhone, iPad and Android TV / TV Box versions must preserve the approved design language, visual hierarchy, composition, asset identity and element proportions. Adapt only what is strictly required by screen geometry, safe areas, accessibility or TV remote operation. Record every unavoidable difference with:
-- source mockup element/screen;
-- platform and reason the original cannot be preserved literally;
-- exact adaptation made;
-- evidence that no unnecessary redesign or cropping was introduced.
+BOOKING HOME PREMIUM is the iOS application. Pixel-level visual acceptance is performed against the iPhone reference. iPad layout may be checked as an iOS responsive variant, without changing the iPhone composition.
 
-No unrecorded design deviation is acceptable. TV remote focus treatment must remain consistent with the approved appearance and cannot displace or resize unrelated elements.
+Android TV is explicitly out of scope for BOOKING HOME PREMIUM. Android TV is handled by the separate BOOKING HOME ULTRA project and must not drive layout, navigation, focus or asset decisions in this iOS application.
 
 ## Per-screen comparison gate
 
