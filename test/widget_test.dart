@@ -14,8 +14,14 @@ void main() {
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const BookingApp());
       await tester.pumpAndSettle();
+
+      expect(find.byType(WelcomeStartPage), findsOneWidget);
+      expect(find.text('Продолжить'), findsOneWidget);
+      await tester.tap(find.text('Продолжить'));
+      await tester.pumpAndSettle();
+
       expect(tester.takeException(), isNull, reason: 'Layout error at $size');
-      expect(find.text('BOOKING HOME'), findsOneWidget);
+      expect(find.text('Поиск'), findsOneWidget);
     }
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
