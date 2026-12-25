@@ -38,6 +38,13 @@ drop policy if exists "guest creates reservation" on public.reservations;
 drop policy if exists "guest or owner updates reservation" on public.reservations;
 revoke insert, update, delete on table public.reservations from anon, authenticated;
 
+-- Clients must not forge reservation event history or submit arbitrary service prices/statuses.
+-- Future service additions must use a server-side quote/selection RPC.
+drop policy if exists "authenticated add event" on public.reservation_events;
+revoke insert, update, delete on table public.reservation_events from anon, authenticated;
+drop policy if exists "guest add reservation service" on public.reservation_services;
+revoke insert, update, delete on table public.reservation_services from anon, authenticated;
+
 -- Enforce non-overlapping active stays at the database level, including concurrent requests.
 -- Cancelled and declined reservations do not occupy inventory.
 alter table public.reservations
