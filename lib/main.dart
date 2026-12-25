@@ -1600,6 +1600,9 @@ class OwnerPage extends StatelessWidget {
           actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))],
         ));
       }),
+      _menu(context, Icons.apartment_outlined, 'Мои апартаменты', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
+      }),
       _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
       }),
@@ -1618,6 +1621,139 @@ class OwnerPage extends StatelessWidget {
     ],
   ));
 }
+class OwnerApartmentsPage extends StatefulWidget {
+  const OwnerApartmentsPage({super.key});
+  @override
+  State<OwnerApartmentsPage> createState() => _OwnerApartmentsPageState();
+}
+
+class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _apartments = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      setState(() => _error = 'Войдите в аккаунт владельца, чтобы управлять квартирами.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      _apartments = await BookingBackend.loadOwnerApartments();
+      AppLog.setIntegration('Owner apartments', 'LIVE · ${_apartments.length} LISTINGS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner apartments', 'LOAD ERROR', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _edit(Map<String, dynamic> apartment) async {
+    final title = TextEditingController(text: apartment['title']?.toString() ?? '');
+    final price = TextEditingController(text: apartment['nightly_price']?.toString() ?? '');
+    final guests = TextEditingController(text: apartment['max_guests']?.toString() ?? '1');
+    String? validationError;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF1B2437),
+          title: const Text('Изменить апартаменты'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: title, decoration: const InputDecoration(labelText: 'Название')),
+            TextField(controller: price, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Цена за ночь')),
+            TextField(controller: guests, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Максимум гостей')),
+            if (validationError != null)
+              Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
+            FilledButton(
+              onPressed: () {
+                final parsedPrice = int.tryParse(price.text.trim());
+                final parsedGuests = int.tryParse(guests.text.trim());
+                if (title.text.trim().length < 3 || parsedPrice == null || parsedPrice <= 0 ||
+                    parsedGuests == null || parsedGuests < 1 || parsedGuests > 30) {
+                  setDialogState(() => validationError = 'Проверьте название, цену и вместимость (1–30 гостей).');
+                  return;
+                }
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Сохранить'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == true) {
+      try {
+        await BookingBackend.updateOwnerApartment(
+          apartmentId: apartment['id'].toString(),
+          title: title.text,
+          nightlyPrice: int.parse(price.text.trim()),
+          maxGuests: int.parse(guests.text.trim()),
+        );
+        AppLog.add('Владелец изменил карточку квартиры', apartment['id'].toString());
+        await _load();
+      } catch (e) {
+        AppLog.add('Ошибка изменения квартиры', e.toString());
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Не удалось сохранить изменения: $e')),
+        );
+      }
+    }
+    title.dispose();
+    price.dispose();
+    guests.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Frame(child: ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Row(children: [
+        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+        const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+      ]),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error != null) InfoPanel('Каталог владельца недоступен', _error!),
+      if (!_loading && _error == null && _apartments.isEmpty)
+        const InfoPanel('Апартаменты не найдены', 'У этого аккаунта пока нет квартир, доступных для управления.'),
+      ..._apartments.map((apartment) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.white12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(apartment['title']?.toString() ?? 'Апартаменты',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+          const SizedBox(height: 5),
+          Text('Цена: ${apartment['nightly_price']} ${apartment['currency']} · Гостей: ${apartment['max_guests']} · ${apartment['active'] == true ? 'Активна' : 'Скрыта'}',
+            style: const TextStyle(color: muted, fontSize: 10)),
+          Align(alignment: Alignment.centerRight, child: TextButton.icon(
+            onPressed: () => _edit(apartment),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('Изменить название, цену и вместимость'),
+          )),
+        ]),
+      )),
+      const InfoPanel('Управление фотографиями и удобствами',
+        'Редактирование медиафайлов и полного набора удобств ещё не подключено к серверу. Текущая форма изменяет только название, цену за ночь и максимальное число гостей.'),
+    ],
+  ));
+}
+
 class ReservationChatPage extends StatefulWidget {
   final String reservationId;
   final String title;
