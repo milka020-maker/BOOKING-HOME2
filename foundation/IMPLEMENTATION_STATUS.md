@@ -1,9 +1,9 @@
 # BOOKING HOME — implementation status
 
-Updated: 2026-12-25  
+Updated: 2026-12-25 — implementation session  
 Working branch: `foundation/booking-home-platform`  
 Production/default branch: unchanged.  
-Build status: NOT STARTED — explicitly prohibited until the user authorizes the build stage.
+Build status: NOT STARTED — user has authorized the eventual final build, but the completion and verification gates are not yet satisfied.
 
 ## User's current instruction
 Assemble the complete application architecture and begin source implementation on the isolated foundation branch. Use the approved eight-screen master image as the immutable visual reference. Add the existing welcome photo, four apartment photos and Bukhara background. The separate logo will be handled later. All screens and integrations must ultimately work, including weather. Do not send anything to a build.
@@ -14,6 +14,14 @@ Assemble the complete application architecture and begin source implementation o
 - `foundation/ASSET_MAP.md`: records confirmed original image paths and assets still missing.
 - `foundation/DESIGN_REFERENCE.md`: immutable visual specification of all eight screens and the required appearance choices.
 - Weather logic in `lib/main.dart` is ported from `android-tv-ultra/app/src/main/java/com/bookinghome/ultra/MainActivity.kt` on `booking-home-ultra`. A detailed source audit and visual implementation contract is recorded in `foundation/WEATHER_INTEGRATION.md`.
+
+## Source implementation added in the current session
+- `lib/main.dart`: apartment cards now open a separate `ApartmentDetailsPage` instead of jumping directly into the booking form. The detail page uses the existing original main/interior photo pair, provides a swipe gallery, back navigation, a local favorite toggle, apartment summary, review entry point and persistent booking action.
+- `lib/main.dart`: added a separate `ApartmentReviewsPage`. It deliberately does not invent review authors, avatars or review text; the existing catalog rating is identified as unverified summary data until real reviews are connected.
+- `lib/main.dart`: booking date selection now uses Flutter's date-range picker and calculates nights from the selected check-in/check-out range. This is a client-side selection only; availability validation and atomic reservation holds remain unimplemented.
+- `test/apartment_and_appearance_test.dart`: added widget tests for the apartment detail screen, non-fabricated reviews state and the three approved appearance choices. These tests have been committed but have NOT been executed.
+- Commits: `1c9a40b6ec41e8f6a24f122237644300c7484e29` (detail/reviews destinations), `715bb480fea510130ddae56019f956bb77895463` (date range selection), `ad59f3036400064d2805b9c33e438bf507b66a29` and `4814a19eebcef520f56bcb1e3e5880c1d4c1d6a5` (widget tests).
+- GitHub source verification after the edits confirmed both new screen classes and the date picker are present on the working branch. No CI checks were returned for the latest source commit. No Flutter analyzer, widget tests, APK build, device test or visual comparison has been run.
 
 ## Not yet implemented / not verified
 - Welcome image and main background need visual crop/contrast review on actual phone/tablet/TV aspect ratios.
