@@ -83,7 +83,7 @@ class _HomePageState extends State<HomePage> {
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/booking-home-background.jpg'), fit: BoxFit.cover)), child: SafeArea(child: Column(children: [
+        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/booking-home-background.jpg'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
           Padding(padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12), child: Row(children: [
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('BOOKING HOME', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2)),
