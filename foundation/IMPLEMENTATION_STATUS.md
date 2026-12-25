@@ -34,3 +34,10 @@ Assemble the complete application architecture and begin source implementation o
 
 ## Safety boundary
 No build, release, merge, deployment, production database migration, deletion, or publication. Keep the current working app untouched. Work only on this isolated branch until the owner explicitly authorizes the next stage.
+
+
+## Full execution tracking
+- Added `foundation/WORKSTREAMS.md` with eight independently tracked workstreams: visual/app shell, catalog/details, booking/pricing, services/products, owner operations, communications/reviews/reports, platform/integrations, security/release readiness.
+- The ledger preserves the exact three appearance choices (Dark, Light, As on device), original asset requirements, all booking/service/payment/report features, Android TV and strict build/change-control gates.
+- No autonomous sub-agent dispatch capability is exposed by the connected GitHub workspace. No agents are claimed to have been created; work is divided into independently auditable streams and coordinated here.
+- This is planning/traceability only. It does not mark the application or any unverified feature complete.
