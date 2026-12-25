@@ -224,6 +224,7 @@ class _HomePageState extends State<HomePage> {
   final reservations = <String>[];
   List<Stay> _stays = stays;
   bool _catalogLoading = false;
+  bool _showWelcome = !isOwnerBuild;
 
   @override
   void initState() {
@@ -259,6 +260,12 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showWelcome) {
+      return WelcomeStartPage(onContinue: () {
+        AppLog.userAction('Welcome', 'Пользователь перешёл к каталогу квартир');
+        setState(() => _showWelcome = false);
+      });
+    }
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = <Widget>[
       GuestPage(
@@ -323,6 +330,57 @@ class _HomePageState extends State<HomePage> {
       ))),
     )));
   }
+}
+
+class WelcomeStartPage extends StatelessWidget {
+  final VoidCallback onContinue;
+  const WelcomeStartPage({super.key, required this.onContinue});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/backgrounds/welcome-screen.JPG',
+          fit: BoxFit.cover,
+          cacheWidth: (MediaQuery.sizeOf(context).width *
+            MediaQuery.devicePixelRatioOf(context)).round().clamp(900, 2200).toInt(),
+          errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x18000000), Color(0x33000000), Color(0xAA000000)],
+              stops: [0, .55, 1],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+              child: SizedBox(
+                width: double.infinity,
+                child: CupertinoButton.filled(
+                  onPressed: onContinue,
+                  borderRadius: BorderRadius.circular(16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: const Text('Продолжить',
+                    style: TextStyle(fontFamily: 'Inter', fontSize: 16,
+                      fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class DemoTag extends StatelessWidget {
@@ -537,16 +595,21 @@ class GuestPage extends StatelessWidget {
           ])),
           HomeWeatherChip(onTap: onWeatherTap),
         ]),
-        const SizedBox(height: 25),
-        ClipRRect(borderRadius: BorderRadius.circular(18), child: SizedBox(height: 150, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, cacheWidth: 1400, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)),
-          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xCC080D16)]))),
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 14), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Добро пожаловать\nв Бухару!', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))])),
-            SizedBox(height: 6),
-            Text('Комфортные апартаменты для вашего отдыха', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.25, shadows: [Shadow(color: Colors.black54, blurRadius: 5)])),
-          ])),
-        ]))),
+        const SizedBox(height: 18),
+        const Padding(
+          padding: EdgeInsets.only(left: 2, right: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Добро пожаловать в Бухару!',
+                style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23,
+                  height: 1.08, fontWeight: FontWeight.w800, color: Colors.white)),
+              SizedBox(height: 6),
+              Text('Комфортные апартаменты для вашего отдыха',
+                style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.3)),
+            ],
+          ),
+        ),
         const SizedBox(height: 16),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
