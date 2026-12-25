@@ -209,3 +209,18 @@ A screen is not complete merely because it resembles the screenshot. Verify:
 ## Cross-chat handoff
 
 Treat this document as the persistent design contract for every future BOOKING HOME chat. If the user says “continue BOOKING HOME”, first read this file and the foundation status/research documents in the repository. Do not ask the user to resend the master reference or repeat these requirements. If the actual image binary is not accessible in a later session, use this document and the repository's archived reference asset if present; do not claim to have visually inspected an unavailable image.
+
+
+## Settings — appearance / theme (required)
+
+The Settings screen must expose an appearance selector with exactly these three user-facing choices:
+- **Тёмная** — force the approved dark navy/graphite appearance.
+- **Светлая** — use a complete light appearance with equivalent hierarchy, spacing, typography, imagery, and blue primary actions.
+- **Как на устройстве** — follow the operating system's current light/dark appearance and respond when the system setting changes.
+
+Implementation requirements:
+- Persist the user's explicit choice across app restarts and account sessions according to the agreed account/device settings model.
+- “Как на устройстве” must remain a real system-following mode, not a one-time copy of the current theme.
+- Switching theme must update every screen and component consistently, including dialogs, calendar, cards, navigation, forms, owner cabinet, and diagnostics.
+- Do not alter the approved layout or replace the brand palette when implementing the light theme; derive a coherent light counterpart from the same design system.
+- Add acceptance checks for all three modes on phone, tablet, and Android TV. Verify contrast, selected/focused states, icons, status/system bars, and persistence.
