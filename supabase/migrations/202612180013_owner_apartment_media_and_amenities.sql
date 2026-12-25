@@ -144,7 +144,7 @@ declare
   v_count integer;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if jsonb_typeof(p_amenities) <> 'array' or jsonb_array_length(p_amenities) > 30 then
+  if p_amenities is null or jsonb_typeof(p_amenities) <> 'array' or jsonb_array_length(p_amenities) > 30 then
     raise exception 'Amenities must be an array containing at most 30 items';
   end if;
   if not exists (
