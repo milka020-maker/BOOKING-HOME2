@@ -35,13 +35,26 @@ jobs:
         run: flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Report backend configuration state
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Supabase secrets are not configured; the app will start in clearly labelled demo/offline mode."
+          else
+            echo "Supabase client configuration is present."
+          fi
       - name: Run automated tests
         run: flutter test
       - name: Analyze Dart source
         run: flutter analyze lib --no-fatal-infos
       - name: Build unsigned Guest iOS app
         if: inputs.build_guest == true
-        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
       - name: Package Guest IPA
         if: inputs.build_guest == true
         run: |
@@ -51,7 +64,10 @@ jobs:
           cd guest && zip -qry ../Booking-Home-Guest-iOS-unsigned.ipa Payload
       - name: Build unsigned Owner iOS app
         if: inputs.build_owner == true
-        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=owner
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=owner --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
       - name: Package Owner IPA
         if: inputs.build_owner == true
         run: |
