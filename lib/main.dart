@@ -44,7 +44,7 @@ Future<void> main() async {
     return true;
   };
   AppLog.add('Запуск приложения', AppLog.platformLabel);
-  runApp(const BookingApp(isTv: false));
+  runApp(const BookingApp());
 }
 
 class AppearanceController {
@@ -112,8 +112,7 @@ class AppearanceController {
 }
 
 class BookingApp extends StatelessWidget {
-  final bool isTv;
-  const BookingApp({super.key, required this.isTv});
+  const BookingApp({super.key});
   ThemeData _theme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
     final accent = lime;
@@ -154,7 +153,7 @@ class BookingApp extends StatelessWidget {
       darkTheme: _theme(Brightness.dark),
       themeMode: mode,
       builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
-      home: HomePage(isTv: isTv),
+      home: const HomePage(),
     ),
   );
 }
@@ -174,8 +173,7 @@ const stays = [
 ];
 
 class HomePage extends StatefulWidget {
-  final bool isTv;
-  const HomePage({super.key, required this.isTv});
+  const HomePage({super.key});
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -192,7 +190,7 @@ class _HomePageState extends State<HomePage> {
       const WeatherPage(),
       BookingListPage(items: reservations),
       owner ? OwnerPage(items: reservations) : const ProfilePage(),
-      ReportsPage(isTv: false),
+      const ReportsPage(),
     ];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
@@ -1483,13 +1481,12 @@ class _WeatherMetric extends StatelessWidget {
 }
 
 class ReportsPage extends StatelessWidget {
-  final bool isTv;
-  const ReportsPage({super.key, this.isTv = false});
+  const ReportsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final report = AppLog.report(isTv: false, size: size);
+    final report = AppLog.report(size: size);
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
     return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), children: [
       const Center(child: Text('Посмотреть отчёт',
@@ -1523,7 +1520,7 @@ class ReportsPage extends StatelessWidget {
           SizedBox(width: double.infinity, height: 42, child: OutlinedButton(
             onPressed: () {
               AppLog.userAction('Открыт отчёт', 'Открыт журнал диагностики');
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsPage(isTv: false)));
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsPage()));
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
@@ -1755,11 +1752,11 @@ class AppLog {
     if (events.length > 1000) events.removeLast();
     unawaited(_persist());
   }
-  static String report({required bool isTv, required Size size}) {
+  static String report({required Size size}) {
     final b = StringBuffer()
       ..writeln('BOOKING HOME DIAGNOSTIC REPORT')
       ..writeln('Email: $diagnosticsEmail')
-      ..writeln('Device mode: ${isTv ? 'Android TV / D-pad' : AppLog.platformLabel}')
+      ..writeln('Device mode: ${AppLog.platformLabel}')
       ..writeln('Screen: ${size.width.toStringAsFixed(0)} x ${size.height.toStringAsFixed(0)}')
       ..writeln('Platform: ${AppLog.platformLabel} / Flutter')
       ..writeln('Device details: $deviceInfo')
@@ -1790,8 +1787,7 @@ class GlobalDiagnosticsInput extends StatelessWidget {
 }
 
 class DiagnosticsPage extends StatelessWidget {
-  final bool isTv;
-  const DiagnosticsPage({super.key, required this.isTv});
+  const DiagnosticsPage({super.key});
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -1799,21 +1795,21 @@ class DiagnosticsPage extends StatelessWidget {
       const Text('Отчёты и диагностика', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
       const Text('Технический журнал Booking Home · DEMO', style: TextStyle(color: muted)),
       const SizedBox(height: 16),
-      InfoPanel('Устройство', '${isTv ? 'Android TV / управление пультом' : 'Телефон или планшет / сенсор'}'),
+      InfoPanel('Устройство', AppLog.platformLabel),
       InfoPanel('Экран', '${size.width.toStringAsFixed(0)} × ${size.height.toStringAsFixed(0)} px'),
       InfoPanel('События записаны', '${AppLog.events.length} · сохраняются между запусками, максимум 1000'),
       ...AppLog.integrations.entries.map((e) => InfoPanel(e.key, e.value)),
       const InfoPanel('Проверка дизайна', 'В журнал попадают Flutter-ошибки интерфейса, включая overflow и ошибки рендеринга. Визуальную кривизну шрифтов и отступов нужно дополнительно проверять на экране каждого типа устройства.'),
       const SizedBox(height: 12),
       FilledButton.icon(
-        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(isTv: isTv, size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
+        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
         icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
       OutlinedButton.icon(
         onPressed: () async {
-          final body = AppLog.report(isTv: isTv, size: size);
+          final body = AppLog.report(size: size);
           try {
             await openDiagnosticEmail('[BOOKING HOME REPORT] Diagnostic report', body);
             AppLog.userAction('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
