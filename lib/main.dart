@@ -548,15 +548,139 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
   }
 }
 
-class ApartmentReviewsPage extends StatelessWidget {
+class ReviewDraft {
+  final int rating;
+  final String comment;
+  const ReviewDraft(this.rating, this.comment);
+}
+
+class ApartmentReviewsPage extends StatefulWidget {
   final Stay stay;
   const ApartmentReviewsPage({super.key, required this.stay});
+  @override
+  State<ApartmentReviewsPage> createState() => _ApartmentReviewsPageState();
+}
+
+class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
+  List<Map<String, dynamic>> _reviews = const [];
+  bool _loading = false;
+  bool _canReview = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReviews();
+  }
+
+  Future<void> _loadReviews() async {
+    if (!BookingBackend.isInitialized || widget.stay.backendId == null) return;
+    setState(() { _loading = true; _error = null; });
+    try {
+      _reviews = await BookingBackend.loadApartmentReviews(widget.stay.backendId!);
+      if (BookingBackend.currentUser != null) {
+        _canReview = await BookingBackend.reviewableReservationId(widget.stay.backendId!) != null;
+      } else {
+        _canReview = false;
+      }
+    } catch (e) {
+      _error = e.toString();
+      AppLog.add('Ошибка загрузки отзывов', e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openReviewForm() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null || widget.stay.backendId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Чтобы оставить отзыв, войдите в аккаунт после подключения сервера.')),
+      );
+      return;
+    }
+    try {
+      final reservationId = await BookingBackend.reviewableReservationId(widget.stay.backendId!);
+      if (reservationId == null) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Отзыв доступен после завершённого проживания.')),
+        );
+        return;
+      }
+      final controller = TextEditingController();
+      int rating = 5;
+      String? validationError;
+      final draft = await showDialog<ReviewDraft>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            backgroundColor: const Color(0xFF1B2437),
+            title: const Text('Оставить отзыв'),
+            content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Ваша оценка', style: TextStyle(color: muted, fontSize: 12)),
+              const SizedBox(height: 7),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (index) =>
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setDialogState(() => rating = index + 1),
+                  icon: Icon(Icons.star_rounded, color: index < rating ? const Color(0xFFFFC84A) : Colors.white24, size: 28),
+                ))),
+              TextField(
+                controller: controller,
+                minLines: 3,
+                maxLines: 6,
+                maxLength: 2000,
+                decoration: const InputDecoration(labelText: 'Ваш комментарий (от 10 символов)'),
+              ),
+              if (validationError != null)
+                Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
+            ])),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+              FilledButton(
+                onPressed: () {
+                  final comment = controller.text.trim();
+                  if (comment.length < 10) {
+                    setDialogState(() => validationError = 'Добавьте не менее 10 символов.');
+                    return;
+                  }
+                  Navigator.pop(dialogContext, ReviewDraft(rating, comment));
+                },
+                child: const Text('Отправить'),
+              ),
+            ],
+          ),
+        ),
+      );
+      controller.dispose();
+      if (draft == null) return;
+      final reviewId = await BookingBackend.submitApartmentReview(
+        reservationId: reservationId,
+        rating: draft.rating,
+        comment: draft.comment,
+      );
+      AppLog.add('Отзыв отправлен', 'Квартира: ${widget.stay.title} · ID: $reviewId');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Спасибо! Ваш подтверждённый отзыв опубликован.')),
+      );
+      await _loadReviews();
+    } catch (e) {
+      AppLog.add('Ошибка отправки отзыва', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось отправить отзыв: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final parts = stay.details.split(' · ');
-    final rating = parts.isNotEmpty ? parts.first : '—';
-    final count = parts.length > 1 ? parts[1] : 'Отзывы';
+    final parts = widget.stay.details.split(' · ');
+    final demoRating = parts.isNotEmpty ? parts.first : '—';
+    final demoCount = parts.length > 1 ? parts[1] : 'Демо-данные';
+    final average = _reviews.isEmpty
+        ? demoRating
+        : (_reviews.map((row) => (row['rating'] as num?)?.toDouble() ?? 0)
+            .reduce((a, b) => a + b) / _reviews.length).toStringAsFixed(1);
+    final count = _reviews.isEmpty ? demoCount : '${_reviews.length} отзывов';
     return Scaffold(
       backgroundColor: bg,
       body: SafeArea(child: Column(children: [
@@ -565,8 +689,10 @@ class ApartmentReviewsPage extends StatelessWidget {
             IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
               style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
-            const SizedBox(width: 44),
+            IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
           ]),
+          if (_loading) const LinearProgressIndicator(),
+          if (_error != null) InfoPanel('Не удалось загрузить отзывы', _error!),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
@@ -577,43 +703,60 @@ class ApartmentReviewsPage extends StatelessWidget {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 27),
                 const SizedBox(width: 7),
-                Text(rating, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+                Text(average, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
               ]),
-              Text('на основе $count', style: const TextStyle(color: muted, fontSize: 10)),
+              Text(_reviews.isEmpty ? 'Демонстрационный рейтинг · $count' : 'на основе $count',
+                style: const TextStyle(color: muted, fontSize: 10)),
               const SizedBox(height: 7),
-              const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
-                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
-                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
-                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
-                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
-              ]),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (index) =>
+                Icon(Icons.star, color: index < (_reviews.isEmpty ? 5 : double.tryParse(average)!.round())
+                  ? const Color(0xFFFFC84A) : Colors.white24, size: 19))),
             ]),
           ),
           const SizedBox(height: 14),
-          Container(
+          if (_reviews.isEmpty) Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: const Color(0xAA242F43),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: .08))),
-            child: const Column(children: [
-              Icon(Icons.rate_review_outlined, size: 32, color: muted),
-              SizedBox(height: 9),
-              Text('Отзывы гостей', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-              SizedBox(height: 6),
-              Text('Подтверждённые тексты отзывов ещё не загружены. Мы не показываем вымышленные имена, фотографии или комментарии. После подключения аккаунтов и хранилища здесь появятся отзывы гостей, связанные с проживанием.',
+            child: Column(children: [
+              const Icon(Icons.rate_review_outlined, size: 32, color: muted),
+              const SizedBox(height: 9),
+              const Text('Подтверждённые отзывы', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              const Text('Пока нет опубликованных комментариев. Демонстрационные звёзды сохраняются для тестирования; вымышленные имена и отзывы не показываются.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: muted, fontSize: 10, height: 1.45)),
             ]),
-          ),
+          ) else ..._reviews.map((review) => Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: const Color(0xAA242F43),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Colors.white.withValues(alpha: .08))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(review['guest_display_name']?.toString() ?? 'Гость',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                Text(review['created_at']?.toString().split('T').first ?? '',
+                  style: const TextStyle(color: muted, fontSize: 9)),
+              ]),
+              const SizedBox(height: 4),
+              Row(children: List.generate(5, (index) => Icon(Icons.star_rounded,
+                color: index < ((review['rating'] as num?)?.toInt() ?? 0)
+                  ? const Color(0xFFFFC84A) : Colors.white24, size: 14))),
+              const SizedBox(height: 7),
+              Text(review['comment']?.toString() ?? '', style: const TextStyle(fontSize: 11, height: 1.45)),
+            ]),
+          )),
         ])),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
           decoration: BoxDecoration(color: const Color(0xEE151E2D),
             border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
           child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Оставить отзыв можно после подтверждённого проживания.'))),
+            onPressed: _canReview ? _openReviewForm : () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Отзыв доступен после завершённого проживания и входа в аккаунт.'))),
             style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
             child: const Text('Оставить отзыв'),
