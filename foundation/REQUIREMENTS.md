@@ -40,6 +40,6 @@ Status vocabulary:
 
 ## Non-negotiable release gates
 
-- No build before the complete approved scope is implemented and source/database/security checks pass.
+- Mobile app build/release target is iOS IPA only; do not generate or publish Android APKs. Android TV remains source/UI adaptation and image/static validation only, not an app-package target.\n- No IPA build before the complete approved scope is implemented and source/database/security checks pass.
 - No release, merge, deployment, live payment activation or data migration without explicit user authorization.
 - Preserve the current working version until the replacement is accepted.
