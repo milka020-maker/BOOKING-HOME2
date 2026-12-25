@@ -110,3 +110,33 @@ Default/production branch: unchanged.
 - This is a client boundary, not a completed end-to-end booking flow. The current profile, catalogue, booking form, owner screens and chat UI have not yet been wired to these methods.
 - External blocker: the Supabase project URL and public anon key are not present in the repository or session. No credentials were invented or embedded.
 - No Flutter dependency resolution, analyzer, tests, PostgreSQL replay, or app build has been run after these changes. Do not mark the backend integration complete.
+
+
+## Guest and owner workflow wiring (2026-12-25)
+
+- Added guest email/password sign-in and account creation UI. New profiles are created through the existing least-privilege Auth trigger; clients cannot assign their own role.
+- The home catalogue now requests active apartment records from Supabase when configured and retains clearly marked local demo data only when the backend is not configured or the request fails.
+- Server-backed apartment rows carry their database ID, owner ID, currency, nightly price and guest capacity into the booking flow.
+- Booking date selection now defaults to a future date and disables dates that are already in the past. Guest count is capped by the selected apartment's server capacity.
+- Booking submission calls the atomic guest_create_reservation RPC when the backend is configured and the user is authenticated. It does not silently create a demo reservation in a configured-but-unauthenticated state.
+- Selected service categories are matched against the enabled owner/global service_catalog and submitted through guest_select_reservation_services. Unmatched categories are retained in the guest note and reported as not submitted; they are not represented as approved services.
+- Guest bookings load from the server; guest price offers are displayed with accept/reject actions.
+- Owner cabinet now has a server-backed reservation queue, confirm/decline actions, service-line approval/rejection, price-offer creation and a reservation-linked chat entry.
+- Guest and owner chat UI uses the reservation conversation/message tables, server RPCs, realtime message stream and read-receipt RPC.
+- Migration 009 was hardened: service approval now checks and locks reservation state; accepted negotiated totals preserve the agreed accommodation component when service totals are recomputed; expired offers are persisted as expired rather than rolled back by an exception.
+- Current verified commit: e6eac03a8134602672f482ee9471ce96e9b39525.
+- GitHub Actions run #132 for that exact commit completed successfully: Flutter dependency resolution, flutter analyze, widget/unit tests, PostgreSQL SQL syntax parsing, domain package analyze/tests, and ports package analysis all passed.
+- No APK/IPA build was run. No remote Supabase connection, migration replay, RLS integration test, payment, push, provider API, or real-device runtime verification has been performed.
+
+### Still incomplete / blocked
+
+- Supabase project URL and public anon/publishable key are not present; the live client will remain in explicit DEMO mode until configuration is supplied.
+- Migrations 008/009 still require replay against a disposable PostgreSQL/Supabase instance and security/behavior tests before any remote apply.
+- Service category matching is a first integration pass only. Driver pickup/return date-time and AM/PM, guide gender preference, Opto Go product catalogue, 30% supplier markup and fallback sourcing are not yet end-to-end.
+- Payment provider integration, verified callbacks, 15-minute unpaid-request expiry job, no-show enforcement and refunds remain unimplemented.
+- Chat attachments and APNs push remain unimplemented.
+- Automatic diagnostic email delivery is not connected; the current iOS share-sheet path remains manual.
+- Reviews backend/submission/moderation and server-derived apartment rating aggregates remain incomplete; demo star ratings stay in place for testing.
+- Owner apartment editing/photos/amenities/pricing and Bukhara competitor monitoring remain incomplete.
+- Yandex Weather provider integration and real iPhone/iPad visual acceptance remain incomplete.
+- Original photos and any remaining missing brand/service assets are still awaited from the owner.
