@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'backend/booking_backend.dart';
 
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
 const bool isOwnerBuild = appRole == 'owner';
@@ -33,6 +34,16 @@ const terracotta = Color(0xFFF07862);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLog.init();
+  final backendReady = await BookingBackend.initialize();
+  AppLog.setIntegration(
+    'Booking backend',
+    backendReady
+        ? 'CONNECTED · AUTHENTICATION REQUIRED'
+        : BookingBackend.isConfigured
+            ? 'INITIALIZATION ERROR'
+            : 'CONFIGURATION MISSING · DEMO MODE',
+    'Supabase URL and public anon key are supplied through build-time dart-define values.',
+  );
   await AppearanceController.load();
   FramePerformanceMonitor.start();
   FlutterError.onError = (details) {
