@@ -24,6 +24,17 @@ void main() {
     expect(AppLog.events.any((event) => event.contains('Навигация')), isTrue);
   });
 
+  test('diagnostic events redact credentials and email addresses', () {
+    AppLog.add('Backend error', 'authorization=secret-token Bearer access-token api_key=private-key user@example.com');
+    final event = AppLog.events.single;
+    expect(event, isNot(contains('secret-token')));
+    expect(event, isNot(contains('access-token')));
+    expect(event, isNot(contains('private-key')));
+    expect(event, isNot(contains('user@example.com')));
+    expect(event, contains('[REDACTED]'));
+    expect(event, contains('[EMAIL REDACTED]'));
+  });
+
   test('consent persists across AppLog initialization', () async {
     await AppLog.setUsageConsent(true);
     AppLog.usageConsent.value = false;
