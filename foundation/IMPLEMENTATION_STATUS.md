@@ -18,6 +18,8 @@ Default/production branch: unchanged.
 - Weather source uses Open-Meteo, four configured Uzbekistan cities, five-day forecast, per-city cache, 15-minute refresh and app-resume refresh. Runtime and offline behavior remain unverified.
 - `supabase/migrations/202612180006_grocery_orders_base.sql` creates the grocery order prerequisite table before migration 007 and denies direct anon/authenticated table access.
 - `supabase/migrations/202612180008_backend_security_and_booking_rpcs.sql` removes client profile-role updates and direct reservation writes, adds an exclusion constraint for overlapping active stays, and provides restricted guest-create and owner-status RPCs. These are source-level changes only; no SQL migration has been applied or replayed.
+- Follow-up migration hardening commit `c298c871c10ca48bf7debbc9336e74b432b96ca0` also revokes direct client writes to reservation event history and service line items, preventing forged events and client-supplied service prices/approval states. The service-selection RPC is still pending, so live service writes remain intentionally unavailable.
+- Read-only preflight query `supabase/preflight/202612180008_overlap_check.sql` was added to identify existing overlapping active reservations before migration replay. It has not been executed against any database.
 - `.github/workflows/foundation-validation.yml` runs Flutter dependency resolution, static analysis and tests only. It does not build APKs or publish releases.
 
 ## Validation evidence
