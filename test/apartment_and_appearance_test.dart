@@ -49,6 +49,41 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('Booking flow opens service details and preserves selected driver service', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    String? saved;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: BookingPage(stay: stay, onSave: (value) => saved = value),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Бронирование'), findsOneWidget);
+    expect(find.text('Выберите даты'), findsOneWidget);
+    expect(find.text('Дополнительные услуги'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Детали сервиса'), findsOneWidget);
+    expect(find.text('Гид'), findsOneWidget);
+    expect(find.text('Магазин'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved, contains('Встреча и трансфер'));
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('Appearance setting exposes exactly the three approved choices', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(),
