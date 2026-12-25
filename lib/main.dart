@@ -3848,15 +3848,15 @@ class AppLog {
   }
   static String _redactSensitiveText(String value) {
     var safe = value.replaceAllMapped(
-      RegExp(r'\\b(authorization|access_token|refresh_token|apikey|api_key|password|secret)\\s*[:=]\\s*[^,\\s;]+', caseSensitive: false),
+      RegExp(r'\b(authorization|access_token|refresh_token|apikey|api_key|password|secret)\s*[:=]\s*[^,\s;]+', caseSensitive: false),
       (match) => '${match[1]}=[REDACTED]',
     );
     safe = safe.replaceAll(
-      RegExp(r'\\bBearer\\s+[^\\s,;]+', caseSensitive: false),
+      RegExp(r'\bBearer\s+[^\s,;]+', caseSensitive: false),
       'Bearer [REDACTED]',
     );
     safe = safe.replaceAll(
-      RegExp(r'\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b', caseSensitive: false),
+      RegExp(r'\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b', caseSensitive: false),
       '[EMAIL REDACTED]',
     );
     return safe;
