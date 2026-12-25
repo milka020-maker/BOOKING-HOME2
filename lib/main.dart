@@ -3093,6 +3093,46 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     }
   }
 
+  Future<Map<String, dynamic>> _loadOpenMeteoPayload(
+    HttpClient client,
+    List<double> coordinates,
+  ) async {
+    final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
+      'latitude': coordinates[0].toString(),
+      'longitude': coordinates[1].toString(),
+      'current': 'temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure',
+      'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
+      'forecast_days': weatherForecastDays.toString(),
+      'timezone': 'auto',
+    });
+    final request = await client.getUrl(uri);
+    final response = await request.close();
+    if (response.statusCode != 200) {
+      throw HttpException('Open-Meteo HTTP ${response.statusCode}');
+    }
+    final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
+    final current = data['current'] as Map<String, dynamic>;
+    final daily = data['daily'] as Map<String, dynamic>;
+    final dates = (daily['time'] as List).cast<String>();
+    final highs = daily['temperature_2m_max'] as List;
+    final lows = daily['temperature_2m_min'] as List;
+    final codes = daily['weather_code'] as List;
+    final freshDays = List.generate(dates.length, (i) => <String, dynamic>{
+      'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i],
+    });
+    return {
+      'source': 'open_meteo',
+      'current': (current['temperature_2m'] as num).round(),
+      'code': (current['weather_code'] as num).toInt(),
+      'isDay': (current['is_day'] as num?)?.toInt() != 0,
+      'feelsLike': (current['apparent_temperature'] as num?)?.round(),
+      'humidity': (current['relative_humidity_2m'] as num?)?.round(),
+      'windSpeed': (current['wind_speed_10m'] as num?)?.toDouble(),
+      'pressure': (current['surface_pressure'] as num?)?.toDouble(),
+      'days': freshDays,
+    };
+  }
+
   Future<void> _load({bool silent = false}) async {
     final generation = ++requestGeneration;
     if (!silent && currentTemp == null && mounted) {
@@ -3105,50 +3145,35 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     final coordinates = cities[city]!;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
-      // Same live provider, endpoint, coordinate scheme and seven-day forecast as Booking Home Ultra.
-      // Extra current fields are requested for the approved mockup's humidity/wind/pressure row.
-      final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
-        'latitude': coordinates[0].toString(),
-        'longitude': coordinates[1].toString(),
-        'current': 'temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure',
-        'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
-        'forecast_days': weatherForecastDays.toString(),
-        'timezone': 'auto',
-      });
-      final request = await client.getUrl(uri);
-      final response = await request.close();
-      if (response.statusCode != 200) {
-        throw HttpException('Open-Meteo HTTP ${response.statusCode}');
+      Map<String, dynamic> payload;
+      var provider = 'OPEN-METEO FALLBACK';
+      if (BookingBackend.isInitialized) {
+        try {
+          payload = await BookingBackend.loadYandexWeatherForecast(
+            latitude: coordinates[0],
+            longitude: coordinates[1],
+            days: weatherForecastDays,
+          );
+          provider = 'YANDEX WEATHER';
+        } catch (e) {
+          AppLog.add('Yandex Weather недоступен · переход на резервный источник', '$city | $e');
+          payload = await _loadOpenMeteoPayload(client, coordinates);
+        }
+      } else {
+        payload = await _loadOpenMeteoPayload(client, coordinates);
       }
-      final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
-      final current = data['current'] as Map<String, dynamic>;
-      final daily = data['daily'] as Map<String, dynamic>;
-      final dates = (daily['time'] as List).cast<String>();
-      final highs = daily['temperature_2m_max'] as List;
-      final lows = daily['temperature_2m_min'] as List;
-      final codes = daily['weather_code'] as List;
-      final freshDays = List.generate(dates.length, (i) => <String, dynamic>{
-        'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i],
-      });
-      final payload = <String, dynamic>{
-        'current': (current['temperature_2m'] as num).round(),
-        'code': (current['weather_code'] as num).toInt(),
-        'isDay': (current['is_day'] as num?)?.toInt() != 0,
-        'feelsLike': (current['apparent_temperature'] as num?)?.round(),
-        'humidity': (current['relative_humidity_2m'] as num?)?.round(),
-        'windSpeed': (current['wind_speed_10m'] as num?)?.toDouble(),
-        'pressure': (current['surface_pressure'] as num?)?.toDouble(),
-        'days': freshDays,
-      };
+      final freshDays = (payload['days'] as List)
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList(growable: false);
       if (!mounted || generation != requestGeneration) return;
       setState(() {
-        currentTemp = payload['current'] as int;
-        currentCode = payload['code'] as int;
-        isDay = payload['isDay'] as bool;
-        feelsLike = payload['feelsLike'] as int?;
-        humidity = payload['humidity'] as int?;
-        windSpeed = payload['windSpeed'] as double?;
-        pressure = payload['pressure'] as double?;
+        currentTemp = (payload['current'] as num).round();
+        currentCode = (payload['code'] as num).toInt();
+        isDay = payload['isDay'] as bool? ?? true;
+        feelsLike = (payload['feelsLike'] as num?)?.round();
+        humidity = (payload['humidity'] as num?)?.round();
+        windSpeed = (payload['windSpeed'] as num?)?.toDouble();
+        pressure = (payload['pressure'] as num?)?.toDouble();
         days = freshDays;
         error = null;
       });
@@ -3158,7 +3183,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       } catch (e) {
         AppLog.add('Ошибка сохранения кеша погоды', '$city | $e');
       }
-      AppLog.setIntegration('Weather API', 'CONNECTED', 'Open-Meteo · $city · 7-day forecast · cache enabled');
+      AppLog.setIntegration('Weather API', provider, '$city · 7-day forecast · cache enabled');
     } catch (e) {
       if (!mounted || generation != requestGeneration) return;
       if (currentTemp == null) await _restoreCache();
