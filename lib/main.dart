@@ -118,6 +118,7 @@ class BookingApp extends StatelessWidget {
     final accent = lime;
     final base = ThemeData(
       brightness: brightness,
+      fontFamily: 'Inter',
       scaffoldBackgroundColor: dark ? bg : const Color(0xFFF3F5F8),
       cardColor: dark ? panel : Colors.white.withValues(alpha: .94),
       dividerColor: dark ? Colors.white12 : const Color(0xFFDCE2EA),
@@ -270,7 +271,7 @@ class GuestPage extends StatelessWidget {
       children: [
         Row(children: [
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BOOKING HOME', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+            Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
             Text('Private Apartments in Uzbekistan', style: TextStyle(color: Colors.white70, fontSize: 9)),
           ])),
           Container(
@@ -292,7 +293,7 @@ class GuestPage extends StatelessWidget {
         ]),
         const SizedBox(height: 25),
         const Text('Добро пожаловать\nв Бухару!', style: TextStyle(
-          fontSize: 23, height: 1.08, fontWeight: FontWeight.w800,
+          fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800,
           color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))],
         )),
         const SizedBox(height: 7),
@@ -396,7 +397,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 ])),
                 Positioned(left: 17, right: 17, bottom: 17, child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.stay.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                    Text(widget.stay.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
                     const SizedBox(height: 5),
                     Row(children: [
                       const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 16),
@@ -610,7 +611,7 @@ class StayCard extends StatelessWidget {
             children: [
               Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.08, fontWeight: FontWeight.w700)),
+                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 11, height: 1.08, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Row(children: [
                 const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 12),
