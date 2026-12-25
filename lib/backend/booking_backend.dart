@@ -360,6 +360,25 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerTasks() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('reservation_tasks')
+        .select('id, reservation_id, title, details, due_at, status, completed_at')
+        .eq('owner_id', currentUser!.id)
+        .order('due_at');
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<void> completeOwnerTask(String taskId) async {
+    _requireAuthenticated();
+    await client.rpc('owner_complete_reservation_task', params: {
+      'p_task_id': taskId,
+    });
+  }
+
   static Future<List<Map<String, dynamic>>> loadPendingServiceLines(
     String reservationId,
   ) async {
