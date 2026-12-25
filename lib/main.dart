@@ -861,15 +861,138 @@ class _BookingPageState extends State<BookingPage> {
           border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
         child: SizedBox(width: double.infinity, height: 48, child: FilledButton(
           onPressed: () {
-            AppLog.userAction('Создание DEMO-брони',
-              'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $total UZS; услуги: ${selected.join(', ')}');
-            widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $total UZS' +
-              (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
-            Navigator.pop(context);
+            AppLog.userAction('Переход к деталям сервиса',
+              'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests');
+            Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
+              stay: widget.stay,
+              selectedServices: Set<String>.from(selected),
+              onDone: (services) {
+                final finalExtra = services.fold<int>(0, (sum, name) => sum + (prices[name] ?? 0));
+                final finalTotal = widget.stay.nightlyRateUzs * nights + finalExtra;
+                AppLog.userAction('Создание DEMO-брони',
+                  'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $finalTotal UZS; услуги: ${services.join(', ')}');
+                widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $finalTotal UZS' +
+                  (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
+                Navigator.pop(context);
+                Navigator.pop(context);
+              },
+            )));
           },
+          child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        )),
+      ),
+    ])),
+  );
+}
+
+class ServiceDetailsPage extends StatefulWidget {
+  final Stay stay;
+  final Set<String> selectedServices;
+  final ValueChanged<Set<String>> onDone;
+  const ServiceDetailsPage({super.key, required this.stay, required this.selectedServices, required this.onDone});
+  @override
+  State<ServiceDetailsPage> createState() => _ServiceDetailsPageState();
+}
+
+class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
+  late final Set<String> selected;
+  @override
+  void initState() {
+    super.initState();
+    selected = Set<String>.from(widget.selectedServices);
+  }
+
+  Widget _service(IconData icon, String title, String subtitle, String price, String keyName) {
+    final active = selected.contains(keyName);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Colors.white.withValues(alpha: .08))),
+      child: Row(children: [
+        Container(width: 38, height: 38,
+          decoration: BoxDecoration(color: const Color(0x553B67B8), borderRadius: BorderRadius.circular(11)),
+          child: Icon(icon, color: Colors.white, size: 20)),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 3),
+          Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
+        ])),
+        Text(price, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+        const SizedBox(width: 7),
+        Switch(value: active, onChanged: (v) => setState(() {
+          if (v) { selected.add(keyName); } else { selected.remove(keyName); }
+        }), activeColor: lime),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: bg,
+    body: SafeArea(child: Column(children: [
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(15, 6, 15, 16), children: [
+        Row(children: [
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+          const Expanded(child: Text('Детали сервиса', textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+          const SizedBox(width: 44),
+        ]),
+        const SizedBox(height: 7),
+        Container(
+          height: 142,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF34465F), Color(0xFF182233)]),
+            border: Border.all(color: Colors.white.withValues(alpha: .10)),
+          ),
+          child: Stack(children: [
+            const Positioned(right: 18, top: 15, child: Icon(Icons.directions_car_filled, size: 93, color: Color(0x66FFFFFF))),
+            Positioned(left: 15, bottom: 15, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+              Text('Водитель', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              SizedBox(height: 4),
+              Text('Трансфер по городу\nи в аэропорт', style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.25)),
+            ])),
+          ]),
+        ),
+        const SizedBox(height: 13),
+        _service(Icons.directions_car_outlined, 'Водитель', 'Трансфер и поездки', 'от $15', 'Встреча и трансфер'),
+        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'от $20', 'Поиск гида'),
+        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары', 'от $10', 'Продукты к приезду'),
+        Container(
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.white.withValues(alpha: .08))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Выбранные услуги', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 9),
+            if (selected.isEmpty)
+              const Text('Пока ничего не выбрано', style: TextStyle(color: muted, fontSize: 10))
+            else ...selected.map((name) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                const Icon(Icons.check_circle, color: Color(0xFF4DBB83), size: 16),
+                const SizedBox(width: 7),
+                Expanded(child: Text(name, style: const TextStyle(fontSize: 10))),
+              ]),
+            )),
+          ]),
+        ),
+        const SizedBox(height: 7),
+        const Text('Цены на этой демонстрационной странице приведены для отображения макета и не являются подтверждённым предложением.',
+          style: TextStyle(color: muted, fontSize: 9, height: 1.35)),
+      ])),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
+        decoration: BoxDecoration(color: const Color(0xEE151E2D),
+          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+        child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
+          onPressed: () => widget.onDone(selected),
           style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-          child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          child: const Text('Готово', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         )),
       ),
     ])),
