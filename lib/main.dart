@@ -1807,7 +1807,7 @@ class _OwnerPageState extends State<OwnerPage> {
     setState(() { _loading = true; _error = null; });
     try {
       _rows = await BookingBackend.loadOwnerReservations();
-      AppLog.setIntegration('Owner dashboard', 'LIVE · \${_rows.length} RESERVATIONS');
+      AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Owner dashboard', 'LOAD ERROR', _error!);
@@ -1936,7 +1936,7 @@ class _OwnerPageState extends State<OwnerPage> {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              Text(_error != null ? '—' : '\${newRequests.length}',
+              Text(_error != null ? '—' : '${newRequests.length}',
                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             ])),
             const Icon(Icons.chevron_right, color: Colors.white70),
@@ -1952,16 +1952,16 @@ class _OwnerPageState extends State<OwnerPage> {
           const InfoPanel('Предстоящих задач нет',
             'Когда появятся серверные бронирования, здесь отобразятся новые заявки, заезды, выезды и запросы на транспорт.'),
         if (newRequests.isNotEmpty) _task(context, Icons.mark_email_unread_outlined,
-          'Новые заявки', '\${newRequests.length} бронирований ожидают решения',
+          'Новые заявки', '${newRequests.length} бронирований ожидают решения',
           onTap: () => _openReservations('новые заявки')),
         if (arrivals.isNotEmpty) _task(context, Icons.key_outlined,
-          'Заезд завтра', '\${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
+          'Заезд завтра', '${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
           onTap: () => _openReservations('заезды завтра')),
         if (departures.isNotEmpty) _task(context, Icons.cleaning_services_outlined,
-          'Выезд и уборка завтра', '\${departures.length} выездов · подготовьте уборку после гостей',
+          'Выезд и уборка завтра', '${departures.length} выездов · подготовьте уборку после гостей',
           onTap: () => _openReservations('выезды и уборка')),
         if (transport.isNotEmpty) _task(context, Icons.directions_car_outlined,
-          'Транспортные запросы', '\${transport.length} заявок содержат запрос водителя или трансфера',
+          'Транспортные запросы', '${transport.length} заявок содержат запрос водителя или трансфера',
           onTap: () => _openReservations('транспорт')),
         const SizedBox(height: 13),
         _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
