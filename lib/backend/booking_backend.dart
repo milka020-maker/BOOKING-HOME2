@@ -115,7 +115,7 @@ class BookingBackend {
     _requireInitialized();
     final rows = await client
         .from('apartments')
-        .select('id, owner_id, title, nightly_price, currency, max_guests, apartment_reviews(rating), apartment_photos(storage_path, sort_order), apartment_amenities(amenity_key, label)')
+        .select('id, owner_id, title, description, nightly_price, currency, max_guests, apartment_reviews(rating), apartment_photos(storage_path, sort_order), apartment_amenities(amenity_key, label)')
         .eq('active', true)
         .order('title');
     return (rows as List<dynamic>)
@@ -590,6 +590,7 @@ class BookingService {
 class BookingApartment {
   final String id;
   final String title;
+  final String description;
   final String ownerId;
   final int nightlyPrice;
   final String currency;
@@ -602,6 +603,7 @@ class BookingApartment {
   const BookingApartment({
     required this.id,
     required this.title,
+    required this.description,
     required this.ownerId,
     required this.nightlyPrice,
     required this.currency,
@@ -630,6 +632,7 @@ class BookingApartment {
     return BookingApartment(
       id: row['id'] as String,
       title: row['title'] as String? ?? 'Апартаменты',
+      description: row['description'] as String? ?? '',
       ownerId: row['owner_id'] as String,
       nightlyPrice: (row['nightly_price'] as num?)?.round() ?? 0,
       currency: row['currency'] as String? ?? 'UZS',
