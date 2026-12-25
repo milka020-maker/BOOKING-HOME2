@@ -178,8 +178,8 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = owner
-      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), const ReportsPage(), const ProfilePage(), DiagnosticsPage(isTv: widget.isTv)]
-      : <Widget>[GuestPage(wide: wide, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), const ReportsPage(), DiagnosticsPage(isTv: widget.isTv)];
+      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), ReportsPage(isTv: widget.isTv), const ProfilePage()]
+      : <Widget>[GuestPage(wide: wide, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), ReportsPage(isTv: widget.isTv)];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
@@ -213,14 +213,12 @@ class _HomePageState extends State<HomePage> {
             NavigationDestination(icon: Icon(Icons.insights_outlined), label: 'Рынок'),
             NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
             NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
-            NavigationDestination(icon: Icon(Icons.build_circle_outlined), label: 'Диагностика'),
           ] : const [
             NavigationDestination(icon: Icon(Icons.search), label: 'Поиск'),
             NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
             NavigationDestination(icon: Icon(Icons.luggage_outlined), label: 'Брони'),
             NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
             NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
-            NavigationDestination(icon: Icon(Icons.build_circle_outlined), label: 'Диагностика'),
           ],
         ),
       ),
@@ -235,14 +233,12 @@ class _HomePageState extends State<HomePage> {
     NavigationRailDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: Text('Рынок')),
     NavigationRailDestination(icon: Icon(Icons.assessment_outlined), selectedIcon: Icon(Icons.assessment), label: Text('Отчёты')),
     NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
-    NavigationRailDestination(icon: Icon(Icons.build_circle_outlined), label: Text('Диагностика')),
   ] : const [
     NavigationRailDestination(icon: Icon(Icons.search), label: Text('Поиск')),
     NavigationRailDestination(icon: Icon(Icons.cloud_outlined), label: Text('Погода')),
     NavigationRailDestination(icon: Icon(Icons.luggage_outlined), label: Text('Брони')),
     NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
     NavigationRailDestination(icon: Icon(Icons.assessment_outlined), label: Text('Отчёты')),
-    NavigationRailDestination(icon: Icon(Icons.build_circle_outlined), label: Text('Диагностика')),
   ];
 
   void book(Stay stay) {
@@ -938,11 +934,12 @@ class _WeatherMetric extends StatelessWidget {
 }
 
 class ReportsPage extends StatelessWidget {
-  const ReportsPage({super.key});
+  final bool isTv;
+  const ReportsPage({super.key, this.isTv = false});
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final report = AppLog.report(isTv: size.width >= 850, size: size);
+    final report = AppLog.report(isTv: isTv, size: size);
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
       const Text('Отчёты', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
@@ -964,6 +961,17 @@ class ReportsPage extends StatelessWidget {
         }
       }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
       OutlinedButton.icon(onPressed: () { AppLog.userAction('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () {
+          AppLog.userAction('Открыт отчёт', 'Открыт отдельный журнал диагностики');
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => DiagnosticsPage(isTv: isTv),
+          ));
+        },
+        icon: const Icon(Icons.article_outlined),
+        label: const Text('Посмотреть отчёт'),
+      ),
       const SizedBox(height: 10),
       const Text('Отчёт формируется из локального журнала устройства. Для финансовых и гостиничных отчётов потребуется серверная база и реальные источники данных.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
     ]));
