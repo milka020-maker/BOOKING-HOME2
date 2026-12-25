@@ -23,6 +23,9 @@ Default/production branch: unchanged.
 ## Validation evidence
 - GitHub source reads confirmed the migration files, Flutter source changes, tests and validation workflow are present on this branch.
 - GitHub reported validation workflow run `51740642868` as queued at the time of inspection. No successful conclusion or test result has been observed.
+- First executed Flutter analyzer run `51740868162` failed on one remaining unused-method warning after earlier package errors were isolated. The unused weather snapshot method was then wired into cache persistence in commit `92cab8c5ae0e9c18b99501ea5b04dab4407da970`. A new validation run `51741025878` is in progress; its analyzer/test outcome has not yet been observed.
+- The domain package now has a public barrel export and corrected const/immutable-list constructor definitions; root analyzer excludes nested package workspaces, while CI now runs separate `dart analyze`/`dart test` steps for the domain package and `dart analyze` for the ports package.
+- Grocery quote selection now locks its reservation and rejects changes after paid/refunded or cancelled/declined/checked-out states. Profile bootstrap for new Supabase Auth users was added to migration 008 with the guest role as the only automatic role.
 - No Flutter analyzer, widget test, PostgreSQL migration replay, iOS build, device test, or visual comparison is claimed as passed.
 
 ## Not implemented end-to-end
