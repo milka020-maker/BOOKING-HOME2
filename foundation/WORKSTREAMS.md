@@ -136,3 +136,11 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Re-read both files from the isolated GitHub branch and verified no standalone malformed delimiter lines remain.
 - This does not count as PostgreSQL validation or migration replay; related checklist items remain unchecked.
 - Latest correction commit: 7687a784d8bbfcf8e55ecabc8df92522430c418b.
+
+
+## Flutter Supabase client layer (2026-12-25)
+
+- Added the Supabase Flutter dependency, guarded startup initialization and a dedicated client boundary for auth, profiles, booking RPCs, owner price/status actions, service selection and reservation chat/realtime.
+- The current screens still use local demo state and have not been connected to these methods. Keep auth/catalog/booking/owner/chat integration checklist items unchecked.
+- Supabase URL and public anon key are still required. No live project has been accessed and no migration has been applied.
+- No build or Flutter validation has been run in this pass.
