@@ -91,6 +91,26 @@ class BookingBackend {
     await client.auth.signOut();
   }
 
+  static Future<Map<String, dynamic>> loadYandexWeatherForecast({
+    required double latitude,
+    required double longitude,
+    int days = 7,
+  }) async {
+    _requireInitialized();
+    final response = await client.functions.invoke(
+      'yandex-weather',
+      body: {'latitude': latitude, 'longitude': longitude, 'days': days},
+    );
+    if (response.status < 200 || response.status >= 300 || response.data is! Map) {
+      throw StateError('Yandex Weather returned HTTP ${response.status}.');
+    }
+    final data = Map<String, dynamic>.from(response.data as Map);
+    if (data['source'] != 'yandex' || data['current'] is! num || data['days'] is! List) {
+      throw StateError('Yandex Weather returned an invalid forecast payload.');
+    }
+    return data;
+  }
+
   static Future<List<BookingApartment>> loadActiveApartments() async {
     _requireInitialized();
     final rows = await client
