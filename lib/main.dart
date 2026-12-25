@@ -239,7 +239,7 @@ IconData _amenityIconFor(String key) => switch (key) {
   'kitchen' => CupertinoIcons.house,
   'washer' => CupertinoIcons.drop,
   'balcony' => CupertinoIcons.sun_max,
-  'pool' => CupertinoIcons.water,
+  'pool' => CupertinoIcons.drop,
   'workspace' => CupertinoIcons.desktopcomputer,
   'pets_allowed' => CupertinoIcons.paw,
   'heating' => CupertinoIcons.flame,
@@ -801,7 +801,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   itemBuilder: (context, index) => GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _openPhotoGallery(gallery, index),
-                    child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover, cacheWidth: 1600,
+                    child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
                     ),
@@ -878,7 +878,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   onTap: () => _openPhotoGallery(gallery, index),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover, cacheWidth: 640,
+                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: panel,
                         child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
                   ),
@@ -974,8 +974,6 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
                   image: _apartmentImageProvider(widget.photos[index]),
                   fit: BoxFit.contain,
                   width: double.infinity,
-                  cacheWidth: (MediaQuery.sizeOf(context).width *
-                    MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(),
                   errorBuilder: (_, __, ___) => const Icon(
                     CupertinoIcons.photo, color: Colors.white54, size: 64),
                 ),
@@ -1299,7 +1297,6 @@ class StayCard extends StatelessWidget {
           Image(image: _apartmentImageProvider(
             stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
           ), fit: BoxFit.cover,
-            cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(500, 1600).toInt(),
             errorBuilder: (_, __, ___) => Container(color: stay.color)),
           const DecoratedBox(decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
@@ -3353,31 +3350,6 @@ class CalendarPage extends StatefulWidget {
 class _CalendarPageState extends State<CalendarPage> {
   final Set<int> blocked = {8, 9, 10};
   final Set<int> reserved = {3, 4, 5, 12, 13, 20, 21, 22};
-  Future<void> _respondGroceryQuote(String orderId, bool accept) async {
-    try {
-      await BookingBackend.guestRespondGroceryQuote(orderId: orderId, accept: accept);
-      AppLog.add('Ответ на предложение продуктов', '$orderId · accepted=$accept');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка ответа на предложение продуктов', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось обработать предложение: $e')),
-      );
-    }
-  }
-
-  Future<void> _selectGroceryQuote(String orderId, bool selected) async {
-    try {
-      await BookingBackend.guestSelectGroceryQuote(orderId: orderId, selected: selected);
-      AppLog.add('Изменён состав бронирования: продукты', '$orderId · selected=$selected');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка изменения состава бронирования: продукты', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось обновить сумму бронирования: $e')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
@@ -3905,6 +3877,32 @@ class _BookingListPageState extends State<BookingListPage> {
       AppLog.add('Ошибка ответа на предложение цены', e.toString());
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Не удалось обработать предложение: $e')),
+      );
+    }
+  }
+
+  Future<void> _respondGroceryQuote(String orderId, bool accept) async {
+    try {
+      await BookingBackend.guestRespondGroceryQuote(orderId: orderId, accept: accept);
+      AppLog.add('Ответ на предложение продуктов', '$orderId · accepted=$accept');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка ответа на предложение продуктов', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось обработать предложение: $e')),
+      );
+    }
+  }
+
+  Future<void> _selectGroceryQuote(String orderId, bool selected) async {
+    try {
+      await BookingBackend.guestSelectGroceryQuote(orderId: orderId, selected: selected);
+      AppLog.add('Изменён состав бронирования: продукты', '$orderId · selected=$selected');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения состава бронирования: продукты', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось обновить сумму бронирования: $e')),
       );
     }
   }
