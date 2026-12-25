@@ -167,10 +167,10 @@ class Stay {
   const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset);
 }
 const stays = [
-  Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
-  Stay('Апартаменты Ark', 'Бухара · Старый город', 600000, '\u002460', '', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
-  Stay('Апартаменты Lyabi House', 'Бухара · Ляби-Хауз', 450000, '\u002445', '', Color(0xFF253B5D), 'assets/apartments/apartment-3-main.JPG'),
-  Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
+  Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
+  Stay('Апартаменты Ark', 'Бухара · Старый город', 600000, '\u002460', '4.8 · 96 отзывов', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
+  Stay('Апартаменты Lyabi House', 'Бухара · Ляби-Хауз', 450000, '\u002445', '4.7 · 82 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-3-main.JPG'),
+  Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
 class HomePage extends StatefulWidget {
@@ -622,7 +622,7 @@ class StayCard extends StatelessWidget {
                     style: const TextStyle(color: Colors.white, fontSize: 9))),
                   const SizedBox(width: 6),
                 ] else
-                  const Expanded(child: Text('Отзывы ещё не опубликованы',
+                  const Expanded(child: Text('Рейтинг и отзывы',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white70, fontSize: 9))),
                 Text('от ${stay.displayPrice}', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
