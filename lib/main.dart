@@ -118,7 +118,7 @@ class BookingApp extends StatelessWidget {
         indicatorColor: dark ? const Color(0xFF29374A) : const Color(0xFFDCE8F8),
         selectedIconTheme: IconThemeData(color: accent),
         unselectedIconTheme: IconThemeData(color: dark ? muted : const Color(0xFF667085)),
-        selectedLabelTextStyle: const TextStyle(color: accent, fontWeight: FontWeight.w700),
+        selectedLabelTextStyle: TextStyle(color: accent, fontWeight: FontWeight.w700),
         unselectedLabelTextStyle: TextStyle(color: dark ? muted : const Color(0xFF667085)),
       ),
       navigationBarTheme: NavigationBarThemeData(
