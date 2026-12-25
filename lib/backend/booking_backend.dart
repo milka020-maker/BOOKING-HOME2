@@ -78,11 +78,23 @@ class BookingBackend {
     _requireInitialized();
     final rows = await client
         .from('apartments')
-        .select('id, title, nightly_price, currency, max_guests')
+        .select('id, owner_id, title, nightly_price, currency, max_guests')
         .eq('active', true)
         .order('title');
     return (rows as List<dynamic>)
         .map((row) => BookingApartment.fromMap(row as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  static Future<List<BookingService>> loadAvailableServices(String ownerId) async {
+    _requireInitialized();
+    final rows = await client
+        .from('service_catalog')
+        .select('id, name, price, requires_owner_approval')
+        .eq('enabled', true)
+        .or('owner_id.is.null,owner_id.eq.$ownerId');
+    return (rows as List<dynamic>)
+        .map((row) => BookingService.fromMap(row as Map<String, dynamic>))
         .toList(growable: false);
   }
 
@@ -261,9 +273,31 @@ class BookingBackend {
   }
 }
 
+class BookingService {
+  final String id;
+  final String name;
+  final int price;
+  final bool requiresOwnerApproval;
+
+  const BookingService({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.requiresOwnerApproval,
+  });
+
+  factory BookingService.fromMap(Map<String, dynamic> row) => BookingService(
+        id: row['id'] as String,
+        name: row['name'] as String? ?? '',
+        price: (row['price'] as num?)?.round() ?? 0,
+        requiresOwnerApproval: row['requires_owner_approval'] as bool? ?? true,
+      );
+}
+
 class BookingApartment {
   final String id;
   final String title;
+  final String ownerId;
   final int nightlyPrice;
   final String currency;
   final int maxGuests;
@@ -271,6 +305,7 @@ class BookingApartment {
   const BookingApartment({
     required this.id,
     required this.title,
+    required this.ownerId,
     required this.nightlyPrice,
     required this.currency,
     required this.maxGuests,
@@ -279,6 +314,7 @@ class BookingApartment {
   factory BookingApartment.fromMap(Map<String, dynamic> row) => BookingApartment(
         id: row['id'] as String,
         title: row['title'] as String? ?? 'Апартаменты',
+        ownerId: row['owner_id'] as String,
         nightlyPrice: (row['nightly_price'] as num?)?.round() ?? 0,
         currency: row['currency'] as String? ?? 'UZS',
         maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
