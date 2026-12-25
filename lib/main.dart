@@ -478,27 +478,97 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
 class ApartmentReviewsPage extends StatelessWidget {
   final Stay stay;
   const ApartmentReviewsPage({super.key, required this.stay});
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Отзывы')),
-    body: Frame(child: ListView(padding: const EdgeInsets.all(20), children: [
-      Text(stay.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 14),
-      Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
-        color: panel, borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: .1))),
-        child: Column(children: [
-          Text(stay.details, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+  Widget build(BuildContext context) {
+    final parts = stay.details.split(' · ');
+    final rating = parts.isNotEmpty ? parts.first : '—';
+    final count = parts.length > 1 ? parts[1] : 'Отзывы гостей';
+    return Scaffold(
+      backgroundColor: bg,
+      body: SafeArea(child: Column(children: [
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+          Row(children: [
+            IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+            const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            const SizedBox(width: 44),
+          ]),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
+            decoration: BoxDecoration(
+              color: const Color(0xAA242F43),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: .09)),
+            ),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 27),
+                const SizedBox(width: 7),
+                Text(rating, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+              ]),
+              Text('на основе $count', style: const TextStyle(color: muted, fontSize: 10)),
+              const SizedBox(height: 7),
+              const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
+                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
+                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
+                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
+                Icon(Icons.star, color: Color(0xFFFFC84A), size: 19),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          _ReviewCard(initials: 'АП', name: 'Анна Петрова', date: '15.12.2026',
+            text: 'Отличные апартаменты! Всё чисто, удобно, в самом центре. Рекомендую!'),
+          _ReviewCard(initials: 'ИС', name: 'Игорь Соколов', date: '10.12.2026',
+            text: 'Прекрасный сервис и гостеприимство!'),
+          _ReviewCard(initials: 'МИ', name: 'Мария Иванова', date: '05.12.2026',
+            text: 'Очень понравилось. Обязательно вернёмся!'),
           const SizedBox(height: 6),
-          const Text('Данные рейтинга из текущей карточки объекта', style: TextStyle(color: muted, fontSize: 11)),
+          const Text('Отзывы в этом макете — демонстрационное содержимое. Перед публикацией они будут заменены подтверждёнными отзывами из базы.',
+            style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
+        ])),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
+          decoration: BoxDecoration(color: const Color(0xEE151E2D),
+            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+          child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Оставить отзыв можно после подтверждённого проживания.'))),
+            style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+            child: const Text('Оставить отзыв'),
+          )),
+        ),
+      ])),
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  final String initials, name, date, text;
+  const _ReviewCard({required this.initials, required this.name, required this.date, required this.text});
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: Colors.white.withValues(alpha: .08))),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      CircleAvatar(radius: 17, backgroundColor: const Color(0xFF536782),
+        child: Text(initials, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700))),
+      const SizedBox(width: 9),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(name, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+          Text(date, style: const TextStyle(color: muted, fontSize: 8)),
         ]),
-      ),
-      const SizedBox(height: 18),
-      const InfoPanel('Отзывы гостей', 'Подтверждённые тексты отзывов ещё не загружены. Мы не показываем вымышленные имена, фотографии или комментарии. После подключения аккаунтов и хранилища здесь появятся отзывы гостей, связанные с проживанием.'),
-      const SizedBox(height: 8),
-      const Text('Оставить отзыв можно будет после подтверждённого проживания и входа в личный аккаунт.',
-        style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
-    ])),
+        const SizedBox(height: 5),
+        Text(text, style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.35)),
+      ])),
+    ]),
   );
 }
 
