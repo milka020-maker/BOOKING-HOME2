@@ -240,8 +240,11 @@ class _HomePageState extends State<HomePage> {
         final local = stays[entry.key % stays.length];
         final grouped = _groupThousands(item.nightlyPrice);
         final label = item.currency.toUpperCase() == 'UZS' ? '$grouped сум' : '$grouped ${item.currency}';
+        final reviewSummary = item.reviewCount > 0 && item.rating != null
+            ? '${item.rating!.toStringAsFixed(1)} · ${item.reviewCount} отзывов'
+            : local.details;
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
-          local.details, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId, maxGuests: item.maxGuests);
+          reviewSummary, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId, maxGuests: item.maxGuests);
       }).toList(growable: false);
       AppLog.setIntegration('Apartment catalogue', 'LIVE · ${_stays.length} LISTINGS', 'Loaded from Supabase.');
     } catch (e) {
