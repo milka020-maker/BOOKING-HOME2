@@ -286,7 +286,7 @@ class GuestPage extends StatelessWidget {
     const Text('Private Apartments in Uzbekistan', style: TextStyle(color: muted, fontSize: 13)),
     const SizedBox(height: 20),
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
-      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
+      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(), errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
       Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
     ]))),
@@ -343,7 +343,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
             child: SizedBox(height: MediaQuery.sizeOf(context).width > 700 ? 360 : 245,
               child: PageView.builder(
                 itemCount: gallery.length,
-                itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover,
+                itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
                   errorBuilder: (_, __, ___) => Container(color: panel,
                     child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
                 ),
@@ -374,7 +374,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, index) => ClipRRect(
                   borderRadius: BorderRadius.circular(13),
-                  child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover,
+                  child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 640,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
                 ),
@@ -483,7 +483,7 @@ class StayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(color: panel, clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Expanded(child: Stack(fit: StackFit.expand, children: [
-      Image.asset(stay.imageAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
+      Image.asset(stay.imageAsset, fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(), errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .35)]))),
     ])),
     Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -923,7 +923,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       InfoPanel('Нет соединения', error!)
     else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(24), child: Column(children: [
       SizedBox(height: 210, child: Stack(fit: StackFit.expand, children: [
-        Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover),
+        Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt()),
         const ColoredBox(color: Color(0x990B1020)),
         Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(_weatherIcon(currentCode ?? 0), color: const Color(0xFFFFC84A), size: 62),
