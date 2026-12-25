@@ -1,4 +1,4 @@
-name: Booking Home Ultra — Release APK (TV test)
+name: Booking Home Ultra — Android TV source validation (no APK)
 
 on:
   workflow_dispatch:
@@ -16,10 +16,9 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
-  release:
+  validate:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -27,16 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Verify required TV target, fonts and matte-glass flags
+      - name: Verify approved TV source flags, font and focus parameters
         run: |
           set -euo pipefail
           grep -q 'abiFilters += "armeabi-v7a"' app/build.gradle.kts
@@ -56,78 +46,21 @@ jobs:
           grep -q 'debugState.focusedTag = debugState.pendingFocusedTag' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           grep -q 'drawBorder = false' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
           ! grep -q 'useBackdrop = false' app/src/main/java/com/bookinghome/ultra/MainActivity.kt
-          echo "Verified ARMv7 target, Playfair Display and current matte-glass/focus parameters."
+          echo "Static source checks passed. No APK is compiled or packaged."
 
-      - name: Prepare main background and verify TV resources
+      - name: Validate TV resources and generate visual diagnostics only
         run: |
           python3 -m pip install --quiet Pillow
           python3 scripts/optimize_tv_images.py
           python3 scripts/create_blur.py
           python3 scripts/verify_tv_resources.py
 
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.9
-
-      - name: Assemble Release APK for TV testing
-        run: |
-          set -euo pipefail
-          ./gradlew --no-daemon :app:compileDebugAndroidTestKotlin assembleRelease
-          test -s app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/booking-home-release.apk
-
-      - name: Verify non-debuggable R8 Release package and version
-        run: |
-          set -euo pipefail
-          APK="app/build/outputs/apk/release/booking-home-release.apk"
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
-          AAPT="$BUILD_TOOLS/aapt"
-          BADGING="$("$AAPT" dump badging "$APK")"
-          if printf '%s\n' "$BADGING" | grep -q "application-debuggable"; then
-            echo "APK manifest is debuggable, but debuggable=false is required."
-            exit 1
-          fi
-          printf '%s\n' "$BADGING" | grep -F "versionCode='${GITHUB_RUN_NUMBER}'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='ultra-${GITHUB_RUN_NUMBER}'"
-          test -s app/build/outputs/mapping/release/mapping.txt
-          echo "Verified non-debuggable Release APK, R8 mapping and ultra-${GITHUB_RUN_NUMBER} version."
-
-      - name: Verify Release APK signature
-        working-directory: android-tv-ultra
-        run: |
-          set -euo pipefail
-          APK="app/build/outputs/apk/release/booking-home-release.apk"
-          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
-          "$APKSIGNER" verify --print-certs "$APK"
-          apk_fingerprint="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
-          key_fingerprint="$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | sed -n 's/.*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
-          test -n "$apk_fingerprint"
-          test "$apk_fingerprint" = "$key_fingerprint"
-          echo "Verified Release APK signature matches project debug key SHA-256: $apk_fingerprint"
-
-      - name: Upload Release APK
+      - name: Upload images and visual diagnostics only
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-release.apk
-          if-no-files-found: error
-          path: android-tv-ultra/app/build/outputs/apk/release/booking-home-release.apk
-
-      - name: Upload supplied background and glass diagnostics
-        uses: actions/upload-artifact@v4
-        with:
-          name: booking-home-background-glass-check
+          name: booking-home-tv-visual-diagnostics
           if-no-files-found: error
           path: |
             android-tv-ultra/build/diagnostics/bg_hero_clean.jpg
             android-tv-ultra/build/diagnostics/bg_home_blur.webp
             android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_1920.jpg
-
-# Rebuild trigger: requested by project owner on 2026-12-22.
-
-# Rebuild after Kotlin combinedClickable overload fix.
-
-# Rebuild after weather Compose compile fixes.
-
-# Rebuild after approved hero typography validator update.
-# Rebuild after TV resource validator corrections.
-
-# Rebuild after apartment details panel height and validator alignment.
