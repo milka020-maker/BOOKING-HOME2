@@ -38,7 +38,7 @@ class Money {
       : assert(amount >= 0),
         assert(currency.isNotEmpty);
 
-  /// Integer amount in the currency's smallest configured unit.
+  /// Integer amount in the currency's configured display unit (UZS for this app).
   final int amount;
   final String currency;
 
@@ -72,7 +72,9 @@ class StayPeriod {
   final DateTime checkIn;
   final DateTime checkOut;
 
-  int get nights => checkOut.difference(checkIn).inDays;
+  int get nights => DateTime.utc(checkOut.year, checkOut.month, checkOut.day)
+      .difference(DateTime.utc(checkIn.year, checkIn.month, checkIn.day))
+      .inDays;
 
   bool overlaps(StayPeriod other) =>
       checkIn.isBefore(other.checkOut) && other.checkIn.isBefore(checkOut);
