@@ -8,11 +8,11 @@
 ## 1. Product assembly decision
 
 BOOKING HOME is not to be replaced by a Next.js web template. Current repository has:
-- Flutter guest/owner client for phone/tablet/iOS surfaces.
-- Native Kotlin + Jetpack Compose guest client for Android TV / TV Box.
+- Flutter Guest and Owner variants for iOS (iPhone, responsive iPad).
+- Android TV is a separate product, BOOKING HOME ULTRA, and is not part of Premium adaptation.
 - Existing Supabase migrations and an isolated pure-Dart domain/ports scaffold under `foundation/`.
 
-Keep those client surfaces and their platform-specific navigation. Use the selected external repositories as donors for backend/domain patterns and carefully isolated workflows. All clients must call one authoritative backend contract. Do not introduce a second production database or a second authentication authority.
+Keep the iOS Guest and Owner variants on one authoritative backend contract. Use the selected external repositories as donors for backend/domain patterns and carefully isolated workflows. All clients must call one authoritative backend contract. Do not introduce a second production database or a second authentication authority.
 
 ### Selected donors and exact roles
 
@@ -33,7 +33,7 @@ Keep those client surfaces and their platform-specific navigation. Use the selec
 - Asset requirement: original Bukhara background, wordmark/logo, and four original apartment covers.
 
 ### Screen 2 — Apartment detail
-- Flutter and Kotlin TV each render the same domain data using their own responsive layouts.
+- The Flutter iOS client renders the same domain data using the approved iPhone composition and responsive iPad layout.
 - Listing data: title, address, hero photo, amenities, gallery, description, base nightly rate, rating aggregate.
 - Review aggregate must be calculated from persisted reviews; no static values in production.
 - Source references: Openfront Listing model and Review model; current client components remain the rendering layer.
@@ -86,20 +86,17 @@ Keep those client surfaces and their platform-specific navigation. Use the selec
 
 ## 3. Cross-platform UI assembly
 
-### Flutter phone/tablet/iOS
-- Preserve the current Flutter app as the main touch UI implementation.
-- Create reusable theme tokens from the reference: navy/graphite surfaces, restrained translucent cards, blue active/action color, white/grey text, spacing/radii, icon sizing.
-- Apply agreed fonts only after checking the repository's actual font assets: Plus Jakarta Sans (hero), Manrope (titles/cards), Inter (compact UI).
-- Implement eight screen compositions and route transitions without bringing in a donor app's visual components.
+### iOS (iPhone/iPad)
+- Preserve the current Flutter app as the iOS touch UI implementation.
+- Create reusable theme tokens from the reference: navy/graphite surfaces, restrained translucent cards, blue active/action color, white/grey text, spacing/radii and icon sizing.
+- Apply the approved bundled fonts: Plus Jakarta Sans (hero), Manrope (titles/cards), Inter (compact UI).
+- Implement the eight screen compositions and route transitions without importing a donor app's visual components.
 - Keep bottom navigation order and labels exactly as specified in the design contract.
-- Make the page responsive; avoid clipping on narrow iPhone screens and oversized cards on tablet.
+- Make the iPhone composition the pixel-accuracy target; adapt only for iPad geometry and iOS accessibility.
 
-### Android TV / TV Box
-- Preserve the native Kotlin + Compose client.
-- Re-express the same design language in landscape/TV proportions, not a direct phone screenshot stretched to television.
-- Every interactive element must be reachable with DPAD; focus order, visible focused state, back navigation and scroll restoration are acceptance criteria.
-- Do not let TV-specific changes regress the phone/tablet client.
-- Owner operations may be exposed on TV only where interaction remains usable with remote; do not force a touch-only flow.
+### Android TV scope
+- Android TV work belongs to the separate BOOKING HOME ULTRA project.
+- Do not add TV layouts, remote navigation, focus handling or TV assets to BOOKING HOME PREMIUM.
 
 ## 4. API/domain contracts to define before wiring screens
 
