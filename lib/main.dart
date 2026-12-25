@@ -3846,9 +3846,27 @@ class AppLog {
       await prefs.setStringList(_storageKey, events.take(1000).toList());
     } catch (_) {}
   }
+  static String _redactSensitiveText(String value) {
+    var safe = value.replaceAllMapped(
+      RegExp(r'\\b(authorization|access_token|refresh_token|apikey|api_key|password|secret)\\s*[:=]\\s*[^,\\s;]+', caseSensitive: false),
+      (match) => '${match[1]}=[REDACTED]',
+    );
+    safe = safe.replaceAll(
+      RegExp(r'\\bBearer\\s+[^\\s,;]+', caseSensitive: false),
+      'Bearer [REDACTED]',
+    );
+    safe = safe.replaceAll(
+      RegExp(r'\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b', caseSensitive: false),
+      '[EMAIL REDACTED]',
+    );
+    return safe;
+  }
+
   static void add(String action, String details) {
     final now = DateTime.now().toIso8601String();
-    events.insert(0, '$now | $action | $details');
+    final safeAction = _redactSensitiveText(action);
+    final safeDetails = _redactSensitiveText(details);
+    events.insert(0, '$now | $safeAction | $safeDetails');
     if (events.length > 1000) events.removeLast();
     unawaited(_persist());
   }
