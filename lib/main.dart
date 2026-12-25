@@ -2407,6 +2407,12 @@ class _BookingListPageState extends State<BookingListPage> {
           const SizedBox(height: 5),
           Text('Заезд: ${row['check_in'] ?? '—'}\\nВыезд: ${row['check_out'] ?? '—'}\\nГостей: ${row['guest_count'] ?? '—'}\\nИтого: $total $currency',
             style: const TextStyle(color: muted, fontSize: 11, height: 1.45)),
+          if (row['payment_deadline_at'] != null && row['payment_status'] != 'paid')
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text('Оплатить до: ${row['payment_deadline_at']} · срок 15 минут',
+                style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 10, fontWeight: FontWeight.w600)),
+            ),
           Align(alignment: Alignment.centerRight, child: TextButton.icon(
             onPressed: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
