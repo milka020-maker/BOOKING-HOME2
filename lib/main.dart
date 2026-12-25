@@ -3805,7 +3805,7 @@ class AppLog {
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
-    'Weather API': 'OPEN-METEO FALLBACK · YANDEX API KEY PENDING',
+    'Weather API': 'YANDEX EDGE ADAPTER · SECRET PENDING · OPEN-METEO FALLBACK',
     'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
