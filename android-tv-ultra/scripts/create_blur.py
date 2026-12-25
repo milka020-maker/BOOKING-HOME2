@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter, ImageDraw, ImageEnhance, ImageOps
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "app/src/main/res/drawable-nodpi"
-source = assets / "background_clean.png"
+source = assets / "background_clean.jpg"
 clean_target = assets / "bg_hero_clean.jpg"
 style_file = root / "app/src/main/java/com/bookinghome/ultra/ui/theme/GlassStyle.kt"
 style_text = style_file.read_text(encoding="utf-8")
@@ -14,7 +14,7 @@ blur_radius = float(re.search(r"BACKGROUND_BLUR_RADIUS = ([0-9.]+)f", style_text
 brightness = float(re.search(r"BACKGROUND_BRIGHTNESS = ([0-9.]+)f", style_text).group(1))
 
 if not source.exists():
-    raise SystemExit("Required supplied background_clean.png was not found.")
+    raise SystemExit("Required supplied background photo_clean.jpg was not found.")
 
 with Image.open(source) as original:
     image = original.convert("RGB")
@@ -23,7 +23,7 @@ with Image.open(source) as original:
     glass_docs = root / "docs" / "glass_check"
     diagnostics.mkdir(parents=True, exist_ok=True)
     glass_docs.mkdir(parents=True, exist_ok=True)
-    # The app renders the supplied PNG directly. This JPEG is diagnostics-only;
+    # The app renders the supplied JPG directly. This JPEG is diagnostics-only;
     # the single glass bitmap below is regenerated from the same supplied PNG.
     image = ImageOps.fit(image, (1920, 1080), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     image.save(clean_target, "JPEG", quality=86, optimize=True, progressive=True)
