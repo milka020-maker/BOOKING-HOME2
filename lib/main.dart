@@ -1383,44 +1383,88 @@ class _WeatherMetric extends StatelessWidget {
 class ReportsPage extends StatelessWidget {
   final bool isTv;
   const ReportsPage({super.key, this.isTv = false});
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final report = AppLog.report(isTv: isTv, size: size);
+    final report = AppLog.report(isTv: false, size: size);
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
-    return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-      const Text('Отчёты', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-      const Text('Операционные сводки Booking Home', style: TextStyle(color: muted)),
+    return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), children: [
+      const Center(child: Text('Посмотреть отчёт',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
       const SizedBox(height: 18),
-      InfoPanel('Бронирования', 'Локальных DEMO-заявок: $bookings. Серверная статистика появится после подключения backend.'),
-      const InfoPanel('Доход', 'Реальные платежи не подключены. Суммы тестовых заявок не считаются фактической выручкой.'),
-      InfoPanel('Состояние сервисов', 'Погода: ${AppLog.integrations['Weather API'] ?? '—'} · Мониторинг рынка: ${AppLog.integrations['Hotel price monitoring'] ?? '—'}'),
-      const SizedBox(height: 8),
-      FilledButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: report)); AppLog.userAction('Экспорт отчёта', 'Операционный отчёт скопирован'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован в буфер обмена'))); }, icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт')),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: () async {
-        try {
-          await openDiagnosticEmail('[BOOKING HOME] Операционный отчёт', report);
-          AppLog.userAction('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
-        } catch (e) {
-          AppLog.add('Ошибка почты', e.toString());
-          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
-        }
-      }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
-      OutlinedButton.icon(onPressed: () { AppLog.userAction('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: () {
-          AppLog.userAction('Открыт отчёт', 'Открыт отдельный журнал диагностики');
-          Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => DiagnosticsPage(isTv: isTv),
-          ));
-        },
-        icon: const Icon(Icons.article_outlined),
-        label: const Text('Посмотреть отчёт'),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xAA29374D), Color(0xAA182233)]),
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        ),
+        child: Column(children: [
+          Container(width: 76, height: 76,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFB9C7DC), width: 2)),
+            child: const Stack(alignment: Alignment.center, children: [
+              Icon(Icons.assignment_outlined, size: 51, color: Color(0xFFB9C7DC)),
+              Positioned(bottom: 1, right: 0, child: Icon(Icons.check_circle, size: 27, color: Color(0xFF4DBB83))),
+            ]),
+          ),
+          const SizedBox(height: 13),
+          const Text('Отчёт подготовлен', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
+          const Text('Диагностический отчёт Booking Home готов. Для отправки выберите почтовое приложение.',
+            textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.45)),
+          const SizedBox(height: 4),
+          const Text(diagnosticsEmail, style: TextStyle(color: Colors.white, fontSize: 10)),
+          const SizedBox(height: 15),
+          SizedBox(width: double.infinity, height: 42, child: OutlinedButton(
+            onPressed: () {
+              AppLog.userAction('Открыт отчёт', 'Открыт журнал диагностики');
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsPage(isTv: false)));
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xAA59677F),
+              side: BorderSide(color: Colors.white.withValues(alpha: .17)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            ),
+            child: const Text('Открыть отчёт', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          )),
+          const SizedBox(height: 7),
+          SizedBox(width: double.infinity, height: 40, child: TextButton.icon(
+            onPressed: () async {
+              try {
+                await openDiagnosticEmail('[BOOKING HOME] Операционный отчёт', report);
+                AppLog.userAction('Отправка отчёта', 'Открыт системный экран отправки для $diagnosticsEmail');
+              } catch (e) {
+                AppLog.add('Ошибка отправки отчёта', e.toString());
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
+              }
+            },
+            icon: const Icon(Icons.email_outlined, size: 16),
+            label: const Text('Отправить отчёт', style: TextStyle(fontSize: 10)),
+          )),
+        ]),
       ),
-      const SizedBox(height: 10),
-      const Text('Отчёт формируется из локального журнала устройства. Для финансовых и гостиничных отчётов потребуется серверная база и реальные источники данных.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
+      const SizedBox(height: 18),
+      const Text('Последние события', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      if (AppLog.events.isEmpty)
+        const Text('Событий пока нет.', style: TextStyle(color: muted, fontSize: 10))
+      else ...AppLog.events.take(3).map((event) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(color: const Color(0x99242F43), borderRadius: BorderRadius.circular(12)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.check_circle, color: Color(0xFF4DBB83), size: 15),
+          const SizedBox(width: 8),
+          Expanded(child: Text(event, style: const TextStyle(color: Colors.white70, fontSize: 9, height: 1.35))),
+        ]),
+      )),
+      const SizedBox(height: 5),
+      Text('Локальных тестовых заявок: $bookings · Платежи: DEMO ONLY',
+        style: const TextStyle(color: muted, fontSize: 9)),
     ]));
   }
 }
