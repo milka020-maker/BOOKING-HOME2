@@ -177,3 +177,10 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Added migration 010 function `expire_unpaid_reservations()` restricted to service_role and a trusted scheduler Edge Function with a separate secret.
 - The expiry function and migration are source-only and not deployed or scheduled. The current implementation covers demo-unpaid reservations only, not live Click/Payme transactions.
 - Flutter analyzer/tests and existing SQL/Deno checks passed on the preceding service-details commit; the newest expiry function is being added to the Deno/SQL CI checks.
+
+
+## Latest validation and payment deadline UI (2026-12-25)
+
+- Run #151 passed on commit `1c48bc2569c9de52655f5aa7df4110c353cbee16`: Flutter analyze/tests, SQL parse (all migrations), Deno type-check (both Edge Functions), domain tests/analyze and ports analysis.
+- Guest booking cards now display the server-generated payment deadline and 15-minute window. Follow-up commits `cef37881b9eb0ddd27f64f8aab0bdf1694610075` and `a73d20a7481109b23f9d6c8a112af114d5ad1d5d` add this display and payment status to the guest query; revalidation is pending.
+- Migration 010 and the expiry Edge Function remain undeployed and unscheduled. No live payments or email deliveries have been performed.
