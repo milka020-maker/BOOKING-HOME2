@@ -677,10 +677,10 @@ class _BookingPageState extends State<BookingPage> {
           ),
         ]),
         const SizedBox(height: 5),
-        const Row(children: [
+        Row(children: [
           'Пн','Вт','Ср','Чт','Пт','Сб','Вс'
         ].map((day) => Expanded(child: Center(child: Text(day,
-          style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w600))))).toList()),
+          style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w600))))).toList()),
         const SizedBox(height: 7),
         GridView.builder(
           shrinkWrap: true,
