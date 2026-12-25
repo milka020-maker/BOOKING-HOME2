@@ -49,10 +49,18 @@ Default/production branch: unchanged.
 - Server-side diagnostic ingestion, report journal synchronization and automatic email delivery to `amiran.khalilov@yandex.com`.
 - Owner operations, apartment editing/photo management, task reminders and competitor price data ingestion.
 - Complete visual comparison against all eight approved reference screens on iPhone and iPad only.
-- Approved Plus Jakarta Sans, Manrope and Inter font files are not present in the Flutter assets yet; current Flutter typography is not verified against the agreed font families.
+- Bundled Plus Jakarta Sans, Manrope and Inter variable TTF files with their OFL notices and registered them in Flutter. Runtime iOS font rendering still needs screenshot verification.
 - iOS Human Interface Guidelines adaptation: safe areas, Dynamic Type, VoiceOver, touch-target sizing, Reduce Motion, native navigation gestures and iOS responsiveness profiling.
 - App Store privacy/review gates: privacy policy, explicit consent for user-activity logging, permission-purpose strings, account deletion when account creation is enabled, reviewer access and complete non-placeholder flows.
 - iOS native project generation, macOS build workflow and signing/export setup.
+
+## Latest verified source checks
+
+- Branch: `foundation/booking-home-platform`
+- Commit: `baa903d8bb5b2a72e21b91f4ceff0e7cf0c16d76`
+- GitHub Actions run: [#99 — Flutter analyze and widget tests (no APK)](https://github.com/amirankhalilov020-jpg/BOOKING-HOME2/actions/runs/51764428663)
+- Result: **success** — dependency resolution, static analysis, widget/unit tests, domain package validation and ports package validation.
+- This run did not build an IPA/APK and did not verify the UI on a physical iPhone.
 
 ## External credentials and access blockers
 - Supabase project URL, anon key, service configuration and access to inspect remote migration history are not present in the checked source.
@@ -67,5 +75,5 @@ Default/production branch: unchanged.
 2. Connect Flutter auth, catalog, reservation, owner, product, messaging, reviews and diagnostics flows to the reviewed backend.
 3. Prepare the iOS project and a macOS cloud workflow; verify Xcode compatibility and signing/export path.
 4. Run static analysis and automated tests; fix all reported failures.
-5. Verify visual layout and remote navigation on target form factors.
+5. Verify visual layout and native iOS navigation on iPhone and iPad; no Android TV work is in Premium scope.
 6. Only after all implementation and verification gates pass, perform the authorized final iOS build. Do not publish or deploy without separate permission.

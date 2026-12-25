@@ -152,7 +152,7 @@ The master composite screenshot is a visual specification, not a source from whi
 4. [x] Commit expanded candidate source/license review.
 5. [ ] Inspect all existing brand/photo assets and record exact repository paths.
 6. [ ] Inspect all current Flutter screens/components and map each to the master design.
-7. [ ] Inspect current TV screen composition and map D-pad interactions to the same screens.
+7. [x] Exclude Android TV adaptation from Premium; it is handled by the separate BOOKING HOME ULTRA project.
 8. [ ] Design the donor extraction plan at file/function level, preserving MIT/0BSD notices.
 9. [ ] Implement custom theme tokens and eight screen layouts in the isolated working branch.
 10. [ ] Implement functional domain/API modules and security controls.
@@ -214,7 +214,7 @@ The repository already contains several original images. Their presence is verif
 - Approved review author avatars (unless the product will use real profile photos).
 - Dedicated weather background image and weather icon set.
 - Amenity icon set matching the detail screen.
-- Actual font files for Plus Jakarta Sans, Manrope and Inter.
+
 - Separate transparent logo/wordmark at a known, confirmed path (the generic PNG must be inspected before treating it as the logo).
 
-Do not ask the user to upload the apartment photos or home background again: those files already exist at the paths above. Ask only for a truly missing asset after checking all repository folders and existing branding files.
+Do not ask the user to upload the apartment photos again: their original main/interior files exist at the paths above. The exact clean Bukhara background from the master image is not present as a standalone asset; the current background candidates are not equivalent. Ask only for this genuinely missing source asset and the missing transport/guide imagery after checking all repository folders and existing branding files.

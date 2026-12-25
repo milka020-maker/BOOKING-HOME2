@@ -47,7 +47,18 @@ Pixel-level image comparison is meaningful only when the reference and implement
 
 ## Current status
 
-**NOT ACCEPTED / NOT VERIFIED.** The mockup is committed at `foundation/mockup-original.PNG`, but this checklist does not claim that the current Flutter or Compose UI has been visually compared or corrected against it. Actual rendered screenshots, aligned overlays and difference reports are still required. Logo placement is intentionally deferred.
+**NOT ACCEPTED / NOT VERIFIED.** Source-level revisions now cover the home, apartment details, booking/calendar, service details, owner cabinet, reviews, weather and reports screens. The latest CI run passed Flutter analysis, widget/unit tests and domain/ports validation, but no iOS runtime screenshot, aligned overlay or pixel-difference report has been captured. Pixel-level fidelity is therefore not established. Logo placement remains deferred.
+
+## Known asset blockers
+
+The repository does not yet contain standalone source assets matching every photo in the master composite:
+- Screen 1: the clean Bukhara city background shown in the mockup. `booking-home-background.jpg` is an apartment interior; `welcome-screen.JPG` is a precomposed welcome image with an embedded logo, not a clean background match.
+- Screen 4: the black-car/Bukhara transport photo and guide portrait.
+- Screen 5: the owner task-row portrait thumbnails.
+- Screen 2: only the original main/interior photos are present per apartment; the third gallery thumbnail shown in the mockup is not available as a separate source image.
+- A standalone transparent house-mark/wordmark matching the header is not confirmed. In-screen logo placement remains deferred.
+
+Do not replace these with stock, generated, duplicated or guessed images. Exact image matching remains blocked until the original source assets are located or supplied.
 
 ## Release rule
 

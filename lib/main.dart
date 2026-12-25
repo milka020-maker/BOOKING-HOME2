@@ -490,7 +490,7 @@ class ApartmentReviewsPage extends StatelessWidget {
           Row(children: [
             IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+              style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
             const SizedBox(width: 44),
           ]),
           const SizedBox(height: 10),
@@ -700,7 +700,7 @@ class _BookingPageState extends State<BookingPage> {
         Row(children: [
           const Expanded(child: Text('Выберите даты',
             maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w700))),
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             padding: EdgeInsets.zero,
@@ -789,7 +789,7 @@ class _BookingPageState extends State<BookingPage> {
         Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
           const Expanded(child: Text('Бронирование', textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
         ]),
         const SizedBox(height: 8),
@@ -919,7 +919,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
           const Expanded(child: Text('Детали сервиса', textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
         ]),
         const SizedBox(height: 7),
@@ -1037,7 +1037,7 @@ class OwnerPage extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
     children: [
       const Center(child: Text('Кабинет владельца',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+        style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.all(14),
@@ -1386,7 +1386,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
     Row(children: [
-      Expanded(child: Text('Погода в $city', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+      Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
       if (refreshing) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
       IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
@@ -1496,7 +1496,7 @@ class ReportsPage extends StatelessWidget {
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
     return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), children: [
       const Center(child: Text('Посмотреть отчёт',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+        style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),

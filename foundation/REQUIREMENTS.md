@@ -40,6 +40,8 @@ Status vocabulary:
 
 ## Non-negotiable release gates
 
-- BOOKING HOME PREMIUM is iOS-only; Guest and Owner deliverables are IPA packages. Do not generate APKs or add Android TV adaptation to Premium.\n- Android TV belongs exclusively to BOOKING HOME ULTRA.\n- No IPA build before the complete approved scope is implemented and source/database/security checks pass.
+- BOOKING HOME PREMIUM is iOS-only; Guest and Owner deliverables are IPA packages. Do not generate APKs or add Android TV adaptation to Premium.
+- Android TV belongs exclusively to BOOKING HOME ULTRA.
+- No IPA build before the complete approved scope is implemented and source/database/security checks pass.
 - No release, merge, deployment, live payment activation or data migration without explicit user authorization.
 - Preserve the current working version until the replacement is accepted.

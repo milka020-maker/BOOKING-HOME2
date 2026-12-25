@@ -1,5 +1,5 @@
 name: booking_home
-description: Booking Home adaptive demo.
+description: BOOKING HOME PREMIUM iOS apartment booking app.
 publish_to: "none"
 version: 0.1.0+1
 environment:
@@ -21,6 +21,9 @@ flutter:
     - assets/backgrounds/welcome-screen.JPG
     - assets/apartments/
     - assets/branding/
+    - assets/fonts/OFL-Manrope.txt
+    - assets/fonts/OFL-Inter.txt
+    - assets/fonts/OFL-PlusJakartaSans.txt
   fonts:
     - family: Manrope
       fonts:
@@ -33,7 +36,7 @@ flutter:
         - asset: assets/fonts/PlusJakartaSans[wght].ttf
 
 flutter_launcher_icons:
-  android: true
+  android: false
   ios: true
   image_path: "assets/branding/booking_home_icon.png"
   min_sdk_android: 21

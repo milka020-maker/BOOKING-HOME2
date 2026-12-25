@@ -7,7 +7,7 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 
 ## Workstream A — visual system and app shell
 - [ ] Extract shared design tokens: colors, typography, spacing, radii, panel opacity, shadows and focus states.
-- [ ] Bundle the approved Plus Jakarta Sans, Manrope and Inter font files with their OFL notices; do not rely on first-launch network font downloads.
+- [x] Bundle the approved Plus Jakarta Sans, Manrope and Inter variable font files with their OFL notices; do not rely on first-launch network font downloads.
 - [ ] Add persisted appearance preference with exactly: Dark, Light, As on device.
 - [ ] Apply the selected theme to every screen and platform.
 - [ ] Rebuild welcome/home composition against the master image; preserve original Bukhara background and welcome image; logo deliberately deferred.
@@ -93,9 +93,14 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - Added the separate guest apartment-detail destination with the original main/interior image pair, swipe gallery, return navigation and booking action. The local favorite control is not yet persisted or synced.
 - Added a separate apartment-reviews destination. It intentionally avoids invented review entries; confirmed review storage, submission eligibility and aggregate calculation remain pending.
 - Added a date-range picker to the current booking draft and derives stay duration from the selected range. This is not a live availability check and does not create an atomic reservation hold.
-- Added widget tests for the apartment detail/reviews destinations and the three appearance choices. Tests have not yet been executed.
-- Added `.github/workflows/foundation-validation.yml` to run Flutter analysis and tests only on the isolated foundation branch. It does not build an APK or publish artifacts. No workflow run/status was returned by GitHub, so execution is not verified.
+- Added widget tests for apartment details/reviews, the booking-to-service-details path, and the three appearance choices. The latest GitHub validation run passed.
+- Added `.github/workflows/foundation-validation.yml` to run Flutter analysis and tests only on the isolated foundation branch. It does not package an app. Run #99 completed successfully: analysis, widget/unit tests, domain and ports checks passed.
 - All feature checkboxes above remain unchecked until implementation and required evidence are complete.
+- Rebuilt the iPhone source compositions for Home, Apartment Details, Booking, Service Details, Owner Cabinet, Weather, Reviews and Reports. The UI remains **NOT pixel-accepted** until actual iOS screenshots are aligned and compared with the master image.
+- Removed Android TV mode and TV navigation paths from the Premium Flutter app. BOOKING HOME ULTRA remains separate and was not modified.
+- Added a widget test covering the booking-to-service-details path and verified the selected service is carried into the saved local booking summary.
+- The current booking and service flows remain demo/local; server availability, live prices and owner approval are not implemented by these UI changes.
+
 ## Current blockers requiring external configuration
 - Supabase project URL/anon config and confirmation of target project.
 - Click/Payme merchant sandbox credentials and callback configuration.
