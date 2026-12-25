@@ -162,3 +162,11 @@ Default/production branch: unchanged.
 - Added a trusted scheduled Edge Function for the expiry RPC. It requires `BOOKING_HOME_EXPIRY_SECRET` and uses the Supabase service-role key server-side only. Added scheduler setup notes.
 - Expiry is **not active yet**: migration/function are not deployed and no Supabase Cron schedule or secrets are configured. It currently covers `demo_unpaid` only; live payment states require verified payment integration.
 - Latest code changes require the current validation run to finish before being marked checked.
+
+
+## Latest validation — unpaid expiry and service detail flow (2026-12-25)
+
+- GitHub Actions run #151 on commit `1c48bc2569c9de52655f5aa7df4110c353cbee16` passed Flutter analyze, all widget/unit tests, SQL syntax parsing for all migrations (including 010), Deno type-checking for both Edge Functions, domain package analyze/tests and ports package analysis.
+- Guest booking UI now displays the server-generated 15-minute payment deadline and payment status for each unpaid reservation.
+- Follow-up source commits added the payment-status field to the guest reservation query and deadline display. Those two small follow-up commits still require the next CI run.
+- No build, migration replay, Supabase deployment, Cron scheduling, provider payment, or email send occurred.
