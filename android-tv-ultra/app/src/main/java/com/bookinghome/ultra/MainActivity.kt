@@ -1322,7 +1322,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
     val fallbackApartmentPainter = painterResource(R.drawable.apartment_1_main)
     val shape = remember { RoundedCornerShape(20.dp) }
     Box(Modifier.fillMaxSize().background(SafeBackground), contentAlignment = Alignment.Center) {
-        Row(Modifier.fillMaxWidth().fillMaxHeight(0.65f).padding(horizontal = 64.dp)
+        Row(Modifier.fillMaxWidth().fillMaxHeight(0.82f).padding(horizontal = 64.dp)
             .focusRestorer { firstFocus }.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
         var imageFocused by remember { mutableStateOf(false) }
         AsyncImage(
