@@ -1152,6 +1152,12 @@ private fun HomeScreen(en: Boolean, apartments: List<Apartment>, imageRequests: 
     val heroGlowMain = with(LocalDensity.current) { 7.dp.toPx() }
     val heroGlowHint = with(LocalDensity.current) { 1.5.dp.toPx() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        AsyncImage(
+            model = R.drawable.background_clean,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
         Box(
             Modifier.fillMaxWidth().height((maxHeight - 280.dp).coerceAtLeast(0.dp)),
             contentAlignment = Alignment.CenterStart
