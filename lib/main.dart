@@ -1226,6 +1226,9 @@ class OwnerPage extends StatelessWidget {
       _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
       }),
+      _menu(context, Icons.fact_check_outlined, 'Заявки и согласование', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerReservationsPage()));
+      }),
       _menu(context, Icons.assessment_outlined, 'Отчёты', () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
       }),
@@ -1238,6 +1241,191 @@ class OwnerPage extends StatelessWidget {
     ],
   ));
 }
+class OwnerReservationsPage extends StatefulWidget {
+  const OwnerReservationsPage({super.key});
+  @override
+  State<OwnerReservationsPage> createState() => _OwnerReservationsPageState();
+}
+
+class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _rows = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      setState(() => _error = 'Для просмотра заявок войдите в аккаунт владельца.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      _rows = await BookingBackend.loadOwnerReservations();
+      AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} RECORDS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner reservation queue', 'LOAD ERROR', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _changeStatus(String id, String status) async {
+    try {
+      await BookingBackend.updateReservationStatus(reservationId: id, status: status);
+      AppLog.add('Изменён статус заявки владельцем', '$id → $status');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения статуса заявки', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось изменить статус: $e')));
+    }
+  }
+
+  Future<void> _reviewServices(String reservationId) async {
+    try {
+      final lines = await BookingBackend.loadPendingServiceLines(reservationId);
+      if (!mounted) return;
+      if (lines.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Нет услуг, ожидающих согласования.')));
+        return;
+      }
+      final approve = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: panel,
+          title: const Text('Услуги на согласовании'),
+          content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ...lines.map((line) => ListTile(
+              dense: true,
+              title: Text(line['service_name']?.toString() ?? 'Услуга'),
+              subtitle: Text('Количество: ${line['quantity']} · Цена: ${line['unit_price']}'),
+            )),
+            const Text('Подтверждение добавит стоимость одобренных услуг в сумму бронирования.', style: TextStyle(color: muted, fontSize: 11)),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отклонить')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Одобрить')),
+          ],
+        ),
+      );
+      if (approve == null) return;
+      final total = await BookingBackend.reviewReservationServices(
+        reservationId: reservationId,
+        serviceLineIds: lines.map((line) => line['id'].toString()).toList(),
+        approve: approve,
+      );
+      AppLog.add('Решение владельца по услугам', '$reservationId · approve=$approve · total=$total');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка согласования услуг', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось обработать услуги: $e')));
+    }
+  }
+
+  Future<void> _offerPrice(String reservationId) async {
+    final controller = TextEditingController();
+    try {
+      final total = await showDialog<int>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: panel,
+          title: const Text('Предложить цену'),
+          content: TextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Новая итоговая сумма, UZS'),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+            FilledButton(
+              onPressed: () {
+                final value = int.tryParse(controller.text.trim());
+                if (value != null && value > 0) Navigator.pop(dialogContext, value);
+              },
+              child: const Text('Отправить'),
+            ),
+          ],
+        ),
+      );
+      if (total == null) return;
+      final offerId = await BookingBackend.createPriceOffer(
+        reservationId: reservationId,
+        proposedTotal: total,
+        note: 'Предложение владельца Booking Home',
+      );
+      AppLog.add('Предложение цены создано', '$reservationId · offer=$offerId · $total UZS');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Предложение отправлено гостю.')));
+    } catch (e) {
+      AppLog.add('Ошибка предложения цены', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось отправить предложение: $e')));
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Frame(child: ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Row(children: [
+        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+        const Expanded(child: Text('Заявки и согласование', textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+      ]),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error != null) InfoPanel('Очередь заявок недоступна', _error!),
+      if (!_loading && _error == null && _rows.isEmpty)
+        const InfoPanel('Новых заявок нет', 'Серверная очередь бронирований пуста.'),
+      ..._rows.map((row) {
+        final apartment = row['apartments'];
+        final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
+        final id = row['id'].toString();
+        final status = row['status']?.toString() ?? 'unknown';
+        final canDecide = status == 'requested';
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('Статус: $status\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
+              style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
+            if ((row['guest_note']?.toString() ?? '').isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 7),
+                child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
+            Wrap(spacing: 7, runSpacing: 4, children: [
+              if (canDecide) FilledButton(
+                onPressed: () => _changeStatus(id, 'confirmed'),
+                child: const Text('Подтвердить'),
+              ),
+              if (canDecide) OutlinedButton(
+                onPressed: () => _changeStatus(id, 'declined'),
+                child: const Text('Отклонить'),
+              ),
+              OutlinedButton(
+                onPressed: () => _reviewServices(id),
+                child: const Text('Услуги'),
+              ),
+              OutlinedButton(
+                onPressed: () => _offerPrice(id),
+                child: const Text('Предложить цену'),
+              ),
+            ]),
+          ]),
+        );
+      }),
+    ],
+  ));
+}
+
 class MetricCard extends StatelessWidget {
   final String title, value; final IconData icon;
   const MetricCard(this.title, this.value, this.icon, {super.key});
