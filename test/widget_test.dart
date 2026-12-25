@@ -15,13 +15,17 @@ void main() {
       await tester.pumpWidget(const BookingApp());
       await tester.pumpAndSettle();
 
-      expect(find.byType(WelcomeStartPage), findsOneWidget);
-      expect(find.text('Продолжить'), findsOneWidget);
-      await tester.tap(find.text('Продолжить'));
-      await tester.pumpAndSettle();
+      if (!isOwnerBuild) {
+        expect(find.byType(WelcomeStartPage), findsOneWidget);
+        expect(find.text('Продолжить'), findsOneWidget);
+        await tester.tap(find.text('Продолжить'));
+        await tester.pumpAndSettle();
+        expect(find.text('Поиск'), findsOneWidget);
+      } else {
+        expect(find.text('Профиль'), findsOneWidget);
+      }
 
       expect(tester.takeException(), isNull, reason: 'Layout error at $size');
-      expect(find.text('Поиск'), findsOneWidget);
     }
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
