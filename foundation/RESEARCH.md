@@ -128,3 +128,40 @@ The following repositories were inspected directly through their source files an
 5. **No donor UI replaces the master design.** The visual implementation remains custom to the eight-screen BOOKING HOME reference.
 
 No external source code has been copied into BOOKING HOME by this research update.
+
+
+## Additional Flutter candidate audit — 2026-12-25
+
+### F. Hotelyn — full-stack Flutter hospitality platform; architecture reference only
+
+- Repository: https://github.com/enzoftware/hotelyn
+- README and workspace manifest inspected. Flutter mobile guest app, Flutter staff dashboard, Dart Frog REST backend, Supabase/PostgreSQL, Melos monorepo, typed API client, shared domain package and a reusable `california_ui` component library with Widgetbook.
+- Relevant product patterns: guest discovery, short-lived reservation holds, concurrency-aware booking, passwordless guest OTP, staff authentication, inventory management and a shared UI component catalog.
+- License check: no `LICENSE` file was found at the inspected repository root. Despite being publicly readable, this is not enough to grant permission to copy its source. **Do not transplant its code** unless an explicit compatible license is added or obtained.
+- Decision: keep as a technical architecture reference only. Its separate Dribbble dark-mode preview is not our design target.
+
+### G. StayEase — MIT Flutter + Supabase hotel app; selective review only
+
+- Repository: https://github.com/anum-zafar/flutter-hotel-booking-app
+- MIT license verified in `LICENSE`.
+- README describes guest, manager and admin roles, Supabase Auth/Storage/PostgreSQL, room details, booking history, payment screenshot upload and management screens.
+- Source review found `BookingService` performs direct client-side table inserts and updates for booking creation, cancellation and status changes. This is not an acceptable pattern for BOOKING HOME's protected booking state machine without a separate RLS/RPC security audit. Its review/rating feature is listed as future work.
+- Decision: no wholesale adoption and no direct reuse of its booking mutation code. It may be consulted for screen/route inventory only.
+
+### H. Hotel-Booking-App-UI — Apache-2.0 visual source
+
+- Repository: https://github.com/MonsieurZbanowanYY/Hotel-Booking-App-UI
+- Apache License 2.0 verified in `LICENSE`.
+- README shows home, hotel details, dark and light mode. The project targets Flutter 2.8.1 and is a UI starter rather than a production booking backend.
+- Decision: license permits adaptation subject to Apache-2.0 notice/attribution obligations, but its old framework target and visual mismatch make wholesale adoption inefficient. Reuse only a specifically reviewed component if it offers a measurable advantage.
+
+### I. StayManager NG — MIT local hospitality demo
+
+- Repository: https://github.com/Josephobaje/flutter-hotel-management-app
+- MIT license verified. Flutter 3 / Dart 3, no third-party runtime dependencies, separate `logic.dart`, widget and domain tests.
+- Scope is a standalone demo with seeded local rooms/bookings and simple occupancy/billing. It does not provide a server, authentication, marketplace or concurrent reservation protection.
+- Decision: useful as a small example of keeping pure business logic testable, but not a viable application skeleton.
+
+### Updated reuse decision
+
+The previously recorded Openfront Rental (MIT) and OpenStay (MIT) remain stronger domain/database donors than these Flutter candidates. Hotelyn is the strongest Flutter hospitality architecture reference, but without a verified license it is not a code donor. The Apache-2.0 UI starter is too old and visually mismatched to replace our existing Flutter source. No external code or assets from these newly inspected repositories were copied into BOOKING HOME.
