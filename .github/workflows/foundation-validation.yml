@@ -38,3 +38,14 @@ jobs:
         run: flutter analyze --no-pub
       - name: Widget and unit tests
         run: flutter test --no-pub
+      - name: Validate domain package
+        working-directory: foundation/packages/booking_home_domain
+        run: |
+          dart pub get
+          dart analyze
+          dart test
+      - name: Validate ports package
+        working-directory: foundation/packages/booking_home_ports
+        run: |
+          dart pub get
+          dart analyze
