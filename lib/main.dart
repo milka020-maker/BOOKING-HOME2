@@ -224,7 +224,7 @@ class _HomePageState extends State<HomePage> {
         final item = entry.value;
         final local = stays[entry.key % stays.length];
         final price = item.nightlyPrice.toString();
-        final grouped = price.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (m) => ' ');
+        final grouped = _groupThousands(item.nightlyPrice);
         final label = item.currency.toUpperCase() == 'UZS' ? '$grouped сум' : '$grouped ${item.currency}';
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
           local.details, local.color, local.imageAsset, backendId: item.id, maxGuests: item.maxGuests);
@@ -357,6 +357,7 @@ class GuestPage extends StatelessWidget {
           shadows: [Shadow(color: Colors.black54, blurRadius: 5)],
         )),
         const SizedBox(height: 19),
+        if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
           return GridView.builder(
@@ -912,7 +913,7 @@ class _BookingPageState extends State<BookingPage> {
             Text('$guests ${guests == 1 ? 'гость' : 'гостей'}', style: const TextStyle(fontSize: 11)),
             IconButton(
               visualDensity: VisualDensity.compact,
-              onPressed: guests < 8 ? () => setState(() => guests++) : null,
+              onPressed: guests < widget.stay.maxGuests ? () => setState(() => guests++) : null,
               icon: const Icon(Icons.add_circle_outline, size: 21),
             ),
           ]),
