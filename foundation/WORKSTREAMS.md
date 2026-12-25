@@ -7,6 +7,7 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 
 ## Workstream A — visual system and app shell
 - [ ] Extract shared design tokens: colors, typography, spacing, radii, panel opacity, shadows and focus states.
+- [ ] Bundle the approved Plus Jakarta Sans, Manrope and Inter font files with their OFL notices; do not rely on first-launch network font downloads.
 - [ ] Add persisted appearance preference with exactly: Dark, Light, As on device.
 - [ ] Apply the selected theme to every screen and platform.
 - [ ] Rebuild welcome/home composition against the master image; preserve original Bukhara background and welcome image; logo deliberately deferred.
