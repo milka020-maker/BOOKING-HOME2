@@ -224,3 +224,29 @@ Implementation requirements:
 - Switching theme must update every screen and component consistently, including dialogs, calendar, cards, navigation, forms, owner cabinet, and diagnostics.
 - Do not alter the approved layout or replace the brand palette when implementing the light theme; derive a coherent light counterpart from the same design system.
 - Add acceptance checks for all three modes on phone, tablet, and Android TV. Verify contrast, selected/focused states, icons, status/system bars, and persistence.
+
+
+## iOS platform adaptation — required, without changing the master design
+
+The eight-screen Booking Home mockup remains the visual source of truth. Apple platform conventions are an adaptation and quality gate, not permission to replace the approved composition, brand, colors, typography or content hierarchy.
+
+- **Safe areas:** respect the status bar, Dynamic Island, camera housing and Home indicator. Keep the approved full-bleed background behind system chrome where appropriate, while keeping text, buttons and booking controls inside safe areas.
+- **Touch ergonomics:** primary and frequently used controls should have at least a 44 × 44 pt hit region, with adequate spacing. Keep bottom actions reachable by thumb and preserve the native iOS edge-swipe/back behavior.
+- **Dynamic Type:** support system text-size changes without clipping, overlap, hidden prices or inaccessible actions. Reflow paired content when the available width becomes compact; do not shrink text to force a fixed mockup into every size.
+- **Accessibility:** provide VoiceOver labels and meaningful reading order; expose selected, disabled, loading and error states; do not communicate availability or status by color alone. Maintain readable contrast over the photographic background.
+- **Appearance:** implement the approved three settings exactly — Тёмная, Светлая, Как на устройстве — and respond to system appearance changes when the third option is selected.
+- **Motion:** keep transitions short, purposeful and interruptible. Respect Reduce Motion; avoid parallax, perpetual animation, excessive blur and motion on repeated routine actions. Preserve native interactive gestures.
+- **Materials:** retain Booking Home's restrained dark matte/translucent panels. Do not apply heavy Liquid Glass to content cards or use platform materials in a way that changes the approved visual identity. Any system-native treatment for navigation must remain subtle and legible.
+- **Responsive layout:** test portrait and landscape, compact and regular size classes, Display Zoom and larger text. Keep the four-apartment catalogue, detail content and bottom navigation usable without horizontal scrolling or cropped controls.
+- **Performance:** keep network, file and image-decoding work off the UI thread where possible; cache and size photographic assets; use lazy lists for long collections; avoid broad rebuilds and expensive full-screen blur. Profile frame hitches on real iPhone hardware before release.
+- **iOS release checks:** verify app icon and launch screen, permission prompts only for features actually used, status-bar contrast, keyboard/safe-area behavior, privacy disclosures, supported iOS deployment target and signing/export configuration before the final IPA.
+
+### Apple references used for these gates
+
+- Human Interface Guidelines — [Designing for iOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios/).
+- Human Interface Guidelines — [Layout and safe areas](https://developer.apple.com/design/human-interface-guidelines/layout).
+- Human Interface Guidelines — [Accessibility and control sizing](https://developer.apple.com/design/human-interface-guidelines/accessibility).
+- Human Interface Guidelines — [Motion](https://developer.apple.com/design/human-interface-guidelines/motion).
+- Human Interface Guidelines — [Materials](https://developer.apple.com/design/human-interface-guidelines/materials).
+- Xcode — [Improving app responsiveness](https://developer.apple.com/documentation/xcode/improving-app-responsiveness).
+- Xcode — [Improving rendering efficiency](https://developer.apple.com/documentation/xcode/improving-your-app-s-rendering-efficiency).
