@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('Apartment reviews destination does not fabricate review content', (tester) async {
-    await tester.view.setPhysicalSize(const Size(390, 844));
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(),
