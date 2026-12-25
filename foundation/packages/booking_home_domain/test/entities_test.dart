@@ -31,7 +31,7 @@ void main() {
 
   group('Money', () {
     test('adds only matching currencies', () {
-      const total = Money(amount: 100000) + Money(amount: 25000);
+      final total = const Money(amount: 100000) + const Money(amount: 25000);
       expect(total.amount, 125000);
       expect(total.currency, 'UZS');
       expect(
