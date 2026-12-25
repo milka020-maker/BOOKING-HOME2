@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: booking-home-foundation-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   flutter-validation:
     name: Flutter analyze and widget tests (no APK)
