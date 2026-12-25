@@ -8,7 +8,7 @@ alter table public.reservations
 
 create or replace function public.set_reservation_payment_deadline()
 returns trigger language plpgsql set search_path=public
-as $
+as $$
 begin
   if new.payment_deadline_at is null
      and new.status='requested'
@@ -17,7 +17,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists reservation_payment_deadline on public.reservations;
 create trigger reservation_payment_deadline
   before insert on public.reservations
