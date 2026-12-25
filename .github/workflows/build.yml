@@ -1,37 +1,28 @@
-name: Booking Home Ultra — Android TV APKs
+name: Booking Home Android TV source and asset validation (no APK)
 on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: android-tv-ultra
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Generate blurred hero image
+      - name: Validate TV assets and prepare visual diagnostics only
         run: |
           python3 -m pip install --quiet Pillow
+          python3 scripts/optimize_tv_images.py
           python3 scripts/create_blur.py
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.9
-      - name: Assemble debug and release APKs
-        run: ./gradlew --no-daemon assembleDebug assembleRelease
-      - name: Upload APK artifacts
+          python3 scripts/verify_tv_resources.py
+      - name: Upload visual diagnostics (images only; no app package)
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-ultra-apks
+          name: booking-home-tv-visual-diagnostics
           if-no-files-found: error
           path: |
-            android-tv-ultra/app/build/outputs/apk/debug/*.apk
-            android-tv-ultra/app/build/outputs/apk/release/*.apk
+            android-tv-ultra/build/diagnostics/bg_hero_clean.jpg
+            android-tv-ultra/build/diagnostics/bg_home_blur.webp
+            android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_1920.jpg
