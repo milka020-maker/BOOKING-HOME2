@@ -78,6 +78,7 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - Evidence: SQL policy tests, migration replay in isolated test DB, dependency audit, Flutter static analysis and test reports.
 
 ## Current implementation progress (2026-12-25)
+- Added `supabase/migrations/202612180006_grocery_orders_base.sql` before `202612180007_guest_cart_selection.sql`. It creates the missing grocery-order table, indexes it, enables RLS, and denies direct client table access to protect supplier subtotal and markup. Source presence and ordering were verified through GitHub; SQL execution, migration replay and live database state remain unverified.
 - Added the separate guest apartment-detail destination with the original main/interior image pair, swipe gallery, return navigation and booking action. The local favorite control is not yet persisted or synced.
 - Added a separate apartment-reviews destination. It intentionally avoids invented review entries; confirmed review storage, submission eligibility and aggregate calculation remain pending.
 - Added a date-range picker to the current booking draft and derives stay duration from the selected range. This is not a live availability check and does not create an atomic reservation hold.
