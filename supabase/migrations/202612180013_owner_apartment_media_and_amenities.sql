@@ -44,6 +44,10 @@ create table if not exists public.apartment_amenities (
 
 alter table public.apartment_amenities enable row level security;
 
+-- Amenity writes go through the owner-checked replacement RPC only.
+revoke insert, update, delete on table public.apartment_amenities from anon, authenticated;
+grant select on table public.apartment_amenities to anon, authenticated;
+
 drop policy if exists "read apartment amenities" on public.apartment_amenities;
 create policy "read apartment amenities"
   on public.apartment_amenities for select to anon, authenticated
