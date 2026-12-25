@@ -213,3 +213,25 @@ Default/production branch: unchanged.
 - Added the iOS photo-library purpose string to the manual iOS project-generation workflow. Owner IPA input now defaults to disabled; Guest remains the default deliverable.
 - Source changes are on the isolated foundation branch only. Migration 013 has not been replayed or applied to Supabase, Storage upload has not been runtime-tested, and iOS permission flow has not been tested on a device.
 - Current validation is pending for the latest source changes. No IPA/APK build, deployment, migration apply, merge or publication was run.
+
+
+## Further source implementation pass (2026-12-26)
+
+- **Apartment owner controls:** migration 013 adds an ordered apartment photo table, a public-read/owner-write Storage bucket policy scoped by apartment ownership, apartment amenities and an owner-only atomic amenities RPC. Flutter now uploads/removes photos, loads server photo URLs into the guest catalog/gallery, and displays owner-entered amenities rather than inventing amenities for live listings. The owner editor also saves apartment descriptions through a checked owner RPC.
+- **Owner operations:** migration 014 creates persistent preparation and checkout/cleaning tasks when a reservation is confirmed, plus request-specific transport, guide and product tasks when those requests are present. Flutter loads these tasks in the owner cabinet and completes them through an owner-checked RPC.
+- **Availability:** migration 015 exposes only occupied date ranges, never guest/reservation details. The booking calendar loads these periods and prevents selecting occupied nights or date ranges that overlap them. Date boundaries are calculated in Asia/Tashkent.
+- **Weather:** added a server-side Yandex Weather Edge Function and Flutter adapter for the main weather chip and seven-day forecast. The API key remains server-side; Open-Meteo is used as a documented fallback until YANDEX_WEATHER_API_KEY is configured.
+- **Diagnostics:** reports now include OS version, locale, app role and debug/release mode. Event text redacts authorization tokens, API keys, passwords and email addresses. A regression test checks the redaction behavior.
+- **iOS owner photo picker:** added image_picker and the photo-library usage description to the manual iOS project-generation workflow. The Owner IPA option is disabled by default; the current requested artifact remains Guest IPA.
+- **Validation:** latest source commit before this documentation update: dce11fa738e4b9cc14e6e0a41c7a1be851e72471. GitHub Actions validation for that source was queued/in progress; no passing result is claimed here. The subsequent documentation commits do not change application source.
+- **Still not verified:** migrations 013–015 have not been replayed in an isolated database or applied to Supabase; Storage/RPC authorization has not been runtime-tested; Yandex Weather key is absent; no iPhone/iPad screenshots or physical-device performance measurements exist; no IPA build has been run.
+
+## Current hard blockers remain
+
+- Supabase project URL/public anon key and authorization to inspect the dedicated project's migration history.
+- Opto Go official partner API documentation/access; no live supplier stock or prices are claimed.
+- Click/Payme merchant sandbox credentials and verified callback configuration.
+- Resend API key and verified sender, plus explicit authorization to deploy the email function.
+- APNs credentials/app registration for push notifications.
+- Approved public data sources/permissions for competitor-price monitoring.
+- Physical iPhone/iPad visual acceptance and Apple signing/distribution prerequisites.
