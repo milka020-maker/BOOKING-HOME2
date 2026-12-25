@@ -63,8 +63,10 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check diagnostic email Edge Function
-        run: deno check supabase/functions/send-diagnostic-report/index.ts
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/send-diagnostic-report/index.ts
+          deno check supabase/functions/expire-unpaid-reservations/index.ts
       - name: Validate domain package
         working-directory: foundation/packages/booking_home_domain
         run: |
