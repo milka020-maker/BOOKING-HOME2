@@ -16,6 +16,7 @@ const terracotta = Color(0xFFF07862);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLog.init();
+  await AppearanceController.load();
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     AppLog.add('FLUTTER UI ERROR', '${details.exceptionAsString()} | ${details.stack ?? ''}');
@@ -34,19 +35,115 @@ Future<void> main() async {
   runApp(BookingApp(isTv: tv));
 }
 
+class AppearanceController {
+  static const _key = 'booking_home_appearance_v1';
+  static final ValueNotifier<ThemeMode> mode = ValueNotifier<ThemeMode>(ThemeMode.dark);
+
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.getString(_key);
+      mode.value = switch (value) {
+        'light' => ThemeMode.light,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.dark,
+      };
+    } catch (e) {
+      AppLog.add('Настройки оформления', 'Не удалось загрузить тему: $e');
+    }
+  }
+
+  static Future<void> set(ThemeMode value) async {
+    mode.value = value;
+    final stored = switch (value) {
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+      _ => 'dark',
+    };
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, stored);
+      AppLog.add('Настройки оформления', 'Выбрана тема: $stored');
+    } catch (e) {
+      AppLog.add('Ошибка сохранения темы', e.toString());
+    }
+  }
+
+  static Future<void> showChooser(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: mode,
+        builder: (context, selected, _) => AlertDialog(
+          title: const Text('Тема оформления'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            RadioListTile<ThemeMode>(
+              value: ThemeMode.dark, groupValue: selected,
+              title: const Text('Тёмная'),
+              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
+            ),
+            RadioListTile<ThemeMode>(
+              value: ThemeMode.light, groupValue: selected,
+              title: const Text('Светлая'),
+              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
+            ),
+            RadioListTile<ThemeMode>(
+              value: ThemeMode.system, groupValue: selected,
+              title: const Text('Как на устройстве'),
+              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class BookingApp extends StatelessWidget {
   final bool isTv;
   const BookingApp({super.key, required this.isTv});
+  ThemeData _theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final accent = lime;
+    final base = ThemeData(
+      brightness: brightness,
+      scaffoldBackgroundColor: dark ? bg : const Color(0xFFF3F5F8),
+      cardColor: dark ? panel : Colors.white.withValues(alpha: .94),
+      dividerColor: dark ? Colors.white12 : const Color(0xFFDCE2EA),
+      colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
+      focusColor: accent.withValues(alpha: .18),
+      useMaterial3: true,
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: dark ? bg : const Color(0xFFF3F5F8),
+        indicatorColor: dark ? const Color(0xFF29374A) : const Color(0xFFDCE8F8),
+        selectedIconTheme: const IconThemeData(color: accent),
+        unselectedIconTheme: IconThemeData(color: dark ? muted : const Color(0xFF667085)),
+        selectedLabelTextStyle: const TextStyle(color: accent, fontWeight: FontWeight.w700),
+        unselectedLabelTextStyle: TextStyle(color: dark ? muted : const Color(0xFF667085)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: dark ? const Color(0xE6162232) : const Color(0xFFF8FAFC),
+        indicatorColor: dark ? const Color(0xFF34475D) : const Color(0xFFDCE8F8),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+          color: states.contains(WidgetState.selected) ? accent : (dark ? muted : const Color(0xFF667085)),
+          fontSize: 11,
+        )),
+      ),
+    );
+    return base;
+  }
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false, title: isOwnerBuild ? 'Booking Home Owner' : 'Booking Home Guest',
-    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg, cardColor: panel, dividerColor: Colors.white12,
-      colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: Brightness.dark),
-      focusColor: lime.withValues(alpha: .18), useMaterial3: true,
-      navigationRailTheme: NavigationRailThemeData(backgroundColor: bg, indicatorColor: const Color(0xFF29374A), selectedIconTheme: const IconThemeData(color: lime), unselectedIconTheme: const IconThemeData(color: muted), selectedLabelTextStyle: const TextStyle(color: lime, fontWeight: FontWeight.w700), unselectedLabelTextStyle: const TextStyle(color: muted)),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xE6162232), indicatorColor: const Color(0xFF34475D), labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(color: states.contains(WidgetState.selected) ? lime : muted, fontSize: 11)))),
-    builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
-    home: HomePage(isTv: isTv),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: AppearanceController.mode,
+    builder: (context, mode, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: isOwnerBuild ? 'BOOKING HOME PREMIUM — Owner' : 'BOOKING HOME PREMIUM',
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
+      themeMode: mode,
+      builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
+      home: HomePage(isTv: isTv),
+    ),
   );
 }
 
@@ -720,7 +817,17 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
     const SizedBox(height: 16), const InfoPanel('Гость DEMO', 'Тестовый профиль Booking Home'),
-    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(onTap: () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(backgroundColor: panel, title: Text(e), content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Тема оформления' ? 'Используется тёмная тема Booking Home.' : e == 'Избранные квартиры' ? 'Добавляйте квартиры в избранное после подключения личного аккаунта.' : e == 'Личные данные' ? 'Редактирование личных данных станет доступно после подключения авторизации.' : e == 'Уведомления' ? 'Уведомления появятся после подключения серверной части.' : 'Связь с поддержкой будет доступна после настройки сервиса.'), actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])), title: Text(e), trailing: const Icon(Icons.chevron_right, color: muted)))),
+    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
+      onTap: e == 'Тема оформления'
+        ? () => AppearanceController.showChooser(context)
+        : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+            backgroundColor: panel, title: Text(e),
+            content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Добавляйте квартиры в избранное после подключения личного аккаунта.' : e == 'Личные данные' ? 'Редактирование личных данных станет доступно после подключения авторизации.' : e == 'Уведомления' ? 'Уведомления появятся после подключения серверной части.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
+            actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
+      title: Text(e),
+      subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
+      trailing: const Icon(Icons.chevron_right, color: muted),
+    ))),
     const Text('Booking Home · версия 0.1.0 · DEMO', style: TextStyle(color: muted, fontSize: 10)),
   ]));
 }
