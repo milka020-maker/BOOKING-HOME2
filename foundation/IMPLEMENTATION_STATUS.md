@@ -235,3 +235,12 @@ Default/production branch: unchanged.
 - APNs credentials/app registration for push notifications.
 - Approved public data sources/permissions for competitor-price monitoring.
 - Physical iPhone/iPad visual acceptance and Apple signing/distribution prerequisites.
+
+
+## Product request and quote workflow source pass (2026-12-26)
+
+- Added migration 016 for guest product requests, owner-only order listing, owner quote/decline, guest accept/decline, and guest-safe product order projection.
+- The server enforces the 30% markup and returns only the final customer quote through the guest projection. Supplier subtotal and markup are visible only in the owner projection.
+- Flutter now parses the guest's requested product list and quantities, sends a separate grocery order after reservation creation, exposes owner quote management, and lets the guest accept/reject and include/remove the accepted final amount from the booking total.
+- The owner-entered supplier subtotal is a manual quote fallback. Automated Opto Go availability/pricing and internet supplier search are not implemented because official provider access/source permissions are not available.
+- Migration 016 has not been replayed or applied; no live product order or quote has been runtime-tested.
