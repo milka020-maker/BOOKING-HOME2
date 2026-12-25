@@ -395,7 +395,6 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 icon: const Icon(Icons.rate_review_outlined), label: const Text('Открыть отзывы'),
               ),
             ]))),
-          ),
         ]))),
         Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: Container(
           padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
