@@ -1,0 +1,259 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Supabase boundary for Booking Home Premium.
+///
+/// Configure at launch with:
+/// --dart-define=SUPABASE_URL=https://<project>.supabase.co
+/// --dart-define=SUPABASE_ANON_KEY=<public-anon-key>
+///
+/// Never put a service-role key, payment secret, or provider credential in the app.
+class BookingBackend {
+  BookingBackend._();
+
+  static const String _url = String.fromEnvironment('SUPABASE_URL');
+  static const String _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  static bool _initialized = false;
+  static bool _initializationAttempted = false;
+
+  static bool get isConfigured => _url.startsWith('https://') && _anonKey.isNotEmpty;
+  static bool get isInitialized => _initialized;
+  static User? get currentUser =>
+      _initialized ? Supabase.instance.client.auth.currentUser : null;
+
+  static SupabaseClient get client {
+    if (!_initialized) {
+      throw StateError('Booking Home backend is not initialized.');
+    }
+    return Supabase.instance.client;
+  }
+
+  /// Returns false when deployment configuration is absent or initialization fails.
+  /// The caller must keep the app in clearly labelled demo/offline mode in that case.
+  static Future<bool> initialize() async {
+    if (_initialized) return true;
+    if (_initializationAttempted) return false;
+    _initializationAttempted = true;
+    if (!isConfigured) return false;
+
+    try {
+      await Supabase.initialize(url: _url, anonKey: _anonKey);
+      _initialized = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<AuthResponse> signIn({
+    required String email,
+    required String password,
+  }) {
+    _requireInitialized();
+    return client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+  }
+
+  static Future<AuthResponse> signUp({
+    required String email,
+    required String password,
+    required String displayName,
+  }) {
+    _requireInitialized();
+    return client.auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'display_name': displayName.trim()},
+    );
+  }
+
+  static Future<void> signOut() async {
+    _requireInitialized();
+    await client.auth.signOut();
+  }
+
+  static Future<BookingProfile?> loadCurrentProfile() async {
+    _requireAuthenticated();
+    final row = await client
+        .from('profiles')
+        .select('id, role, display_name, phone')
+        .eq('id', currentUser!.id)
+        .maybeSingle();
+    return row == null ? null : BookingProfile.fromMap(row);
+  }
+
+  static Future<String> createReservation({
+    required String apartmentId,
+    required DateTime checkIn,
+    required DateTime checkOut,
+    required int guestCount,
+    String guestNote = '',
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_create_reservation',
+      params: {
+        'p_apartment_id': apartmentId,
+        'p_check_in': checkIn.toUtc().toIso8601String(),
+        'p_check_out': checkOut.toUtc().toIso8601String(),
+        'p_guest_count': guestCount,
+        'p_guest_note': guestNote.trim(),
+      },
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The booking service returned no reservation ID.');
+    }
+    return result;
+  }
+
+  static Future<int> selectReservationServices({
+    required String reservationId,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_select_reservation_services',
+      params: {'p_reservation_id': reservationId, 'p_items': items},
+    );
+    if (result is! num) {
+      throw StateError('The service selection returned an invalid total.');
+    }
+    return result.toInt();
+  }
+
+  static Future<void> updateReservationStatus({
+    required String reservationId,
+    required String status,
+    String? ownerNote,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc(
+      'owner_update_reservation_status',
+      params: {
+        'p_reservation_id': reservationId,
+        'p_status': status,
+        'p_owner_note': ownerNote,
+      },
+    );
+  }
+
+  static Future<String> createPriceOffer({
+    required String reservationId,
+    required int proposedTotal,
+    String note = '',
+    int validMinutes = 30,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'owner_create_price_offer',
+      params: {
+        'p_reservation_id': reservationId,
+        'p_proposed_total': proposedTotal,
+        'p_note': note,
+        'p_valid_minutes': validMinutes,
+      },
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The price-offer service returned no offer ID.');
+    }
+    return result;
+  }
+
+  static Future<void> respondToPriceOffer({
+    required String offerId,
+    required bool accept,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc(
+      'guest_respond_price_offer',
+      params: {'p_offer_id': offerId, 'p_accept': accept},
+    );
+  }
+
+  static Future<String> sendReservationMessage({
+    required String reservationId,
+    required String body,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'reservation_send_message',
+      params: {'p_reservation_id': reservationId, 'p_body': body.trim()},
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The chat service returned no message ID.');
+    }
+    return result;
+  }
+
+  static Future<int> markConversationRead(String conversationId) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'reservation_mark_messages_read',
+      params: {'p_conversation_id': conversationId},
+    );
+    if (result is! num) {
+      throw StateError('The chat service returned an invalid read count.');
+    }
+    return result.toInt();
+  }
+
+  static Stream<List<Map<String, dynamic>>> watchConversationMessages(
+    String conversationId,
+  ) {
+    _requireAuthenticated();
+    return client
+        .from('reservation_messages')
+        .stream(primaryKey: ['id'])
+        .eq('conversation_id', conversationId)
+        .order('created_at');
+  }
+
+  static Future<Map<String, dynamic>?> loadConversation(
+    String reservationId,
+  ) async {
+    _requireAuthenticated();
+    return client
+        .from('reservation_conversations')
+        .select('id, reservation_id, guest_id, owner_id, created_at, last_message_at')
+        .eq('reservation_id', reservationId)
+        .maybeSingle();
+  }
+
+  static void _requireInitialized() {
+    if (!_initialized) {
+      throw StateError(
+        'Сервер Booking Home не настроен. Нужны SUPABASE_URL и SUPABASE_ANON_KEY.',
+      );
+    }
+  }
+
+  static void _requireAuthenticated() {
+    _requireInitialized();
+    if (currentUser == null) {
+      throw StateError('Для этой операции необходимо войти в аккаунт.');
+    }
+  }
+}
+
+class BookingProfile {
+  final String id;
+  final String role;
+  final String displayName;
+  final String? phone;
+
+  const BookingProfile({
+    required this.id,
+    required this.role,
+    required this.displayName,
+    this.phone,
+  });
+
+  factory BookingProfile.fromMap(Map<String, dynamic> row) => BookingProfile(
+        id: row['id'] as String,
+        role: row['role'] as String? ?? 'guest',
+        displayName: row['display_name'] as String? ?? '',
+        phone: row['phone'] as String?,
+      );
+}
