@@ -12,6 +12,7 @@ Default/production branch: unchanged.
 
 ## Verified source changes
 - Original Booking Home background, welcome image and four apartment main photos are referenced by the Flutter app.
+- `foundation/DESIGN_REFERENCE.md` records the approved master as a square composite of eight iPhone screens and describes its composition. A repository tree audit found the original apartment/background/welcome/branding photos but no actual eight-screen mockup composite image file. Exact visual/pixel comparison is therefore blocked until that master image is available in the active project files; do not claim a match from the written description alone.
 - Guest apartment detail and reviews destinations exist in `lib/main.dart`; reviews intentionally do not fabricate guest names or comments.
 - Booking date-range selection exists in the guest flow. It is still a local demonstration and does not create a server reservation.
 - Appearance choices are implemented as exactly three values: Тёмная, Светлая, Как на устройстве; persistence uses SharedPreferences. Flutter tests are committed but execution is not yet verified.
