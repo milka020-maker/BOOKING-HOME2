@@ -402,6 +402,10 @@ class _WeatherPageState extends State<WeatherPage> {
   List<Map<String, dynamic>> days = [];
   int? currentTemp;
   int? currentCode;
+  int? feelsLike;
+  int? humidity;
+  double? windSpeed;
+  double? pressure;
 
   @override
   void initState() { super.initState(); _load(); }
@@ -413,9 +417,9 @@ class _WeatherPageState extends State<WeatherPage> {
       final coords = cities[city]!;
       final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
         'latitude': coords[0].toString(), 'longitude': coords[1].toString(),
-        'current': 'temperature_2m,weather_code',
+        'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure,weather_code',
         'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-        'forecast_days': '7', 'timezone': 'auto',
+        'forecast_days': '5', 'timezone': 'auto',
       });
       final request = await client.getUrl(uri);
       final response = await request.close();
@@ -432,6 +436,10 @@ class _WeatherPageState extends State<WeatherPage> {
       setState(() {
         currentTemp = (current['temperature_2m'] as num).round();
         currentCode = (current['weather_code'] as num).toInt();
+        feelsLike = (current['apparent_temperature'] as num?)?.round();
+        humidity = (current['relative_humidity_2m'] as num?)?.round();
+        windSpeed = (current['wind_speed_10m'] as num?)?.toDouble();
+        pressure = (current['surface_pressure'] as num?)?.toDouble();
         days = List.generate(dates.length, (i) => {'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i], 'rain': rain[i]});
         AppLog.setIntegration('Weather API', 'TEMPORARY LIVE SOURCE', 'Open-Meteo · $city · Yandex Weather server key pending');
       });
@@ -464,9 +472,25 @@ class _WeatherPageState extends State<WeatherPage> {
     const SizedBox(height: 16),
     if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
     else if (error != null) InfoPanel('Нет соединения', error!)
-    else if (currentTemp != null) Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF34465E), Color(0xFF1A2738)]), borderRadius: BorderRadius.circular(22)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(city, style: const TextStyle(color: Colors.white70)), Text('$currentTemp°', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700)), Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white70))])),
+    else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(24), child: Column(children: [
+      SizedBox(height: 210, child: Stack(fit: StackFit.expand, children: [
+        Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover),
+        const ColoredBox(color: Color(0x990B1020)),
+        Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(currentCode == 0 ? Icons.wb_sunny_rounded : Icons.cloud_rounded, color: const Color(0xFFFFC84A), size: 62),
+          Text('$currentTemp°C', style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: Colors.white)),
+          Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white)),
+          Text('Ощущается как ${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ])),
+      ])),
+      Container(color: panel, padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8), child: Row(children: [
+        Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', Icons.water_drop_outlined)),
+        Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', Icons.air)),
+        Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} гПа', Icons.speed)),
+      ])),
+    ])),
     const SizedBox(height: 18),
-    const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: lime, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+    const Text('ПРОГНОЗ НА 5 ДНЕЙ', style: TextStyle(color: lime, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
     const SizedBox(height: 9),
     ...days.map((d) {
       final date = DateTime.tryParse(d['date'] as String);
@@ -475,6 +499,20 @@ class _WeatherPageState extends State<WeatherPage> {
     }),
     const Text('Временный источник: Open-Meteo. Yandex Weather подключается через защищённый серверный адаптер после настройки ключа.', style: TextStyle(color: muted, fontSize: 10)),
   ]));
+}
+
+class _WeatherMetric extends StatelessWidget {
+  final String label, value;
+  final IconData icon;
+  const _WeatherMetric(this.label, this.value, this.icon);
+  @override
+  Widget build(BuildContext context) => Column(children: [
+    Icon(icon, size: 18, color: muted),
+    const SizedBox(height: 5),
+    Text(label, style: const TextStyle(color: muted, fontSize: 10)),
+    const SizedBox(height: 3),
+    Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+  ]);
 }
 
 class ReportsPage extends StatelessWidget {
