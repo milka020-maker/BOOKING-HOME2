@@ -259,7 +259,16 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = <Widget>[
-      GuestPage(wide: wide, items: _stays, loading: _catalogLoading, onBook: book),
+      GuestPage(
+        wide: wide,
+        items: _stays,
+        loading: _catalogLoading,
+        onBook: book,
+        onWeatherTap: () {
+          AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
+          setState(() => tab = 1);
+        },
+      ),
       const WeatherPage(),
       BookingListPage(items: reservations),
       owner ? OwnerPage(items: reservations) : const ProfilePage(),
@@ -330,9 +339,187 @@ class Frame extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 1180), child: child));
 }
 
+class HomeWeatherSnapshot {
+  final int temperature;
+  final int code;
+  final bool isDay;
+
+  const HomeWeatherSnapshot({
+    required this.temperature,
+    required this.code,
+    required this.isDay,
+  });
+}
+
+Future<HomeWeatherSnapshot?> loadHomeWeather() async {
+  const cacheKey = 'booking_home_weather_home_bukhara';
+  HomeWeatherSnapshot? cached;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(cacheKey);
+    if (raw != null) {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final temperature = data['temperature'];
+      final code = data['code'];
+      if (temperature is num && code is num) {
+        cached = HomeWeatherSnapshot(
+          temperature: temperature.round(),
+          code: code.toInt(),
+          isDay: data['isDay'] as bool? ?? true,
+        );
+      }
+    }
+  } catch (e) {
+    AppLog.add('Ошибка чтения кеша погоды на главной', e.toString());
+  }
+
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+  try {
+    final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
+      'latitude': '39.7747',
+      'longitude': '64.4286',
+      'current': 'temperature_2m,weather_code,is_day',
+      'timezone': 'auto',
+    });
+    final request = await client.getUrl(uri);
+    final response = await request.close();
+    if (response.statusCode != 200) {
+      throw HttpException('Open-Meteo HTTP \${response.statusCode}');
+    }
+    final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
+    final current = data['current'] as Map<String, dynamic>;
+    final snapshot = HomeWeatherSnapshot(
+      temperature: (current['temperature_2m'] as num).round(),
+      code: (current['weather_code'] as num).toInt(),
+      isDay: (current['is_day'] as num?)?.toInt() != 0,
+    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(cacheKey, jsonEncode({
+        'temperature': snapshot.temperature,
+        'code': snapshot.code,
+        'isDay': snapshot.isDay,
+      }));
+    } catch (e) {
+      AppLog.add('Ошибка сохранения кеша погоды на главной', e.toString());
+    }
+    return snapshot;
+  } catch (e) {
+    AppLog.add('Ошибка обновления погоды на главной', 'Бухара | $e');
+    return cached;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+class HomeWeatherChip extends StatefulWidget {
+  final VoidCallback onTap;
+  final Future<HomeWeatherSnapshot?> Function()? loadWeather;
+
+  const HomeWeatherChip({
+    super.key,
+    required this.onTap,
+    this.loadWeather,
+  });
+
+  @override
+  State<HomeWeatherChip> createState() => _HomeWeatherChipState();
+}
+
+class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingObserver {
+  HomeWeatherSnapshot? _weather;
+  bool _loading = false;
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+    _refreshTimer = Timer.periodic(const Duration(minutes: 15), (_) => _refresh());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      final loader = widget.loadWeather ?? loadHomeWeather;
+      final value = await loader();
+      if (mounted && value != null) setState(() => _weather = value);
+    } catch (e) {
+      AppLog.add('Ошибка отображения погоды на главной', e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final temperature = _weather?.temperature;
+    final temperatureLabel = temperature == null
+        ? '—°'
+        : '\${temperature > 0 ? '+' : ''}$temperature°';
+    final emoji = _weather == null
+        ? '☁️'
+        : weatherEmojiForCode(_weather!.code, isDay: _weather!.isDay);
+
+    return Semantics(
+      button: true,
+      label: 'Открыть погоду в Бухаре. Температура: $temperatureLabel',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(15),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0x55313D54),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(emoji, style: const TextStyle(fontSize: 20)),
+              const SizedBox(width: 7),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(temperatureLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 9)),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class GuestPage extends StatelessWidget {
-  final bool wide; final ValueChanged<Stay> onBook; final List<Stay> items; final bool loading;
-  const GuestPage({super.key, required this.wide, required this.items, required this.loading, required this.onBook});
+  final bool wide;
+  final ValueChanged<Stay> onBook;
+  final List<Stay> items;
+  final bool loading;
+  final VoidCallback onWeatherTap;
+
+  const GuestPage({
+    super.key,
+    required this.wide,
+    required this.items,
+    required this.loading,
+    required this.onBook,
+    required this.onWeatherTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -346,22 +533,7 @@ class GuestPage extends StatelessWidget {
             Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
             Text('Private Apartments in Uzbekistan', style: TextStyle(color: Colors.white70, fontSize: 9)),
           ])),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0x55313D54),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.white.withValues(alpha: .14)),
-            ),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('☀️', style: TextStyle(fontSize: 20)),
-              SizedBox(width: 7),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('+22°', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 9)),
-              ]),
-            ]),
-          ),
+          HomeWeatherChip(onTap: onWeatherTap),
         ]),
         const SizedBox(height: 25),
         ClipRRect(borderRadius: BorderRadius.circular(18), child: SizedBox(height: 150, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
