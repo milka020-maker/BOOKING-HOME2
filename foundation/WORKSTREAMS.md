@@ -70,6 +70,9 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 
 ## Workstream H — security and release readiness
 - [ ] Fix role escalation, unrestricted reservation updates, overlap protection and market write policies.
+- [ ] Verify the security hardening migration against a clean disposable PostgreSQL/Supabase database and inspect existing overlap conflicts before any remote apply.
+- [ ] Implement and connect Flutter Supabase auth, reservation RPC calls, owner status RPC calls, realtime events and guest-safe grocery quote reads.
+- [ ] Fix remaining market write policies and review all SECURITY DEFINER functions for ownership/search_path/grant correctness.
 - [ ] Verify the newly added grocery-order prerequisite migration by replaying the complete chain in an isolated database; inspect the remote migration history before any remote operation.
 - [ ] Inspect live Supabase project/migration history before any migration operation.
 - [ ] Verify all secrets stay server-side; redact tokens, payment data and personal data in logs.
