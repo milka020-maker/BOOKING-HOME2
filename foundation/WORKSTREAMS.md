@@ -144,3 +144,18 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - The current screens still use local demo state and have not been connected to these methods. Keep auth/catalog/booking/owner/chat integration checklist items unchecked.
 - Supabase URL and public anon key are still required. No live project has been accessed and no migration has been applied.
 - No build or Flutter validation has been run in this pass.
+
+
+## Guest / owner UI integration and validation (2026-12-25)
+
+- Added guest Auth UI, live catalogue loading, server-backed booking creation, live guest reservation list, guest price-offer response, owner reservation queue, owner status/service approval/price offer actions, and reservation chat UI with realtime stream/read receipts.
+- Selected services are sent through the secure service catalogue RPC only when a matching owner/global catalogue item is found. Unmatched categories remain in the guest note and are explicitly reported as not submitted.
+- Hardened migration 009 for service-review reservation state and negotiated-total consistency.
+- GitHub Actions run #132 on commit e6eac03a8134602672f482ee9471ce96e9b39525 passed:
+  - Flutter analyze
+  - widget/unit tests
+  - PostgreSQL SQL syntax parse of all migration files
+  - domain package analyze/tests
+  - ports package analyze
+- This validates source and automated tests only. No PostgreSQL migration replay, Supabase runtime/RLS verification, real provider calls, real-device checks, or app build occurred.
+- Still blocked by missing Supabase URL/public key and external credentials. Payment, Opto Go, Yandex Weather, automated diagnostic email, push, reviews, owner property editing, and complete driver/guide data capture remain open.
