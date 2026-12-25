@@ -176,8 +176,9 @@ class Stay {
   final Color color;
   final String imageAsset;
   final String? backendId;
+  final String? backendOwnerId;
   final int maxGuests;
-  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {this.backendId, this.maxGuests = 8});
+  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {this.backendId, this.backendOwnerId, this.maxGuests = 8});
 }
 String _groupThousands(int value) {
   final digits = value.abs().toString();
@@ -227,7 +228,7 @@ class _HomePageState extends State<HomePage> {
         final grouped = _groupThousands(item.nightlyPrice);
         final label = item.currency.toUpperCase() == 'UZS' ? '$grouped сум' : '$grouped ${item.currency}';
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
-          local.details, local.color, local.imageAsset, backendId: item.id, maxGuests: item.maxGuests);
+          local.details, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId, maxGuests: item.maxGuests);
       }).toList(growable: false);
       AppLog.setIntegration('Apartment catalogue', 'LIVE · ${_stays.length} LISTINGS', 'Loaded from Supabase.');
     } catch (e) {
@@ -771,8 +772,55 @@ class _BookingPageState extends State<BookingPage> {
           guestCount: guests,
           guestNote: note,
         );
+        String serviceResult = services.isEmpty ? 'не выбраны' : 'запрошены в примечании';
+        String? serviceIssue;
+        if (services.isNotEmpty && widget.stay.backendOwnerId != null) {
+          try {
+            final catalogue = await BookingBackend.loadAvailableServices(widget.stay.backendOwnerId!);
+            final requested = <Map<String, dynamic>>[];
+            for (final selection in services) {
+              final name = selection.toLowerCase();
+              final candidates = name.contains('гид')
+                  ? ['гид', 'экскурс', 'guide']
+                  : name.contains('продукт')
+                      ? ['продукт', 'магаз', 'товар', 'grocery', 'shop']
+                      : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
+              final match = catalogue.where((item) {
+                final serviceName = item.name.toLowerCase();
+                return candidates.any(serviceName.contains);
+              }).firstOrNull;
+              if (match != null) {
+                requested.add({
+                  'service_id': match.id,
+                  'quantity': 1,
+                  'details': wishes.text.trim(),
+                });
+              }
+            }
+            if (requested.isNotEmpty) {
+              await BookingBackend.selectReservationServices(
+                reservationId: reservationId,
+                items: requested,
+              );
+              serviceResult = 'переданы владельцу на согласование';
+            }
+            if (requested.length != services.length) {
+              serviceIssue = 'Не все выбранные категории найдены в серверном каталоге услуг.';
+            }
+          } catch (e) {
+            serviceIssue = e.toString();
+            AppLog.add('Ошибка передачи услуг владельцу', serviceIssue);
+          }
+        } else if (services.isNotEmpty) {
+          serviceIssue = 'Не найден владелец квартиры для привязки услуг.';
+        }
         AppLog.add('Создана серверная заявка', 'ID: $reservationId · ${widget.stay.title}');
-        widget.onSave('ЗАЯВКА · $reservationId · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Услуги запрошены: ${services.join(', ')}');
+        widget.onSave('ЗАЯВКА · $reservationId · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Услуги: $serviceResult');
+        if (serviceIssue != null && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Заявка создана. Услуги не все переданы: $serviceIssue')),
+          );
+        }
       } else {
         AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $total UZS; услуги: ${services.join(', ')}');
         widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $total UZS · Услуги: ${services.join(', ')}' +
