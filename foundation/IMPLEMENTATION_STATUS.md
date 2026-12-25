@@ -203,3 +203,13 @@ Default/production branch: unchanged.
 - **Owner operations:** editing apartment photos and the complete amenities set is still incomplete. The market-monitor screen has no connected competitor-price sources, so it does not yet produce live market data.
 - **Visual acceptance:** no runtime screenshots from a real iPhone/iPad have been compared pixel-by-pixel against the reference. Source tests cannot verify visual fidelity, device smoothness, safe areas or actual navigation on hardware.
 - **Release discipline:** no APK/IPA build, deployment, remote migration, publication, merge or data deletion was run in this pass.
+
+
+## Owner-managed apartment media and amenities source pass (2026-12-25)
+
+- Added migration 013 with ordered apartment-photo metadata, public reads limited to active listings, owner-scoped photo/amenity mutations, a public apartment-photo Storage bucket with owner-folder authorization, and an atomic owner amenity replacement RPC.
+- Added Flutter backend methods for listing, uploading and deleting owner apartment photos and replacing amenities. Uploads are limited to JPEG/PNG/WebP and 12 MB; uploaded files are removed if metadata insertion fails.
+- Added an owner-side photo-library picker and amenity editor. The guest catalog now consumes server photo URLs and amenity labels when those records exist; local original photos remain the offline/demo fallback.
+- Added the iOS photo-library purpose string to the manual iOS project-generation workflow. Owner IPA input now defaults to disabled; Guest remains the default deliverable.
+- Source changes are on the isolated foundation branch only. Migration 013 has not been replayed or applied to Supabase, Storage upload has not been runtime-tested, and iOS permission flow has not been tested on a device.
+- Current validation is pending for the latest source changes. No IPA/APK build, deployment, migration apply, merge or publication was run.
