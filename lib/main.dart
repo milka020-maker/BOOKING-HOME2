@@ -1048,10 +1048,12 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
     const SizedBox(height: 16), const InfoPanel('Гость DEMO', 'Тестовый профиль Booking Home'),
-    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
+    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
       onTap: e == 'Тема оформления'
         ? () => AppearanceController.showChooser(context)
-        : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+        : e == 'Конфиденциальность'
+          ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
+          : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
             backgroundColor: panel, title: Text(e),
             content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Добавляйте квартиры в избранное после подключения личного аккаунта.' : e == 'Личные данные' ? 'Редактирование личных данных станет доступно после подключения авторизации.' : e == 'Уведомления' ? 'Уведомления появятся после подключения серверной части.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
             actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
@@ -1073,6 +1075,26 @@ class ProfilePage extends StatelessWidget {
   ]));
 }
 
+
+class PrivacyPolicyPage extends StatelessWidget {
+  const PrivacyPolicyPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Frame(
+    child: ListView(
+      padding: const EdgeInsets.all(22),
+      children: const [
+        Text('Конфиденциальность', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+        SizedBox(height: 14),
+        InfoPanel('Текущий режим приложения', 'Booking Home находится в тестовом режиме. Авторизация, серверные бронирования, платежи, чат и push-уведомления ещё не подключены. Не вводите платёжные реквизиты или документы в демо-версию.'),
+        InfoPanel('Журнал действий', 'Сбор пользовательских действий выключен по умолчанию. Он включается только переключателем «Журнал действий» в профиле. Сохраняются понятные действия внутри приложения, а не координаты касаний или сырые нажатия клавиш. Вы можете отключить сбор в любой момент.'),
+        InfoPanel('Техническая диагностика', 'Приложение сохраняет локальный технический журнал ошибок, статуса интеграций и агрегированных задержек кадров для диагностики. Автоматическая отправка отчётов на сервер ещё не подключена; перед отправкой диагностических данных потребуется понятное уведомление и согласие.'),
+        InfoPanel('Данные и удаление', 'В текущей демо-версии регистрация реального аккаунта не включена. Перед выпуском с аккаунтами будет добавлена функция удаления аккаунта и связанных данных, кроме сведений, которые необходимо хранить по закону.'),
+        InfoPanel('Обновление политики', 'Перед релизом App Store эту политику необходимо дополнить точным перечнем данных, сроками хранения, поставщиками сервисов, контактами оператора и URL публичной политики. Текст будет обновляться вместе с реальными интеграциями.'),
+      ],
+    ),
+  );
+}
 
 class FramePerformanceMonitor {
   static bool _started = false;
