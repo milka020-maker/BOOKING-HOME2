@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Supabase boundary for Booking Home Premium.
@@ -94,12 +95,95 @@ class BookingBackend {
     _requireInitialized();
     final rows = await client
         .from('apartments')
-        .select('id, owner_id, title, nightly_price, currency, max_guests, apartment_reviews(rating)')
+        .select('id, owner_id, title, nightly_price, currency, max_guests, apartment_reviews(rating), apartment_photos(storage_path, sort_order), apartment_amenities(amenity_key, label)')
         .eq('active', true)
         .order('title');
     return (rows as List<dynamic>)
         .map((row) => BookingApartment.fromMap(row as Map<String, dynamic>))
         .toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadApartmentPhotos(String apartmentId) async {
+    _requireInitialized();
+    final rows = await client
+        .from('apartment_photos')
+        .select('id, storage_path, sort_order')
+        .eq('apartment_id', apartmentId)
+        .order('sort_order')
+        .order('created_at');
+    return (rows as List<dynamic>).map((row) {
+      final item = Map<String, dynamic>.from(row as Map);
+      item['url'] = client.storage.from('booking-home-apartments')
+          .getPublicUrl(item['storage_path'] as String);
+      return item;
+    }).toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadApartmentAmenities(String apartmentId) async {
+    _requireInitialized();
+    final rows = await client
+        .from('apartment_amenities')
+        .select('amenity_key, label')
+        .eq('apartment_id', apartmentId)
+        .order('label');
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<String> uploadOwnerApartmentPhoto({
+    required String apartmentId,
+    required String fileName,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    _requireAuthenticated();
+    if (bytes.isEmpty || bytes.length > 12 * 1024 * 1024) {
+      throw ArgumentError('Фото должно быть не пустым и не превышать 12 МБ.');
+    }
+    if (!const {'image/jpeg', 'image/png', 'image/webp'}.contains(contentType)) {
+      throw ArgumentError('Поддерживаются только JPEG, PNG и WebP.');
+    }
+    final safeName = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final path = '$apartmentId/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+    final storage = client.storage.from('booking-home-apartments');
+    await storage.uploadBinary(path, bytes,
+        fileOptions: FileOptions(contentType: contentType, upsert: false));
+    try {
+      await client.from('apartment_photos').insert({
+        'apartment_id': apartmentId,
+        'storage_path': path,
+        'sort_order': DateTime.now().millisecondsSinceEpoch,
+      });
+    } catch (_) {
+      await storage.remove([path]);
+      rethrow;
+    }
+    return storage.getPublicUrl(path);
+  }
+
+  static Future<void> deleteOwnerApartmentPhoto({
+    required String photoId,
+    required String storagePath,
+  }) async {
+    _requireAuthenticated();
+    await client.storage.from('booking-home-apartments').remove([storagePath]);
+    await client.from('apartment_photos').delete().eq('id', photoId);
+  }
+
+  static Future<int> replaceOwnerApartmentAmenities({
+    required String apartmentId,
+    required List<Map<String, String>> amenities,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc('owner_replace_apartment_amenities', params: {
+      'p_apartment_id': apartmentId,
+      'p_amenities': amenities,
+    });
+    if (result is! num) {
+      throw StateError('The amenity update returned an invalid result.');
+    }
+    return result.toInt();
   }
 
   static Future<List<BookingService>> loadAvailableServices(String ownerId) async {
@@ -471,6 +555,8 @@ class BookingApartment {
   final int maxGuests;
   final double? rating;
   final int reviewCount;
+  final List<String> photoUrls;
+  final List<Map<String, String>> amenities;
 
   const BookingApartment({
     required this.id,
@@ -481,6 +567,8 @@ class BookingApartment {
     required this.maxGuests,
     this.rating,
     this.reviewCount = 0,
+    this.photoUrls = const [],
+    this.amenities = const [],
   });
 
   factory BookingApartment.fromMap(Map<String, dynamic> row) {
@@ -493,6 +581,11 @@ class BookingApartment {
     final average = ratings.isEmpty
         ? null
         : ratings.fold<double>(0, (sum, value) => sum + value.toDouble()) / ratings.length;
+    final photos = (row['apartment_photos'] as List<dynamic>?) ?? const [];
+    final amenities = (row['apartment_amenities'] as List<dynamic>?) ?? const [];
+    final sortedPhotos = photos.whereType<Map>().toList()
+      ..sort((a, b) => ((a['sort_order'] as num?)?.toInt() ?? 0)
+          .compareTo((b['sort_order'] as num?)?.toInt() ?? 0));
     return BookingApartment(
       id: row['id'] as String,
       title: row['title'] as String? ?? 'Апартаменты',
@@ -502,6 +595,13 @@ class BookingApartment {
       maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
       rating: average,
       reviewCount: ratings.length,
+      photoUrls: sortedPhotos.map((photo) => client.storage
+          .from('booking-home-apartments')
+          .getPublicUrl(photo['storage_path'] as String)).toList(growable: false),
+      amenities: amenities.whereType<Map>().map((item) => <String, String>{
+        'key': item['amenity_key']?.toString() ?? '',
+        'label': item['label']?.toString() ?? '',
+      }).toList(growable: false),
     );
   }
 }
