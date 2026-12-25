@@ -248,12 +248,21 @@ IconData _amenityIconFor(String key) => switch (key) {
 };
 List<Map<String, Object?>> parseProductRequestItems(String value) {
   final rawItems = value
-      .split(RegExp(r'[,;\\n]+'))
+      .split(RegExp(r'[,;\n]+'))
       .map((item) => item.trim())
       .where((item) => item.isNotEmpty);
   final parsed = <Map<String, Object?>>[];
   for (final raw in rawItems) {
-    final match = RegExp(r'^(.*?)(?:\\s*[xх×]\\s*(\\d+))?
+    final match = RegExp(r'^(.*?)(?:\s*[xх×]\s*(\d+))?$').firstMatch(raw);
+    final name = (match?.group(1) ?? raw).trim();
+    if (name.isEmpty) continue;
+    final quantity = int.tryParse(match?.group(2) ?? '') ?? 1;
+    parsed.add({'name': name, 'quantity': quantity});
+  }
+  return parsed;
+}
+
+String _groupThousands(int value) {
   final digits = value.abs().toString();
   final out = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
