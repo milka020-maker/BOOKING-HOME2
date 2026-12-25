@@ -56,3 +56,10 @@ Use FCM for Android and APNs through the approved push provider for iOS. Store d
 ## Maps and location
 
 Maps/geocoding are not currently part of the agreed minimum guest flow unless the approved mockup requires them. If enabled, isolate map/geocoding in an adapter and protect API keys. Do not make a map provider a hard dependency for booking.
+
+
+## Yandex Weather adapter implementation note (2026-12-26)
+
+- Added supabase/functions/yandex-weather/index.ts, which keeps YANDEX_WEATHER_API_KEY server-side and normalizes current conditions plus up to seven forecast days for Flutter.
+- The main Bukhara weather chip and the Weather screen prefer this function when Supabase is configured. Open-Meteo remains the fallback when the function/key is unavailable or the app is offline.
+- The key has not been supplied and the function has not been deployed. Do not mark Yandex weather as live until the provider key, function deployment and runtime response are verified.
