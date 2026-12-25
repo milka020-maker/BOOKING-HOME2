@@ -36,7 +36,7 @@ enum OwnerTaskStatus { pending, inProgress, done, blocked }
 class Money {
   const Money({required this.amount, this.currency = 'UZS'})
       : assert(amount >= 0),
-        assert(currency == 'UZS' || currency.isNotEmpty);
+        assert(currency.isNotEmpty);
 
   /// Integer amount in the currency's smallest configured unit.
   final int amount;
