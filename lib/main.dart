@@ -809,26 +809,112 @@ class _BookingPageState extends State<BookingPage> {
 class OwnerPage extends StatelessWidget {
   final List<String> items;
   const OwnerPage({super.key, required this.items});
+
+  Widget _task(BuildContext context, IconData icon, String title, String subtitle) =>
+    Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0x99242F43),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Colors.white.withValues(alpha: .09)),
+      ),
+      child: Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: Container(
+            width: 38, height: 38,
+            color: const Color(0x553B5D9B),
+            child: Icon(icon, color: Colors.white, size: 19),
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 3),
+          Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+        ])),
+        const Icon(Icons.chevron_right, color: muted, size: 19),
+      ]),
+    );
+
+  Widget _menu(BuildContext context, IconData icon, String title, VoidCallback onTap) =>
+    Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        color: const Color(0x99242F43),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: .07)),
+      ),
+      child: ListTile(
+        dense: true,
+        onTap: onTap,
+        leading: Icon(icon, size: 18, color: Colors.white70),
+        title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+        trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
+        visualDensity: const VisualDensity(vertical: -2),
+      ),
+    );
+
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Панель владельца', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-    const Text('Управление объектами и гостями', style: TextStyle(color: muted)),
-    const SizedBox(height: 18),
-    const Wrap(spacing: 12, runSpacing: 12, children: [MetricCard('Объекты', '3', Icons.apartment), MetricCard('Брони', '0', Icons.bookmark_added_outlined), MetricCard('Доход', '0', Icons.payments_outlined)]),
-    const SizedBox(height: 24),
-    ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: 190, child: Stack(fit: StackFit.expand, children: [
-      Image.asset(stays[0].imageAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: panel)),
-      DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .08), Colors.black.withValues(alpha: .78)]))),
-      const Padding(padding: EdgeInsets.all(18), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ВАШИ АПАРТАМЕНТЫ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)), SizedBox(height: 8), Text('Управление проживанием\nс комфортом', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w300, height: 1.1))])),
-    ]))),
-    const SizedBox(height: 20), const Text('СЕГОДНЯ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
-    const SizedBox(height: 10), const InfoPanel('Подготовка квартиры', 'Проверьте уборку, бельё, воду, чай, кофе и пожелания гостя.'),
-    const SizedBox(height: 22), const Text('Последние бронирования', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 10),
-    if (items.isEmpty) const Text('Тестовые брони появятся здесь после оформления в режиме гостя.', style: TextStyle(color: muted))
-    else ...items.reversed.map((e) => InfoPanel('Новая DEMO-заявка', e)),
-    const SizedBox(height: 15), const Text('Серверные уведомления пока не подключены в этой визуальной версии.', style: TextStyle(color: muted, fontSize: 11)),
-  ]));
+  Widget build(BuildContext context) => Frame(child: ListView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+    children: [
+      const Center(child: Text('Кабинет владельца',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+      const SizedBox(height: 18),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xCC304B78), Color(0xAA202B40)],
+          ),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: Colors.white.withValues(alpha: .13)),
+        ),
+        child: Row(children: [
+          Container(width: 43, height: 43,
+            decoration: BoxDecoration(color: const Color(0x553F83FF), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 23)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            Text('+${items.length}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          ])),
+          const Icon(Icons.chevron_right, color: Colors.white70),
+        ]),
+      ),
+      const SizedBox(height: 17),
+      const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
+        style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      _task(context, Icons.key_outlined, 'Заезд завтра', 'Проверить готовность апартаментов и время прибытия'),
+      _task(context, Icons.cleaning_services_outlined, 'Требуется уборка', 'Подготовить квартиру после выезда гостей'),
+      _task(context, Icons.directions_car_outlined, 'Транспорт', 'Проверить детали встречи и обратного трансфера'),
+      const SizedBox(height: 13),
+      _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
+        AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
+        showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+          backgroundColor: panel, title: const Text('Мои апартаменты'),
+          content: const Text('Управление фотографиями, описаниями и удобствами будет подключено к кабинету владельца после интеграции серверного каталога.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))],
+        ));
+      }),
+      _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
+      }),
+      _menu(context, Icons.assessment_outlined, 'Отчёты', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
+      }),
+      _menu(context, Icons.room_service_outlined, 'Услуги', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
+      }),
+      _menu(context, Icons.settings_outlined, 'Настройки', () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
+      }),
+    ],
+  ));
 }
 class MetricCard extends StatelessWidget {
   final String title, value; final IconData icon;
