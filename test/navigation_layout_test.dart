@@ -20,4 +20,24 @@ void main() {
     expect(find.text('Отчёты'), findsOneWidget);
     expect(find.text('Диагностика'), findsNothing);
   });
+
+  testWidgets('profile opens the in-app privacy disclosure', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const BookingApp(isTv: false));
+    await tester.pump();
+    await tester.tap(find.text('Профиль'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Конфиденциальность'), findsOneWidget);
+    await tester.tap(find.text('Конфиденциальность'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Текущий режим приложения'), findsOneWidget);
+    expect(find.text('Журнал действий'), findsOneWidget);
+    expect(find.text('Данные и удаление'), findsOneWidget);
+  });
 }
