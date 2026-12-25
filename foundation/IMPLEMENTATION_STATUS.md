@@ -6,7 +6,7 @@ Default/production branch: unchanged.
 
 ## Release target and change controls
 - Primary release target: installable iOS app for iPhone.
-- Android TV remains a separate adaptive UI and remote-control target; it is not the release artifact.
+- Android TV is outside BOOKING HOME PREMIUM scope and remains in the separate BOOKING HOME ULTRA project.
 - No APK, IPA, App Store submission, TestFlight upload, deployment, merge, production database migration, or data deletion has been run in this work stage.
 - The iOS native project directory is absent from the current branch. A macOS/Xcode cloud build path must be prepared and signing prerequisites confirmed before an installable IPA can be produced.
 
@@ -48,7 +48,7 @@ Default/production branch: unchanged.
 - Guest-owner chat and push notifications.
 - Server-side diagnostic ingestion, report journal synchronization and automatic email delivery to `amiran.khalilov@yandex.com`.
 - Owner operations, apartment editing/photo management, task reminders and competitor price data ingestion.
-- Complete visual comparison against all eight approved reference screens on iPhone, tablet and Android TV.
+- Complete visual comparison against all eight approved reference screens on iPhone and iPad only.
 - Approved Plus Jakarta Sans, Manrope and Inter font files are not present in the Flutter assets yet; current Flutter typography is not verified against the agreed font families.
 - iOS Human Interface Guidelines adaptation: safe areas, Dynamic Type, VoiceOver, touch-target sizing, Reduce Motion, native navigation gestures and iOS responsiveness profiling.
 - App Store privacy/review gates: privacy policy, explicit consent for user-activity logging, permission-purpose strings, account deletion when account creation is enabled, reviewer access and complete non-placeholder flows.
