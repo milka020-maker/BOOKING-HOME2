@@ -90,3 +90,12 @@ Default/production branch: unchanged.
 - Verification status: migration file was committed and re-read from GitHub. It has **not** been replayed in PostgreSQL, tested against a disposable Supabase instance, or applied to a live project. No Flutter client wiring, realtime runtime test, push notification, attachment upload, or payment integration is claimed complete.
 - Commit: `76d85089450de1c94b21563c7f34fdcea14ca7e8` (latest at the time of this note). No build was run.
 
+
+
+## SQL source correction pass (2026-12-25)
+
+- Re-read migrations 008 and 009 from the isolated branch and found malformed PL/pgSQL dollar-quote delimiters in each trigger function (as $ / $;).
+- Corrected both delimiters to PostgreSQL dollar-quoted bodies (as $$ / $$;).
+- Re-fetched both files from GitHub after the writes. Verified there are no remaining standalone malformed delimiter lines in either migration; all function bodies now have matching $$ delimiters.
+- Commits: 48553ab305b5c8696873a772e62d1baf94d0bcf0 (008), then 7687a784d8bbfcf8e55ecabc8df92522430c418b (009 and current branch head after the sequential writes).
+- This is source-level verification only. No PostgreSQL parser, disposable database replay, SQL policy test, Flutter analyzer/test, or app build has been run in this pass. Migration chain remains unverified and must not be applied remotely.
