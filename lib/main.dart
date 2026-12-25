@@ -1652,39 +1652,191 @@ class BookingListPage extends StatelessWidget {
     else ...items.map((e) => InfoPanel('Бронирование DEMO', e)),
   ]));
 }
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 16), const InfoPanel('Гость DEMO', 'Тестовый профиль Booking Home'),
-    ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
-      onTap: e == 'Тема оформления'
-        ? () => AppearanceController.showChooser(context)
-        : e == 'Конфиденциальность'
-          ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
-          : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-            backgroundColor: panel, title: Text(e),
-            content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Добавляйте квартиры в избранное после подключения личного аккаунта.' : e == 'Личные данные' ? 'Редактирование личных данных станет доступно после подключения авторизации.' : e == 'Уведомления' ? 'Уведомления появятся после подключения серверной части.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
-            actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
-      title: Text(e),
-      subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
-      trailing: const Icon(Icons.chevron_right, color: muted),
-    ))),
-    ValueListenableBuilder<bool>(
-      valueListenable: AppLog.usageConsent,
-      builder: (context, enabled, _) => SwitchListTile(
-        value: enabled,
-        onChanged: (value) => AppLog.setUsageConsent(value),
-        secondary: const Icon(Icons.privacy_tip_outlined),
-        title: const Text('Журнал действий'),
-        subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
-      ),
-    ),
-    const Text('Booking Home · версия 0.1.0 · DEMO', style: TextStyle(color: muted, fontSize: 10)),
-  ]));
+  State<ProfilePage> createState() => _ProfilePageState();
 }
 
+class _ProfilePageState extends State<ProfilePage> {
+  Future<void> _openAuthentication() async {
+    if (!BookingBackend.isInitialized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Сервер не настроен. Авторизация сейчас недоступна; приложение остаётся в DEMO-режиме.')),
+      );
+      return;
+    }
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const AuthDialog(),
+    );
+    if (changed == true && mounted) setState(() {});
+  }
+
+  Future<void> _signOut() async {
+    try {
+      await BookingBackend.signOut();
+      if (mounted) setState(() {});
+      AppLog.add('Выход из аккаунта', 'Пользователь завершил сессию Supabase Auth');
+    } catch (e) {
+      AppLog.add('Ошибка выхода из аккаунта', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось выйти: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = BookingBackend.currentUser;
+    return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
+      const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 16),
+      Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(user?.email ?? 'Гость DEMO',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 5),
+          Text(user == null
+              ? BookingBackend.isInitialized
+                  ? 'Войдите, чтобы синхронизировать бронирования и услуги.'
+                  : 'Локальный тестовый профиль · сервер не настроен'
+              : 'Аккаунт подключён · ${user.id}',
+            style: const TextStyle(color: muted, fontSize: 10)),
+          const SizedBox(height: 12),
+          SizedBox(width: double.infinity, child: user == null
+            ? FilledButton.icon(
+                onPressed: _openAuthentication,
+                icon: const Icon(Icons.login),
+                label: const Text('Войти / Создать аккаунт'),
+              )
+            : OutlinedButton.icon(
+                onPressed: _signOut,
+                icon: const Icon(Icons.logout),
+                label: const Text('Выйти из аккаунта'),
+              )),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
+        onTap: e == 'Тема оформления'
+          ? () => AppearanceController.showChooser(context)
+          : e == 'Конфиденциальность'
+            ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
+            : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+              backgroundColor: panel, title: Text(e),
+              content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Синхронизация избранного ещё не подключена.' : e == 'Личные данные' ? 'Редактирование личных данных будет доступно после подключения профиля к форме настроек.' : e == 'Уведомления' ? 'Push-уведомления ещё не подключены.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
+        title: Text(e),
+        subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
+        trailing: const Icon(Icons.chevron_right, color: muted),
+      ))),
+      ValueListenableBuilder<bool>(
+        valueListenable: AppLog.usageConsent,
+        builder: (context, enabled, _) => SwitchListTile(
+          value: enabled,
+          onChanged: (value) => AppLog.setUsageConsent(value),
+          secondary: const Icon(Icons.privacy_tip_outlined),
+          title: const Text('Журнал действий'),
+          subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
+        ),
+      ),
+      const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 10)),
+    ]));
+  }
+}
+
+class AuthDialog extends StatefulWidget {
+  const AuthDialog({super.key});
+  @override
+  State<AuthDialog> createState() => _AuthDialogState();
+}
+
+class _AuthDialogState extends State<AuthDialog> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _name = TextEditingController();
+  bool _createAccount = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_email.text.trim().isEmpty || _password.text.isEmpty ||
+        (_createAccount && _name.text.trim().isEmpty)) {
+      setState(() => _error = 'Заполните обязательные поля.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; });
+    try {
+      if (_createAccount) {
+        final response = await BookingBackend.signUp(
+          email: _email.text,
+          password: _password.text,
+          displayName: _name.text,
+        );
+        if (response.session == null) {
+          setState(() => _error = 'Аккаунт создан. Подтвердите адрес электронной почты, затем войдите.');
+          return;
+        }
+      } else {
+        await BookingBackend.signIn(email: _email.text, password: _password.text);
+      }
+      AppLog.add('Авторизация', _createAccount ? 'Создан аккаунт' : 'Вход выполнен');
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      setState(() => _error = 'Ошибка авторизации: $e');
+      AppLog.add('Ошибка авторизации', e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: const Color(0xFF1B2437),
+    title: Text(_createAccount ? 'Создать аккаунт' : 'Вход в Booking Home'),
+    content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      if (_createAccount) ...[
+        TextField(controller: _name, textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Имя')),
+        const SizedBox(height: 8),
+      ],
+      TextField(controller: _email, keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        decoration: const InputDecoration(labelText: 'Электронная почта')),
+      const SizedBox(height: 8),
+      TextField(controller: _password, obscureText: true,
+        autofillHints: [_createAccount ? AutofillHints.newPassword : AutofillHints.password],
+        decoration: const InputDecoration(labelText: 'Пароль')),
+      if (_error != null) Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12)),
+      ),
+    ])),
+    actions: [
+      TextButton(
+        onPressed: _busy ? null : () => setState(() { _createAccount = !_createAccount; _error = null; }),
+        child: Text(_createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт'),
+      ),
+      FilledButton(
+        onPressed: _busy ? null : _submit,
+        child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
+      ),
+    ],
+  );
+}
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
