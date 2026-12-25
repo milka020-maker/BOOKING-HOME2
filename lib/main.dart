@@ -698,18 +698,23 @@ class _BookingPageState extends State<BookingPage> {
       ),
       child: Column(children: [
         Row(children: [
-          const Text('Выберите даты', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-          const Spacer(),
+          const Expanded(child: Text('Выберите даты',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
           IconButton(
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+            padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month - 1)),
-            icon: const Icon(Icons.chevron_left, size: 20),
+            icon: const Icon(Icons.chevron_left, size: 18),
           ),
-          Text(_monthName(visibleMonth), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(_monthName(visibleMonth), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
           IconButton(
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+            padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1)),
-            icon: const Icon(Icons.chevron_right, size: 20),
+            icon: const Icon(Icons.chevron_right, size: 18),
           ),
         ]),
         const SizedBox(height: 5),
@@ -761,10 +766,10 @@ class _BookingPageState extends State<BookingPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: .09)),
       ),
-      child: SwitchListTile(
+      child: Material(color: Colors.transparent, child: SwitchListTile(
         value: value,
         onChanged: onChanged,
-        activeColor: lime,
+        activeThumbColor: lime,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
         secondary: Container(
           width: 38, height: 38,
@@ -773,7 +778,7 @@ class _BookingPageState extends State<BookingPage> {
         ),
         title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
-      ),
+      )),
     );
 
   @override
@@ -901,7 +906,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         const SizedBox(width: 7),
         Switch(value: active, onChanged: (v) => setState(() {
           if (v) { selected.add(keyName); } else { selected.remove(keyName); }
-        }), activeColor: lime),
+        }), activeThumbColor: lime),
       ]),
     );
   }
@@ -1017,14 +1022,14 @@ class OwnerPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: .07)),
       ),
-      child: ListTile(
+      child: Material(color: Colors.transparent, child: ListTile(
         dense: true,
         onTap: onTap,
         leading: Icon(icon, size: 18, color: Colors.white70),
         title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
         trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
         visualDensity: const VisualDensity(vertical: -2),
-      ),
+      )),
     );
 
   @override
@@ -1170,7 +1175,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime)))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
