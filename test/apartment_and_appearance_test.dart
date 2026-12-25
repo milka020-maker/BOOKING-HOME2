@@ -3,12 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:booking_home/main.dart';
 
 void main() {
+  test('catalog does not publish unverified rating or review counts', () {
+    expect(stays.every((item) => item.details.isEmpty), isTrue);
+  });
+
   const stay = Stay(
     'Апартаменты Registan',
     'Бухара · ул. Регистан',
     500000,
     r'$50',
-    '4.9 · 124 отзыва',
+    '',
     Color(0xFF253B5D),
     'assets/apartments/apartment-1-main.JPG',
   );
