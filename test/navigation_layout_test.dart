@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booking_home/main.dart';
 
+Future<void> openCatalog(WidgetTester tester) async {
+  await tester.pumpWidget(const BookingApp());
+  await tester.pumpAndSettle();
+  expect(find.byType(WelcomeStartPage), findsOneWidget);
+  await tester.tap(find.text('Продолжить'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('guest primary navigation contains the five approved destinations', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -9,8 +17,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const BookingApp());
-    await tester.pump();
+    await openCatalog(tester);
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(find.text('Поиск'), findsOneWidget);
@@ -27,8 +34,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const BookingApp());
-    await tester.pump();
+    await openCatalog(tester);
     await tester.tap(find.text('Профиль'));
     await tester.pumpAndSettle();
 
