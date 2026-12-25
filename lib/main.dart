@@ -7,11 +7,26 @@ import 'dart:ui' as ui;
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
 const bool isOwnerBuild = appRole == 'owner';
 
 const diagnosticsEmail = 'amiran.khalilov@yandex.com';
+
+Future<void> openDiagnosticEmail(String subject, String body) async {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // iOS has no Booking Home emailReport MethodChannel implementation.
+    // Use the native share sheet so the user can choose Apple Mail or another provider.
+    await Share.share(body, subject: subject);
+    return;
+  }
+  await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
+    'to': diagnosticsEmail,
+    'subject': subject,
+    'body': body,
+  });
+}
 const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF2878F0);
 const terracotta = Color(0xFFF07862);
 
@@ -991,7 +1006,7 @@ class ReportsPage extends StatelessWidget {
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: () async {
         try {
-          await const MethodChannel('booking_home/device').invokeMethod('emailReport', {'to': diagnosticsEmail, 'subject': '[BOOKING HOME] Операционный отчёт', 'body': report});
+          await openDiagnosticEmail('[BOOKING HOME] Операционный отчёт', report);
           AppLog.userAction('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
         } catch (e) {
           AppLog.add('Ошибка почты', e.toString());
@@ -1260,9 +1275,7 @@ class DiagnosticsPage extends StatelessWidget {
         onPressed: () async {
           final body = AppLog.report(isTv: isTv, size: size);
           try {
-            await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
-              'to': diagnosticsEmail, 'subject': '[BOOKING HOME REPORT] Diagnostic report', 'body': body,
-            });
+            await openDiagnosticEmail('[BOOKING HOME REPORT] Diagnostic report', body);
             AppLog.userAction('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
           } catch (e) {
             AppLog.add('Ошибка почты', e.toString());
