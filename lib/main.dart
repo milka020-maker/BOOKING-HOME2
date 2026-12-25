@@ -4485,7 +4485,7 @@ class DiagnosticsPage extends StatelessWidget {
         icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту'),
       ),
       const SizedBox(height: 12),
-      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется только при подключённом сервере, активной учётной записи и настроенном почтовом провайдере. В противном случае откроется системное меню, и письмо потребуется отправить вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
+      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
       const SizedBox(height: 20),
       const Text('Последние действия', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       const SizedBox(height: 8),
