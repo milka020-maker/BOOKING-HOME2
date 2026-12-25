@@ -27,14 +27,9 @@
 - Error/retry/offline behavior and diagnostic event capture.
 - iOS-specific permissions, deep links and external checkout return.
 
-## Android TV tests
+## Platform scope
 
-- D-pad can reach every visible action.
-- Focus is always visible and restored after opening details/sections.
-- UP/DOWN scroll long content; Back returns to the previous in-app destination.
-- No touch-only controls.
-- 5% overscan safe area; no cropped text/panels/photos.
-- Memory, FPS and jank measured on the actual Android 12 ARMv7 TV Box.
+BOOKING HOME PREMIUM is tested on iPhone and iPad only. Android TV testing belongs to the separate BOOKING HOME ULTRA project and is not a Premium release gate.
 
 ## Operational tests
 
