@@ -74,6 +74,30 @@ class BookingBackend {
     await client.auth.signOut();
   }
 
+  static Future<List<BookingApartment>> loadActiveApartments() async {
+    _requireInitialized();
+    final rows = await client
+        .from('apartments')
+        .select('id, title, nightly_price, currency, max_guests')
+        .eq('active', true)
+        .order('title');
+    return (rows as List<dynamic>)
+        .map((row) => BookingApartment.fromMap(row as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadMyReservations() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('reservations')
+        .select('id, apartment_id, check_in, check_out, guest_count, status, total, currency, payment_deadline_at')
+        .eq('guest_id', currentUser!.id)
+        .order('created_at', ascending: false);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
   static Future<BookingProfile?> loadCurrentProfile() async {
     _requireAuthenticated();
     final row = await client
@@ -235,6 +259,30 @@ class BookingBackend {
       throw StateError('Для этой операции необходимо войти в аккаунт.');
     }
   }
+}
+
+class BookingApartment {
+  final String id;
+  final String title;
+  final int nightlyPrice;
+  final String currency;
+  final int maxGuests;
+
+  const BookingApartment({
+    required this.id,
+    required this.title,
+    required this.nightlyPrice,
+    required this.currency,
+    required this.maxGuests,
+  });
+
+  factory BookingApartment.fromMap(Map<String, dynamic> row) => BookingApartment(
+        id: row['id'] as String,
+        title: row['title'] as String? ?? 'Апартаменты',
+        nightlyPrice: (row['nightly_price'] as num?)?.round() ?? 0,
+        currency: row['currency'] as String? ?? 'UZS',
+        maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
+      );
 }
 
 class BookingProfile {
