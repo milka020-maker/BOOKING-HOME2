@@ -4,8 +4,8 @@ import 'package:booking_home/main.dart';
 
 void main() {
   testWidgets('guest primary navigation contains the five approved destinations', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1170, 2532));
-    await tester.view.setDevicePixelRatio(3);
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
