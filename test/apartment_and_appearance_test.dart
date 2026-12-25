@@ -78,6 +78,14 @@ void main() {
 
     await tester.tap(find.descendant(of: servicePage, matching: find.byType(Switch)).first);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Выбрать дату').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выбрать время').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
 
