@@ -99,3 +99,14 @@ Default/production branch: unchanged.
 - Re-fetched both files from GitHub after the writes. Verified there are no remaining standalone malformed delimiter lines in either migration; all function bodies now have matching $$ delimiters.
 - Commits: 48553ab305b5c8696873a772e62d1baf94d0bcf0 (008), then 7687a784d8bbfcf8e55ecabc8df92522430c418b (009 and current branch head after the sequential writes).
 - This is source-level verification only. No PostgreSQL parser, disposable database replay, SQL policy test, Flutter analyzer/test, or app build has been run in this pass. Migration chain remains unverified and must not be applied remotely.
+
+
+## Flutter backend client foundation (2026-12-25)
+
+- Added the Supabase Flutter runtime dependency and a dedicated `lib/backend/booking_backend.dart` boundary.
+- Added build-time configuration via `SUPABASE_URL` and `SUPABASE_ANON_KEY`; the client explicitly refuses to initialize without both values. No service-role key or payment secret is accepted in the app.
+- Added typed client operations for email/password sign-in and sign-up, current-profile read, atomic guest reservation RPC, service selection RPC, owner status/price-offer RPCs, guest price-offer response, reservation chat send/read, conversation lookup and realtime message stream.
+- App startup now attempts Supabase initialization and records the actual state in diagnostics. Missing configuration is reported as CONFIGURATION MISSING / DEMO MODE; this is not represented as a connected backend.
+- This is a client boundary, not a completed end-to-end booking flow. The current profile, catalogue, booking form, owner screens and chat UI have not yet been wired to these methods.
+- External blocker: the Supabase project URL and public anon key are not present in the repository or session. No credentials were invented or embedded.
+- No Flutter dependency resolution, analyzer, tests, PostgreSQL replay, or app build has been run after these changes. Do not mark the backend integration complete.
