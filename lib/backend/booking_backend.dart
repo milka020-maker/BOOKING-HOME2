@@ -118,7 +118,7 @@ class BookingBackend {
     _requireAuthenticated();
     final rows = await client
         .from('reservations')
-        .select('id, apartment_id, check_in, check_out, guest_count, status, total, currency, payment_deadline_at')
+        .select('id, apartment_id, check_in, check_out, guest_count, status, total, currency, payment_status, payment_deadline_at')
         .eq('guest_id', currentUser!.id)
         .order('created_at', ascending: false);
     return (rows as List<dynamic>)
