@@ -286,7 +286,7 @@ class _BookingPageState extends State<BookingPage> {
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel.withValues(alpha: .72), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .12))), child: Column(children: [
         const Row(children: [Icon(Icons.local_drink_outlined, color: lime), SizedBox(width: 8), Expanded(child: Text('Вода, чай, кофе и сахар включены в проживание'))]),
         const Divider(color: Colors.white12, height: 24),
-        Row(children: [const Text('Проживание'), const Spacer(), Text('${int.parse(widget.stay.price.replaceAll(' ', '')) * nights} UZS')]),
+        Row(children: [const Text('Проживание'), const Spacer(), Text('${widget.stay.nightlyRateUzs * nights} UZS')]),
         Row(children: [const Text('Дополнительные услуги'), const Spacer(), Text('$extra UZS')]),
         const Divider(color: Colors.white12, height: 22),
         Row(children: [const Text('ИТОГО · DEMO', style: TextStyle(color: lime, fontWeight: FontWeight.bold)), const Spacer(), Text('$total UZS', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
