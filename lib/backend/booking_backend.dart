@@ -727,7 +727,7 @@ class BookingApartment {
       maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
       rating: average,
       reviewCount: ratings.length,
-      photoUrls: sortedPhotos.map((photo) => client.storage
+      photoUrls: sortedPhotos.map((photo) => BookingBackend.client.storage
           .from('booking-home-apartments')
           .getPublicUrl(photo['storage_path'] as String)).toList(growable: false),
       amenities: amenities.whereType<Map>().map((item) => <String, String>{
