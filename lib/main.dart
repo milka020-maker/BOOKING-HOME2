@@ -2093,6 +2093,7 @@ class _BookingListPageState extends State<BookingListPage> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _remote = const [];
+  List<Map<String, dynamic>> _offers = const [];
 
   @override
   void initState() {
@@ -2105,12 +2106,26 @@ class _BookingListPageState extends State<BookingListPage> {
     setState(() { _loading = true; _error = null; });
     try {
       _remote = await BookingBackend.loadMyReservations();
-      AppLog.setIntegration('Guest reservations', 'LIVE · ${_remote.length} RECORDS');
+      _offers = await BookingBackend.loadGuestPriceOffers();
+      AppLog.setIntegration('Guest reservations', 'LIVE · ${_remote.length} RECORDS · ${_offers.where((offer) => offer['status'] == 'pending').length} PRICE OFFERS');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Guest reservations', 'LOAD ERROR', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _respondOffer(String offerId, bool accept) async {
+    try {
+      await BookingBackend.respondToPriceOffer(offerId: offerId, accept: accept);
+      AppLog.add('Ответ на предложение цены', '$offerId · accepted=$accept');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка ответа на предложение цены', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось обработать предложение: $e')),
+      );
     }
   }
 
@@ -2122,6 +2137,26 @@ class _BookingListPageState extends State<BookingListPage> {
     ]),
     if (_loading) const LinearProgressIndicator(),
     if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
+    ..._offers.where((offer) => offer['status'] == 'pending').map((offer) => Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(color: const Color(0xAA34475D), borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Colors.white24)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Новое предложение владельца', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 5),
+        Text('${offer['proposed_total']} ${offer['currency']} · действует до ${offer['expires_at']}',
+          style: const TextStyle(color: Colors.white, fontSize: 12)),
+        if ((offer['note']?.toString() ?? '').isNotEmpty)
+          Text(offer['note'].toString(), style: const TextStyle(color: muted, fontSize: 10)),
+        Wrap(spacing: 8, children: [
+          FilledButton(onPressed: () => _respondOffer(offer['id'].toString(), true),
+            child: const Text('Принять')),
+          OutlinedButton(onPressed: () => _respondOffer(offer['id'].toString(), false),
+            child: const Text('Отклонить')),
+        ]),
+      ]),
+    )),
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
       final currency = row['currency'] ?? '';
