@@ -192,3 +192,14 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Connected review loading and submission to the Flutter screen; live rating/count are derived from stored reviews, while demo star values remain explicitly demo-only and no fake comments are displayed.
 - Run #161 passed on commit `1989155d875bc3495e302a313fb0a20d1eb7c04e`: Flutter analyze/tests, all migration SQL parse, both Edge Function Deno type-checks, domain tests/analyze and ports analysis.
 - Database migration is not applied; live review flow remains unverified until Supabase credentials and disposable database replay are available.
+
+
+## Additional implementation pass (2026-12-26) — source only, not accepted yet
+
+- Added owner-managed apartment photo storage, photo gallery metadata and amenity editing (migration 013); guest catalog consumes uploaded photos and owner-entered amenities when available.
+- Added owner-authored apartment description editing through a checked RPC.
+- Added persistent owner preparation, checkout/cleaning, transport, guide and product tasks created when a reservation is confirmed (migration 014), plus owner task completion in the cabinet.
+- Added a privacy-safe availability RPC (migration 015) and guest calendar blocking for occupied nights, including Bukhara-local date boundaries.
+- Added a server-side Yandex Weather adapter with a seven-day normalized forecast; Open-Meteo remains the explicit fallback until the Yandex API key is configured.
+- Added diagnostic redaction for authorization tokens, API keys, passwords and email addresses, with a regression test.
+- The above items remain unchecked until the latest GitHub Actions validation succeeds and backend migrations/provider configuration are verified. No live migration, deployment, IPA build or device acceptance has occurred.
