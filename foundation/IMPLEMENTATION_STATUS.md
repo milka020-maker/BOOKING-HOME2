@@ -180,3 +180,26 @@ Default/production branch: unchanged.
 - Apartment Reviews screen now displays real comments only when returned by the backend. Demo star ratings remain for test/demo catalogue cards, clearly labelled as demonstration data when no verified reviews exist. No fabricated author names, photos or comments are inserted.
 - GitHub Actions run #161 on commit `1989155d875bc3495e302a313fb0a20d1eb7c04e` passed Flutter analyze/tests, SQL syntax parsing (including migration 011), Deno type-check for both Edge Functions, domain package tests/analyze and ports analysis.
 - No migration replay, Supabase deployment, live review submission, or real-device visual test has been performed.
+
+
+## Source pass — weather, owner operations and test coverage (2026-12-25)
+
+- Open-Meteo weather codes now map to condition-specific emoji, including day/night clear-weather symbols, clouds, fog, drizzle, rain, snow and thunderstorms. Both the current-weather panel and forecast use the mapping.
+- The main-screen Bukhara weather chip no longer displays a fabricated fixed temperature. It loads the current temperature/code/day-night flag from Open-Meteo, caches the result locally, refreshes every 15 minutes and opens the weather screen when tapped.
+- The weather forecast is now configured for seven days.
+- The owner dashboard now reads the server reservation queue. It derives new booking counts, confirmed arrivals/departures tomorrow and active driver/transfer, guide and product requests from reservation notes. Static placeholder reminders and the duplicate dead-end “Мои апартаменты” menu item were removed. The owner market-monitor screen is now reachable from the cabinet.
+- Added tests for weather-code emoji mapping, seven-day forecast configuration, the live home-weather chip, owner-dashboard behavior without backend data, and actual byte loading of all approved image assets.
+- GitHub Actions run #51804335247 passed on commit `5a81281fd3bf5cbf54facd77b6a5a3739f026a8c`: Flutter static analysis, widget/unit tests, SQL migration syntax validation, Deno Edge Function type-checking, domain package validation and ports package validation. This workflow does not build an APK or IPA.
+- Additional visual reference material was located in the user's email thread “Фото”: `FullSizeRender.heic` contains a four-screen showcase (welcome, guest home, apartment/service details, owner cabinet), and `IMG_1172.JPG` shows a desktop/mobile composition. These are supplementary references; they do not replace the approved eight-screen source-of-truth described in `DESIGN_REFERENCE.md`. The attachments remain in email and were not copied into the repository.
+
+## Current test-readiness blockers — do not mark as complete
+
+- **iOS delivery:** the active repository tree has no `ios/` native project directory and no IPA. No iOS project generation, Xcode archive, signing or installation test has been performed. An Apple signing team/bundle identifier/provisioning setup is still required for a device-installable IPA.
+- **Backend:** Supabase client and migrations exist in source, but project URL/public key are not configured in the app and migrations have not been replayed against a disposable or live Supabase database. No remote migration or deployment has been performed.
+- **Payments:** Click/Payme merchant sandbox credentials, callback verification and end-to-end payment tests are absent. Payment UI/source is not proof of a live payment integration.
+- **Products:** Opto Go partner API access and documentation have not been verified. Live catalogue/stock/price sourcing and the required 30% markup path are not proven operational.
+- **Reports email:** the Resend Edge Function remains undeployed; API key and verified sender are not configured. No automatic email delivery to `amiran.khalilov@yandex.com` has been tested.
+- **Notifications and chat:** APNs credentials/push delivery and chat attachments are not implemented/verified end to end.
+- **Owner operations:** editing apartment photos and the complete amenities set is still incomplete. The market-monitor screen has no connected competitor-price sources, so it does not yet produce live market data.
+- **Visual acceptance:** no runtime screenshots from a real iPhone/iPad have been compared pixel-by-pixel against the reference. Source tests cannot verify visual fidelity, device smoothness, safe areas or actual navigation on hardware.
+- **Release discipline:** no APK/IPA build, deployment, remote migration, publication, merge or data deletion was run in this pass.
