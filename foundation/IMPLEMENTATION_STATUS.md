@@ -140,3 +140,14 @@ Default/production branch: unchanged.
 - Owner apartment editing/photos/amenities/pricing and Bukhara competitor monitoring remain incomplete.
 - Yandex Weather provider integration and real iPhone/iPad visual acceptance remain incomplete.
 - Original photos and any remaining missing brand/service assets are still awaited from the owner.
+
+
+## Diagnostic email server path (2026-12-25)
+
+- Added `supabase/functions/send-diagnostic-report/index.ts` and the Flutter invocation path.
+- The function validates the Supabase user session, requires explicit diagnostic-sharing consent, limits report size, and sends only to the fixed Booking Home address `amiran.khalilov@yandex.com`.
+- Uses Resend server-side. Required Supabase Edge Function secrets: `RESEND_API_KEY` and `BOOKING_HOME_REPORT_FROM` (verified sender address). The app never receives the Resend secret.
+- If the backend function is unavailable, the app uses an explicitly labelled manual iOS share-sheet fallback; it does not claim automatic delivery.
+- Added setup/deployment notes in `supabase/functions/send-diagnostic-report/README.md`.
+- Added Deno type-checking to the foundation validation workflow.
+- Source only: function is not deployed, Resend secrets are not configured, and no email has been sent or verified. Deployment remains blocked pending explicit authorization and provider credentials.
