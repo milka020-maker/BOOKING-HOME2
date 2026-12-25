@@ -69,7 +69,8 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - Evidence: static/unit/integration checks and real provider sandbox/device checks.
 
 ## Workstream H — security and release readiness
-- [ ] Fix role escalation, unrestricted reservation updates, overlap protection, missing grocery table migration dependency and market write policies.
+- [ ] Fix role escalation, unrestricted reservation updates, overlap protection and market write policies.
+- [ ] Verify the newly added grocery-order prerequisite migration by replaying the complete chain in an isolated database; inspect the remote migration history before any remote operation.
 - [ ] Inspect live Supabase project/migration history before any migration operation.
 - [ ] Verify all secrets stay server-side; redact tokens, payment data and personal data in logs.
 - [ ] Dependency/license review for any adopted external source.
