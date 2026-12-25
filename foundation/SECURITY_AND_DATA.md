@@ -10,8 +10,8 @@ The current migration set is not safe to apply as a production schema without re
 4. **Reservation authorization and concurrency — source hardening added, replay unverified:** `202612180008_backend_security_and_booking_rpcs.sql` removes direct profile-role updates, disables direct client reservation insert/update/delete, adds a GiST exclusion constraint for overlapping active stays, and exposes narrowly scoped guest-create and owner-status RPCs. A migration preflight must check existing overlaps before applying the exclusion constraint; no remote database was touched.
 
 5. **Migration dependency gap — source fix added, replay unverified:** `202612180006_grocery_orders_base.sql` now creates `public.reservation_grocery_orders` immediately before `202612180007_guest_cart_selection.sql`. The table is RLS-enabled and denies direct anon/authenticated table access so supplier-side values remain behind the guest-safe RPC. A clean-database migration replay and remote migration-history comparison are still required.
-5. **Profile bootstrap is not present in the inspected migration:** Auth signup needs a trusted profile-creation trigger/function or a server-side onboarding transaction.
-6. **Market observations need write restrictions:** client roles must not insert or edit competitor observations; only trusted scheduled functions may write them.
+6. **Profile bootstrap — source fix added, replay unverified:** migration 008 creates a `guest` profile from the Supabase Auth signup trigger. Role assignment remains outside client control.
+7. **Market observations need write restrictions:** client roles must not insert or edit competitor observations; only trusted scheduled functions may write them.
 
 These are source-level findings from repository inspection. The live Supabase migration history and database policies were not accessible, so no claim is made about the current remote database state. Do not edit or apply migration history until that state is inspected.
 
