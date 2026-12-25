@@ -1461,9 +1461,93 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           ),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: GestureDetector(onTap: () => setState(() => _guideGender = 'Мужчина'), child: Container(height: 115, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: _guideGender == 'Мужчина' ? lime : Colors.white24, width: _guideGender == 'Мужчина' ? 2 : 1)), clipBehavior: Clip.antiAlias, child: Stack(fit: StackFit.expand, children: [Image.asset('assets/services/guide-man.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)), const Align(alignment: Alignment.bottomCenter, child: ColoredBox(color: Color(0xAA080D16), child: SizedBox(width: double.infinity, child: Padding(padding: EdgeInsets.all(7), child: Text('Гид-мужчина', textAlign: TextAlign.center, style: TextStyle(fontSize: 11)))))])))),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _guideGender = 'Мужчина'),
+                child: Container(
+                  height: 115,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _guideGender == 'Мужчина' ? lime : Colors.white24,
+                      width: _guideGender == 'Мужчина' ? 2 : 1,
+                    ),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/services/guide-man.JPG',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const ColoredBox(color: panel),
+                      ),
+                      const Align(
+                        alignment: Alignment.bottomCenter,
+                        child: ColoredBox(
+                          color: Color(0xAA080D16),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Padding(
+                              padding: EdgeInsets.all(7),
+                              child: Text(
+                                'Гид-мужчина',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(width: 9),
-            Expanded(child: GestureDetector(onTap: () => setState(() => _guideGender = 'Женщина'), child: Container(height: 115, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: _guideGender == 'Женщина' ? lime : Colors.white24, width: _guideGender == 'Женщина' ? 2 : 1)), clipBehavior: Clip.antiAlias, child: Stack(fit: StackFit.expand, children: [Image.asset('assets/services/guide-woman.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)), const Align(alignment: Alignment.bottomCenter, child: ColoredBox(color: Color(0xAA080D16), child: SizedBox(width: double.infinity, child: Padding(padding: EdgeInsets.all(7), child: Text('Гид-женщина', textAlign: TextAlign.center, style: TextStyle(fontSize: 11)))))]))))),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _guideGender = 'Женщина'),
+                child: Container(
+                  height: 115,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _guideGender == 'Женщина' ? lime : Colors.white24,
+                      width: _guideGender == 'Женщина' ? 2 : 1,
+                    ),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/services/guide-woman.JPG',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const ColoredBox(color: panel),
+                      ),
+                      const Align(
+                        alignment: Alignment.bottomCenter,
+                        child: ColoredBox(
+                          color: Color(0xAA080D16),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Padding(
+                              padding: EdgeInsets.all(7),
+                              child: Text(
+                                'Гид-женщина',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ]),
         ),
         if (selected.contains('Продукты к приезду')) Padding(
