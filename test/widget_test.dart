@@ -12,7 +12,7 @@ void main() {
     for (final size in sizes) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const BookingApp());
+      await tester.pumpWidget(BookingApp(key: ValueKey(size)));
       await tester.pumpAndSettle();
 
       if (!isOwnerBuild) {
