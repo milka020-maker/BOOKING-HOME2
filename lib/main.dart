@@ -1208,58 +1208,91 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
+  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
     Row(children: [
-      Expanded(child: Text('Погода в $city', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold))),
-      if (refreshing) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh), tooltip: 'Обновить прогноз'),
+      Expanded(child: Text('Погода в $city', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+      if (refreshing) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
+      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
-    DropdownButtonFormField<String>(
-      value: city,
-      decoration: const InputDecoration(labelText: 'Город', filled: true, fillColor: panel, border: OutlineInputBorder()),
-      items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-      onChanged: (v) async {
-        if (v == null || v == city) return;
-        setState(() {
-          city = v; currentTemp = null; currentCode = null; days = [];
-          feelsLike = null; humidity = null; windSpeed = null; pressure = null;
-          loading = true; error = null;
-        });
-        await _load();
-      },
-    ),
-    const SizedBox(height: 16),
+    Row(children: [
+      const Icon(Icons.location_on_outlined, size: 14, color: muted),
+      const SizedBox(width: 4),
+      const Text('Узбекистан', style: TextStyle(color: muted, fontSize: 10)),
+      const Spacer(),
+      DropdownButton<String>(
+        value: city,
+        underline: const SizedBox.shrink(),
+        isDense: true,
+        style: const TextStyle(color: Colors.white, fontSize: 11),
+        dropdownColor: const Color(0xFF202B3D),
+        items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+        onChanged: (v) async {
+          if (v == null || v == city) return;
+          setState(() {
+            city = v; currentTemp = null; currentCode = null; days = [];
+            feelsLike = null; humidity = null; windSpeed = null; pressure = null;
+            loading = true; error = null;
+          });
+          await _load();
+        },
+      ),
+    ]),
+    const SizedBox(height: 10),
     if (loading && currentTemp == null)
       const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
     else if (error != null && currentTemp == null)
       InfoPanel('Нет соединения', error!)
-    else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(24), child: Column(children: [
-      SizedBox(height: 210, child: Stack(fit: StackFit.expand, children: [
-        Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt()),
-        const ColoredBox(color: Color(0x990B1020)),
-        Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(_weatherIcon(currentCode ?? 0), color: const Color(0xFFFFC84A), size: 62),
-          Text('$currentTemp°C', style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: Colors.white)),
-          Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white)),
-          Text('Ощущается как ${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        ])),
-      ])),
-      Container(color: panel, padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8), child: Row(children: [
-        Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', Icons.water_drop_outlined)),
-        Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', Icons.air)),
-        Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} гПа', Icons.speed)),
-      ])),
+    else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
+      SizedBox(height: 320, width: double.infinity, child: Image.asset(
+        'assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
+        cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 1800).toInt(),
+      )),
+      Container(height: 320, decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xAA111A2A), Color(0x33111A2A), Color(0xDD111A2A)],
+      ))),
+      SizedBox(height: 320, child: Padding(padding: const EdgeInsets.fromLTRB(17, 18, 17, 14), child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Icon(_weatherIcon(currentCode ?? 0), color: const Color(0xFFFFC84A), size: 68),
+          const SizedBox(width: 13),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('+${currentTemp}°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(height: 5),
+            Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white, fontSize: 12)),
+            Text('Ощущается как +${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ]),
+        ]),
+        const Spacer(),
+        Row(children: [
+          Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', Icons.water_drop_outlined)),
+          Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', Icons.air)),
+          Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', Icons.speed)),
+        ]),
+      ]))),
     ])),
-    const SizedBox(height: 18),
-    const Text('ПРОГНОЗ НА 5 ДНЕЙ', style: TextStyle(color: lime, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 9),
-    ...days.map((d) => Card(color: panel, child: ListTile(
-      leading: Icon(_weatherIcon((d['code'] as num).toInt()), color: const Color(0xFFFFC84A)),
-      title: Text('${_weekday(d['date'] as String)} · ${_description((d['code'] as num).toInt())}'),
-      subtitle: Text(d['date'] as String),
-      trailing: Text('${(d['low'] as num).round()}° / ${(d['high'] as num).round()}°', style: const TextStyle(fontWeight: FontWeight.bold)),
-    ))),
-    const Text('Данные погоды обновляются автоматически каждые 15 минут. При отсутствии сети показывается последний сохранённый прогноз.', style: TextStyle(color: muted, fontSize: 10)),
+    const SizedBox(height: 17),
+    const Text('ПРОГНОЗ НА 5 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
+    const SizedBox(height: 8),
+    SizedBox(height: 108, child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: days.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 7),
+      itemBuilder: (context, index) {
+        final d = days[index];
+        return Container(width: 62, padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
+          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: Colors.white.withValues(alpha: .08))),
+          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
+            Icon(_weatherIcon((d['code'] as num).toInt()), color: const Color(0xFFFFC84A), size: 21),
+            Text('+ ${(d['high'] as num).round()}°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        );
+      },
+    )),
+    const SizedBox(height: 10),
+    const Text('Прогноз обновляется автоматически. При отсутствии сети показываются последние сохранённые данные.',
+      style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
   ]));
 }
 
