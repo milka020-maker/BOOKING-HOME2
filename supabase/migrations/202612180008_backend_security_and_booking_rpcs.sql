@@ -7,6 +7,31 @@ create extension if not exists btree_gist;
 revoke update on table public.profiles from authenticated;
 grant update (display_name, phone) on table public.profiles to authenticated;
 
+-- Create a least-privilege guest profile automatically after Supabase Auth signup.
+create or replace function public.handle_new_user_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.profiles(id, role, display_name)
+  values (
+    new.id,
+    'guest',
+    coalesce(new.raw_user_meta_data ->> 'display_name', '')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$;
+
+revoke all on function public.handle_new_user_profile() from public;
+drop trigger if exists booking_home_auth_user_profile on auth.users;
+create trigger booking_home_auth_user_profile
+  after insert on auth.users
+  for each row execute function public.handle_new_user_profile();
+
 -- A guest or owner must not directly rewrite reservation status, price, payment or dates.
 -- All reservation creation and owner status changes go through the checked RPCs below.
 drop policy if exists "guest creates reservation" on public.reservations;
