@@ -1387,7 +1387,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             border: Border.all(color: Colors.white.withValues(alpha: .10)),
           ),
           child: Stack(children: [
-            const Positioned(right: 18, top: 15, child: Icon(Icons.directions_car_filled, size: 93, color: Color(0x66FFFFFF))),
+            Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.cover, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x22000000), Color(0xCC080D16)])))),
             Positioned(left: 15, bottom: 15, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
               Text('Водитель', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               SizedBox(height: 4),
@@ -1458,6 +1459,12 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                 .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
             onChanged: (value) { if (value != null) setState(() => _guideGender = value); },
           ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: GestureDetector(onTap: () => setState(() => _guideGender = 'Мужчина'), child: Container(height: 115, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: _guideGender == 'Мужчина' ? lime : Colors.white24, width: _guideGender == 'Мужчина' ? 2 : 1)), clipBehavior: Clip.antiAlias, child: Stack(fit: StackFit.expand, children: [Image.asset('assets/services/guide-man.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)), const Align(alignment: Alignment.bottomCenter, child: ColoredBox(color: Color(0xAA080D16), child: SizedBox(width: double.infinity, child: Padding(padding: EdgeInsets.all(7), child: Text('Гид-мужчина', textAlign: TextAlign.center, style: TextStyle(fontSize: 11)))))])))),
+            const SizedBox(width: 9),
+            Expanded(child: GestureDetector(onTap: () => setState(() => _guideGender = 'Женщина'), child: Container(height: 115, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: _guideGender == 'Женщина' ? lime : Colors.white24, width: _guideGender == 'Женщина' ? 2 : 1)), clipBehavior: Clip.antiAlias, child: Stack(fit: StackFit.expand, children: [Image.asset('assets/services/guide-woman.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)), const Align(alignment: Alignment.bottomCenter, child: ColoredBox(color: Color(0xAA080D16), child: SizedBox(width: double.infinity, child: Padding(padding: EdgeInsets.all(7), child: Text('Гид-женщина', textAlign: TextAlign.center, style: TextStyle(fontSize: 11)))))]))))),
+          ]),
         ),
         if (selected.contains('Продукты к приезду')) Padding(
           padding: const EdgeInsets.only(bottom: 10),
