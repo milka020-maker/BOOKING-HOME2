@@ -29,11 +29,17 @@ Future<void> main() async {
     return true;
   };
   var tv = false;
-  try { tv = await const MethodChannel('booking_home/device').invokeMethod<bool>('isTv') ?? false; } catch (_) {}
-  try {
-    final info = await const MethodChannel('booking_home/device').invokeMapMethod<String, dynamic>('deviceInfo');
-    if (info != null) AppLog.deviceInfo = info;
-  } catch (e) { AppLog.add('DEVICE INFO ERROR', e.toString()); }
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      tv = await const MethodChannel('booking_home/device').invokeMethod<bool>('isTv') ?? false;
+    } catch (_) {}
+    try {
+      final info = await const MethodChannel('booking_home/device').invokeMapMethod<String, dynamic>('deviceInfo');
+      if (info != null) AppLog.deviceInfo = info;
+    } catch (e) {
+      AppLog.add('DEVICE INFO ERROR', e.toString());
+    }
+  }
   AppLog.add('Запуск приложения', tv ? 'Обнаружен Android TV / Leanback' : AppLog.platformLabel);
   runApp(BookingApp(isTv: tv));
 }
