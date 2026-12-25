@@ -168,3 +168,12 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Required server secrets: `RESEND_API_KEY`, `BOOKING_HOME_REPORT_FROM`. No secrets were added to source.
 - Function is not deployed and email delivery has not been runtime-tested. Explicit deployment authorization and provider setup remain required.
 - CI now type-checks the Deno function.
+
+
+## Driver/guide capture and payment deadline enforcement source (2026-12-25)
+
+- Added service detail capture for driver trip type, pickup date/time (AM/PM), optional return transfer date/time, meeting/flight notes and guide gender preference.
+- Replaced hardcoded demo service price labels with a clear server-price/owner-approval statement.
+- Added migration 010 function `expire_unpaid_reservations()` restricted to service_role and a trusted scheduler Edge Function with a separate secret.
+- The expiry function and migration are source-only and not deployed or scheduled. The current implementation covers demo-unpaid reservations only, not live Click/Payme transactions.
+- Flutter analyzer/tests and existing SQL/Deno checks passed on the preceding service-details commit; the newest expiry function is being added to the Deno/SQL CI checks.
