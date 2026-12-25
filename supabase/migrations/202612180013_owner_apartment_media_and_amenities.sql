@@ -143,7 +143,7 @@ returns integer
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_count integer;
 begin
@@ -168,7 +168,7 @@ begin
   get diagnostics v_count = row_count;
   return v_count;
 end;
-$;
+$$;
 
 revoke all on function public.owner_replace_apartment_amenities(uuid,jsonb) from public;
 grant execute on function public.owner_replace_apartment_amenities(uuid,jsonb) to authenticated;
@@ -185,7 +185,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if p_title is null or char_length(trim(p_title)) < 3 or char_length(trim(p_title)) > 120 then
@@ -212,7 +212,7 @@ begin
 
   if not found then raise exception 'Apartment not found or access denied'; end if;
 end;
-$;
+$$;
 
 revoke all on function public.owner_update_apartment_listing_details(uuid,text,text,bigint,integer) from public;
 grant execute on function public.owner_update_apartment_listing_details(uuid,text,text,bigint,integer) to authenticated;
