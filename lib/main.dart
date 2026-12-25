@@ -854,7 +854,7 @@ class _BookingPageState extends State<BookingPage> {
                 final finalTotal = widget.stay.nightlyRateUzs * nights + finalExtra;
                 AppLog.userAction('Создание DEMO-брони',
                   'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $finalTotal UZS; услуги: ${services.join(', ')}');
-                widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $finalTotal UZS' +
+                widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $finalTotal UZS · Услуги: ${services.join(', ')}' +
                   (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
                 Navigator.pop(context);
                 Navigator.pop(context);
