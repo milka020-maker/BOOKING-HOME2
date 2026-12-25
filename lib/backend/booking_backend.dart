@@ -225,6 +225,75 @@ class BookingBackend {
     return result.toInt();
   }
 
+  static Future<String> createGroceryOrder({
+    required String reservationId,
+    required List<Map<String, Object?>> items,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc('guest_create_grocery_order', params: {
+      'p_reservation_id': reservationId,
+      'p_items': items,
+    });
+    if (result is! String) throw StateError('Product request returned an invalid ID.');
+    return result;
+  }
+
+  static Future<List<Map<String, dynamic>>> loadGuestGroceryOrders() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('guest_list_grocery_orders');
+    if (rows is! List) throw StateError('Product order list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadOwnerGroceryOrders() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('owner_list_grocery_orders');
+    if (rows is! List) throw StateError('Owner product order list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<int> ownerQuoteGroceryOrder({
+    required String orderId,
+    required int supplierSubtotal,
+    int validMinutes = 30,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc('owner_quote_grocery_order', params: {
+      'p_order_id': orderId,
+      'p_supplier_subtotal': supplierSubtotal,
+      'p_valid_minutes': validMinutes,
+    });
+    if (result is! num) throw StateError('Product quote total is invalid.');
+    return result.toInt();
+  }
+
+  static Future<void> ownerDeclineGroceryOrder(String orderId) async {
+    _requireAuthenticated();
+    await client.rpc('owner_decline_grocery_order', params: {'p_order_id': orderId});
+  }
+
+  static Future<void> guestRespondGroceryQuote({
+    required String orderId,
+    required bool accept,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc('guest_respond_grocery_quote', params: {
+      'p_order_id': orderId,
+      'p_accept': accept,
+    });
+  }
+
+  static Future<void> guestSelectGroceryQuote({
+    required String orderId,
+    required bool selected,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc('guest_select_grocery_quote', params: {
+      'p_order_id': orderId,
+      'p_selected': selected,
+    });
+  }
+
   static Future<List<BookingService>> loadAvailableServices(String ownerId) async {
     _requireInitialized();
     final rows = await client
