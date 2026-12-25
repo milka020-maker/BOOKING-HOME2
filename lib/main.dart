@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:image_picker/image_picker.dart';
 import 'backend/booking_backend.dart';
 
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
@@ -214,8 +215,35 @@ class Stay {
   final String? backendId;
   final String? backendOwnerId;
   final int maxGuests;
-  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {this.backendId, this.backendOwnerId, this.maxGuests = 8});
+  final List<String> photoUrls;
+  final List<Map<String, String>> amenities;
+  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {
+    this.backendId,
+    this.backendOwnerId,
+    this.maxGuests = 8,
+    this.photoUrls = const [],
+    this.amenities = const [],
+  });
 }
+
+ImageProvider _apartmentImageProvider(String source) =>
+    source.startsWith('https://') ? NetworkImage(source) : AssetImage(source);
+
+IconData _amenityIconFor(String key) => switch (key) {
+  'wifi' => CupertinoIcons.wifi,
+  'parking' => CupertinoIcons.car,
+  'air_conditioning' => CupertinoIcons.snow,
+  'tv' => CupertinoIcons.tv,
+  'kitchen' => CupertinoIcons.house,
+  'washer' => CupertinoIcons.drop,
+  'balcony' => CupertinoIcons.sun_max,
+  'pool' => CupertinoIcons.water,
+  'workspace' => CupertinoIcons.desktopcomputer,
+  'pets_allowed' => CupertinoIcons.paw,
+  'heating' => CupertinoIcons.flame,
+  'breakfast' => CupertinoIcons.sunrise,
+  _ => CupertinoIcons.check_mark,
+};
 String _groupThousands(int value) {
   final digits = value.abs().toString();
   final out = StringBuffer();
@@ -267,7 +295,8 @@ class _HomePageState extends State<HomePage> {
             ? '${item.rating!.toStringAsFixed(1)} · ${item.reviewCount} отзывов'
             : local.details;
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
-          reviewSummary, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId, maxGuests: item.maxGuests);
+          reviewSummary, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId,
+          maxGuests: item.maxGuests, photoUrls: item.photoUrls, amenities: item.amenities);
       }).toList(growable: false);
       AppLog.setIntegration('Apartment catalogue', 'LIVE · ${_stays.length} LISTINGS', 'Loaded from Supabase.');
     } catch (e) {
@@ -707,7 +736,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final apartmentNumber = widget.stay.imageAsset.split('apartment-').last.split('-').first;
-    final gallery = [
+    final gallery = widget.stay.photoUrls.isNotEmpty ? widget.stay.photoUrls : [
       'assets/apartments/apartment-$apartmentNumber-main.JPG',
       'assets/apartments/apartment-$apartmentNumber-2.JPG',
       'assets/apartments/apartment-$apartmentNumber-3.JPG',
@@ -727,7 +756,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   itemBuilder: (context, index) => GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _openPhotoGallery(gallery, index),
-                    child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
+                    child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover, cacheWidth: 1600,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
                     ),
@@ -769,13 +798,28 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
           )),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
             sliver: SliverList(delegate: SliverChildListDelegate([
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: const [
-                _AmenityIcon(Icons.wifi, 'Wi-Fi'),
-                _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
-                _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
-                _AmenityIcon(Icons.tv, 'ТВ'),
-                _AmenityIcon(Icons.pets_outlined, 'Удобства'),
-              ]),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: widget.stay.amenities.isEmpty
+                  ? const [
+                      _AmenityIcon(Icons.wifi, 'Wi-Fi'),
+                      SizedBox(width: 12),
+                      _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
+                      SizedBox(width: 12),
+                      _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
+                      SizedBox(width: 12),
+                      _AmenityIcon(Icons.tv, 'ТВ'),
+                      SizedBox(width: 12),
+                      _AmenityIcon(Icons.pets_outlined, 'Удобства'),
+                    ]
+                  : widget.stay.amenities.map((item) => Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: _AmenityIcon(
+                        _amenityIconFor(item['key'] ?? ''),
+                        item['label'] ?? 'Удобства',
+                      ),
+                    )).toList(growable: false)),
+              ),
               const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
@@ -787,7 +831,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   onTap: () => _openPhotoGallery(gallery, index),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 640,
+                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover, cacheWidth: 640,
                       errorBuilder: (_, __, ___) => Container(color: panel,
                         child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
                   ),
@@ -875,8 +919,8 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
               child: InteractiveViewer(
                 minScale: 1,
                 maxScale: 4,
-                child: Image.asset(
-                  widget.photos[index],
+                child: Image(
+                  image: _apartmentImageProvider(widget.photos[index]),
                   fit: BoxFit.contain,
                   width: double.infinity,
                   cacheWidth: (MediaQuery.sizeOf(context).width *
@@ -1201,7 +1245,9 @@ class StayCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset(stay.imageAsset, fit: BoxFit.cover,
+          Image(image: _apartmentImageProvider(
+            stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
+          ), fit: BoxFit.cover,
             cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(500, 1600).toInt(),
             errorBuilder: (_, __, ___) => Container(color: stay.color)),
           const DecoratedBox(decoration: BoxDecoration(
@@ -2308,6 +2354,160 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
     guests.dispose();
   }
 
+  Future<void> _manageMedia(Map<String, dynamic> apartment) async {
+    final apartmentId = apartment['id'].toString();
+    try {
+      var photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+      final current = await BookingBackend.loadApartmentAmenities(apartmentId);
+      const options = <Map<String, String>>[
+        {'key': 'wifi', 'label': 'Wi-Fi'},
+        {'key': 'parking', 'label': 'Парковка'},
+        {'key': 'air_conditioning', 'label': 'Кондиционер'},
+        {'key': 'tv', 'label': 'Телевизор'},
+        {'key': 'kitchen', 'label': 'Кухня'},
+        {'key': 'washer', 'label': 'Стиральная машина'},
+        {'key': 'balcony', 'label': 'Балкон'},
+        {'key': 'pool', 'label': 'Бассейн'},
+        {'key': 'workspace', 'label': 'Рабочее место'},
+        {'key': 'pets_allowed', 'label': 'Можно с питомцами'},
+        {'key': 'heating', 'label': 'Отопление'},
+        {'key': 'breakfast', 'label': 'Завтрак'},
+      ];
+      final selected = current.map((item) => item['amenity_key']?.toString() ?? '').toSet();
+      var busy = false;
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            backgroundColor: const Color(0xFF1B2437),
+            title: const Text('Фотографии и удобства'),
+            content: SizedBox(
+              width: 520,
+              child: SingleChildScrollView(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Фотографии квартиры', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  if (photos.isEmpty)
+                    const Text('Фотографии ещё не загружены.', style: TextStyle(color: muted, fontSize: 11)),
+                  Wrap(spacing: 8, runSpacing: 8, children: photos.map((photo) => SizedBox(
+                    width: 92, height: 92,
+                    child: Stack(fit: StackFit.expand, children: [
+                      ClipRRect(borderRadius: BorderRadius.circular(10),
+                        child: Image.network(photo['url'].toString(), fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const ColoredBox(
+                            color: panel, child: Icon(Icons.broken_image_outlined, color: muted)))),
+                      Positioned(right: 2, top: 2, child: IconButton(
+                        visualDensity: VisualDensity.compact,
+                        style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                        onPressed: busy ? null : () async {
+                          setDialogState(() => busy = true);
+                          try {
+                            await BookingBackend.deleteOwnerApartmentPhoto(
+                              photoId: photo['id'].toString(),
+                              storagePath: photo['storage_path'].toString(),
+                            );
+                            photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+                            setDialogState(() => busy = false);
+                          } catch (e) {
+                            setDialogState(() => busy = false);
+                            AppLog.add('Ошибка удаления фото квартиры', e.toString());
+                          }
+                        },
+                        icon: const Icon(Icons.close, size: 15, color: Colors.white),
+                      )),
+                    ]),
+                  )).toList()),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () async {
+                      final picked = await ImagePicker().pickImage(
+                        source: ImageSource.gallery,
+                        imageQuality: 85,
+                        maxWidth: 2400,
+                      );
+                      if (picked == null) return;
+                      setDialogState(() => busy = true);
+                      try {
+                        final extension = picked.name.split('.').last.toLowerCase();
+                        final mime = switch (extension) {
+                          'png' => 'image/png',
+                          'webp' => 'image/webp',
+                          'jpg' || 'jpeg' => 'image/jpeg',
+                          _ => '',
+                        };
+                        if (mime.isEmpty) throw ArgumentError('Выберите JPEG, PNG или WebP.');
+                        await BookingBackend.uploadOwnerApartmentPhoto(
+                          apartmentId: apartmentId,
+                          fileName: picked.name,
+                          bytes: await picked.readAsBytes(),
+                          contentType: mime,
+                        );
+                        photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+                        setDialogState(() => busy = false);
+                        AppLog.add('Владелец загрузил фото квартиры', apartmentId);
+                      } catch (e) {
+                        setDialogState(() => busy = false);
+                        AppLog.add('Ошибка загрузки фото квартиры', e.toString());
+                      }
+                    },
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: const Text('Добавить фото'),
+                  ),
+                  const Divider(height: 24),
+                  const Text('Удобства', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 4, children: options.map((item) => FilterChip(
+                    label: Text(item['label']!),
+                    selected: selected.contains(item['key']),
+                    onSelected: busy ? null : (value) => setDialogState(() {
+                      if (value) { selected.add(item['key']!); } else { selected.remove(item['key']); }
+                    }),
+                  )).toList()),
+                  if (busy) const Padding(
+                    padding: EdgeInsets.only(top: 10),
+                    child: LinearProgressIndicator(),
+                  ),
+                ],
+              )),
+            ),
+            actions: [
+              TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext, false),
+                child: const Text('Закрыть')),
+              FilledButton(
+                onPressed: busy ? null : () async {
+                  setDialogState(() => busy = true);
+                  try {
+                    await BookingBackend.replaceOwnerApartmentAmenities(
+                      apartmentId: apartmentId,
+                      amenities: options.where((item) => selected.contains(item['key']))
+                        .map((item) => {'key': item['key']!, 'label': item['label']!}).toList(),
+                    );
+                    if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                  } catch (e) {
+                    setDialogState(() => busy = false);
+                    AppLog.add('Ошибка сохранения удобств квартиры', e.toString());
+                  }
+                },
+                child: const Text('Сохранить удобства'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (saved == true && mounted) {
+        AppLog.add('Владелец обновил удобства квартиры', apartmentId);
+        await _load();
+      }
+    } catch (e) {
+      AppLog.add('Ошибка открытия управления фото и удобствами', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось открыть управление квартирой: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
     padding: const EdgeInsets.all(18),
@@ -2333,15 +2533,22 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
           const SizedBox(height: 5),
           Text('Цена: ${apartment['nightly_price']} ${apartment['currency']} · Гостей: ${apartment['max_guests']} · ${apartment['active'] == true ? 'Активна' : 'Скрыта'}',
             style: const TextStyle(color: muted, fontSize: 10)),
-          Align(alignment: Alignment.centerRight, child: TextButton.icon(
-            onPressed: () => _edit(apartment),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            label: const Text('Изменить название, цену и вместимость'),
-          )),
+          Wrap(alignment: WrapAlignment.end, spacing: 6, children: [
+            TextButton.icon(
+              onPressed: () => _edit(apartment),
+              icon: const Icon(Icons.edit_outlined, size: 16),
+              label: const Text('Изменить данные'),
+            ),
+            TextButton.icon(
+              onPressed: () => _manageMedia(apartment),
+              icon: const Icon(Icons.photo_library_outlined, size: 16),
+              label: const Text('Фото и удобства'),
+            ),
+          ]),
         ]),
       )),
-      const InfoPanel('Управление фотографиями и удобствами',
-        'Редактирование медиафайлов и полного набора удобств ещё не подключено к серверу. Текущая форма изменяет только название, цену за ночь и максимальное число гостей.'),
+      const InfoPanel('Фото и удобства',
+        'Владелец может загружать фотографии в защищённое хранилище квартиры и сохранять список удобств. Для работы необходимы настроенный Supabase Storage и применённая миграция 013.'),
     ],
   ));
 }
