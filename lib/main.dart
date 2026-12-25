@@ -203,10 +203,10 @@ class _HomePageState extends State<HomePage> {
           ])),
         ]))),
         bottomNavigationBar: wide ? null : NavigationBar(
-          height: 84,
-          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+          height: 70,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xC9141D2B), indicatorColor: const Color(0x333F83FF),
+          backgroundColor: const Color(0xD9141D2B), indicatorColor: Colors.transparent,
           destinations: owner ? const [
             NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
             NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Календарь'),
@@ -382,11 +382,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(children: [
-        Container(decoration: const BoxDecoration(image: DecorationImage(
-          image: AssetImage('assets/backgrounds/booking-home-background.jpg'),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
-        ))),
+        const ColoredBox(color: bg),
         SafeArea(child: Frame(child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: ClipRRect(
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
@@ -473,7 +469,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
         ]))),
         Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: Container(
           padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
-          decoration: BoxDecoration(color: const Color(0xF0182232),
+          decoration: BoxDecoration(color: const Color(0xEE141D2B),
             border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .12)))),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
