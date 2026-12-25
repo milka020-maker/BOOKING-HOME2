@@ -76,6 +76,13 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - [ ] Complete test matrix and traceability; no release build until all approved requirements are implemented and verified.
 - Evidence: SQL policy tests, migration replay in isolated test DB, dependency audit, Flutter static analysis and test reports.
 
+## Current implementation progress (2026-12-25)
+- Added the separate guest apartment-detail destination with the original main/interior image pair, swipe gallery, return navigation and booking action. The local favorite control is not yet persisted or synced.
+- Added a separate apartment-reviews destination. It intentionally avoids invented review entries; confirmed review storage, submission eligibility and aggregate calculation remain pending.
+- Added a date-range picker to the current booking draft and derives stay duration from the selected range. This is not a live availability check and does not create an atomic reservation hold.
+- Added widget tests for the apartment detail/reviews destinations and the three appearance choices. Tests have not yet been executed.
+- Added `.github/workflows/foundation-validation.yml` to run Flutter analysis and tests only on the isolated foundation branch. It does not build an APK or publish artifacts. No workflow run/status was returned by GitHub, so execution is not verified.
+- All feature checkboxes above remain unchecked until implementation and required evidence are complete.
 ## Current blockers requiring external configuration
 - Supabase project URL/anon config and confirmation of target project.
 - Click/Payme merchant sandbox credentials and callback configuration.
