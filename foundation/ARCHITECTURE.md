@@ -4,19 +4,19 @@
 
 | Surface | Technology | Responsibility | Boundary |
 |---|---|---|---|
-| Guest mobile | Existing Flutter app | Search, apartment details, booking, services/products, chat, reviews, profile | Android + iOS |
-| Owner mobile | Existing Flutter app, owner flavor | Inventory, booking approval, quote negotiation, tasks, pricing, chat, reports | Android + iOS |
-| Guest TV | Existing native Kotlin / Jetpack Compose app | Remote-first discovery, apartment details, booking entry points, services, weather, guest account | Android TV / TV Box |
-| Owner TV | Not yet established | Do not assume a new TV owner UI until product scope is explicitly confirmed | Blocked |
+| Guest mobile | Existing Flutter iOS app | Search, apartment details, booking, services/products, chat, reviews, profile | iOS / iPhone, responsive iPad |
+| Owner mobile | Existing Flutter iOS app, owner flavor | Inventory, booking approval, quote negotiation, tasks, pricing, chat, reports | iOS / iPhone, responsive iPad |
+| BOOKING HOME ULTRA | Separate Android TV product | Already-developed TV experience; outside Premium implementation scope | Android TV / TV Box |
+| Premium Android TV | Not applicable | No Android TV adaptation in BOOKING HOME PREMIUM | Out of scope |
 | Backend | Supabase PostgreSQL + Auth + Storage + Realtime + Edge Functions | One source of truth for every client | Server-side security |
 | External integrations | Provider adapters behind Edge Functions | Payments, products, weather, email, push, market data | Secrets never in clients |
 
-The mobile and TV frontends remain separate for now because the current TV client is native Compose and has already accumulated remote-navigation, focus-restoration and performance work. The shared domain rules and backend contracts prevent the two clients from inventing different booking or pricing behavior. Replacing the TV frontend with Flutter is not part of this scaffold.
+BOOKING HOME PREMIUM is developed for iOS only. Android TV is a separate product named BOOKING HOME ULTRA; do not adapt Premium layouts, navigation or assets for TV. Shared backend contracts may be reused only where explicitly agreed.
 
 ## Dependency direction
 
 ```text
-Flutter Guest / Flutter Owner / Android TV Compose
+Flutter iOS Guest / Flutter iOS Owner
                     |
            typed repository ports
                     |
@@ -62,9 +62,9 @@ The current single-file demo must be decomposed incrementally into:
 
 The agreed premium dark translucent design remains the visual source of truth. Do not copy the visual design of any starter kit. Use only the user's supplied brand assets and apartment photographs. The design token layer must preserve transparent/matte panels, legible contrast, safe spacing and the approved font system.
 
-### Android TV
+### Android TV scope
 
-Keep the existing Compose TV screen composition, assets, focus behavior and remote navigation. Add typed API/data repositories and map the same backend states into TV UI. Do not replace the existing TV design with a mobile template. All interactive controls must be D-pad reachable, focus must be visible, Back must return to the previous app destination, and long lists must restore scroll/focus.
+Android TV is handled by the separate BOOKING HOME ULTRA project. Do not implement or adapt Android TV UI in BOOKING HOME PREMIUM.
 
 ## Backend boundary
 
