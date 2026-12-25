@@ -151,3 +151,14 @@ Default/production branch: unchanged.
 - Added setup/deployment notes in `supabase/functions/send-diagnostic-report/README.md`.
 - Added Deno type-checking to the foundation validation workflow.
 - Source only: function is not deployed, Resend secrets are not configured, and no email has been sent or verified. Deployment remains blocked pending explicit authorization and provider credentials.
+
+
+## Driver / guide request details and unpaid expiry (2026-12-25)
+
+- Service Details now captures transfer type (airport, railway station, bus station, city ride), pickup date/time with explicit AM/PM display, optional return transfer date/time, meeting point/flight details, and guide gender preference.
+- Service prices on this screen are no longer shown as invented dollar amounts; the UI states that the final amount comes from the server catalogue and owner approval where required.
+- Booking-flow regression test now fills the required driver pickup date/time. The earlier test failure (ink splash material and dropdown overflow) was corrected; the next full validation run passed all Flutter tests.
+- Added migration 010 with a service-role-only RPC to expire requested/confirmed demo-unpaid reservations after their 15-minute database deadline.
+- Added a trusted scheduled Edge Function for the expiry RPC. It requires `BOOKING_HOME_EXPIRY_SECRET` and uses the Supabase service-role key server-side only. Added scheduler setup notes.
+- Expiry is **not active yet**: migration/function are not deployed and no Supabase Cron schedule or secrets are configured. It currently covers `demo_unpaid` only; live payment states require verified payment integration.
+- Latest code changes require the current validation run to finish before being marked checked.
