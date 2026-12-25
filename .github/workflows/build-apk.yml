@@ -34,7 +34,7 @@ jobs:
       - name: Generate iOS Flutter project only
         run: |
           flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
-          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist
       - name: Resolve dependencies
         run: flutter pub get
       - name: Report backend configuration state
