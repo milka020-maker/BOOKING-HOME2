@@ -2288,7 +2288,7 @@ class _ServicesPageState extends State<ServicesPage> {
   ]));
 }
 
-String _weatherEmojiForCode(int code, {bool isDay = true}) {
+String weatherEmojiForCode(int code, {bool isDay = true}) {
   if (code == 0) return isDay ? '☀️' : '🌙';
   if (code == 1) return '🌤️';
   if (code == 2) return '🌥️';
@@ -2538,7 +2538,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       ))),
       SizedBox(height: 320, child: Padding(padding: const EdgeInsets.fromLTRB(17, 18, 17, 14), child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Text(_weatherEmojiForCode(currentCode ?? 0, isDay: isDay), style: const TextStyle(fontSize: 68, height: 1)),
+          Text(weatherEmojiForCode(currentCode ?? 0, isDay: isDay), style: const TextStyle(fontSize: 68, height: 1)),
           const SizedBox(width: 13),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('+${currentTemp}°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -2569,7 +2569,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
             border: Border.all(color: Colors.white.withValues(alpha: .08))),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
-            Text(_weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
+            Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
             Text('+ ${(d['high'] as num).round()}°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           ]),
         );
