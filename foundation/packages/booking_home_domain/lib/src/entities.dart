@@ -109,8 +109,8 @@ class Apartment {
     List<String> amenities = const [],
     this.ratingAverage = 0,
     this.reviewCount = 0,
-  })  : photos = UnmodifiableListView(photos),
-        amenities = UnmodifiableListView(amenities) {
+  })  : photos = UnmodifiableListView(List<ApartmentPhoto>.of(photos)),
+        amenities = UnmodifiableListView(List<String>.of(amenities)) {
     if (id.isEmpty || ownerId.isEmpty || title.trim().isEmpty) {
       throw ArgumentError('Apartment identity and title are required.');
     }
