@@ -813,7 +813,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       });
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_cacheKey, jsonEncode(payload));
+        await prefs.setString(_cacheKey, jsonEncode(_snapshot()));
       } catch (e) {
         AppLog.add('Ошибка сохранения кеша погоды', '$city | $e');
       }
