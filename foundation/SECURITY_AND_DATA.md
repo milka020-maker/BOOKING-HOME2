@@ -13,6 +13,8 @@ The current migration set is not safe to apply as a production schema without re
 6. **Profile bootstrap — source fix added, replay unverified:** migration 008 creates a `guest` profile from the Supabase Auth signup trigger. Role assignment remains outside client control.
 7. **Market observations need write restrictions:** client roles must not insert or edit competitor observations; only trusted scheduled functions may write them.
 
+8. **Forged event/service records — source hardening added, replay unverified:** migration 008 now revokes direct client writes to `reservation_events` and `reservation_services`. Event history is written by checked server RPCs; service selection must be implemented through a server-side quote/selection RPC so clients cannot forge prices or approval states. This intentionally blocks direct client service inserts until that RPC is delivered.
+
 These are source-level findings from repository inspection. The live Supabase migration history and database policies were not accessible, so no claim is made about the current remote database state. Do not edit or apply migration history until that state is inspected.
 
 ## Required data domains
