@@ -13,14 +13,14 @@ Assemble the complete application architecture and begin source implementation o
 - `pubspec.yaml`: registered the original background, welcome, apartment and branding asset directories; added the HTTP package dependency.
 - `foundation/ASSET_MAP.md`: records confirmed original image paths and assets still missing.
 - `foundation/DESIGN_REFERENCE.md`: immutable visual specification of all eight screens and the required appearance choices.
-- Weather logic in `lib/main.dart` is ported from `android-tv-ultra/app/src/main/java/com/bookinghome/ultra/MainActivity.kt` on `booking-home-ultra`.
+- Weather logic in `lib/main.dart` is ported from `android-tv-ultra/app/src/main/java/com/bookinghome/ultra/MainActivity.kt` on `booking-home-ultra`. A detailed source audit and visual implementation contract is recorded in `foundation/WEATHER_INTEGRATION.md`.
 
 ## Not yet implemented / not verified
 - Welcome image and main background need visual crop/contrast review on actual phone/tablet/TV aspect ratios.
 - Separate apartment detail galleries need to bind each interior image.
 - The screen compositions still need full alignment with the eight-screen reference; current code remains a demo and contains old flows.
 - Theme setting is a required feature with exactly three options: Dark, Light, As on device. It must persist and apply across all screens and TV. This is not yet implemented.
-- Weather implementation has now been aligned with the working `booking-home-ultra` source: same Open-Meteo provider, same four city coordinates (Tashkent, Samarkand, Bukhara, Khiva), current weather + five-day daily forecast, persistent per-city cache, 15-minute refresh, refresh on app resume, and cached forecast fallback when the network fails. Flutter additionally requests apparent temperature, humidity, wind and pressure for the approved design. This is source-level parity; runtime verification has not yet been run.
+- Weather source audit completed against `booking-home-ultra`: both versions use Open-Meteo and the same four city coordinates. Flutter requests current temperature/condition/daylight plus apparent temperature, humidity, wind speed and surface pressure, and a five-day forecast. It has per-city SharedPreferences caching, a 15-minute timer, refresh on app resume, request-generation protection against stale city responses, and diagnostic logging. The current weather screen already displays these data points, but its visual composition still needs alignment to the master photo mockup (including replacing its yellow weather accent with the approved blue/neutral palette). No runtime network/offline verification has been performed.
 - Supabase is not initialized in the app; backend, auth, real bookings, owner approval/price negotiation, payments, product sourcing, driver/guide, reviews, chat, reports/email and push are not yet wired end-to-end.
 - The existing migration set has known security/order gaps documented in `SECURITY_AND_DATA.md`; no database changes have been applied.
 - No Flutter analysis/tests/build or Android TV build was run. No runtime behavior is claimed verified.
