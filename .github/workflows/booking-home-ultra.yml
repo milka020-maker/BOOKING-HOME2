@@ -1,18 +1,8 @@
 name: Booking Home Ultra — Release APK (TV test)
 
 on:
+  # Manual builds only. Never build automatically on push or pull requests.
   workflow_dispatch:
-  pull_request:
-    branches:
-      - booking-home-ultra
-  push:
-    branches:
-      - booking-home-ultra
-    paths:
-      - '.github/workflows/booking-home-ultra.yml'
-      - 'android-tv-ultra/app/src/main/java/**'
-      - 'android-tv-ultra/app/build.gradle.kts'
-      - 'android-tv-ultra/scripts/verify_tv_resources.py'
 
 permissions:
   contents: read
@@ -121,13 +111,3 @@ jobs:
             android-tv-ultra/build/diagnostics/bg_home_blur.webp
             android-tv-ultra/app/src/main/res/drawable-nodpi/welcome_screen_1920.jpg
 
-# Rebuild trigger: requested by project owner on 2026-12-22.
-
-# Rebuild after Kotlin combinedClickable overload fix.
-
-# Rebuild after weather Compose compile fixes.
-
-# Rebuild after approved hero typography validator update.
-# Rebuild after TV resource validator corrections.
-
-# Rebuild after apartment details panel height and validator alignment.
