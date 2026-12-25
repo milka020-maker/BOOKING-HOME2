@@ -14,7 +14,7 @@ void main() {
   );
 
   testWidgets('Apartment details opens from a listing and exposes booking action', (tester) async {
-    await tester.view.setPhysicalSize(const Size(390, 844));
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(),
