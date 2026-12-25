@@ -94,7 +94,7 @@ class BookingBackend {
     _requireInitialized();
     final rows = await client
         .from('apartments')
-        .select('id, owner_id, title, nightly_price, currency, max_guests')
+        .select('id, owner_id, title, nightly_price, currency, max_guests, apartment_reviews(rating)')
         .eq('active', true)
         .order('title');
     return (rows as List<dynamic>)
@@ -112,6 +112,47 @@ class BookingBackend {
     return (rows as List<dynamic>)
         .map((row) => BookingService.fromMap(row as Map<String, dynamic>))
         .toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadApartmentReviews(String apartmentId) async {
+    _requireInitialized();
+    final rows = await client
+        .from('apartment_reviews')
+        .select('id, rating, comment, guest_display_name, created_at')
+        .eq('apartment_id', apartmentId)
+        .order('created_at', ascending: false);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<bool> canReviewApartment(String apartmentId) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_can_review_apartment',
+      params: {'p_apartment_id': apartmentId},
+    );
+    return result == true;
+  }
+
+  static Future<String> submitApartmentReview({
+    required String reservationId,
+    required int rating,
+    required String comment,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_submit_apartment_review',
+      params: {
+        'p_reservation_id': reservationId,
+        'p_rating': rating,
+        'p_comment': comment.trim(),
+      },
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The review service returned no review ID.');
+    }
+    return result;
   }
 
   static Future<List<Map<String, dynamic>>> loadMyReservations() async {
@@ -375,6 +416,8 @@ class BookingApartment {
   final int nightlyPrice;
   final String currency;
   final int maxGuests;
+  final double? rating;
+  final int reviewCount;
 
   const BookingApartment({
     required this.id,
@@ -383,16 +426,31 @@ class BookingApartment {
     required this.nightlyPrice,
     required this.currency,
     required this.maxGuests,
+    this.rating,
+    this.reviewCount = 0,
   });
 
-  factory BookingApartment.fromMap(Map<String, dynamic> row) => BookingApartment(
-        id: row['id'] as String,
-        title: row['title'] as String? ?? 'Апартаменты',
-        ownerId: row['owner_id'] as String,
-        nightlyPrice: (row['nightly_price'] as num?)?.round() ?? 0,
-        currency: row['currency'] as String? ?? 'UZS',
-        maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
-      );
+  factory BookingApartment.fromMap(Map<String, dynamic> row) {
+    final reviews = (row['apartment_reviews'] as List<dynamic>?) ?? const [];
+    final ratings = reviews
+        .whereType<Map>()
+        .map((review) => review['rating'])
+        .whereType<num>()
+        .toList(growable: false);
+    final average = ratings.isEmpty
+        ? null
+        : ratings.fold<double>(0, (sum, value) => sum + value.toDouble()) / ratings.length;
+    return BookingApartment(
+      id: row['id'] as String,
+      title: row['title'] as String? ?? 'Апартаменты',
+      ownerId: row['owner_id'] as String,
+      nightlyPrice: (row['nightly_price'] as num?)?.round() ?? 0,
+      currency: row['currency'] as String? ?? 'UZS',
+      maxGuests: (row['max_guests'] as num?)?.toInt() ?? 1,
+      rating: average,
+      reviewCount: ratings.length,
+    );
+  }
 }
 
 class BookingProfile {
