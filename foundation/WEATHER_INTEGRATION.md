@@ -64,7 +64,7 @@ The data implementation is not permission to redesign the screen. WeatherPage mu
 4. Humidity, wind and pressure appear together in a compact metrics row/panel.
 5. Five-day forecast follows the exact hierarchy and card treatment in the reference image.
 6. Keep the approved dark translucent/matte panels, original background treatment, blue active states, typography and spacing.
-7. Preserve responsive behavior for phone, tablet and Android TV; TV must remain navigable with D-pad.
+7. Preserve responsive behavior for iPhone and iPad. Android TV weather belongs to BOOKING HOME ULTRA.
 8. No gold/yellow accent is to be introduced merely because Ultra currently uses a yellow weather glyph.
 
 ## Verification status
@@ -77,7 +77,7 @@ The data implementation is not permission to redesign the screen. WeatherPage mu
 - [ ] Runtime network request verified on a device during this work session.
 - [ ] Offline/cache behavior verified on a device.
 - [ ] Weather screen visual geometry compared pixel-by-pixel with the original reference image.
-- [ ] Phone/tablet/TV and D-pad behavior verified.
+- [ ] iPhone/iPad layout and weather states verified.
 - [ ] No build was run as part of this audit.
 
 ## Next implementation steps
