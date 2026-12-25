@@ -22,8 +22,9 @@ Default/production branch: unchanged.
 
 ## Validation evidence
 - GitHub source reads confirmed the migration files, Flutter source changes, tests and validation workflow are present on this branch.
-- GitHub reported validation workflow run `51740642868` as queued at the time of inspection. No successful conclusion or test result has been observed.
-- First executed Flutter analyzer run `51740868162` failed on one remaining unused-method warning after earlier package errors were isolated. The unused weather snapshot method was then wired into cache persistence in commit `92cab8c5ae0e9c18b99501ea5b04dab4407da970`. A new validation run `51741025878` is in progress; its analyzer/test outcome has not yet been observed.
+- GitHub Actions run `51741068837` (commit `00cfe802b45afbadf3e6fb562c05002d6be0d1d8`) completed with failure at Flutter static analysis. The analyzer reported 11 `info`-level deprecation notices from Flutter SDK APIs/imports; widget tests and package checks were skipped. No test pass is claimed.
+- Corrective source commit `e758e2c289a47b4a3721809ccc60d8a34de68c94` adds aggregated frame-hitch diagnostics (frames exceeding a 16 ms baseline, with build/raster timing maxima) and reports the actual Flutter target platform instead of hardcoding Android in diagnostics. This instrumentation is source-verified only; real-device smoothness is not yet measured.
+- The validation workflow now uses `flutter analyze --no-pub --no-fatal-infos`: deprecation infos do not block the run, while analyzer warnings/errors remain fatal. A fresh CI run must confirm this change and execute tests/package checks.
 - The domain package now has a public barrel export and corrected const/immutable-list constructor definitions; root analyzer excludes nested package workspaces, while CI now runs separate `dart analyze`/`dart test` steps for the domain package and `dart analyze` for the ports package.
 - Grocery quote selection now locks its reservation and rejects changes after paid/refunded or cancelled/declined/checked-out states. Profile bootstrap for new Supabase Auth users was added to migration 008 with the guest role as the only automatic role.
 - No Flutter analyzer, widget test, PostgreSQL migration replay, iOS build, device test, or visual comparison is claimed as passed.
@@ -39,6 +40,7 @@ Default/production branch: unchanged.
 - Server-side diagnostic ingestion, report journal synchronization and automatic email delivery to `amiran.khalilov@yandex.com`.
 - Owner operations, apartment editing/photo management, task reminders and competitor price data ingestion.
 - Complete visual comparison against all eight approved reference screens on iPhone, tablet and Android TV.
+- iOS Human Interface Guidelines adaptation: safe areas, Dynamic Type, VoiceOver, touch-target sizing, Reduce Motion, native navigation gestures and iOS responsiveness profiling.
 - iOS native project generation, macOS build workflow and signing/export setup.
 
 ## External credentials and access blockers
@@ -49,7 +51,8 @@ Default/production branch: unchanged.
 - Installable iOS distribution requires Apple signing assets/account configuration; none are present in the checked source.
 
 ## Next required gates
-1. Complete and review backend migrations/RPCs in an isolated disposable Supabase/PostgreSQL environment; check existing date overlaps before applying the exclusion constraint.
+1. Re-run the isolated validation workflow after the analyzer command adjustment; resolve any remaining warnings/errors and execute all tests/package checks.
+2. Complete and review backend migrations/RPCs in an isolated disposable Supabase/PostgreSQL environment; check existing date overlaps before applying the exclusion constraint.
 2. Connect Flutter auth, catalog, reservation, owner, product, messaging, reviews and diagnostics flows to the reviewed backend.
 3. Prepare the iOS project and a macOS cloud workflow; verify Xcode compatibility and signing/export path.
 4. Run static analysis and automated tests; fix all reported failures.
