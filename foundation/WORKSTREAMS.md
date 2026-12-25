@@ -118,3 +118,13 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Do not run APK/IPA builds, merge, deploy, publish, apply live migrations, delete data or enable live payments without explicit user approval.
 - Before any code edit, inspect the target file and its callers.
 - After each workstream, record changed files, commit SHA, tests actually run and remaining blockers in `IMPLEMENTATION_STATUS.md`.
+
+
+## Backend implementation pass (2026-12-25)
+
+- Added migration 009 for secure service selection/owner approval, owner price offers with guest response, reservation-linked chat, read receipts, and a database-generated 15-minute deadline timestamp.
+- These are **source-level backend contracts only**. No migration replay, remote apply, Flutter wiring, realtime runtime test, or provider integration has been performed. Keep related workstream checkboxes unchecked until those proofs exist.
+- The deadline timestamp is recorded, but automatic expiry/cancellation and payment processing are still outstanding.
+- Chat supports text and read receipts in the schema/RPC layer; attachment storage and APNs push delivery remain outstanding.
+- Branch commit: `76d85089450de1c94b21563c7f34fdcea14ca7e8`.
+

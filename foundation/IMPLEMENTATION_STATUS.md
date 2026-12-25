@@ -77,3 +77,16 @@ Default/production branch: unchanged.
 4. Run static analysis and automated tests; fix all reported failures.
 5. Verify visual layout and native iOS navigation on iPhone and iPad; no Android TV work is in Premium scope.
 6. Only after all implementation and verification gates pass, perform the authorized final iOS build. Do not publish or deploy without separate permission.
+ 
+
+## Work completed in the current backend pass (2026-12-25)
+
+- Added source migration `supabase/migrations/202612180009_services_offers_and_chat.sql` on the isolated foundation branch.
+- The migration adds a database-set 15-minute reservation payment deadline timestamp; the deadline is recorded on new requested demo reservations, but expiry enforcement/worker and payment processing are not yet implemented.
+- Added server-side service selection and owner approval RPCs. Prices are read from the owner/global service catalog; clients cannot write arbitrary line-item prices or approval states. Approved services and accepted product quotes are included in the recalculated service total.
+- Added owner price-offer creation and guest accept/reject RPCs with expiry timestamps and reservation event records.
+- Added reservation-linked private chat tables, participant-scoped read policies, message-send RPC and read-receipt RPC; Realtime publication entries are included.
+- Security boundary: client mutations for offers/messages/services go through SECURITY DEFINER RPCs with ownership checks; direct table writes are revoked.
+- Verification status: migration file was committed and re-read from GitHub. It has **not** been replayed in PostgreSQL, tested against a disposable Supabase instance, or applied to a live project. No Flutter client wiring, realtime runtime test, push notification, attachment upload, or payment integration is claimed complete.
+- Commit: `76d85089450de1c94b21563c7f34fdcea14ca7e8` (latest at the time of this note). No build was run.
+
