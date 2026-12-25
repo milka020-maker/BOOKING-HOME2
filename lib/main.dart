@@ -43,20 +43,8 @@ Future<void> main() async {
     AppLog.add('UNHANDLED APP ERROR', '$error | $stack');
     return true;
   };
-  var tv = false;
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    try {
-      tv = await const MethodChannel('booking_home/device').invokeMethod<bool>('isTv') ?? false;
-    } catch (_) {}
-    try {
-      final info = await const MethodChannel('booking_home/device').invokeMapMethod<String, dynamic>('deviceInfo');
-      if (info != null) AppLog.deviceInfo = info;
-    } catch (e) {
-      AppLog.add('DEVICE INFO ERROR', e.toString());
-    }
-  }
-  AppLog.add('Запуск приложения', tv ? 'Обнаружен Android TV / Leanback' : AppLog.platformLabel);
-  runApp(BookingApp(isTv: tv));
+  AppLog.add('Запуск приложения', AppLog.platformLabel);
+  runApp(const BookingApp(isTv: false));
 }
 
 class AppearanceController {
@@ -206,14 +194,6 @@ class _HomePageState extends State<HomePage> {
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/booking-home-background.jpg'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
-          Padding(padding: EdgeInsets.symmetric(horizontal: widget.isTv ? 48 : 18, vertical: 12), child: Row(children: [
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('BOOKING HOME', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2)),
-              Text('Private Apartments in Uzbekistan', style: TextStyle(fontSize: 9, color: muted)),
-            ])),
-            if (widget.isTv) const Text('ANDROID TV  ·  D-PAD', style: TextStyle(color: lime, fontSize: 10)),
-
-          ])),
           Expanded(child: Row(children: [
             if (wide) NavigationRail(
               selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
@@ -226,7 +206,7 @@ class _HomePageState extends State<HomePage> {
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xFF141D29), indicatorColor: const Color(0xFF29374A),
+          backgroundColor: const Color(0xC9141D2B), indicatorColor: const Color(0x333F83FF),
           destinations: owner ? const [
             NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
             NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Календарь'),
@@ -294,37 +274,72 @@ class Frame extends StatelessWidget {
 class GuestPage extends StatelessWidget {
   final bool wide; final ValueChanged<Stay> onBook;
   const GuestPage({super.key, required this.wide, required this.onBook});
-  @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: EdgeInsets.all(wide ? 30 : 18), children: [
-    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Ваш следующий адрес', style: TextStyle(fontSize: wide ? 20 : 16, fontWeight: FontWeight.w500, color: Colors.white70, shadows: [Shadow(color: Colors.white.withValues(alpha: .18), blurRadius: 3)])),
-      const SizedBox(height: 3),
-      Text('Добро пожаловать в Бухару!', maxLines: 2, softWrap: false, overflow: TextOverflow.clip, style: TextStyle(fontSize: wide ? 38 : 30, height: 1.02, fontWeight: FontWeight.w700, color: Colors.white, shadows: [Shadow(color: Colors.white.withValues(alpha: .34), blurRadius: 7)])),
-      const SizedBox(height: 1),
-      Text('Почувствуй восточное\nгостеприимство', style: TextStyle(fontSize: wide ? 16 : 14, height: 1.12, fontWeight: FontWeight.w400, color: Colors.white70, shadows: [Shadow(color: Colors.white.withValues(alpha: .12), blurRadius: 2)])),
-    ]),
-    const SizedBox(height: 9),
-    const Text('Private Apartments in Uzbekistan', style: TextStyle(color: muted, fontSize: 13)),
-    const SizedBox(height: 20),
-    ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
-      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(), errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
-      DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
-      Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
-    ]))),
-    const SizedBox(height: 22),
-    const Row(children: [Expanded(child: Text('Апартаменты', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), Text('БУХАРА', style: TextStyle(color: muted, fontSize: 10))]),
-    const SizedBox(height: 12),
-    LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth > 820 ? 3 : (c.maxWidth > 530 ? 2 : 1);
-      return GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: stays.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 13, mainAxisSpacing: 13, childAspectRatio: cols == 1 ? 1.65 : .95),
-        itemBuilder: (context, i) => StayCard(stay: stays[i], onTap: () { AppLog.userAction('Нажатие карточки квартиры', stays[i].title); onBook(stays[i]); }));
-    }),
-    const SizedBox(height: 12),
-    const Text('Доступность и итоговая стоимость подтверждаются при бронировании.', style: TextStyle(color: muted, fontSize: 11)),
-  ]));
-}
 
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 390;
+    return Frame(child: ListView(
+      padding: EdgeInsets.fromLTRB(compact ? 13 : 18, 8, compact ? 13 : 18, 18),
+      children: [
+        Row(children: [
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('BOOKING HOME', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+            Text('Private Apartments in Uzbekistan', style: TextStyle(color: Colors.white70, fontSize: 9)),
+          ])),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0x55313D54),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+            ),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('☀️', style: TextStyle(fontSize: 20)),
+              SizedBox(width: 7),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('+22°', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 9)),
+              ]),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 25),
+        const Text('Добро пожаловать\nв Бухару!', style: TextStyle(
+          fontSize: 23, height: 1.08, fontWeight: FontWeight.w800,
+          color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))],
+        )),
+        const SizedBox(height: 7),
+        const Text('Комфортные апартаменты\nдля вашего отдыха', style: TextStyle(
+          color: Colors.white, fontSize: 12, height: 1.25,
+          shadows: [Shadow(color: Colors.black54, blurRadius: 5)],
+        )),
+        const SizedBox(height: 19),
+        LayoutBuilder(builder: (context, constraints) {
+          final columns = constraints.maxWidth < 340 ? 1 : 2;
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: stays.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: columns == 1 ? 1.35 : .98,
+            ),
+            itemBuilder: (context, index) => StayCard(
+              stay: stays[index],
+              onTap: () {
+                AppLog.userAction('Нажатие карточки квартиры', stays[index].title);
+                onBook(stays[index]);
+              },
+            ),
+          );
+        }),
+      ],
+    ));
+  }
+}
 class ApartmentDetailsPage extends StatefulWidget {
   final Stay stay;
   final VoidCallback onBook;
@@ -501,18 +516,48 @@ class SearchInfo extends StatelessWidget {
 class StayCard extends StatelessWidget {
   final Stay stay; final VoidCallback onTap;
   const StayCard({super.key, required this.stay, required this.onTap});
+
   @override
-  Widget build(BuildContext context) => Card(color: panel, clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Expanded(child: Stack(fit: StackFit.expand, children: [
-      Image.asset(stay.imageAsset, fit: BoxFit.cover, cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(), errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
-      DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .35)]))),
-    ])),
-    Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(stay.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-      const SizedBox(height: 4), Text(stay.place, style: const TextStyle(color: muted, fontSize: 11)),
-      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text('от ' + stay.displayPrice + ' / ночь', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
-    ])),
-  ])));
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(13),
+    child: Material(
+      color: const Color(0xAA1A2232),
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset(stay.imageAsset, fit: BoxFit.cover,
+            cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(500, 1600).toInt(),
+            errorBuilder: (_, __, ___) => Container(color: stay.color)),
+          const DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0x00000000), Color(0x33000000), Color(0xE8000000)],
+              stops: [0, .42, 1]),
+          )),
+          Positioned(left: 9, right: 8, bottom: 9, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.08, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Row(children: [
+                const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 12),
+                const SizedBox(width: 3),
+                Expanded(child: Text(stay.details, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 9))),
+                Text('от ${stay.displayPrice}', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+              ]),
+            ],
+          )),
+          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+            border: Border.all(color: Colors.white.withValues(alpha: .27), width: .8),
+            borderRadius: BorderRadius.circular(13),
+          ))),
+        ]),
+      ),
+    ),
+  );
 }
 class BookingPage extends StatefulWidget {
   final Stay stay; final ValueChanged<String> onSave;
