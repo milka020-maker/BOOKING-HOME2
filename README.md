@@ -1,23 +1,12 @@
-# Booking Home
+# BOOKING HOME PREMIUM
 Private Apartments in Uzbekistan.
 
-Adaptive Android demo for phones, tablets and Android TV / TV boxes. Android TV is detected through native Leanback / Television system features. The APK includes both regular Android launcher and Android TV Leanback launcher entries.
+BOOKING HOME PREMIUM is the iOS application for iPhone, with a responsive iPad layout. Guest and Owner are separate iOS app variants. The mobile release deliverable is IPA only; APK generation is explicitly out of scope.
 
-All listings and bookings are demo data. Real payments, accounts, server booking locks, notifications, identity verification, live weather and competitor data are not connected in this visual prototype.
+Android TV is a separate product: BOOKING HOME ULTRA. Do not use this repository's Premium UI work as an instruction to adapt the iOS app for TV.
 
-GitHub Actions builds one APK for Android ARM 32-bit and ARM64.
+The current Flutter client still contains demo/local flows. Real accounts, server-side booking locks, payments, owner approvals, products, chat, reviews and automated diagnostic email delivery are not yet verified as live integrations.
 
-## Demo build variants
+## Build policy
 
-The CI workflow produces four separate demo packages:
-
-- Booking Home Guest for Android (ARM32 + ARM64)
-- Booking Home Owner for Android (ARM32 + ARM64)
-- Booking Home Guest for iOS (unsigned IPA)
-- Booking Home Owner for iOS (unsigned IPA)
-
-The Android apps use separate application IDs and fixed role-specific navigation. The iOS IPAs are unsigned and require a supported per-device signing and installation process before they can run on an iPhone.
-
-Build packages are published as prerelease assets in GitHub Releases. These are demo builds: the shared Supabase backend migration exists, but a live Supabase project and Flutter data integration are not yet configured.
-
-Release assets are published directly by the Android and iOS jobs; CI does not depend on GitHub Actions artifact storage.
+GitHub Actions validation runs Flutter analysis and tests without packaging an app. The IPA packaging workflow is manual and must not be started until all approved requirements, security checks and visual acceptance gates are complete and the user explicitly authorizes the build stage. No APK is generated or published.
