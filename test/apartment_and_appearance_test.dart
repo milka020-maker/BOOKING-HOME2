@@ -67,11 +67,12 @@ void main() {
 
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
-    expect(find.text('Детали сервиса'), findsOneWidget);
-    expect(find.text('Гид'), findsOneWidget);
-    expect(find.text('Магазин'), findsOneWidget);
+    final servicePage = find.byType(ServiceDetailsPage);
+    expect(find.descendant(of: servicePage, matching: find.text('Детали сервиса')), findsOneWidget);
+    expect(find.descendant(of: servicePage, matching: find.text('Гид')), findsOneWidget);
+    expect(find.descendant(of: servicePage, matching: find.text('Магазин')), findsOneWidget);
 
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.descendant(of: servicePage, matching: find.byType(Switch)).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
