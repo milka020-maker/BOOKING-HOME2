@@ -271,7 +271,7 @@ class _HomePageState extends State<HomePage> {
       ),
       const WeatherPage(),
       BookingListPage(items: reservations),
-      owner ? OwnerPage(items: reservations) : const ProfilePage(),
+      owner ? const OwnerPage() : const ProfilePage(),
       const ReportsPage(),
     ];
     return FocusTraversalGroup(
@@ -1777,37 +1777,101 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   );
 }
 
-class OwnerPage extends StatelessWidget {
-  final List<String> items;
-  const OwnerPage({super.key, required this.items});
+class OwnerPage extends StatefulWidget {
+  const OwnerPage({super.key});
 
-  Widget _task(BuildContext context, IconData icon, String title, String subtitle) =>
-    Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0x99242F43),
+  @override
+  State<OwnerPage> createState() => _OwnerPageState();
+}
+
+class _OwnerPageState extends State<OwnerPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _rows = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized) {
+      if (mounted) setState(() => _error = 'Сервер не настроен. Реальные заявки и задачи пока недоступны.');
+      return;
+    }
+    if (BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца, чтобы загрузить реальные задачи.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      _rows = await BookingBackend.loadOwnerReservations();
+      AppLog.setIntegration('Owner dashboard', 'LIVE · \${_rows.length} RESERVATIONS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner dashboard', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки кабинета владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  DateTime? _localDate(Object? value) {
+    if (value is! String) return null;
+    return DateTime.tryParse(value)?.toLocal();
+  }
+
+  bool _isTomorrow(Object? value) {
+    final date = _localDate(value);
+    if (date == null) return false;
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    return date.year == tomorrow.year && date.month == tomorrow.month && date.day == tomorrow.day;
+  }
+
+  Widget _task(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle, {
+    required VoidCallback onTap,
+  }) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    decoration: BoxDecoration(
+      color: const Color(0x99242F43),
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: Colors.white.withValues(alpha: .09)),
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white.withValues(alpha: .09)),
-      ),
-      child: Row(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: Container(
-            width: 38, height: 38,
-            color: const Color(0x553B5D9B),
-            child: Icon(icon, color: Colors.white, size: 19),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: Container(
+                width: 38,
+                height: 38,
+                color: const Color(0x553B5D9B),
+                child: Icon(icon, color: Colors.white, size: 19),
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+            ])),
+            const Icon(Icons.chevron_right, color: muted, size: 19),
+          ]),
         ),
-        const SizedBox(width: 11),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
-        ])),
-        const Icon(Icons.chevron_right, color: muted, size: 19),
-      ]),
-    );
+      ),
+    ),
+  );
 
   Widget _menu(BuildContext context, IconData icon, String title, VoidCallback onTap) =>
     Container(
@@ -1827,71 +1891,104 @@ class OwnerPage extends StatelessWidget {
       )),
     );
 
+  void _openReservations(String source) {
+    AppLog.userAction('Кабинет владельца', 'Открыта очередь заявок: $source');
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerReservationsPage()));
+  }
+
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-    children: [
-      const Center(child: Text('Кабинет владельца',
-        style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
-      const SizedBox(height: 18),
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xCC304B78), Color(0xAA202B40)],
-          ),
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: Colors.white.withValues(alpha: .13)),
-        ),
-        child: Row(children: [
-          Container(width: 43, height: 43,
-            decoration: BoxDecoration(color: const Color(0x553F83FF), borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 23)),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-            Text('+${items.length}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          ])),
-          const Icon(Icons.chevron_right, color: Colors.white70),
+  Widget build(BuildContext context) {
+    final newRequests = _rows.where((row) => row['status'] == 'requested').toList();
+    final arrivals = _rows.where((row) =>
+      row['status'] == 'confirmed' && _isTomorrow(row['check_in'])).toList();
+    final departures = _rows.where((row) =>
+      row['status'] == 'confirmed' && _isTomorrow(row['check_out'])).toList();
+    final transport = _rows.where((row) {
+      final note = (row['guest_note'] ?? '').toString().toLowerCase();
+      return note.contains('водитель') || note.contains('трансфер');
+    }).toList();
+
+    return Frame(child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      children: [
+        Row(children: [
+          const Expanded(child: Text('Кабинет владельца',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+          if (_loading) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
+          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить задачи',
+            icon: const Icon(Icons.refresh, size: 19)),
         ]),
-      ),
-      const SizedBox(height: 17),
-      const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
-        style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      _task(context, Icons.key_outlined, 'Заезд завтра', 'Проверить готовность апартаментов и время прибытия'),
-      _task(context, Icons.cleaning_services_outlined, 'Требуется уборка', 'Подготовить квартиру после выезда гостей'),
-      _task(context, Icons.directions_car_outlined, 'Транспорт', 'Проверить детали встречи и обратного трансфера'),
-      const SizedBox(height: 13),
-      _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
-        AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
-        showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-          backgroundColor: panel, title: const Text('Мои апартаменты'),
-          content: const Text('Управление фотографиями, описаниями и удобствами будет подключено к кабинету владельца после интеграции серверного каталога.'),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))],
-        ));
-      }),
-      _menu(context, Icons.apartment_outlined, 'Мои апартаменты', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
-      }),
-      _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
-      }),
-      _menu(context, Icons.fact_check_outlined, 'Заявки и согласование', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerReservationsPage()));
-      }),
-      _menu(context, Icons.assessment_outlined, 'Отчёты', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
-      }),
-      _menu(context, Icons.room_service_outlined, 'Услуги', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
-      }),
-      _menu(context, Icons.settings_outlined, 'Настройки', () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
-      }),
-    ],
-  ));
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xCC304B78), Color(0xAA202B40)],
+            ),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: Colors.white.withValues(alpha: .13)),
+          ),
+          child: Row(children: [
+            Container(width: 43, height: 43,
+              decoration: BoxDecoration(color: const Color(0x553F83FF), borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 23)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(_error != null ? '—' : '\${newRequests.length}',
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            ])),
+            const Icon(Icons.chevron_right, color: Colors.white70),
+          ]),
+        ),
+        const SizedBox(height: 17),
+        const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
+          style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        if (_error != null) InfoPanel('Нет данных сервера', _error!),
+        if (_error == null && !_loading && newRequests.isEmpty && arrivals.isEmpty &&
+            departures.isEmpty && transport.isEmpty)
+          const InfoPanel('Предстоящих задач нет',
+            'Когда появятся серверные бронирования, здесь отобразятся новые заявки, заезды, выезды и запросы на транспорт.'),
+        if (newRequests.isNotEmpty) _task(context, Icons.mark_email_unread_outlined,
+          'Новые заявки', '\${newRequests.length} бронирований ожидают решения',
+          onTap: () => _openReservations('новые заявки')),
+        if (arrivals.isNotEmpty) _task(context, Icons.key_outlined,
+          'Заезд завтра', '\${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
+          onTap: () => _openReservations('заезды завтра')),
+        if (departures.isNotEmpty) _task(context, Icons.cleaning_services_outlined,
+          'Выезд и уборка завтра', '\${departures.length} выездов · подготовьте уборку после гостей',
+          onTap: () => _openReservations('выезды и уборка')),
+        if (transport.isNotEmpty) _task(context, Icons.directions_car_outlined,
+          'Транспортные запросы', '\${transport.length} заявок содержат запрос водителя или трансфера',
+          onTap: () => _openReservations('транспорт')),
+        const SizedBox(height: 13),
+        _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
+          AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
+        }),
+        _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
+        }),
+        _menu(context, Icons.fact_check_outlined, 'Заявки и согласование', () {
+          _openReservations('полный список');
+        }),
+        _menu(context, Icons.room_service_outlined, 'Услуги', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
+        }),
+        _menu(context, Icons.price_change_outlined, 'Мониторинг рынка', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketMonitorPage()));
+        }),
+        _menu(context, Icons.assessment_outlined, 'Отчёты', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
+        }),
+        _menu(context, Icons.settings_outlined, 'Настройки', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
+        }),
+      ],
+    ));
+  }
 }
 class OwnerApartmentsPage extends StatefulWidget {
   const OwnerApartmentsPage({super.key});
