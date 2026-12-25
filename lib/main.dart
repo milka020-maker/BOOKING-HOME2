@@ -485,6 +485,31 @@ Future<HomeWeatherSnapshot?> loadHomeWeather() async {
     AppLog.add('Ошибка чтения кеша погоды на главной', e.toString());
   }
 
+  if (BookingBackend.isInitialized) {
+    try {
+      final data = await BookingBackend.loadYandexWeatherForecast(
+        latitude: 39.7747,
+        longitude: 64.4286,
+        days: 1,
+      );
+      final snapshot = HomeWeatherSnapshot(
+        temperature: (data['current'] as num).round(),
+        code: (data['code'] as num).toInt(),
+        isDay: data['isDay'] as bool? ?? true,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(cacheKey, jsonEncode({
+        'temperature': snapshot.temperature,
+        'code': snapshot.code,
+        'isDay': snapshot.isDay,
+      }));
+      AppLog.setIntegration('Weather API', 'YANDEX WEATHER', 'Bukhara current weather · cached');
+      return snapshot;
+    } catch (e) {
+      AppLog.add('Yandex Weather недоступен на главном экране · резервный источник', e.toString());
+    }
+  }
+
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
     final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
@@ -515,6 +540,7 @@ Future<HomeWeatherSnapshot?> loadHomeWeather() async {
     } catch (e) {
       AppLog.add('Ошибка сохранения кеша погоды на главной', e.toString());
     }
+    AppLog.setIntegration('Weather API', 'OPEN-METEO FALLBACK', 'Bukhara current weather · cache enabled');
     return snapshot;
   } catch (e) {
     AppLog.add('Ошибка обновления погоды на главной', 'Бухара | $e');
