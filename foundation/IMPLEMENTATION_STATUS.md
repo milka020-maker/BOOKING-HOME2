@@ -24,6 +24,7 @@ Default/production branch: unchanged.
 - GitHub source reads confirmed the migration files, Flutter source changes, tests and validation workflow are present on this branch.
 - GitHub Actions run `51741068837` (commit `00cfe802b45afbadf3e6fb562c05002d6be0d1d8`) completed with failure at Flutter static analysis. The analyzer reported 11 `info`-level deprecation notices from Flutter SDK APIs/imports; widget tests and package checks were skipped. No test pass is claimed.
 - Corrective source commit `e758e2c289a47b4a3721809ccc60d8a34de68c94` adds aggregated frame-hitch diagnostics (frames exceeding a 16 ms baseline, with build/raster timing maxima) and reports the actual Flutter target platform instead of hardcoding Android in diagnostics. This instrumentation is source-verified only; real-device smoothness is not yet measured.
+- Source commit `82d689343925b3b0b7ae639ff3ef6c2bb36530f3` makes semantic user-action diagnostics opt-in, adds an in-app consent switch and removes raw touch-coordinate/key-press capture. Technical error/integration logs remain separate. This is a source-level privacy safeguard; UI behavior and consent persistence still require automated/device verification.
 - The validation workflow now uses `flutter analyze --no-pub --no-fatal-infos`: deprecation infos do not block the run, while analyzer warnings/errors remain fatal. A fresh CI run must confirm this change and execute tests/package checks.
 - The domain package now has a public barrel export and corrected const/immutable-list constructor definitions; root analyzer excludes nested package workspaces, while CI now runs separate `dart analyze`/`dart test` steps for the domain package and `dart analyze` for the ports package.
 - Grocery quote selection now locks its reservation and rejects changes after paid/refunded or cancelled/declined/checked-out states. Profile bootstrap for new Supabase Auth users was added to migration 008 with the guest role as the only automatic role.
@@ -41,6 +42,7 @@ Default/production branch: unchanged.
 - Owner operations, apartment editing/photo management, task reminders and competitor price data ingestion.
 - Complete visual comparison against all eight approved reference screens on iPhone, tablet and Android TV.
 - iOS Human Interface Guidelines adaptation: safe areas, Dynamic Type, VoiceOver, touch-target sizing, Reduce Motion, native navigation gestures and iOS responsiveness profiling.
+- App Store privacy/review gates: privacy policy, explicit consent for user-activity logging, permission-purpose strings, account deletion when account creation is enabled, reviewer access and complete non-placeholder flows.
 - iOS native project generation, macOS build workflow and signing/export setup.
 
 ## External credentials and access blockers
