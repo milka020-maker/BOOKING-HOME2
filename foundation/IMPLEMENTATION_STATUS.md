@@ -194,7 +194,7 @@ Default/production branch: unchanged.
 
 ## Current test-readiness blockers — do not mark as complete
 
-- **iOS delivery:** the active repository tree has no `ios/` native project directory and no IPA. No iOS project generation, Xcode archive, signing or installation test has been performed. An Apple signing team/bundle identifier/provisioning setup is still required for a device-installable IPA.
+- **iOS delivery:** the active source tree has no generated `ios/` directory and no IPA artifact. The manual `.github/workflows/build-apk.yml` workflow generates the Flutter iOS Runner during its run and packages unsigned Guest + Owner IPAs; it has not been triggered. It uses `--no-codesign`, so installation still requires the user's chosen signing/sideloading route. No IPA build, signing or iPhone installation test has been performed.
 - **Backend:** Supabase client and migrations exist in source, but project URL/public key are not configured in the app and migrations have not been replayed against a disposable or live Supabase database. No remote migration or deployment has been performed.
 - **Payments:** Click/Payme merchant sandbox credentials, callback verification and end-to-end payment tests are absent. Payment UI/source is not proof of a live payment integration.
 - **Products:** Opto Go partner API access and documentation have not been verified. Live catalogue/stock/price sourcing and the required 30% markup path are not proven operational.
