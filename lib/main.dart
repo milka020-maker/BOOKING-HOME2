@@ -145,7 +145,19 @@ class BookingApp extends StatelessWidget {
     final accent = lime;
     final base = ThemeData(
       brightness: brightness,
+      platform: TargetPlatform.iOS,
       fontFamily: 'Inter',
+      splashFactory: NoSplash.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: dark ? bg : const Color(0xFFF3F5F8),
       cardColor: dark ? panel : Colors.white.withValues(alpha: .94),
       dividerColor: dark ? Colors.white12 : const Color(0xFFDCE2EA),
@@ -180,6 +192,7 @@ class BookingApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: mode,
+      scrollBehavior: const CupertinoScrollBehavior(),
       builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
       home: const HomePage(),
     ),
