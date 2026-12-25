@@ -250,3 +250,22 @@ The eight-screen Booking Home mockup remains the visual source of truth. Apple p
 - Human Interface Guidelines — [Materials](https://developer.apple.com/design/human-interface-guidelines/materials).
 - Xcode — [Improving app responsiveness](https://developer.apple.com/documentation/xcode/improving-app-responsiveness).
 - Xcode — [Improving rendering efficiency](https://developer.apple.com/documentation/xcode/improving-your-app-s-rendering-efficiency).
+
+
+## App Store review and privacy gates
+
+These are release requirements, separate from visual design:
+
+- Provide an accessible in-app privacy policy and a matching App Store Connect privacy-policy URL. Explain collected data, purposes, third-party processors, retention and deletion.
+- Any collection of usage/activity data must be clearly disclosed and explicitly consented to. The app's user-action journal is opt-in; raw touch coordinates and raw key presses must not be collected. Users must be able to turn the journal off.
+- Request iOS permissions only when the related feature is used, with accurate purpose strings. Do not request location, photos, camera, microphone, contacts or tracking permission unless a real implemented feature needs it.
+- If account creation is enabled, provide an in-app account-deletion flow that deletes associated account data except records that must legally be retained. A temporary deactivation option is not enough.
+- If a third-party social login is introduced, review Apple's Sign in with Apple rules before enabling it. Do not add a login provider merely for appearance.
+- Submit a complete, stable app with functioning backend services, reviewer access/demo account where needed, accurate screenshots and no placeholder screens or dead controls.
+- Use only public iOS APIs and ensure the app runs on supported current iOS versions. Confirm privacy manifests and third-party SDK disclosures for every dependency that requires them.
+- Booking Home is a real accommodation booking service, not a repackaged website or a generic template; the final app must provide complete native-feeling booking, account and support workflows.
+
+Apple references:
+- [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), especially completeness, performance, hardware compatibility, user-activity logging and privacy.
+- [Account deletion requirement](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/).
+- [Managing accounts HIG](https://developer.apple.com/design/human-interface-guidelines/managing-accounts).
