@@ -120,6 +120,52 @@ class BookingBackend {
     return row == null ? null : BookingProfile.fromMap(row);
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerReservations() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('reservations')
+        .select('id, apartment_id, guest_id, check_in, check_out, guest_count, status, total, currency, guest_note, apartments!inner(title, owner_id)')
+        .eq('apartments.owner_id', currentUser!.id)
+        .order('created_at', ascending: false);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadPendingServiceLines(
+    String reservationId,
+  ) async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('reservation_services')
+        .select('id, service_name, quantity, unit_price, guest_details')
+        .eq('reservation_id', reservationId)
+        .eq('approval_status', 'requested');
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<int> reviewReservationServices({
+    required String reservationId,
+    required List<String> serviceLineIds,
+    required bool approve,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'owner_review_reservation_services',
+      params: {
+        'p_reservation_id': reservationId,
+        'p_service_line_ids': serviceLineIds,
+        'p_approve': approve,
+      },
+    );
+    if (result is! num) {
+      throw StateError('The owner service-review operation returned an invalid total.');
+    }
+    return result.toInt();
+  }
+
   static Future<String> createReservation({
     required String apartmentId,
     required DateTime checkIn,
