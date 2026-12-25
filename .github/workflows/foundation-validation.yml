@@ -67,6 +67,7 @@ jobs:
         run: |
           deno check supabase/functions/send-diagnostic-report/index.ts
           deno check supabase/functions/expire-unpaid-reservations/index.ts
+          deno check supabase/functions/yandex-weather/index.ts
       - name: Validate domain package
         working-directory: foundation/packages/booking_home_domain
         run: |
