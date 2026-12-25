@@ -50,6 +50,13 @@ const terracotta = Color(0xFFF07862);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLog.init();
+  AppLog.deviceInfo = {
+    'operatingSystem': Platform.operatingSystem,
+    'operatingSystemVersion': Platform.operatingSystemVersion,
+    'locale': Platform.localeName,
+    'appRole': appRole,
+    'debugMode': kDebugMode,
+  };
   final backendReady = await BookingBackend.initialize();
   AppLog.setIntegration(
     'Booking backend',
@@ -3112,7 +3119,7 @@ class ReportsPage extends StatelessWidget {
           const SizedBox(height: 13),
           const Text('Отчёт подготовлен', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          const Text('Диагностический отчёт Booking Home готов. Для отправки выберите почтовое приложение.',
+          const Text('Отчёт Booking Home готов. При подключённом сервере он отправляется автоматически; без сервера откроется системное меню отправки.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.45)),
           const SizedBox(height: 4),
           const Text(diagnosticsEmail, style: TextStyle(color: Colors.white, fontSize: 10)),
@@ -3561,7 +3568,7 @@ class AppLog {
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
-    'Weather API': 'LIVE FORECAST · YANDEX ADAPTER PENDING',
+    'Weather API': 'OPEN-METEO FALLBACK · YANDEX API KEY PENDING',
     'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
@@ -3623,7 +3630,7 @@ class AppLog {
     }
     b
       ..writeln('Payments: DEMO ONLY')
-      ..writeln('Visual QA: device-specific layout must be checked on real phone/tablet/TV')
+      ..writeln('Visual QA: iPhone/iPad runtime comparison against the approved eight-screen reference is pending')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('Persisted events: ${events.length} / 1000')
       ..writeln('--- EVENT LOG ---');
@@ -3649,13 +3656,13 @@ class DiagnosticsPage extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
       const Text('Отчёты и диагностика', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-      const Text('Технический журнал Booking Home · DEMO', style: TextStyle(color: muted)),
+      const Text('Технический журнал Booking Home', style: TextStyle(color: muted)), 
       const SizedBox(height: 16),
       InfoPanel('Устройство', AppLog.platformLabel),
       InfoPanel('Экран', '${size.width.toStringAsFixed(0)} × ${size.height.toStringAsFixed(0)} px'),
       InfoPanel('События записаны', '${AppLog.events.length} · сохраняются между запусками, максимум 1000'),
       ...AppLog.integrations.entries.map((e) => InfoPanel(e.key, e.value)),
-      const InfoPanel('Проверка дизайна', 'В журнал попадают Flutter-ошибки интерфейса, включая overflow и ошибки рендеринга. Визуальную кривизну шрифтов и отступов нужно дополнительно проверять на экране каждого типа устройства.'),
+      const InfoPanel('Контекст приложения', 'Записываются версия ОС, локаль, роль сборки, размер экрана, интеграционные статусы и ошибки Flutter. Визуальное и производительное тестирование выполняется отдельно на iPhone и iPad.'),
       const SizedBox(height: 12),
       FilledButton.icon(
         onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
@@ -3681,7 +3688,7 @@ class DiagnosticsPage extends StatelessWidget {
         icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту'),
       ),
       const SizedBox(height: 12),
-      const Text('Важно: кнопка откроет почтовое приложение с уже заполненным адресом и отчётом. Письмо нужно отправить вручную. Автоматическая отправка в фоне появится после подключения защищённого серверного почтового сервиса.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется только при подключённом сервере, активной учётной записи и настроенном почтовом провайдере. В противном случае откроется системное меню, и письмо потребуется отправить вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
       const SizedBox(height: 20),
       const Text('Последние действия', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       const SizedBox(height: 8),
