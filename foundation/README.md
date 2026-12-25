@@ -1,14 +1,10 @@
-# BOOKING HOME — Foundation workspace
+# BOOKING HOME PREMIUM — Foundation workspace
 
-This directory is an isolated engineering foundation prepared from the existing `booking-home-ultra` branch. It does not replace the approved BOOKING HOME design, the existing Flutter prototype, or the native Android TV implementation.
+This directory contains the source-level engineering foundation for the iOS-only BOOKING HOME PREMIUM app. The approved eight-screen iPhone mockup remains the visual source of truth.
 
-## Why this workspace exists
+Android TV is a separate product, BOOKING HOME ULTRA. Its interface, remote-navigation work and release process are outside Premium scope.
 
-The repository currently contains two different client implementations:
-- Flutter prototype for Android/iOS guest and owner variants.
-- Native Kotlin + Jetpack Compose guest client for Android TV.
-
-They must share one authoritative backend contract. The foundation therefore starts with platform-independent domain entities and ports, while preserving the two existing UI implementations until feature parity and visual acceptance are proven.
+The foundation starts with platform-independent domain entities and ports while the iOS Guest and Owner variants are developed against one authoritative backend contract.
 
 ## Structure
 
@@ -23,17 +19,15 @@ They must share one authoritative backend contract. The foundation therefore sta
 
 ## Important boundary
 
-This is a source-level foundation scaffold, not a production-ready release. It has not been wired into the existing app, connected to a live Supabase project, built, or deployed. No existing application files or assets were changed by this foundation commit.
+This is a source-level foundation scaffold, not a production-ready release. It has not been wired into a live Supabase project, built or deployed. The current Flutter client still has demo/local flows. No IPA build is authorized until the full approved scope and acceptance checks are complete.
 
 ## Next implementation sequence
 
-1. Approve the target architecture and close the unresolved provider/API questions.
-2. Reconcile existing Supabase migrations before applying any database changes.
-3. Implement and test the authoritative database schema, RLS and booking RPCs.
-4. Connect Flutter repositories to the backend while preserving the approved mobile layout.
-5. Connect the Android TV client to the same API contract without changing its accepted composition.
-6. Implement payment, products, weather, chat, notifications and diagnostics adapters.
-7. Run source-level, database, integration, TV remote and iOS checks.
-8. Only after every agreed requirement and acceptance check is complete, request permission for the final build.
+1. Reconcile existing Supabase migrations before applying any database changes.
+2. Implement and test the authoritative database schema, RLS and booking RPCs.
+3. Connect the iOS Flutter repositories to the backend while preserving the approved iPhone layout.
+4. Implement payment, products, weather, chat, notifications and diagnostics adapters.
+5. Run source-level, database, integration and iOS checks.
+6. Only after every agreed requirement and acceptance check is complete, request permission for the final IPA build.
 
 No build, release, merge, deployment or data migration is authorized by this scaffold.
