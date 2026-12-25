@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
@@ -293,11 +294,11 @@ class _HomePageState extends State<HomePage> {
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
           backgroundColor: const Color(0xD9141D2B), indicatorColor: Colors.transparent,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.search), label: 'Поиск'),
-            NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
-            NavigationDestination(icon: Icon(Icons.luggage_outlined), label: 'Брони'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
-            NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
+            NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
+            NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
+            NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+            NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+            NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
           ],
         ),
       ),
@@ -305,11 +306,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<NavigationRailDestination> destinations(bool host) => const [
-    NavigationRailDestination(icon: Icon(Icons.search), label: Text('Поиск')),
-    NavigationRailDestination(icon: Icon(Icons.cloud_outlined), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(Icons.luggage_outlined), label: Text('Брони')),
-    NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
-    NavigationRailDestination(icon: Icon(Icons.assessment_outlined), label: Text('Отчёты')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.search), label: Text('Поиск')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.cloud), label: Text('Погода')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.ticket), label: Text('Брони')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.person), label: Text('Профиль')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.doc_text), label: Text('Отчёты')),
   ];
 
   void book(Stay stay) {
@@ -608,6 +609,18 @@ class ApartmentDetailsPage extends StatefulWidget {
 
 class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
   bool favorite = false;
+  void _openPhotoGallery(List<String> photos, int initialIndex) {
+    AppLog.userAction('Галерея квартиры', 'Открыт просмотр фото ${initialIndex + 1} из ${photos.length} · ${widget.stay.title}');
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => ApartmentPhotoViewer(
+        photos: photos,
+        initialIndex: initialIndex,
+        apartmentTitle: widget.stay.title,
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final apartmentNumber = widget.stay.imageAsset.split('apartment-').last.split('-').first;
@@ -628,9 +641,13 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               child: Stack(fit: StackFit.expand, children: [
                 PageView.builder(
                   itemCount: gallery.length,
-                  itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
+                  itemBuilder: (context, index) => GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openPhotoGallery(gallery, index),
+                    child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
+                    ),
                   ),
                 ),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
@@ -683,11 +700,14 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 scrollDirection: Axis.horizontal,
                 itemCount: gallery.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 640,
-                    errorBuilder: (_, __, ___) => Container(color: panel,
-                      child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
+                itemBuilder: (context, index) => GestureDetector(
+                  onTap: () => _openPhotoGallery(gallery, index),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: AspectRatio(aspectRatio: 1.35, child: Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 640,
+                      errorBuilder: (_, __, ___) => Container(color: panel,
+                        child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
+                  ),
                 ),
               )),
               const SizedBox(height: 22),
@@ -724,6 +744,112 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
       ]),
     );
   }
+}
+
+class ApartmentPhotoViewer extends StatefulWidget {
+  final List<String> photos;
+  final int initialIndex;
+  final String apartmentTitle;
+  const ApartmentPhotoViewer({
+    super.key,
+    required this.photos,
+    required this.initialIndex,
+    required this.apartmentTitle,
+  });
+
+  @override
+  State<ApartmentPhotoViewer> createState() => _ApartmentPhotoViewerState();
+}
+
+class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
+  late final PageController _controller;
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+    _controller = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    body: SafeArea(
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: _controller,
+            itemCount: widget.photos.length,
+            onPageChanged: (value) => setState(() => _index = value),
+            itemBuilder: (context, index) => Center(
+              child: InteractiveViewer(
+                minScale: 1,
+                maxScale: 4,
+                child: Image.asset(
+                  widget.photos[index],
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  cacheWidth: (MediaQuery.sizeOf(context).width *
+                    MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 2400).toInt(),
+                  errorBuilder: (_, __, ___) => const Icon(
+                    CupertinoIcons.photo, color: Colors.white54, size: 64),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 8, left: 12, right: 12,
+            child: Row(
+              children: [
+                CupertinoButton(
+                  padding: const EdgeInsets.all(8),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: const Icon(CupertinoIcons.xmark, color: Colors.white, size: 23),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0x99000000),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${_index + 1} / ${widget.photos.length}',
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 18, right: 18, bottom: 16,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0x99000000),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  widget.apartmentTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class ReviewDraft {
