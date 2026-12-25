@@ -10,7 +10,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Сервер не настроен'), findsOneWidget);
+    expect(find.text('Нет данных сервера'), findsOneWidget);
+    expect(find.textContaining('Сервер не настроен'), findsOneWidget);
     expect(find.text('Заезд завтра'), findsNothing);
     expect(find.text('Выезд и уборка завтра'), findsNothing);
     expect(find.text('Транспортные запросы'), findsNothing);
