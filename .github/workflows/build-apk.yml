@@ -9,10 +9,10 @@ on:
         type: boolean
         default: true
       build_owner:
-        description: 'Build Owner iOS IPA'
+        description: 'Build Owner iOS IPA (not currently requested)'
         required: true
         type: boolean
-        default: true
+        default: false
 
 concurrency:
   group: booking-home-ios-ipa
