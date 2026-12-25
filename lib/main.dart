@@ -340,6 +340,31 @@ class GuestPage extends StatelessWidget {
     ));
   }
 }
+class _PhotoAction extends StatelessWidget {
+  final IconData icon; final VoidCallback onTap; final bool active;
+  const _PhotoAction({required this.icon, required this.onTap, this.active = false});
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0x99131B2A), shape: const CircleBorder(),
+    child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
+      child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 19, color: active ? const Color(0xFFFF5577) : Colors.white))),
+  );
+}
+
+class _AmenityIcon extends StatelessWidget {
+  final IconData icon; final String label;
+  const _AmenityIcon(this.icon, this.label);
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+    Container(width: 42, height: 42, decoration: BoxDecoration(
+      color: const Color(0x66313D54), borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Colors.white.withValues(alpha: .12))),
+      child: Icon(icon, size: 20, color: Colors.white)),
+    const SizedBox(height: 4),
+    Text(label, style: const TextStyle(fontSize: 8, color: Colors.white70)),
+  ]);
+}
+
 class ApartmentDetailsPage extends StatefulWidget {
   final Stay stay;
   final VoidCallback onBook;
@@ -363,45 +388,60 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
           colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
         ))),
         SafeArea(child: Frame(child: CustomScrollView(slivers: [
-          SliverToBoxAdapter(child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: Row(children: [
-              IconButton(tooltip: 'Назад', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
-              const Expanded(child: Text('Апартаменты', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-              IconButton(tooltip: favorite ? 'Убрать из избранного' : 'В избранное',
-                onPressed: () => setState(() => favorite = !favorite),
-                icon: Icon(favorite ? Icons.favorite : Icons.favorite_border, color: favorite ? lime : null)),
-            ]),
-          )),
           SliverToBoxAdapter(child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: SizedBox(height: MediaQuery.sizeOf(context).width > 700 ? 360 : 245,
-              child: PageView.builder(
-                itemCount: gallery.length,
-                itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
-                  errorBuilder: (_, __, ___) => Container(color: panel,
-                    child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
+            child: SizedBox(height: MediaQuery.sizeOf(context).width > 700 ? 360 : 250,
+              child: Stack(fit: StackFit.expand, children: [
+                PageView.builder(
+                  itemCount: gallery.length,
+                  itemBuilder: (context, index) => Image.asset(gallery[index], fit: BoxFit.cover, cacheWidth: 1600,
+                    errorBuilder: (_, __, ___) => Container(color: panel,
+                      child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
+                  ),
                 ),
-              ),
+                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Color(0x55000000), Color(0x00000000), Color(0xD9000000)],
+                  stops: [0, .42, 1],
+                ))),
+                Positioned(left: 8, right: 8, top: 4, child: Row(children: [
+                  _PhotoAction(icon: Icons.arrow_back, onTap: () => Navigator.maybePop(context)),
+                  const Spacer(),
+                  _PhotoAction(icon: favorite ? Icons.favorite : Icons.favorite_border,
+                    onTap: () => setState(() => favorite = !favorite), active: favorite),
+                  const SizedBox(width: 7),
+                  _PhotoAction(icon: Icons.ios_share, onTap: () => Share.share('${widget.stay.title} · ${widget.stay.place}')),
+                ])),
+                Positioned(left: 17, right: 17, bottom: 17, child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.stay.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                    const SizedBox(height: 5),
+                    Row(children: [
+                      const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 16),
+                      const SizedBox(width: 4),
+                      Text(widget.stay.details, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                    ]),
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      const Icon(Icons.location_on_outlined, color: Colors.white70, size: 14),
+                      const SizedBox(width: 4),
+                      Text(widget.stay.place, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                    ]),
+                  ],
+                )),
+              ]),
             ),
           )),
-          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 20, 18, 120),
+          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
             sliver: SliverList(delegate: SliverChildListDelegate([
-              Text(widget.stay.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 7),
-              Row(children: [
-                const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 19),
-                const SizedBox(width: 5),
-                Text(widget.stay.details, style: const TextStyle(color: muted, fontSize: 12)),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: const [
+                _AmenityIcon(Icons.wifi, 'Wi-Fi'),
+                _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
+                _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
+                _AmenityIcon(Icons.tv, 'ТВ'),
+                _AmenityIcon(Icons.pets_outlined, 'Удобства'),
               ]),
-              const SizedBox(height: 8),
-              Row(children: [
-                const Icon(Icons.location_on_outlined, color: muted, size: 17),
-                const SizedBox(width: 5),
-                Expanded(child: Text(widget.stay.place, style: const TextStyle(color: muted))),
-              ]),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
               SizedBox(height: 92, child: ListView.separated(
