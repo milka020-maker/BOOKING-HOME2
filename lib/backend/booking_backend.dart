@@ -123,6 +123,25 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<List<Map<String, dynamic>>> loadApartmentUnavailablePeriods({
+    required String apartmentId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    _requireInitialized();
+    String dateOnly(DateTime value) =>
+        '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+    final rows = await client.rpc('guest_list_apartment_unavailable_periods', params: {
+      'p_apartment_id': apartmentId,
+      'p_from': dateOnly(from),
+      'p_to': dateOnly(to),
+    });
+    if (rows is! List) {
+      throw StateError('The availability service returned an invalid result.');
+    }
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
   static Future<List<Map<String, dynamic>>> loadApartmentPhotos(String apartmentId) async {
     _requireInitialized();
     final rows = await client
