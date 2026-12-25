@@ -1532,10 +1532,10 @@ class _BookingPageState extends State<BookingPage> {
         }
 
         if (productRequested) {
-          final match = RegExp(r'Продукты к приезду:\\s*([\\s\\S]+)', caseSensitive: false)
+          final match = RegExp(r'Продукты к приезду:\s*([\s\S]+)', caseSensitive: false)
               .firstMatch(serviceDetails);
           final rawItems = (match?.group(1) ?? '')
-              .split(RegExp(r'[,;\\n]+'))
+              .split(RegExp(r'[,;\n]+'))
               .map((item) => item.trim())
               .where((item) => item.isNotEmpty)
               .toList(growable: false);
@@ -1544,7 +1544,7 @@ class _BookingPageState extends State<BookingPage> {
           } else {
             try {
               final items = rawItems.map((raw) {
-                final quantityMatch = RegExp(r'^(.*?)(?:\\s*[xх×]\\s*(\\d+))?$').firstMatch(raw);
+                final quantityMatch = RegExp(r'^(.*?)(?:\s*[xх×]\s*(\d+))?$').firstMatch(raw);
                 final name = (quantityMatch?.group(1) ?? raw).trim();
                 final quantity = int.tryParse(quantityMatch?.group(2) ?? '') ?? 1;
                 return <String, Object?>{'name': name, 'quantity': quantity};
