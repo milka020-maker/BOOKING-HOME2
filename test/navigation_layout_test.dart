@@ -38,6 +38,12 @@ void main() {
 
     expect(find.text('Текущий режим приложения'), findsOneWidget);
     expect(find.text('Журнал действий'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Данные и удаление'),
+      350,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Данные и удаление'), findsOneWidget);
   });
 }
