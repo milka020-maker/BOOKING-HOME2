@@ -211,3 +211,12 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Guest product names and quantities are submitted separately from service requests. The owner can enter a confirmed supplier subtotal; the server calculates the guest total. The guest projection never returns supplier subtotal or markup.
 - Guest UI supports accepting/rejecting a quote and adding/removing the accepted final amount from the reservation total before payment. Owner UI lists product requests and sends quotes.
 - Opto Go API access and automated internet supplier lookup are still unavailable. The current owner-entered subtotal is an explicit manual quote path, not a claim that automated sourcing is live. These requirements remain unchecked pending migration replay and runtime authorization tests.
+
+
+## Diagnostics delivery source pass (2026-12-26) — source validated, live delivery blocked
+
+- Added a separate default-off email-delivery consent switch, independent from user-action logging consent.
+- When enabled, an authenticated session can send a diagnostic report at app launch/sign-in, at most once every 24 hours. Manual report sending remains available.
+- The action log remains opt-in; technical events are always captured, with credential and email redaction.
+- Source validation for commit b92eba7c87bdaebb1d2389458aefc580eccffefa passed: Flutter analyze, widget/unit tests, SQL syntax, Deno type-check and domain/ports checks.
+- Email delivery itself is still unverified until Resend credentials/sender configuration and deployment are approved. This is not marked as live.
