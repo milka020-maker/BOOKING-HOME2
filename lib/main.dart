@@ -28,6 +28,20 @@ Future<void> openDiagnosticEmail(String subject, String body) async {
     'body': body,
   });
 }
+Future<bool> deliverDiagnosticReport(String report) async {
+  if (!AppLog.usageConsent.value) {
+    throw StateError('Сначала включите «Журнал действий» в профиле и подтвердите отправку диагностических данных.');
+  }
+  if (BookingBackend.isInitialized && BookingBackend.currentUser != null) {
+    final emailId = await BookingBackend.sendDiagnosticReport(report);
+    AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
+    return true;
+  }
+  await openDiagnosticEmail('[BOOKING HOME] Diagnostic report', report);
+  AppLog.add('DIAGNOSTIC REPORT SHARED MANUALLY', 'System share sheet opened; automatic email delivery was not performed.');
+  return false;
+}
+
 const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF2878F0);
 const terracotta = Color(0xFFF07862);
 
@@ -2032,8 +2046,12 @@ class ReportsPage extends StatelessWidget {
           SizedBox(width: double.infinity, height: 40, child: TextButton.icon(
             onPressed: () async {
               try {
-                await openDiagnosticEmail('[BOOKING HOME] Операционный отчёт', report);
-                AppLog.userAction('Отправка отчёта', 'Открыт системный экран отправки для $diagnosticsEmail');
+                final sent = await deliverDiagnosticReport(report);
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(sent
+                    ? 'Почтовый сервис подтвердил приём отчёта.'
+                    : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
+                );
               } catch (e) {
                 AppLog.add('Ошибка отправки отчёта', e.toString());
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
@@ -2454,7 +2472,7 @@ class AppLog {
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
     'Push notifications': 'NOT CONNECTED',
-    'Email delivery': 'EMAIL COMPOSER ONLY',
+    'Email delivery': 'SERVER FUNCTION · RESEND CONFIG REQUIRED',
     'Identity / E-mehmon': 'NOT CONNECTED',
   };
   static Future<void> init() async {
@@ -2555,8 +2573,12 @@ class DiagnosticsPage extends StatelessWidget {
         onPressed: () async {
           final body = AppLog.report(size: size);
           try {
-            await openDiagnosticEmail('[BOOKING HOME REPORT] Diagnostic report', body);
-            AppLog.userAction('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
+            final sent = await deliverDiagnosticReport(body);
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(sent
+                ? 'Почтовый сервис подтвердил приём отчёта.'
+                : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
+            );
           } catch (e) {
             AppLog.add('Ошибка почты', e.toString());
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
