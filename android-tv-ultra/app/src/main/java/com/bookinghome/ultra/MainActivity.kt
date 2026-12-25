@@ -1346,7 +1346,7 @@ private fun DetailScreen(en: Boolean, apartment: Apartment, photoIndex: Int, fir
         val infoScrollScope = rememberCoroutineScope()
         val infoScrollStepPx = with(LocalDensity.current) { 220.dp.toPx() }
         Column(
-            Modifier.weight(40f).fillMaxHeight().verticalScroll(infoScrollState).focusRequester(panelFocus)
+            Modifier.weight(46f).fillMaxHeight().verticalScroll(infoScrollState).focusRequester(panelFocus)
                 .focusProperties { left = firstFocus; up = firstFocus }
                 .onFocusChanged { panelFocused = it.isFocused; if (it.isFocused) onFocused("details_info") }
                 .tvFocusGlow(panelFocused, 14.dp)
