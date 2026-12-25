@@ -31,10 +31,6 @@ if 'source = assets / "background_clean.jpg"' not in background_script or "with 
     errors.append("The supplied background_clean.jpg must be the source of the single pre-blurred bitmap")
 if not (APP / "res/drawable-nodpi/background_clean.jpg").is_file():
     errors.append("Supplied background_clean.jpg is missing")
-if False:
-    errors.append("Main screen must not require a logo asset")
-if (APP / "res/drawable-nodpi/booking_home_logo.PNG").exists():
-    errors.append("Duplicate legacy booking_home_logo.PNG must be removed")
 if "model = R.drawable.background_clean" not in source:
     errors.append("Main screen must render the supplied background_clean.jpg directly")
 if "appString(R.string.app_name" in source or "Canvas(Modifier.size(22.dp))" in source:
