@@ -614,7 +614,38 @@ class InfoPanel extends StatelessWidget {
   final String title, body;
   const InfoPanel(this.title, this.body, {super.key});
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(19), child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xB8293B50), Color(0x88202C3B)]), borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white.withValues(alpha: .13)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 7), Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5))]))));
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(19),
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        // Translucent matte surface: avoids a per-card BackdropFilter during scrolling.
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xB8293B50), Color(0x88202C3B)],
+        ),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .14),
+            blurRadius: 9,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
+          Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
+        ],
+      ),
+    ),
+  );
 }
 
 class CalendarPage extends StatefulWidget {
