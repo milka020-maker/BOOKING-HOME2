@@ -722,7 +722,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             child: Column(children: [
               const Icon(Icons.rate_review_outlined, size: 32, color: muted),
               const SizedBox(height: 9),
-              const Text('Подтверждённые отзывы', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              const Text('Отзывы гостей', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               const Text('Пока нет опубликованных комментариев. Демонстрационные звёзды сохраняются для тестирования; вымышленные имена и отзывы не показываются.',
                 textAlign: TextAlign.center,
