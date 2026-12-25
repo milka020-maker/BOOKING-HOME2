@@ -1241,6 +1241,160 @@ class OwnerPage extends StatelessWidget {
     ],
   ));
 }
+class ReservationChatPage extends StatefulWidget {
+  final String reservationId;
+  final String title;
+  const ReservationChatPage({super.key, required this.reservationId, required this.title});
+  @override
+  State<ReservationChatPage> createState() => _ReservationChatPageState();
+}
+
+class _ReservationChatPageState extends State<ReservationChatPage> {
+  final _message = TextEditingController();
+  Map<String, dynamic>? _conversation;
+  Stream<List<Map<String, dynamic>>>? _messages;
+  bool _loading = true;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConversation();
+  }
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadConversation() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() { _loading = false; _error = 'Войдите в аккаунт, чтобы открыть чат.'; });
+      return;
+    }
+    if (mounted) setState(() { _loading = true; _error = null; });
+    try {
+      _conversation = await BookingBackend.loadConversation(widget.reservationId);
+      if (_conversation != null) {
+        final conversationId = _conversation!['id'].toString();
+        _messages = BookingBackend.watchConversationMessages(conversationId);
+        await BookingBackend.markConversationRead(conversationId);
+      } else {
+        _messages = Stream.value(const <Map<String, dynamic>>[]);
+      }
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _send() async {
+    final body = _message.text.trim();
+    if (body.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await BookingBackend.sendReservationMessage(
+        reservationId: widget.reservationId,
+        body: body,
+      );
+      _message.clear();
+      await _loadConversation();
+      AppLog.add('Сообщение отправлено', 'Бронирование ${widget.reservationId}');
+    } catch (e) {
+      AppLog.add('Ошибка отправки сообщения', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось отправить сообщение: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userId = BookingBackend.currentUser?.id;
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(widget.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 16)),
+        backgroundColor: bg,
+      ),
+      body: SafeArea(child: Column(children: [
+        if (_loading) const LinearProgressIndicator(),
+        if (_error != null) Padding(
+          padding: const EdgeInsets.all(14),
+          child: InfoPanel('Чат недоступен', _error!),
+        ),
+        Expanded(child: _messages == null
+          ? const Center(child: Text('Переписка пока не создана.', style: TextStyle(color: muted)))
+          : StreamBuilder<List<Map<String, dynamic>>>(
+              stream: _messages,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return Center(child: Text('Ошибка чата: ${snapshot.error}'));
+                final messages = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (messages.isEmpty) return const Center(
+                  child: Text('Начните переписку по бронированию.', style: TextStyle(color: muted)),
+                );
+                return ListView.builder(
+                  padding: const EdgeInsets.all(14),
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final message = messages[index];
+                    final mine = message['sender_id'] == userId;
+                    return Align(
+                      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: mine ? const Color(0xFF245EAD) : const Color(0xAA29374D),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Align(alignment: Alignment.centerLeft,
+                            child: Text(message['body']?.toString() ?? '', style: const TextStyle(color: Colors.white, fontSize: 13))),
+                          const SizedBox(height: 4),
+                          Text(message['created_at']?.toString() ?? '',
+                            style: const TextStyle(color: Colors.white70, fontSize: 8)),
+                        ]),
+                      ),
+                    );
+                  },
+                );
+              },
+            )),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          decoration: const BoxDecoration(color: Color(0xEE151E2D)),
+          child: Row(children: [
+            Expanded(child: TextField(
+              controller: _message,
+              minLines: 1,
+              maxLines: 4,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => _send(),
+              decoration: const InputDecoration(
+                hintText: 'Сообщение владельцу или гостю',
+                border: InputBorder.none,
+              ),
+            )),
+            IconButton(
+              onPressed: _sending || _error != null ? null : _send,
+              icon: _sending
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.send, color: lime),
+            ),
+          ]),
+        ),
+      ])),
+    );
+  }
+}
+
 class OwnerReservationsPage extends StatefulWidget {
   const OwnerReservationsPage({super.key});
   @override
@@ -1417,6 +1571,11 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
               OutlinedButton(
                 onPressed: () => _offerPrice(id),
                 child: const Text('Предложить цену'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => ReservationChatPage(reservationId: id, title: apartmentName))),
+                child: const Text('Чат с гостем'),
               ),
             ]),
           ]),
@@ -1966,9 +2125,25 @@ class _BookingListPageState extends State<BookingListPage> {
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
       final currency = row['currency'] ?? '';
-      return InfoPanel(
-        'Бронирование · ${row['status'] ?? 'статус не указан'}',
-        'Заезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency\nID: ${row['id']}',
+      final id = row['id'].toString();
+      return Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Бронирование · ${row['status'] ?? 'статус не указан'}',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 5),
+          Text('Заезд: ${row['check_in'] ?? '—'}\\nВыезд: ${row['check_out'] ?? '—'}\\nГостей: ${row['guest_count'] ?? '—'}\\nИтого: $total $currency',
+            style: const TextStyle(color: muted, fontSize: 11, height: 1.45)),
+          Align(alignment: Alignment.centerRight, child: TextButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(
+              builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
+            icon: const Icon(Icons.chat_bubble_outline, size: 16),
+            label: const Text('Чат с владельцем'),
+          )),
+        ]),
       );
     }),
     if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
