@@ -14,6 +14,7 @@ const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
 const bool isOwnerBuild = appRole == 'owner';
 
 const diagnosticsEmail = 'amiran.khalilov@yandex.com';
+const weatherForecastDays = 7;
 
 Future<void> openDiagnosticEmail(String subject, String body) async {
   if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -2670,14 +2671,14 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     final coordinates = cities[city]!;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
-      // Same live provider, endpoint, coordinate scheme and five-day forecast as Booking Home Ultra.
+      // Same live provider, endpoint, coordinate scheme and seven-day forecast as Booking Home Ultra.
       // Extra current fields are requested for the approved mockup's humidity/wind/pressure row.
       final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
         'latitude': coordinates[0].toString(),
         'longitude': coordinates[1].toString(),
         'current': 'temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure',
         'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
-        'forecast_days': '5',
+        'forecast_days': weatherForecastDays.toString(),
         'timezone': 'auto',
       });
       final request = await client.getUrl(uri);
@@ -2723,7 +2724,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       } catch (e) {
         AppLog.add('Ошибка сохранения кеша погоды', '$city | $e');
       }
-      AppLog.setIntegration('Weather API', 'CONNECTED', 'Open-Meteo · $city · 5-day forecast · cache enabled');
+      AppLog.setIntegration('Weather API', 'CONNECTED', 'Open-Meteo · $city · 7-day forecast · cache enabled');
     } catch (e) {
       if (!mounted || generation != requestGeneration) return;
       if (currentTemp == null) await _restoreCache();
@@ -2825,7 +2826,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       ]))),
     ])),
     const SizedBox(height: 17),
-    const Text('ПРОГНОЗ НА 5 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
+    const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
     const SizedBox(height: 8),
     SizedBox(height: 108, child: ListView.separated(
       scrollDirection: Axis.horizontal,
