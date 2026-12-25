@@ -502,12 +502,37 @@ class BookingPage extends StatefulWidget {
   State<BookingPage> createState() => _BookingPageState();
 }
 class _BookingPageState extends State<BookingPage> {
-  int nights = 2;
+  late DateTimeRange selectedDates;
+  int get nights => selectedDates.duration.inDays;
   final selected = <String>{};
   final wishes = TextEditingController();
   final prices = {'Встреча и трансфер': 80000, 'Обратный трансфер': 80000, 'Поиск гида': 150000, 'Автомобиль с водителем': 200000};
   int get extra => selected.fold(0, (sum, name) => sum + (prices[name] ?? 0));
   int get total => widget.stay.nightlyRateUzs * nights + extra;
+  @override
+  void initState() {
+    super.initState();
+    final checkIn = DateTime.now().add(const Duration(days: 1));
+    selectedDates = DateTimeRange(start: DateTime(checkIn.year, checkIn.month, checkIn.day),
+      end: DateTime(checkIn.year, checkIn.month, checkIn.day).add(const Duration(days: 2)));
+  }
+  Future<void> _chooseDates() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+      initialDateRange: selectedDates,
+      helpText: 'Выберите даты проживания',
+      saveText: 'ПРИМЕНИТЬ',
+      builder: (context, child) => Theme(
+        data: Theme.of(context),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) setState(() => selectedDates = picked);
+    if (picked != null) AppLog.add('Выбор дат', 'Заезд: ${picked.start.toIso8601String()} · Выезд: ${picked.end.toIso8601String()}');
+  }
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
   @override
@@ -516,7 +541,21 @@ class _BookingPageState extends State<BookingPage> {
       Text(widget.stay.title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
       Text(widget.stay.place, style: const TextStyle(color: muted)),
       const SizedBox(height: 18), const Text('ПРОЖИВАНИЕ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
-      Row(children: [const Text('Количество ночей'), const Spacer(), IconButton(onPressed: () => setState(() => nights = (nights - 1).clamp(1, 30)), icon: const Icon(Icons.remove_circle_outline)), Text('$nights'), IconButton(onPressed: () => setState(() => nights = (nights + 1).clamp(1, 30)), icon: const Icon(Icons.add_circle_outline))]),
+      Card(color: panel, child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: _chooseDates,
+        child: Padding(padding: const EdgeInsets.all(15), child: Row(children: [
+          const Icon(Icons.calendar_month_outlined, color: lime),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Даты проживания', style: TextStyle(color: muted, fontSize: 11)),
+            Text('${selectedDates.start.day.toString().padLeft(2, '0')}.${selectedDates.start.month.toString().padLeft(2, '0')}.${selectedDates.start.year} — ${selectedDates.end.day.toString().padLeft(2, '0')}.${selectedDates.end.month.toString().padLeft(2, '0')}.${selectedDates.end.year}',
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text('$nights ночи', style: const TextStyle(color: muted, fontSize: 11)),
+          ])),
+          const Icon(Icons.edit_calendar_outlined, color: muted),
+        ])),
+      )),
       const Divider(color: Colors.white12), const SizedBox(height: 10),
       const Text('ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.5)),
       ...prices.entries.map((e) => CheckboxListTile(value: selected.contains(e.key), onChanged: (v) => setState(() => v == true ? selected.add(e.key) : selected.remove(e.key)),
@@ -535,8 +574,8 @@ class _BookingPageState extends State<BookingPage> {
       ])),
       const SizedBox(height: 15),
       FilledButton(onPressed: () {
-        AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
-        widget.onSave('DEMO · ${widget.stay.title} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
+        AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
+        widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
         Navigator.pop(context);
       }, style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(16)), child: const Text('Подтвердить DEMO-бронирование')),
       const SizedBox(height: 8), const Text('Тестовая бронь. Реальная оплата не производится.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
