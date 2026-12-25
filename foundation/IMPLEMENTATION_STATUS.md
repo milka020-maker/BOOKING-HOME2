@@ -170,3 +170,13 @@ Default/production branch: unchanged.
 - Guest booking UI now displays the server-generated 15-minute payment deadline and payment status for each unpaid reservation.
 - Follow-up source commits added the payment-status field to the guest reservation query and deadline display. Those two small follow-up commits still require the next CI run.
 - No build, migration replay, Supabase deployment, Cron scheduling, provider payment, or email send occurred.
+
+
+## Verified guest reviews (2026-12-25)
+
+- Added migration 011 with one review per completed reservation, rating constraint 1–5, comment length validation, public read-only review access, and server-only submission RPC.
+- Review submission verifies the authenticated guest owns a reservation in `checked_out` status. Direct client table writes are revoked.
+- Added Flutter client methods to load reviews, find a completed stay eligible for review, submit a review, and calculate server-derived rating/count for live apartment cards.
+- Apartment Reviews screen now displays real comments only when returned by the backend. Demo star ratings remain for test/demo catalogue cards, clearly labelled as demonstration data when no verified reviews exist. No fabricated author names, photos or comments are inserted.
+- GitHub Actions run #161 on commit `1989155d875bc3495e302a313fb0a20d1eb7c04e` passed Flutter analyze/tests, SQL syntax parsing (including migration 011), Deno type-check for both Edge Functions, domain package tests/analyze and ports analysis.
+- No migration replay, Supabase deployment, live review submission, or real-device visual test has been performed.
