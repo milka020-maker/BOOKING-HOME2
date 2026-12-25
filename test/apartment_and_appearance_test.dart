@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:booking_home/main.dart';
+
+void main() {
+  const stay = Stay(
+    'Апартаменты Registan',
+    'Бухара · ул. Регистан',
+    500000,
+    r'$50',
+    '4.9 · 124 отзыва',
+    Color(0xFF253B5D),
+    'assets/apartments/apartment-1-main.JPG',
+  );
+
+  testWidgets('Apartment details opens from a listing and exposes booking action', (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: ApartmentDetailsPage(stay: stay, onBook: () {}),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Апартаменты Registan'), findsOneWidget);
+    expect(find.text('Галерея'), findsOneWidget);
+    expect(find.text('Описание'), findsOneWidget);
+    expect(find.text('Забронировать'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Apartment reviews destination does not fabricate review content', (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: ApartmentReviewsPage(stay: stay),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Отзывы гостей'), findsOneWidget);
+    expect(find.textContaining('вымышленные имена'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Appearance setting exposes exactly the three approved choices', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: Builder(builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => AppearanceController.showChooser(context),
+          child: const Text('Открыть тему'),
+        ),
+      )),
+    ));
+    await tester.tap(find.text('Открыть тему'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Тёмная'), findsOneWidget);
+    expect(find.text('Светлая'), findsOneWidget);
+    expect(find.text('Как на устройстве'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
