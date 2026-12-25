@@ -1,41 +1,51 @@
-# BOOKING HOME — Original asset map
+# BOOKING HOME PREMIUM — verified original asset map
 
-All paths below refer to the existing repository on `foundation/booking-home-platform`. These are the user's original files; do not replace them with Unsplash or stock images.
+All paths below are confirmed present on branch `foundation/booking-home-platform` as of the asset review. Filenames are case-sensitive and must be used exactly. These are the owner's photos; do not substitute stock, generated or unrelated images.
 
-## Confirmed source paths
+## Welcome and backgrounds
 
-### Main / welcome backgrounds
-- `assets/backgrounds/booking-home-background.jpg` — permanent main app background.
-- `assets/backgrounds/welcome-screen.JPG` — supplied welcome/start image.
+- `assets/backgrounds/welcome-screen.JPG` — supplied Welcome/start photo, currently used in the home welcome banner.
+- `assets/backgrounds/main-background.JPG` — supplied main-screen background, currently used as the full-screen background behind the app shell.
+- `assets/backgrounds/weather-background.jpg` — supplied weather screen background, used behind live weather data with a dark readability gradient.
+- `assets/backgrounds/booking-home-background.jpg` — earlier original Booking Home background, retained and bundled; don't silently swap it for the newly supplied main background.
 
-### Apartment photography
-- `assets/apartments/apartment-1-main.JPG`
-- `assets/apartments/apartment-1-interior.JPG`
-- `assets/apartments/apartment-2-main.JPG`
-- `assets/apartments/apartment-2-interior.JPG`
-- `assets/apartments/apartment-3-main.JPG`
-- `assets/apartments/apartment-3-interior.JPG`
-- `assets/apartments/apartment-4-main.JPG`
-- `assets/apartments/apartment-4-interior.JPG`
+## Apartments — 16 originals, 4 per listing
 
-The four main images are assigned in order to Registan, Ark, Lyabi House, and Mirzo Ulugbek in the current Flutter catalogue source. The interior images remain available for each apartment's gallery and must be connected when the detail-gallery implementation is assembled.
+| Listing | Cover / catalogue | Gallery image 2 | Gallery image 3 | Gallery image 4 |
+|---|---|---|---|---|
+| Registan | `apartment-1-main.JPG` | `apartment-1-2.JPG` | `apartment-1-3.JPG` | `apartment-1-interior.JPG` |
+| Ark | `apartment-2-main.JPG` | `apartment-2-2.JPG` | `apartment-2-3.JPG` | `apartment-2-interior.JPG` |
+| Lyabi House | `apartment-3-main.JPG` | `apartment-3-2.JPG` | `apartment-3-3.JPG` | `apartment-3-interior.JPG` |
+| Mirzo Ulugbek | `apartment-4-main.JPG` | `apartment-4-2.JPG` | `apartment-4-3.JPG` | `apartment-4-interior.JPG` |
 
-### Branding
+Full paths are under `assets/apartments/`. The Flutter detail gallery builds all four exact-case paths by listing number. Covers are assigned in the same listing order.
+
+## Services — 3 originals
+
+- `assets/services/transfer-car.jpg` — car / transfer image used in Service Details.
+- `assets/services/guide-man.JPG` — selectable male guide portrait.
+- `assets/services/guide-woman.JPG` — selectable female guide portrait.
+
+## Branding — placement intentionally deferred
+
 - `assets/branding/IMG_1146.jpeg`
 - `assets/branding/IMG_1190.PNG`
 
-The user has explicitly deferred the separate logo placement until later. Do not add a guessed logo or the old missing `booking_home_icon.png`. Inspect the two branding files visually before assigning their purpose.
+The user has asked to pause logo selection and in-screen placement. Do not add, imitate or reposition a logo inside the UI until separate approval. Welcome image may have embedded branding; don't overlay another logo.
 
-## Missing / not yet confirmed
-- Separate transparent logo/wordmark: intentionally deferred by user.
-- Car-in-Bukhara service hero photo.
-- Guide portrait.
-- Approved review avatars (or use actual user profile avatars after authentication).
-- Weather background/illustration assets matching the reference; do not substitute unrelated stock photos.
-- Amenity icon set.
+## Current image usage verified in Flutter source
 
-## Asset handling rules
-- Preserve filename case exactly.
-- Keep the original source files in place.
-- Use Image.asset for these bundled images; no remote Unsplash URLs for the four apartment covers or the home background.
-- Welcome photo may already contain branding as part of the supplied image; do not overlay a second logo until the user approves the separate logo.
+- Main background: `main-background.JPG`
+- Welcome banner: `welcome-screen.JPG`
+- Weather hero/background: `weather-background.jpg`
+- Apartment covers: the four `*-main.JPG` images
+- Apartment details gallery: main + numbered 2/3 + interior image for each listing
+- Service hero: `transfer-car.jpg`
+- Guide choice cards: both guide portraits
+
+## Verification
+
+- Repository directory listing confirms all 16 apartment photos, 3 service photos, and 3 named screen photos exist.
+- Flutter asset declarations include the backgrounds, apartment directory, and services directory; exact-case load test added at `test/approved_photo_assets_test.dart`.
+- Source references were inspected for main, welcome, weather, apartment detail gallery, transport, and guide selectors.
+- This is source and repository verification only. No build was run, and visual pixel comparison / running-iPhone screenshot acceptance remains open until actual app screenshots are available.
