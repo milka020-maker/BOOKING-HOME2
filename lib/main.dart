@@ -181,15 +181,19 @@ class HomePage extends StatefulWidget {
 }
 class _HomePageState extends State<HomePage> {
   final bool owner = isOwnerBuild;
-  int tab = 0;
+  int tab = isOwnerBuild ? 3 : 0;
   final reservations = <String>[];
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 850;
-    final pages = owner
-      ? <Widget>[OwnerPage(items: reservations), const CalendarPage(), const ServicesPage(), const WeatherPage(), const MarketMonitorPage(), ReportsPage(isTv: widget.isTv), const ProfilePage()]
-      : <Widget>[GuestPage(wide: wide, onBook: book), const WeatherPage(), BookingListPage(items: reservations), const ProfilePage(), ReportsPage(isTv: widget.isTv)];
+    final pages = <Widget>[
+      GuestPage(wide: wide, onBook: book),
+      const WeatherPage(),
+      BookingListPage(items: reservations),
+      owner ? OwnerPage(items: reservations) : const ProfilePage(),
+      ReportsPage(isTv: false),
+    ];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
@@ -207,15 +211,7 @@ class _HomePageState extends State<HomePage> {
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
           backgroundColor: const Color(0xD9141D2B), indicatorColor: Colors.transparent,
-          destinations: owner ? const [
-            NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
-            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Календарь'),
-            NavigationDestination(icon: Icon(Icons.room_service_outlined), label: 'Услуги'),
-            NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
-            NavigationDestination(icon: Icon(Icons.insights_outlined), label: 'Рынок'),
-            NavigationDestination(icon: Icon(Icons.assessment_outlined), label: 'Отчёты'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
-          ] : const [
+          destinations: const [
             NavigationDestination(icon: Icon(Icons.search), label: 'Поиск'),
             NavigationDestination(icon: Icon(Icons.cloud_outlined), label: 'Погода'),
             NavigationDestination(icon: Icon(Icons.luggage_outlined), label: 'Брони'),
@@ -227,15 +223,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  List<NavigationRailDestination> destinations(bool host) => host ? const [
-    NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: Text('Обзор')),
-    NavigationRailDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: Text('Календарь')),
-    NavigationRailDestination(icon: Icon(Icons.room_service_outlined), selectedIcon: Icon(Icons.room_service), label: Text('Услуги')),
-    NavigationRailDestination(icon: Icon(Icons.cloud_outlined), selectedIcon: Icon(Icons.cloud), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: Text('Рынок')),
-    NavigationRailDestination(icon: Icon(Icons.assessment_outlined), selectedIcon: Icon(Icons.assessment), label: Text('Отчёты')),
-    NavigationRailDestination(icon: Icon(Icons.person_outline), label: Text('Профиль')),
-  ] : const [
+  List<NavigationRailDestination> destinations(bool host) => const [
     NavigationRailDestination(icon: Icon(Icons.search), label: Text('Поиск')),
     NavigationRailDestination(icon: Icon(Icons.cloud_outlined), label: Text('Погода')),
     NavigationRailDestination(icon: Icon(Icons.luggage_outlined), label: Text('Брони')),
