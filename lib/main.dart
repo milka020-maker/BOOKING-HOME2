@@ -2462,6 +2462,9 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, Icons.room_service_outlined, 'Услуги', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
         }),
+        _menu(context, Icons.shopping_basket_outlined, 'Заказы продуктов', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
+        }),
         _menu(context, Icons.price_change_outlined, 'Мониторинг рынка', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketMonitorPage()));
         }),
@@ -2475,6 +2478,179 @@ class _OwnerPageState extends State<OwnerPage> {
     ));
   }
 }
+class OwnerGroceryOrdersPage extends StatefulWidget {
+  const OwnerGroceryOrdersPage({super.key});
+  @override
+  State<OwnerGroceryOrdersPage> createState() => _OwnerGroceryOrdersPageState();
+}
+
+class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _orders = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца и подключите сервер.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      _orders = await BookingBackend.loadOwnerGroceryOrders();
+    } catch (e) {
+      _error = e.toString();
+      AppLog.add('Ошибка загрузки заказов продуктов владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _quote(Map<String, dynamic> order) async {
+    final controller = TextEditingController(
+      text: order['supplier_subtotal']?.toString() ?? '',
+    );
+    final subtotal = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF1B2437),
+        title: const Text('Рассчитать предложение'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Подтверждённая сумма закупки (UZS)',
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text('Сервер автоматически добавит 30%. Гость увидит только итоговую сумму.',
+            style: TextStyle(color: muted, fontSize: 10)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Отмена')),
+          FilledButton(
+            onPressed: () {
+              final value = int.tryParse(controller.text.trim());
+              if (value == null || value < 0) return;
+              Navigator.pop(dialogContext, value);
+            },
+            child: const Text('Отправить предложение'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (subtotal == null) return;
+    try {
+      final total = await BookingBackend.ownerQuoteGroceryOrder(
+        orderId: order['id'].toString(),
+        supplierSubtotal: subtotal,
+      );
+      AppLog.add('Владелец отправил предложение по продуктам',
+        'Заказ: ${order['id']} · закупка: $subtotal · итог с наценкой 30%: $total');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Предложение отправлено: ${_groupThousands(total)} UZS')),
+      );
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка расчёта предложения по продуктам', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось отправить предложение: $e')),
+      );
+    }
+  }
+
+  Future<void> _decline(String orderId) async {
+    try {
+      await BookingBackend.ownerDeclineGroceryOrder(orderId);
+      AppLog.add('Владелец отклонил заказ продуктов', orderId);
+      await _load();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось отклонить запрос: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Frame(child: ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Row(children: [
+        IconButton(onPressed: () => Navigator.maybePop(context),
+          icon: const Icon(Icons.arrow_back)),
+        const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+        IconButton(onPressed: _loading ? null : _load,
+          icon: const Icon(Icons.refresh)),
+      ]),
+      const InfoPanel('Расчёт стоимости',
+        'Укажите подтверждённую сумму закупки. Наценка 30% применяется на сервере; гость не получает базовую цену и размер наценки. Автоматический источник Opto Go ещё не подключён.'),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error != null) InfoPanel('Заказы недоступны', _error!),
+      if (!_loading && _error == null && _orders.isEmpty)
+        const InfoPanel('Новых заказов нет', 'Запросы продуктов от гостей появятся здесь после оформления бронирования.'),
+      ..._orders.map((order) {
+        final items = (order['items'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => '${item['name']} × ${item['quantity']}')
+            .join(' · ');
+        final status = order['quote_status']?.toString() ?? 'requested';
+        final base = order['supplier_subtotal'] is num
+            ? _groupThousands((order['supplier_subtotal'] as num).toInt())
+            : '—';
+        final total = order['customer_quote_total'] is num
+            ? _groupThousands((order['customer_quote_total'] as num).toInt())
+            : '—';
+        final orderId = order['id'].toString();
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.white12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Запрос · ${order['reservation_id']}',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+            const SizedBox(height: 6),
+            Text(items, style: const TextStyle(color: muted, fontSize: 11)),
+            if (order['supplier_subtotal'] != null) ...[
+              const SizedBox(height: 8),
+              Text('Закупка: $base UZS · Наценка: ${order['markup_percent']}%',
+                style: const TextStyle(color: muted, fontSize: 10)),
+              Text('Итог для гостя: $total UZS',
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            ],
+            if (status == 'requested' || status == 'quoted')
+              Wrap(spacing: 7, children: [
+                FilledButton(
+                  onPressed: _loading ? null : () => _quote(order),
+                  child: Text(status == 'quoted' ? 'Изменить предложение' : 'Рассчитать цену'),
+                ),
+                OutlinedButton(
+                  onPressed: _loading ? null : () => _decline(orderId),
+                  child: const Text('Отклонить'),
+                ),
+              ]),
+            if (status == 'accepted')
+              const Text('Гость принял предложение', style: TextStyle(color: Color(0xFF70D6A0), fontSize: 10)),
+            if (status == 'declined' || status == 'expired')
+              Text(status == 'declined' ? 'Отклонено' : 'Срок истёк',
+                style: const TextStyle(color: muted, fontSize: 10)),
+          ]),
+        );
+      }),
+    ],
+  ));
+}
+
 class OwnerApartmentsPage extends StatefulWidget {
   const OwnerApartmentsPage({super.key});
   @override
