@@ -169,3 +169,55 @@ The master composite screenshot is a visual specification, not a source from whi
 - No backend credentials were connected and no live database was modified.
 - No build, release, merge, deployment or publication was started.
 - The original uploaded composite image has not yet been archived as a binary asset in GitHub/Library; see the note in the handoff. The text specification remains available in `DESIGN_REFERENCE.md`.
+
+
+## 9. Existing implementation and asset audit — inspected branch snapshot
+
+The following findings are from direct inspection of `lib/main.dart`, `pubspec.yaml`, and the repository asset directory listings on `foundation/booking-home-platform`. This is a source review only; no application source was changed.
+
+### Current Flutter implementation gaps against the master
+
+- The Flutter client is concentrated in a single `lib/main.dart` file (54,378 bytes in the inspected snapshot), with the screen classes and state mixed together. Refactor only in small, verifiable stages; do not replace the whole file blindly.
+- The app currently defines only three demo listings (`Old Town Courtyard`, `Silk Road Residence`, `The Minaret View`) and references external Unsplash photos. The master requires four named Bukhara apartments and local original photo assets.
+- Current home content uses “Ваш следующий адрес”, “Узбекистан”, “Почувствуйте атмосферу дома”, a large search form and a large hero card. These are not the master copy/layout; remove or recompose only as part of the approved eight-screen adaptation.
+- Current theme defines a lime/gold token (`lime = 0xFFE7C98A`) and terracotta; the master uses blue for active states and primary actions. Gold should remain only for rating stars/natural imagery.
+- Current header expects `assets/branding/booking_home_icon.png`, but that exact file was not present in the inspected `assets/branding` directory listing.
+- Current guest navigation includes an extra “Диагностика” bottom item; the master guest bottom navigation has exactly five items: Поиск, Погода, Брони, Профиль, Отчёты. Owner navigation also needs to be reconciled with the master cabinet screen.
+- Current weather integration in Flutter uses Open-Meteo. The agreed provider preference is Yandex Weather; this requires an explicit adapter decision and verified API credentials before changing provider.
+- Current diagnostics recipient in `lib/main.dart` is `dalida0852@gmail.com`; the required BOOKING HOME destination is `amiran.khalilov@yandex.com`. The present implementation opens an email composer and does not automatically send from a server.
+- Current reports are local-device logs; the current booking and payment screens remain demo/local. Do not display the master’s “Отчёт отправлен!” success state until server-side delivery is actually confirmed.
+- Current owner/guest views and booking/services flows do not yet match all eight reference screens. This must be addressed through explicit component/screen mapping, not by changing the mockup.
+
+### Existing asset paths found
+
+The repository already contains several original images. Their presence is verified by GitHub directory listings, but the two generically named branding images have not yet been visually identified in this review.
+
+- Apartment images:
+  - `assets/apartments/apartment-1-main.JPG`
+  - `assets/apartments/apartment-1-interior.JPG`
+  - `assets/apartments/apartment-2-main.JPG`
+  - `assets/apartments/apartment-2-interior.JPG`
+  - `assets/apartments/apartment-3-main.JPG`
+  - `assets/apartments/apartment-3-interior.JPG`
+  - `assets/apartments/apartment-4-main.JPG`
+  - `assets/apartments/apartment-4-interior.JPG`
+- Backgrounds:
+  - `assets/backgrounds/booking-home-background.jpg`
+  - `assets/backgrounds/welcome-screen.JPG`
+- Branding folder currently contains:
+  - `assets/branding/IMG_1146.jpeg`
+  - `assets/branding/IMG_1190.PNG`
+  - `assets/branding/.gitkeep`
+- The expected app icon path `assets/branding/booking_home_icon.png` is not in that directory listing. Do not rename either generic image until its actual visual content and intended role are confirmed.
+
+### Assets still not located in the inspected directories
+
+- Dedicated black-car/Bukhara transfer image used in Screen 4.
+- Guide portrait used in Screen 4.
+- Approved review author avatars (unless the product will use real profile photos).
+- Dedicated weather background image and weather icon set.
+- Amenity icon set matching the detail screen.
+- Actual font files for Plus Jakarta Sans, Manrope and Inter.
+- Separate transparent logo/wordmark at a known, confirmed path (the generic PNG must be inspected before treating it as the logo).
+
+Do not ask the user to upload the apartment photos or home background again: those files already exist at the paths above. Ask only for a truly missing asset after checking all repository folders and existing branding files.
