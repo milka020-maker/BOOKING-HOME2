@@ -268,7 +268,7 @@ class _HomePageState extends State<HomePage> {
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/booking-home-background.jpg'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
+        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/main-background.JPG'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
             if (wide) NavigationRail(
               selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
@@ -364,16 +364,16 @@ class GuestPage extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 25),
-        const Text('Добро пожаловать\nв Бухару!', style: TextStyle(
-          fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800,
-          color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))],
-        )),
-        const SizedBox(height: 7),
-        const Text('Комфортные апартаменты\nдля вашего отдыха', style: TextStyle(
-          color: Colors.white, fontSize: 12, height: 1.25,
-          shadows: [Shadow(color: Colors.black54, blurRadius: 5)],
-        )),
-        const SizedBox(height: 19),
+        ClipRRect(borderRadius: BorderRadius.circular(18), child: SizedBox(height: 150, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, cacheWidth: 1400, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xCC080D16)]))),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 14), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Добро пожаловать\\nв Бухару!', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))])),
+            SizedBox(height: 6),
+            Text('Комфортные апартаменты для вашего отдыха', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.25, shadows: [Shadow(color: Colors.black54, blurRadius: 5)])),
+          ])),
+        ]))),
+        const SizedBox(height: 16),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
@@ -437,8 +437,13 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
   bool favorite = false;
   @override
   Widget build(BuildContext context) {
-    final interior = widget.stay.imageAsset.replaceFirst('-main', '-interior');
-    final gallery = [widget.stay.imageAsset, interior];
+    final apartmentNumber = widget.stay.imageAsset.split('apartment-').last.split('-').first;
+    final gallery = [
+      'assets/apartments/apartment-$apartmentNumber-main.JPG',
+      'assets/apartments/apartment-$apartmentNumber-2.JPG',
+      'assets/apartments/apartment-$apartmentNumber-3.JPG',
+      'assets/apartments/apartment-$apartmentNumber-interior.JPG',
+    ];
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(children: [
@@ -2426,7 +2431,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       InfoPanel('Нет соединения', error!)
     else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
       SizedBox(height: 320, width: double.infinity, child: Image.asset(
-        'assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
+        'assets/backgrounds/weather-background.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
         cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 1800).toInt(),
       )),
       Container(height: 320, decoration: const BoxDecoration(gradient: LinearGradient(
