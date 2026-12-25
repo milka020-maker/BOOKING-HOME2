@@ -43,3 +43,12 @@ BOOKING HOME PREMIUM is tested on iPhone and iPad only. Android TV testing belon
 ## Build policy
 
 No build has been run as part of this foundation work. Do not run intermediate or release builds until all approved requirements and source-level checks are complete and the user explicitly authorizes the final build stage.
+
+
+## Additional regression coverage (2026-12-26)
+
+- Product request parsing: comma/semicolon/newline separators, Cyrillic/Latin quantity markers and default quantity.
+- Diagnostic privacy: authorization/API credentials and email addresses are redacted from event text.
+- Consent separation: automatic email consent persists independently from user-action logging consent.
+- Latest source validation run 51851748413 passed Flutter analyze, all widget/unit tests, PostgreSQL migration syntax, Deno Edge Function type-check, and domain/ports package checks.
+- Live Supabase RLS/RPC behavior, provider calls, email delivery, iOS device rendering, signing and performance remain outside this CI suite and require separate authorized runtime acceptance.
