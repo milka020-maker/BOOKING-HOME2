@@ -2,6 +2,10 @@ import 'package:booking_home/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('weather forecast covers a full seven-day week', () {
+    expect(weatherForecastDays, 7);
+  });
+
   group('weatherEmojiForCode', () {
     test('maps clear weather to day and night symbols', () {
       expect(weatherEmojiForCode(0), '☀️');
