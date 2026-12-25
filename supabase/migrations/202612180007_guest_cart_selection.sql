@@ -8,12 +8,21 @@ where quote_status='accepted' and customer_quote_total is not null;
 create or replace function public.guest_select_grocery_quote(p_order_id uuid,p_selected boolean)
 returns void language plpgsql security definer set search_path=public
 as $$
-declare v_uid uuid:=auth.uid(); v_order public.reservation_grocery_orders%rowtype; v_delta bigint;
+declare v_uid uuid:=auth.uid(); v_order public.reservation_grocery_orders%rowtype; v_reservation public.reservations%rowtype; v_delta bigint;
 begin
  if v_uid is null then raise exception 'Authentication required'; end if;
  select * into v_order from public.reservation_grocery_orders where id=p_order_id for update;
  if not found or v_order.guest_id<>v_uid then raise exception 'Заказ не найден'; end if;
  if v_order.quote_status<>'accepted' or v_order.customer_quote_total is null then raise exception 'Сначала подтвердите предложение по продуктам'; end if;
+ select * into v_reservation
+ from public.reservations
+ where id=v_order.reservation_id and guest_id=v_uid
+ for update;
+ if not found then raise exception 'Бронирование не найдено'; end if;
+ if v_reservation.payment_status in ('paid','refunded')
+    or v_reservation.status in ('cancelled','declined','checked_out') then
+   raise exception 'Нельзя изменять состав оплаченного или завершённого бронирования';
+ end if;
  if p_selected=v_order.included_in_booking then return; end if;
  v_delta:=case when p_selected then v_order.customer_quote_total else -v_order.customer_quote_total end;
  update public.reservation_grocery_orders set included_in_booking=p_selected,updated_at=now() where id=p_order_id;
