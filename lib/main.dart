@@ -711,7 +711,7 @@ class _BookingPageState extends State<BookingPage> {
   void initState() {
     super.initState();
     final today = DateTime.now();
-    final start = DateTime(today.year, today.month, today.day);
+    final start = DateTime(today.year, today.month, today.day).add(const Duration(days: 1));
     selectedDates = DateTimeRange(start: start, end: start.add(const Duration(days: 1)));
     visibleMonth = DateTime(start.year, start.month);
   }
@@ -721,7 +721,7 @@ class _BookingPageState extends State<BookingPage> {
 
   void _selectDate(DateTime date) {
     setState(() {
-      if (date.isBefore(DateTime.now().subtract(const Duration(days: 1))) ||
+      if (!date.isAfter(DateTime.now()) ||
           date.month != visibleMonth.month || date.year != visibleMonth.year) return;
       if (date.isBefore(selectedDates.start) || selectedDates.duration.inDays > 0 &&
           date.isAtSameMomentAs(selectedDates.start)) {
@@ -736,6 +736,46 @@ class _BookingPageState extends State<BookingPage> {
   String _monthName(DateTime date) {
     const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     return '${months[date.month - 1]} ${date.year}';
+  }
+
+  Future<void> _finishBooking(Set<String> services) async {
+    final serviceNote = services.isEmpty
+        ? ''
+        : 'Запрошенные услуги (ожидают согласования владельцем): ${services.join(', ')}';
+    final note = [wishes.text.trim(), serviceNote]
+        .where((part) => part.isNotEmpty)
+        .join('\n');
+    try {
+      if (BookingBackend.isInitialized) {
+        if (BookingBackend.currentUser == null) {
+          throw StateError('Сначала войдите в аккаунт в разделе «Профиль».');
+        }
+        if (widget.stay.backendId == null) {
+          throw StateError('Эта квартира пока не синхронизирована с серверным каталогом.');
+        }
+        final reservationId = await BookingBackend.createReservation(
+          apartmentId: widget.stay.backendId!,
+          checkIn: selectedDates.start,
+          checkOut: selectedDates.end,
+          guestCount: guests,
+          guestNote: note,
+        );
+        AppLog.add('Создана серверная заявка', 'ID: $reservationId · ${widget.stay.title}');
+        widget.onSave('ЗАЯВКА · $reservationId · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Услуги запрошены: ${services.join(', ')}');
+      } else {
+        AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $total UZS; услуги: ${services.join(', ')}');
+        widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $total UZS · Услуги: ${services.join(', ')}' +
+          (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
+      }
+      if (!mounted) return;
+      Navigator.pop(context);
+      Navigator.pop(context);
+    } catch (e) {
+      AppLog.add('Ошибка оформления бронирования', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Бронирование не создано: $e')),
+      );
+    }
   }
 
   Widget _calendar() {
@@ -789,7 +829,7 @@ class _BookingPageState extends State<BookingPage> {
             final start = DateUtils.isSameDay(date, selectedDates.start);
             final end = DateUtils.isSameDay(date, selectedDates.end);
             final inRange = date.isAfter(selectedDates.start) && date.isBefore(selectedDates.end);
-            final disabled = date.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+            final disabled = !date.isAfter(DateTime.now());
             return Center(child: Material(
               color: start || end ? lime : inRange ? const Color(0x554078F8) : Colors.transparent,
               shape: const CircleBorder(),
@@ -901,16 +941,7 @@ class _BookingPageState extends State<BookingPage> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
               stay: widget.stay,
               selectedServices: Set<String>.from(selected),
-              onDone: (services) {
-                final finalExtra = services.fold<int>(0, (sum, name) => sum + (prices[name] ?? 0));
-                final finalTotal = widget.stay.nightlyRateUzs * nights + finalExtra;
-                AppLog.userAction('Создание DEMO-брони',
-                  'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $finalTotal UZS; услуги: ${services.join(', ')}');
-                widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests ${guests == 1 ? 'гость' : 'гостей'} · Итого: $finalTotal UZS · Услуги: ${services.join(', ')}' +
-                  (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
-                Navigator.pop(context);
-                Navigator.pop(context);
-              },
+              onDone: (services) { _finishBooking(services); },
             )));
           },
           child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
