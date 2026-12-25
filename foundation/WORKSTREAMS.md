@@ -128,3 +128,11 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Chat supports text and read receipts in the schema/RPC layer; attachment storage and APNs push delivery remain outstanding.
 - Branch commit: `76d85089450de1c94b21563c7f34fdcea14ca7e8`.
 
+
+
+## SQL migration correction (2026-12-25)
+
+- Corrected malformed PL/pgSQL dollar-quote delimiters in migrations 008 and 009.
+- Re-read both files from the isolated GitHub branch and verified no standalone malformed delimiter lines remain.
+- This does not count as PostgreSQL validation or migration replay; related checklist items remain unchecked.
+- Latest correction commit: 7687a784d8bbfcf8e55ecabc8df92522430c418b.
