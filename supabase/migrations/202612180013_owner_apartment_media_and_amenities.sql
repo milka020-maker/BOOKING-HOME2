@@ -90,7 +90,7 @@ create policy "owners upload their apartment images"
     and split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     and exists (
       select 1 from public.apartments a
-      where a.id = split_part(name, '/', 1)::uuid
+      where a.id::text = split_part(name, '/', 1)
         and a.owner_id = auth.uid()
     )
   );
@@ -103,7 +103,7 @@ create policy "owners update their apartment images"
     and split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     and exists (
       select 1 from public.apartments a
-      where a.id = split_part(name, '/', 1)::uuid
+      where a.id::text = split_part(name, '/', 1)
         and a.owner_id = auth.uid()
     )
   )
@@ -112,7 +112,7 @@ create policy "owners update their apartment images"
     and split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     and exists (
       select 1 from public.apartments a
-      where a.id = split_part(name, '/', 1)::uuid
+      where a.id::text = split_part(name, '/', 1)
         and a.owner_id = auth.uid()
     )
   );
@@ -125,10 +125,49 @@ create policy "owners delete their apartment images"
     and split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     and exists (
       select 1 from public.apartments a
-      where a.id = split_part(name, '/', 1)::uuid
+      where a.id::text = split_part(name, '/', 1)
         and a.owner_id = auth.uid()
     )
   );
+
+
+create or replace function public.owner_replace_apartment_amenities(
+  p_apartment_id uuid,
+  p_amenities jsonb
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_count integer;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if jsonb_typeof(p_amenities) <> 'array' or jsonb_array_length(p_amenities) > 30 then
+    raise exception 'Amenities must be an array containing at most 30 items';
+  end if;
+  if not exists (
+    select 1 from public.apartments
+    where id = p_apartment_id and owner_id = auth.uid()
+  ) then
+    raise exception 'Apartment not found or access denied';
+  end if;
+
+  delete from public.apartment_amenities
+  where apartment_id = p_apartment_id;
+
+  insert into public.apartment_amenities(apartment_id, amenity_key, label)
+  select p_apartment_id, lower(trim(item.amenity_key)), trim(item.label)
+  from jsonb_to_recordset(p_amenities) as item(amenity_key text, label text);
+
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$;
+
+revoke all on function public.owner_replace_apartment_amenities(uuid,jsonb) from public;
+grant execute on function public.owner_replace_apartment_amenities(uuid,jsonb) to authenticated;
 
 comment on table public.apartment_photos is
   'Owner-managed ordered apartment gallery; public read is limited to active listings.';
