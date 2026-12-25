@@ -15,7 +15,7 @@ void main() {
             temperature: 18,
             code: 0,
             isDay: true,
-          ),
+          ) as HomeWeatherSnapshot?,
         ),
       ),
     ));
@@ -39,7 +39,7 @@ void main() {
             temperature: -3,
             code: 71,
             isDay: true,
-          ),
+          ) as HomeWeatherSnapshot?,
         ),
       ),
     ));
