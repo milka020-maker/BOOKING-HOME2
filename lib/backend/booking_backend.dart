@@ -69,6 +69,22 @@ class BookingBackend {
     );
   }
 
+  static Future<String?> sendDiagnosticReport(String report) async {
+    _requireAuthenticated();
+    final response = await client.functions.invoke(
+      'send-diagnostic-report',
+      body: {'report': report, 'consent': true},
+    );
+    if (response.status < 200 || response.status >= 300) {
+      throw StateError('Diagnostic email function returned HTTP ${response.status}.');
+    }
+    final data = response.data;
+    if (data is! Map || data['sent'] != true) {
+      throw StateError('Email provider did not confirm report delivery.');
+    }
+    return data['email_id'] as String?;
+  }
+
   static Future<void> signOut() async {
     _requireInitialized();
     await client.auth.signOut();
