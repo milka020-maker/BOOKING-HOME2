@@ -25,8 +25,7 @@ begin
   update public.apartments
   set title = trim(p_title),
       nightly_price = p_nightly_price,
-      max_guests = p_max_guests,
-      updated_at = now()
+      max_guests = p_max_guests
   where id = p_apartment_id
     and owner_id = auth.uid();
 
