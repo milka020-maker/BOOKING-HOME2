@@ -368,7 +368,7 @@ class GuestPage extends StatelessWidget {
           Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, cacheWidth: 1400, errorBuilder: (_, __, ___) => const ColoredBox(color: panel)),
           const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xCC080D16)]))),
           const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 14), child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Добро пожаловать\\nв Бухару!', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))])),
+            Text('Добро пожаловать\nв Бухару!', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23, height: 1.08, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2))])),
             SizedBox(height: 6),
             Text('Комфортные апартаменты для вашего отдыха', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.25, shadows: [Shadow(color: Colors.black54, blurRadius: 5)])),
           ])),
@@ -2288,6 +2288,19 @@ class _ServicesPageState extends State<ServicesPage> {
   ]));
 }
 
+String _weatherEmojiForCode(int code, {bool isDay = true}) {
+  if (code == 0) return isDay ? '☀️' : '🌙';
+  if (code == 1) return '🌤️';
+  if (code == 2) return '🌥️';
+  if (code == 3) return '☁️';
+  if ([45, 48].contains(code)) return '🌫️';
+  if ([51, 53, 55, 56, 57].contains(code)) return '🌦️';
+  if ([61, 63, 65, 66, 67, 80, 81, 82].contains(code)) return '🌧️';
+  if ([71, 73, 75, 77, 85, 86].contains(code)) return '🌨️';
+  if ([95, 96, 99].contains(code)) return '⛈️';
+  return '☁️';
+}
+
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
   @override
@@ -2472,16 +2485,6 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     return 'Переменная погода';
   }
 
-  IconData _weatherIcon(int code, {bool? day}) {
-    if (code == 0) return (day ?? isDay) ? Icons.wb_sunny_rounded : Icons.nightlight_round;
-    if ([1, 2].contains(code)) return Icons.wb_cloudy_rounded;
-    if ([3, 45, 48].contains(code)) return Icons.cloud_rounded;
-    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].contains(code)) return Icons.water_drop_rounded;
-    if ([71, 73, 75, 77, 85, 86].contains(code)) return Icons.ac_unit_rounded;
-    if ([95, 96, 99].contains(code)) return Icons.thunderstorm_rounded;
-    return Icons.cloud_rounded;
-  }
-
   String _weekday(String value) {
     final date = DateTime.tryParse(value);
     if (date == null) return value;
@@ -2535,7 +2538,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       ))),
       SizedBox(height: 320, child: Padding(padding: const EdgeInsets.fromLTRB(17, 18, 17, 14), child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Icon(_weatherIcon(currentCode ?? 0), color: const Color(0xFFFFC84A), size: 68),
+          Text(_weatherEmojiForCode(currentCode ?? 0, isDay: isDay), style: const TextStyle(fontSize: 68, height: 1)),
           const SizedBox(width: 13),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('+${currentTemp}°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -2566,7 +2569,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
             border: Border.all(color: Colors.white.withValues(alpha: .08))),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
-            Icon(_weatherIcon((d['code'] as num).toInt()), color: const Color(0xFFFFC84A), size: 21),
+            Text(_weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
             Text('+ ${(d['high'] as num).round()}°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           ]),
         );
