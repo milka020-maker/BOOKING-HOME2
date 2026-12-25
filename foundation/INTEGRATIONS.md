@@ -70,3 +70,11 @@ Maps/geocoding are not currently part of the agreed minimum guest flow unless th
 - The guest/owner quote workflow is now represented in migration 016. The server fixes markup at 30%, stores supplier subtotal privately, and exposes only the final amount to guests.
 - The current owner interface accepts a supplier subtotal manually. No Opto Go connector, stock lookup, or automated internet product-price sourcing is live.
 - Do not describe product availability or supplier pricing as automated until official Opto Go partner API access and a permitted fallback source are supplied and tested.
+
+
+## Automatic diagnostic email delivery (2026-12-26)
+
+- The app now has a separate default-off automatic-email consent setting. If enabled, an authenticated app session attempts delivery at startup/sign-in, at most once every 24 hours.
+- The destination is fixed to amiran.khalilov@yandex.com. The server function uses Resend and keeps the provider key server-side.
+- Required server configuration remains: RESEND_API_KEY and a verified BOOKING_HOME_REPORT_FROM sender; the Edge Function must be deployed to the dedicated Booking Home Supabase project.
+- No real email delivery has been tested. Do not mark this integration live until credentials are configured, deployment is authorized, and a report is received at the destination.
