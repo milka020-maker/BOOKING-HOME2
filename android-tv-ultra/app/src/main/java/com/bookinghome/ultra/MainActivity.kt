@@ -481,9 +481,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                 bitmapConfig = Bitmap.Config.RGB_565, memoryCacheEnabled = true, diskCacheEnabled = true)
         }.getOrNull()
     }
-    val mainBackgroundRequest = remember(context) {
-        runCatching { tvImageRequest(context, R.drawable.background_clean, 1280, 720, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
-    }
     val apartmentImageRequests = remember(context, apartments) {
         apartments.map { apartment ->
             runCatching { tvImageRequest(context, apartment.imageId, 448, 196, bitmapConfig = Bitmap.Config.RGB_565) }.getOrNull()
@@ -718,10 +715,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
                     startX = 0f, endX = rootWidthPx
                 )
             }
-            if (screen != Screen.WELCOME) {
-                AsyncImage(model = mainBackgroundRequest, contentDescription = null,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { clip = false }, contentScale = ContentScale.Crop)
-            }
             Box(Modifier.fillMaxSize().background(verticalShade))
             Box(Modifier.fillMaxSize().background(horizontalShade))
 
@@ -733,14 +726,6 @@ private fun UltraApp(language: String, guestName: String, isLoggedIn: Boolean, o
             ) {
                 if (screen != Screen.WELCOME && screen != Screen.DETAILS && screen != Screen.LOGIN) {
                     Box(Modifier.fillMaxWidth().height(64.dp).graphicsLayer { clip = false }) {
-                        val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
-                        val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
-                        Image(painter = painterResource(R.drawable.booking_home_logo), contentDescription = "Booking Home",
-                            modifier = Modifier.align(Alignment.TopStart)
-                                .offset(x = (screenWidthDp * 0.039f - 46f).dp, y = (screenHeightDp * 0.068f - 28f).dp)
-                                .width((screenWidthDp * 0.208f).dp)
-                                .aspectRatio(4.625f)
-                                .testTag("booking_home_logo"), contentScale = ContentScale.Fit)
                         Box(Modifier.align(Alignment.Center).offset(x = (-9).dp).width(640.dp).height(46.dp).graphicsLayer { clip = false }.testTag("main_navigation")) {
                             Box(Modifier.fillMaxSize().matteGlassBackground(navPanelShape))
                             val labels = listOf(appString(R.string.nav_home, en), appString(R.string.nav_services, en),
