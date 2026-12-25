@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booking_home/main.dart';
 
@@ -29,6 +30,34 @@ void main() {
     expect(find.text('Апартаменты Registan'), findsOneWidget);
     expect(find.text('Галерея'), findsOneWidget);
     expect(find.text('Описание'), findsOneWidget);
+    expect(find.text('Забронировать'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('apartment photo opens full-screen, swipes within its own gallery and closes', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: ApartmentDetailsPage(stay: stay, onBook: () {}),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Image).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ApartmentPhotoViewer), findsOneWidget);
+    expect(find.text('1 / 4'), findsOneWidget);
+    await tester.drag(find.byType(PageView).last, const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 4'), findsOneWidget);
+
+    await tester.tap(find.byIcon(CupertinoIcons.xmark));
+    await tester.pumpAndSettle();
+    expect(find.byType(ApartmentPhotoViewer), findsNothing);
     expect(find.text('Забронировать'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
