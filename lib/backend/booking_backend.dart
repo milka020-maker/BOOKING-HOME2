@@ -300,7 +300,7 @@ class BookingBackend {
     _requireAuthenticated();
     final rows = await client
         .from('apartments')
-        .select('id, title, nightly_price, currency, max_guests, active')
+        .select('id, title, description, nightly_price, currency, max_guests, active')
         .eq('owner_id', currentUser!.id)
         .order('title');
     return (rows as List<dynamic>)
@@ -311,15 +311,17 @@ class BookingBackend {
   static Future<void> updateOwnerApartment({
     required String apartmentId,
     required String title,
+    required String description,
     required int nightlyPrice,
     required int maxGuests,
   }) async {
     _requireAuthenticated();
     await client.rpc(
-      'owner_update_apartment_listing',
+      'owner_update_apartment_listing_details',
       params: {
         'p_apartment_id': apartmentId,
         'p_title': title.trim(),
+        'p_description': description.trim(),
         'p_nightly_price': nightlyPrice,
         'p_max_guests': maxGuests,
       },
