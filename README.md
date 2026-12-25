@@ -13,7 +13,7 @@ GitHub Actions validation runs Flutter analysis and tests without packaging an a
 
 ## iOS IPA packaging and backend configuration
 
-The manual workflow `.github/workflows/build-apk.yml` produces **unsigned Guest and Owner iOS IPA packages**. It generates the Flutter iOS Runner project during the workflow run; the generated `ios/` directory is not committed to the source branch. The workflow is manual-only and has not been triggered during source validation.
+The manual workflow `.github/workflows/build-apk.yml` produces an **unsigned Guest iOS IPA by default**. The Owner IPA is an optional input and remains disabled by default because the currently requested deliverable is Guest only. It generates the Flutter iOS Runner project during the workflow run; the generated `ios/` directory is not committed to the source branch. The workflow is manual-only and has not been triggered during source validation.
 
 To enable the Supabase client in a future authorized IPA build, configure these GitHub Actions repository secrets:
 
