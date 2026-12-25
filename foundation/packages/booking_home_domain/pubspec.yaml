@@ -2,7 +2,7 @@ name: booking_home_domain
 description: Platform-independent Booking Home domain contracts.
 publish_to: none
 version: 0.1.0
-dev_dependencies:
-  test: ^1.25.0
 environment:
   sdk: ">=3.4.0 <4.0.0"
+dev_dependencies:
+  test: ^1.25.0
