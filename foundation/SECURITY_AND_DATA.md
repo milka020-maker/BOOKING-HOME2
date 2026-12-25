@@ -15,6 +15,8 @@ The current migration set is not safe to apply as a production schema without re
 
 8. **Forged event/service records — source hardening added, replay unverified:** migration 008 now revokes direct client writes to `reservation_events` and `reservation_services`. Event history is written by checked server RPCs; service selection must be implemented through a server-side quote/selection RPC so clients cannot forge prices or approval states. This intentionally blocks direct client service inserts until that RPC is delivered.
 
+9. **Owner task isolation — source hardening added, replay unverified:** migration 008 now checks both `owner_id` and the reservation→apartment ownership relationship for task reads and writes. An owner cannot attach tasks to another owner's reservation by supplying a foreign reservation ID.
+
 These are source-level findings from repository inspection. The live Supabase migration history and database policies were not accessible, so no claim is made about the current remote database state. Do not edit or apply migration history until that state is inspected.
 
 ## Required data domains
