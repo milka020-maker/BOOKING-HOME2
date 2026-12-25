@@ -1904,10 +1904,16 @@ class _OwnerPageState extends State<OwnerPage> {
       row['status'] == 'confirmed' && _isTomorrow(row['check_in'])).toList();
     final departures = _rows.where((row) =>
       row['status'] == 'confirmed' && _isTomorrow(row['check_out'])).toList();
-    final transport = _rows.where((row) {
+    final activeReservations = _rows.where((row) =>
+      row['status'] == 'requested' || row['status'] == 'confirmed').toList();
+    final transport = activeReservations.where((row) {
       final note = (row['guest_note'] ?? '').toString().toLowerCase();
       return note.contains('водитель') || note.contains('трансфер');
     }).toList();
+    final guideRequests = activeReservations.where((row) =>
+      (row['guest_note'] ?? '').toString().toLowerCase().contains('гид')).toList();
+    final productRequests = activeReservations.where((row) =>
+      (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
 
     return Frame(child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -1949,7 +1955,8 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 8),
         if (_error != null) InfoPanel('Нет данных сервера', _error!),
         if (_error == null && !_loading && newRequests.isEmpty && arrivals.isEmpty &&
-            departures.isEmpty && transport.isEmpty)
+            departures.isEmpty && transport.isEmpty && guideRequests.isEmpty &&
+            productRequests.isEmpty)
           const InfoPanel('Предстоящих задач нет',
             'Когда появятся серверные бронирования, здесь отобразятся новые заявки, заезды, выезды и запросы на транспорт.'),
         if (newRequests.isNotEmpty) _task(context, Icons.mark_email_unread_outlined,
@@ -1962,8 +1969,14 @@ class _OwnerPageState extends State<OwnerPage> {
           'Выезд и уборка завтра', '${departures.length} выездов · подготовьте уборку после гостей',
           onTap: () => _openReservations('выезды и уборка')),
         if (transport.isNotEmpty) _task(context, Icons.directions_car_outlined,
-          'Транспортные запросы', '${transport.length} заявок содержат запрос водителя или трансфера',
+          'Транспортные запросы', '${transport.length} активных заявок содержат запрос водителя или трансфера',
           onTap: () => _openReservations('транспорт')),
+        if (guideRequests.isNotEmpty) _task(context, Icons.tour_outlined,
+          'Запросы гида', '${guideRequests.length} активных заявок содержат пожелания по гиду',
+          onTap: () => _openReservations('гид')),
+        if (productRequests.isNotEmpty) _task(context, Icons.shopping_basket_outlined,
+          'Подготовить продукты', '${productRequests.length} активных заявок содержат список продуктов',
+          onTap: () => _openReservations('продукты')),
         const SizedBox(height: 13),
         _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
