@@ -110,6 +110,13 @@ begin
     and exists (
       select 1 from public.apartments a
       where a.id = r.apartment_id and a.owner_id = v_uid
+    )
+    and (
+      (r.status = 'requested' and p_status in ('confirmed','declined','cancelled'))
+      or (r.status = 'confirmed' and p_status in ('preparing','cancelled'))
+      or (r.status = 'preparing' and p_status in ('ready_for_arrival','cancelled'))
+      or (r.status = 'ready_for_arrival' and p_status in ('checked_in','cancelled'))
+      or (r.status = 'checked_in' and p_status = 'checked_out')
     );
 
   if not found then raise exception 'Reservation not found or access denied'; end if;
