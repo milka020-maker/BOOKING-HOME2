@@ -54,3 +54,77 @@ Research scope: open-source code, full-stack booking architecture, reusable mark
 ## Bottom line
 
 No reviewed single starter is suitable for wholesale adoption. Hotelyn is the strongest architectural reference but has no verified license. M&P is MIT-licensed and has useful Supabase service patterns, but it is not a booking engine and includes sample code that requires security review. The safest route is the new isolated BOOKING HOME foundation package: preserve our current UI/TV work, use the approved backend platform, and implement the business rules in our own domain and server contracts.
+
+
+## Expanded candidate review — 2026-12-25
+
+The following repositories were inspected directly through their source files and manifests. The user requested broad research; missing or restrictive licenses do not exclude a candidate from research, but code reuse still follows the actual license.
+
+### A. Openfront Rental — primary backend/domain reference; MIT verified
+
+- Repository: https://github.com/openshiporg/openfront-rental
+- Live guest storefront: https://rental.openship.org
+- Live host dashboard: https://rental.openship.org/dashboard
+- Documentation: https://docs.openship.org/docs/openfront/rental
+- License: MIT verified directly in both `LICENSE` and `package.json` (package version 0.1.0, `license: MIT`).
+- Stack: Next.js 16.3.8, React 19, Keystone 6, GraphQL, Prisma 6, PostgreSQL, Stripe integration adapter, Nodemailer, Tailwind 4, Radix UI.
+- Source tree inspected: `features/keystone/models`, `features/keystone/mutations`, `features/platform`, `features/storefront`.
+- Directly relevant workflows: properties/listings, photos/media, calendar blocks, seasonal rates, pricing/fees/taxes, quotes, guest profiles, reservations, amendments, agreements, payment records, refunds, reviews, conversations/messages, property tasks, payouts, owner statements, reports.
+- Source files identified for deeper module-level inspection:
+  - `features/keystone/models/Listing.ts`
+  - `features/keystone/mutations/createStayReservation.ts`
+  - `features/keystone/mutations/transitionStayReservation.ts`
+  - `features/keystone/mutations/amendConfirmedStay.ts`
+  - `features/keystone/utils/propertyTaskLifecycle.ts`
+  - `features/platform/calendar/actions/calendar.ts`
+  - `features/platform/reservations/actions/reservations.ts`
+  - `features/platform/reservations/screens/ReservationDetailPage.tsx`
+  - `features/dashboard/middleware.ts`
+- Strong match: this is the closest feature-domain match to BOOKING HOME among inspected candidates. It explicitly covers guest quote/reservation flow and host operations, including property tasks, inbox, pricing, payment records and reviews.
+- Important QA caveat found in its own repository: an October 2026 QA audit reported a configuration where instant-book reservations could be created without payment commitment when no payment provider was active, and the host dashboard login recovery depended on configured SMTP. These are not assumed to be current production defects; they are specific documented QA findings that must be rechecked before reuse. See `audits/2026-10-23-qa.md` and `audits/2026-10-23-qa-r2.md`.
+- Adaptation decision: do not transplant the Next.js storefront or dashboard UI into our Flutter/Android TV clients. Use the MIT code as a donor/reference for isolated server-side domain workflows and authorization concepts only after dependency, security, migration, and API compatibility review. Our Flutter guest/owner clients and Kotlin TV client keep their own presentation and consume one stable API contract.
+
+### B. OpenStay — MIT booking/calendar integrity reference
+
+- Repository: https://github.com/antsal06/openstay
+- License: MIT verified in `LICENSE` and `package.json`.
+- Stack: Next.js 16.2.10, React 19.2.4, Supabase/Postgres, Tailwind 4, Stripe optional, Resend optional, Vitest.
+- Strengths: occupancy calendar, room booking management, guest check-in, owner/staff roles, RLS, optional payment/email, iCal channel sync. The README explicitly states double-booking prevention is enforced in PostgreSQL using an EXCLUDE/GiST constraint rather than only application logic.
+- Limitation: explicitly designed for one business/property, not a multi-owner marketplace.
+- Adaptation decision: borrow patterns for atomic no-overlap booking protection, server-side role policies, guest registration and calendar sync; adapt schema for multiple independent apartment listings/owners. Do not use its UI as the BOOKING HOME design.
+
+### C. Freshair — 0BSD owner operations / messaging reference
+
+- Repository: https://github.com/bjornpagen/freshair
+- License: 0BSD verified directly in `LICENSE` and `package.json`.
+- Stack: Next.js 15, React 19 RC in the inspected manifest, TypeScript, Clerk, PostgreSQL, Drizzle ORM, Tailwind 3, Mapbox, Postmark.
+- Strengths claimed in README: listing import, direct guest messaging, real-time sync, owner dashboard, direct bookings.
+- Limitations: host-management product rather than a full apartment marketplace; its authentication, database and email providers differ from the existing Booking Home Supabase setup.
+- Adaptation decision: inspect message threading, host inbox and listing synchronization patterns selectively. Do not import Clerk/Drizzle/Postmark stack into BOOKING HOME without a separate architecture decision.
+
+### D. QloApps — full PMS reference; OSL-3.0 / AFL-3.0
+
+- Repository: https://github.com/Qloapps/QloApps
+- Demo: https://demo.qloapps.com (credentials shown in upstream README; do not rely on demo state as production behavior).
+- License: core OSL-3.0 verified in `LICENSE.md`; Webkul-authored modules carry their own applicable licenses and other modules may be AFL-3.0. Inspect every module before reuse.
+- Stack: PHP 8.2+, MySQL, PrestaShop-derived MVC, Smarty, jQuery; current README lists PHP 8.2–8.5 and MySQL 5.7–8.4.
+- Strengths: mature hotel PMS, booking engine, front desk, reservations and hotel website.
+- Limitations: monolithic PHP/MySQL architecture, hotel-room assumptions, OSL-3.0 copyleft/source distribution obligations for derivative distributions, and module-by-module license variation. It does not align naturally with Flutter + Supabase + Kotlin TV.
+- Adaptation decision: functional reference/checklist only; no wholesale import. Review individual modules and license before any extraction.
+
+### E. LuxeStay — UI/flow reference only
+
+- Repository: https://github.com/addynoven/LuxeStay
+- Stack: React Native, Expo, Supabase.
+- License: repository marked Private & Proprietary in the inspected README; do not copy code or assets without explicit permission.
+- Adaptation decision: visual/navigation reference only if still useful. BOOKING HOME's own master mockup always overrides it.
+
+### Current recommendation
+
+1. **Primary source-code candidate:** Openfront Rental (MIT) for carefully isolated booking, reservation, pricing, guest, host-task, messaging and review domain logic.
+2. **Database correctness reference:** OpenStay (MIT) for Postgres exclusion constraints, booking conflict prevention, and Supabase RLS patterns.
+3. **Supplemental host messaging reference:** Freshair (0BSD) for messaging/listing-sync patterns, after verifying exact code paths.
+4. **PMS research only:** QloApps, due stack mismatch and OSL/AFL license obligations.
+5. **No donor UI replaces the master design.** The visual implementation remains custom to the eight-screen BOOKING HOME reference.
+
+No external source code has been copied into BOOKING HOME by this research update.
