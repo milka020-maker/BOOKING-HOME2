@@ -42,6 +42,42 @@ revoke insert, update, delete on table public.reservations from anon, authentica
 -- Future service additions must use a server-side quote/selection RPC.
 drop policy if exists "authenticated add event" on public.reservation_events;
 revoke insert, update, delete on table public.reservation_events from anon, authenticated;
+
+-- A task must belong to a reservation for an apartment owned by the acting owner.
+drop policy if exists "owner reads tasks" on public.reservation_tasks;
+drop policy if exists "owner manages tasks" on public.reservation_tasks;
+create policy "owner reads tasks for owned apartments"
+  on public.reservation_tasks for select to authenticated
+  using (
+    owner_id = auth.uid()
+    and exists (
+      select 1
+      from public.reservations r
+      join public.apartments a on a.id = r.apartment_id
+      where r.id = reservation_id and a.owner_id = auth.uid()
+    )
+  );
+create policy "owner manages tasks for owned apartments"
+  on public.reservation_tasks for all to authenticated
+  using (
+    owner_id = auth.uid()
+    and exists (
+      select 1
+      from public.reservations r
+      join public.apartments a on a.id = r.apartment_id
+      where r.id = reservation_id and a.owner_id = auth.uid()
+    )
+  )
+  with check (
+    owner_id = auth.uid()
+    and exists (
+      select 1
+      from public.reservations r
+      join public.apartments a on a.id = r.apartment_id
+      where r.id = reservation_id and a.owner_id = auth.uid()
+    )
+  );
+
 drop policy if exists "guest add reservation service" on public.reservation_services;
 revoke insert, update, delete on table public.reservation_services from anon, authenticated;
 
