@@ -66,7 +66,7 @@ class AppearanceController {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, stored);
-      AppLog.add('Настройки оформления', 'Выбрана тема: $stored');
+      AppLog.userAction('Настройки оформления', 'Выбрана тема: $stored');
     } catch (e) {
       AppLog.add('Ошибка сохранения темы', e.toString());
     }
