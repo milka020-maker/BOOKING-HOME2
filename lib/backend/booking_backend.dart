@@ -212,6 +212,36 @@ class BookingBackend {
     return row == null ? null : BookingProfile.fromMap(row);
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerApartments() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('apartments')
+        .select('id, title, nightly_price, currency, max_guests, active')
+        .eq('owner_id', currentUser!.id)
+        .order('title');
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<void> updateOwnerApartment({
+    required String apartmentId,
+    required String title,
+    required int nightlyPrice,
+    required int maxGuests,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc(
+      'owner_update_apartment_listing',
+      params: {
+        'p_apartment_id': apartmentId,
+        'p_title': title.trim(),
+        'p_nightly_price': nightlyPrice,
+        'p_max_guests': maxGuests,
+      },
+    );
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerReservations() async {
     _requireAuthenticated();
     final rows = await client
