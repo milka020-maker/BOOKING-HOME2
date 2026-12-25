@@ -1334,6 +1334,8 @@ class _BookingPageState extends State<BookingPage> {
   late DateTime visibleMonth;
   int guests = 1;
   final selected = <String>{};
+  final Set<String> _unavailableDates = {};
+  bool _availabilityLoading = false;
   final wishes = TextEditingController();
   final prices = {
     'Встреча и трансфер': 80000,
@@ -1353,17 +1355,82 @@ class _BookingPageState extends State<BookingPage> {
     final start = DateTime(today.year, today.month, today.day).add(const Duration(days: 1));
     selectedDates = DateTimeRange(start: start, end: start.add(const Duration(days: 1)));
     visibleMonth = DateTime(start.year, start.month);
+    _loadAvailability();
   }
 
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
 
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  bool _isUnavailable(DateTime date) => _unavailableDates.contains(_dateKey(date));
+
+  bool _rangeContainsUnavailable(DateTime start, DateTime end) {
+    var date = DateTime(start.year, start.month, start.day);
+    final last = DateTime(end.year, end.month, end.day);
+    while (date.isBefore(last)) {
+      if (_isUnavailable(date)) return true;
+      date = date.add(const Duration(days: 1));
+    }
+    return false;
+  }
+
+  Future<void> _loadAvailability() async {
+    final apartmentId = widget.stay.backendId;
+    if (!BookingBackend.isInitialized || apartmentId == null) return;
+    if (mounted) setState(() => _availabilityLoading = true);
+    try {
+      final today = DateTime.now();
+      final periods = await BookingBackend.loadApartmentUnavailablePeriods(
+        apartmentId: apartmentId,
+        from: DateTime(today.year, today.month, today.day),
+        to: DateTime(today.year + 1, today.month, today.day),
+      );
+      final dates = <String>{};
+      for (final period in periods) {
+        final start = DateTime.parse(period['check_in'].toString());
+        final end = DateTime.parse(period['check_out'].toString());
+        var day = DateTime(start.year, start.month, start.day);
+        final last = DateTime(end.year, end.month, end.day);
+        while (day.isBefore(last)) {
+          dates.add(_dateKey(day));
+          day = day.add(const Duration(days: 1));
+        }
+      }
+      if (mounted) setState(() {
+        _unavailableDates
+          ..clear()
+          ..addAll(dates);
+      });
+      AppLog.setIntegration('Apartment availability', 'LIVE · ${dates.length} OCCUPIED DAYS');
+    } catch (e) {
+      AppLog.add('Ошибка загрузки доступности квартиры', e.toString());
+      AppLog.setIntegration('Apartment availability', 'LOAD ERROR', e.toString());
+    } finally {
+      if (mounted) setState(() => _availabilityLoading = false);
+    }
+  }
+
   void _selectDate(DateTime date) {
+    if (!date.isAfter(DateTime.now()) ||
+        date.month != visibleMonth.month || date.year != visibleMonth.year) return;
+    final choosingStart = date.isBefore(selectedDates.start) ||
+        DateUtils.isSameDay(date, selectedDates.start);
+    if (choosingStart && _isUnavailable(date)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Эта дата уже занята. Выберите другой заезд.')),
+      );
+      return;
+    }
+    if (!choosingStart && _rangeContainsUnavailable(selectedDates.start, date)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Выбранный период пересекается с занятой датой.')),
+      );
+      return;
+    }
     setState(() {
-      if (!date.isAfter(DateTime.now()) ||
-          date.month != visibleMonth.month || date.year != visibleMonth.year) return;
-      if (date.isBefore(selectedDates.start) || selectedDates.duration.inDays > 0 &&
-          date.isAtSameMomentAs(selectedDates.start)) {
+      if (choosingStart) {
         selectedDates = DateTimeRange(start: date, end: date.add(const Duration(days: 1)));
       } else {
         selectedDates = DateTimeRange(start: selectedDates.start, end: date);
@@ -1501,6 +1568,13 @@ class _BookingPageState extends State<BookingPage> {
             icon: const Icon(Icons.chevron_right, size: 18),
           ),
         ]),
+        if (_availabilityLoading)
+          const Padding(padding: EdgeInsets.only(bottom: 5),
+            child: LinearProgressIndicator(minHeight: 2)),
+        if (BookingBackend.isInitialized && widget.stay.backendId != null)
+          const Padding(padding: EdgeInsets.only(bottom: 6),
+            child: Text('Занятые даты отмечены серым · проверка доступности с сервера',
+              style: TextStyle(color: muted, fontSize: 9))),
         const SizedBox(height: 5),
         Row(children: [
           'Пн','Вт','Ср','Чт','Пт','Сб','Вс'
@@ -1521,16 +1595,19 @@ class _BookingPageState extends State<BookingPage> {
             final start = DateUtils.isSameDay(date, selectedDates.start);
             final end = DateUtils.isSameDay(date, selectedDates.end);
             final inRange = date.isAfter(selectedDates.start) && date.isBefore(selectedDates.end);
-            final disabled = !date.isAfter(DateTime.now());
+            final unavailable = _isUnavailable(date);
+            final canCheckout = date.isAfter(selectedDates.start) &&
+                !_rangeContainsUnavailable(selectedDates.start, date);
+            final disabled = !date.isAfter(DateTime.now()) || (unavailable && !canCheckout);
             return Center(child: Material(
-              color: start || end ? lime : inRange ? const Color(0x554078F8) : Colors.transparent,
+              color: start || end ? lime : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: disabled ? null : () => _selectDate(date),
                 child: SizedBox(width: 31, height: 31, child: Center(child: Text('$day',
                   style: TextStyle(
-                    color: start || end ? Colors.white : disabled ? Colors.white30 : Colors.white,
+                    color: start || end ? Colors.white : unavailable ? Colors.white54 : disabled ? Colors.white30 : Colors.white,
                     fontSize: 11, fontWeight: start || end ? FontWeight.w800 : FontWeight.w500,
                   ),
                 ))),
