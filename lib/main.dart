@@ -1451,16 +1451,18 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white12)),
-          child: DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _guideGender,
-            decoration: const InputDecoration(labelText: 'Предпочтение по полу гида'),
-            items: const ['Без предпочтения', 'Мужчина', 'Женщина']
-                .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-            onChanged: (value) { if (value != null) setState(() => _guideGender = value); },
-          ),
-          const SizedBox(height: 10),
-          Row(children: [
+          child: Column(
+            children: [
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: _guideGender,
+                decoration: const InputDecoration(labelText: 'Предпочтение по полу гида'),
+                items: const ['Без предпочтения', 'Мужчина', 'Женщина']
+                    .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+                onChanged: (value) { if (value != null) setState(() => _guideGender = value); },
+              ),
+              const SizedBox(height: 10),
+              Row(children: [
             Expanded(
               child: GestureDetector(
                 onTap: () => setState(() => _guideGender = 'Мужчина'),
@@ -1548,7 +1550,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                 ),
               ),
             ),
-          ]),
+              ]),
+            ],
+          ),
         ),
         if (selected.contains('Продукты к приезду')) Padding(
           padding: const EdgeInsets.only(bottom: 10),
