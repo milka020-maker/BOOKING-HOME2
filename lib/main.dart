@@ -817,7 +817,7 @@ class _BookingPageState extends State<BookingPage> {
           selected.contains('Продукты к приезду'), (v) => setState(() => v ? selected.add('Продукты к приезду') : selected.remove('Продукты к приезду'))),
         _serviceTile('Водитель', 'Трансфер и поездки по городу', selected.contains('Автомобиль с водителем') ? Icons.directions_car_filled : Icons.directions_car_outlined,
           selected.contains('Встреча и трансфер') || selected.contains('Автомобиль с водителем'), (v) => setState(() {
-            if (v) { selected.add('Встреча и трансфер'); selected.add('Автомобиль с водителем'); }
+            if (v) { selected.add('Встреча и трансфер'); }
             else { selected.remove('Встреча и трансфер'); selected.remove('Обратный трансфер'); selected.remove('Автомобиль с водителем'); }
           })),
         _serviceTile('Гид', 'Экскурсии по Бухаре', Icons.tour_outlined,
