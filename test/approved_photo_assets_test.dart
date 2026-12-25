@@ -32,8 +32,8 @@ void main() {
 
   test('all approved original photography assets are bundled with exact case', () async {
     for (final path in requiredAssets) {
-      expect(() => rootBundle.load(path), returnsNormally, reason: 'Asset path should be declared: $path');
-      await rootBundle.load(path);
+      final data = await rootBundle.load(path);
+      expect(data.lengthInBytes, greaterThan(0), reason: 'Asset should exist and contain image data: $path');
     }
   });
 }
