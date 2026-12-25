@@ -9,6 +9,8 @@ on:
       - 'test/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - 'supabase/**'
+      - 'foundation/**'
       - '.github/workflows/foundation-validation.yml'
   pull_request:
     branches:
