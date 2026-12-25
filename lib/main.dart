@@ -175,7 +175,9 @@ class Stay {
   final int nightlyRateUzs;
   final Color color;
   final String imageAsset;
-  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset);
+  final String? backendId;
+  final int maxGuests;
+  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {this.backendId, this.maxGuests = 8});
 }
 const stays = [
   Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
@@ -193,12 +195,44 @@ class _HomePageState extends State<HomePage> {
   final bool owner = isOwnerBuild;
   int tab = isOwnerBuild ? 3 : 0;
   final reservations = <String>[];
+  List<Stay> _stays = stays;
+  bool _catalogLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLiveCatalogue();
+  }
+
+  Future<void> _loadLiveCatalogue() async {
+    if (!BookingBackend.isInitialized) return;
+    setState(() => _catalogLoading = true);
+    try {
+      final remote = await BookingBackend.loadActiveApartments();
+      if (!mounted || remote.isEmpty) return;
+      _stays = remote.asMap().entries.map((entry) {
+        final item = entry.value;
+        final local = stays[entry.key % stays.length];
+        final price = item.nightlyPrice.toString();
+        final grouped = price.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (m) => ' ');
+        final label = item.currency.toUpperCase() == 'UZS' ? '$grouped сум' : '$grouped ${item.currency}';
+        return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
+          local.details, local.color, local.imageAsset, backendId: item.id, maxGuests: item.maxGuests);
+      }).toList(growable: false);
+      AppLog.setIntegration('Apartment catalogue', 'LIVE · ${_stays.length} LISTINGS', 'Loaded from Supabase.');
+    } catch (e) {
+      AppLog.add('Ошибка загрузки каталога', e.toString());
+      AppLog.setIntegration('Apartment catalogue', 'LOAD ERROR', e.toString());
+    } finally {
+      if (mounted) setState(() => _catalogLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 850;
     final pages = <Widget>[
-      GuestPage(wide: wide, onBook: book),
+      GuestPage(wide: wide, items: _stays, loading: _catalogLoading, onBook: book),
       const WeatherPage(),
       BookingListPage(items: reservations),
       owner ? OwnerPage(items: reservations) : const ProfilePage(),
@@ -270,8 +304,8 @@ class Frame extends StatelessWidget {
 }
 
 class GuestPage extends StatelessWidget {
-  final bool wide; final ValueChanged<Stay> onBook;
-  const GuestPage({super.key, required this.wide, required this.onBook});
+  final bool wide; final ValueChanged<Stay> onBook; final List<Stay> items; final bool loading;
+  const GuestPage({super.key, required this.wide, required this.items, required this.loading, required this.onBook});
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +352,7 @@ class GuestPage extends StatelessWidget {
           return GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: stays.length,
+            itemCount: items.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
               crossAxisSpacing: 10,
@@ -326,10 +360,10 @@ class GuestPage extends StatelessWidget {
               childAspectRatio: columns == 1 ? 1.35 : .98,
             ),
             itemBuilder: (context, index) => StayCard(
-              stay: stays[index],
+              stay: items[index],
               onTap: () {
-                AppLog.userAction('Нажатие карточки квартиры', stays[index].title);
-                onBook(stays[index]);
+                AppLog.userAction('Нажатие карточки квартиры', items[index].title);
+                onBook(items[index]);
               },
             ),
           );
