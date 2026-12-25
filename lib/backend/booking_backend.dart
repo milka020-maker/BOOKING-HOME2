@@ -110,6 +110,18 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<List<Map<String, dynamic>>> loadGuestPriceOffers() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('reservation_price_offers')
+        .select('id, reservation_id, proposed_total, currency, note, status, expires_at, created_at')
+        .eq('guest_id', currentUser!.id)
+        .order('created_at', ascending: false);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
   static Future<BookingProfile?> loadCurrentProfile() async {
     _requireAuthenticated();
     final row = await client
