@@ -63,3 +63,10 @@ Maps/geocoding are not currently part of the agreed minimum guest flow unless th
 - Added supabase/functions/yandex-weather/index.ts, which keeps YANDEX_WEATHER_API_KEY server-side and normalizes current conditions plus up to seven forecast days for Flutter.
 - The main Bukhara weather chip and the Weather screen prefer this function when Supabase is configured. Open-Meteo remains the fallback when the function/key is unavailable or the app is offline.
 - The key has not been supplied and the function has not been deployed. Do not mark Yandex weather as live until the provider key, function deployment and runtime response are verified.
+
+
+## Product supplier integration note (2026-12-26)
+
+- The guest/owner quote workflow is now represented in migration 016. The server fixes markup at 30%, stores supplier subtotal privately, and exposes only the final amount to guests.
+- The current owner interface accepts a supplier subtotal manually. No Opto Go connector, stock lookup, or automated internet product-price sourcing is live.
+- Do not describe product availability or supplier pricing as automated until official Opto Go partner API access and a permitted fallback source are supplied and tested.
