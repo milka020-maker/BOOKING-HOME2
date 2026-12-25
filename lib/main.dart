@@ -194,7 +194,7 @@ class _HomePageState extends State<HomePage> {
           ])),
           Expanded(child: Row(children: [
             if (wide) NavigationRail(
-              selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+              selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
               backgroundColor: bg, indicatorColor: const Color(0xFF29374A),
               labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
             Expanded(child: pages[tab]),
@@ -203,7 +203,7 @@ class _HomePageState extends State<HomePage> {
         bottomNavigationBar: wide ? null : NavigationBar(
           height: 84,
           labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-          selectedIndex: tab, onDestinationSelected: (v) { AppLog.add('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+          selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
           backgroundColor: const Color(0xFF141D29), indicatorColor: const Color(0xFF29374A),
           destinations: owner ? const [
             NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Обзор'),
@@ -246,7 +246,7 @@ class _HomePageState extends State<HomePage> {
   ];
 
   void book(Stay stay) {
-    AppLog.add('Открытие карточки квартиры', stay.title);
+    AppLog.userAction('Открытие карточки квартиры', stay.title);
     Navigator.push(context, MaterialPageRoute(builder: (_) => ApartmentDetailsPage(
       stay: stay,
       onBook: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
@@ -300,7 +300,7 @@ class GuestPage extends StatelessWidget {
       final cols = c.maxWidth > 820 ? 3 : (c.maxWidth > 530 ? 2 : 1);
       return GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: stays.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 13, mainAxisSpacing: 13, childAspectRatio: cols == 1 ? 1.65 : .95),
-        itemBuilder: (context, i) => StayCard(stay: stays[i], onTap: () { AppLog.add('Нажатие карточки квартиры', stays[i].title); onBook(stays[i]); }));
+        itemBuilder: (context, i) => StayCard(stay: stays[i], onTap: () { AppLog.userAction('Нажатие карточки квартиры', stays[i].title); onBook(stays[i]); }));
     }),
     const SizedBox(height: 12),
     const Text('Доступность и итоговая стоимость подтверждаются при бронировании.', style: TextStyle(color: muted, fontSize: 11)),
@@ -461,7 +461,7 @@ class SearchPanel extends StatelessWidget {
         SearchInfo(Icons.people_outline, 'Гости', '2 взрослых'),
       ]),
       const SizedBox(height: 15),
-      FilledButton.icon(onPressed: () { AppLog.add('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
+      FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
         icon: const Icon(Icons.search), label: const Text('Найти квартиру'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
     ]));
@@ -532,7 +532,7 @@ class _BookingPageState extends State<BookingPage> {
       ),
     );
     if (picked != null && mounted) setState(() => selectedDates = picked);
-    if (picked != null) AppLog.add('Выбор дат', 'Заезд: ${picked.start.toIso8601String()} · Выезд: ${picked.end.toIso8601String()}');
+    if (picked != null) AppLog.userAction('Выбор дат', 'Заезд: ${picked.start.toIso8601String()} · Выезд: ${picked.end.toIso8601String()}');
   }
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
@@ -575,7 +575,7 @@ class _BookingPageState extends State<BookingPage> {
       ])),
       const SizedBox(height: 15),
       FilledButton(onPressed: () {
-        AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
+        AppLog.userAction('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; сумма: $total UZS; услуги: ${selected.join(', ')}');
         widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · Итого: $total UZS' + (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
         Navigator.pop(context);
       }, style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(16)), child: const Text('Подтвердить DEMO-бронирование')),
@@ -639,7 +639,7 @@ class _CalendarPageState extends State<CalendarPage> {
       final busy = reserved.contains(day);
       final closed = blocked.contains(day);
       final color = busy ? const Color(0xFF8D514C) : closed ? const Color(0xFF6A7280) : const Color(0xFF276B57);
-      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.add('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? Icons.event_busy : closed ? Icons.lock_outline : Icons.check, size: 12, color: Colors.white70)])));
+      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? Icons.event_busy : closed ? Icons.lock_outline : Icons.check, size: 12, color: Colors.white70)])));
     })),
     const SizedBox(height: 16),
     const Wrap(spacing: 14, runSpacing: 8, children: [Text('● Забронировано', style: TextStyle(color: Color(0xFFE58A7E), fontSize: 11)), Text('● Закрыто владельцем', style: TextStyle(color: Color(0xFFADB8C8), fontSize: 11)), Text('● Свободно', style: TextStyle(color: Color(0xFF68C5A4), fontSize: 11))]),
@@ -659,7 +659,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.add('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
@@ -952,18 +952,18 @@ class ReportsPage extends StatelessWidget {
       const InfoPanel('Доход', 'Реальные платежи не подключены. Суммы тестовых заявок не считаются фактической выручкой.'),
       InfoPanel('Состояние сервисов', 'Погода: ${AppLog.integrations['Weather API'] ?? '—'} · Мониторинг рынка: ${AppLog.integrations['Hotel price monitoring'] ?? '—'}'),
       const SizedBox(height: 8),
-      FilledButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: report)); AppLog.add('Экспорт отчёта', 'Операционный отчёт скопирован'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован в буфер обмена'))); }, icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт')),
+      FilledButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: report)); AppLog.userAction('Экспорт отчёта', 'Операционный отчёт скопирован'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован в буфер обмена'))); }, icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт')),
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: () async {
         try {
           await const MethodChannel('booking_home/device').invokeMethod('emailReport', {'to': diagnosticsEmail, 'subject': '[BOOKING HOME] Операционный отчёт', 'body': report});
-          AppLog.add('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
+          AppLog.userAction('Отправка отчёта', 'Открыт почтовый клиент для $diagnosticsEmail');
         } catch (e) {
           AppLog.add('Ошибка почты', e.toString());
           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
         }
       }, icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту')),
-      OutlinedButton.icon(onPressed: () { AppLog.add('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
+      OutlinedButton.icon(onPressed: () { AppLog.userAction('Открыт отчёт', 'Раздел отчётов'); showDialog<void>(context: context, builder: (c) => AlertDialog(backgroundColor: panel, title: const Text('Сводка Booking Home'), content: Text('Событий: ${AppLog.events.length}\\nТестовых заявок: $bookings\\nПлатежи: DEMO ONLY'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Закрыть'))])); }, icon: const Icon(Icons.analytics_outlined), label: const Text('Открыть сводку')),
       const SizedBox(height: 10),
       const Text('Отчёт формируется из локального журнала устройства. Для финансовых и гостиничных отчётов потребуется серверная база и реальные источники данных.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
     ]));
@@ -1013,6 +1013,16 @@ class ProfilePage extends StatelessWidget {
       subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
       trailing: const Icon(Icons.chevron_right, color: muted),
     ))),
+    ValueListenableBuilder<bool>(
+      valueListenable: AppLog.usageConsent,
+      builder: (context, enabled, _) => SwitchListTile(
+        value: enabled,
+        onChanged: (value) => AppLog.setUsageConsent(value),
+        secondary: const Icon(Icons.privacy_tip_outlined),
+        title: const Text('Журнал действий'),
+        subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
+      ),
+    ),
     const Text('Booking Home · версия 0.1.0 · DEMO', style: TextStyle(color: muted, fontSize: 10)),
   ]));
 }
@@ -1071,6 +1081,8 @@ class AppLog {
   };
 
   static const _storageKey = 'booking_home_diagnostic_events_v1';
+  static const _consentKey = 'booking_home_usage_diagnostics_consent_v1';
+  static final ValueNotifier<bool> usageConsent = ValueNotifier<bool>(false);
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
@@ -1086,8 +1098,25 @@ class AppLog {
     try {
       final prefs = await SharedPreferences.getInstance();
       events.addAll(prefs.getStringList(_storageKey) ?? const []);
+      usageConsent.value = prefs.getBool(_consentKey) ?? false;
     } catch (_) {}
   }
+  static Future<void> setUsageConsent(bool enabled) async {
+    usageConsent.value = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_consentKey, enabled);
+      add('Согласие на журнал действий', enabled ? 'Пользователь разрешил запись действий' : 'Запись действий отключена');
+    } catch (e) {
+      add('Ошибка сохранения согласия на диагностику', e.toString());
+    }
+  }
+
+  static void userAction(String action, String details) {
+    if (!usageConsent.value) return;
+    add(action, details);
+  }
+
   static void setIntegration(String name, String status, [String details = '']) {
     integrations[name] = status;
     add('INTEGRATION STATUS', '$name = $status ${details.isEmpty ? '' : '| $details'}');
@@ -1112,6 +1141,7 @@ class AppLog {
       ..writeln('Screen: ${size.width.toStringAsFixed(0)} x ${size.height.toStringAsFixed(0)}')
       ..writeln('Platform: ${AppLog.platformLabel} / Flutter')
       ..writeln('Device details: $deviceInfo')
+      ..writeln('User action logging consent: ${usageConsent.value ? 'ON' : 'OFF'}')
       ..writeln('Integration health:');
     for (final entry in integrations.entries) {
       b.writeln(' - ${entry.key}: ${entry.value}');
@@ -1130,22 +1160,11 @@ class AppLog {
 class GlobalDiagnosticsInput extends StatelessWidget {
   final Widget child;
   const GlobalDiagnosticsInput({super.key, required this.child});
+
+  // Raw pointer coordinates and key presses are deliberately not collected.
+  // User activity is recorded only as meaningful in-app actions after consent.
   @override
-  Widget build(BuildContext context) => Focus(
-    onKeyEvent: (node, event) {
-      if (event is KeyDownEvent) {
-        AppLog.add('REMOTE / KEYBOARD INPUT', '${event.logicalKey.keyLabel} (${event.logicalKey.keyId})');
-      }
-      return KeyEventResult.ignored;
-    },
-    child: Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (event) {
-        AppLog.add('POINTER INPUT', 'kind=${event.kind.name}; x=${event.localPosition.dx.toStringAsFixed(0)}; y=${event.localPosition.dy.toStringAsFixed(0)}');
-      },
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) => child;
 }
 
 class DiagnosticsPage extends StatelessWidget {
@@ -1165,7 +1184,7 @@ class DiagnosticsPage extends StatelessWidget {
       const InfoPanel('Проверка дизайна', 'В журнал попадают Flutter-ошибки интерфейса, включая overflow и ошибки рендеринга. Визуальную кривизну шрифтов и отступов нужно дополнительно проверять на экране каждого типа устройства.'),
       const SizedBox(height: 12),
       FilledButton.icon(
-        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(isTv: isTv, size: size))); AppLog.add('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
+        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(isTv: isTv, size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
         icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
@@ -1177,7 +1196,7 @@ class DiagnosticsPage extends StatelessWidget {
             await const MethodChannel('booking_home/device').invokeMethod('emailReport', {
               'to': diagnosticsEmail, 'subject': '[BOOKING HOME REPORT] Diagnostic report', 'body': body,
             });
-            AppLog.add('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
+            AppLog.userAction('Отправка отчёта', 'Открыто почтовое приложение для $diagnosticsEmail');
           } catch (e) {
             AppLog.add('Ошибка почты', e.toString());
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
