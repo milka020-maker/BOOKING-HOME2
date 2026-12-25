@@ -1481,20 +1481,21 @@ class _BookingPageState extends State<BookingPage> {
           guestCount: guests,
           guestNote: note,
         );
-        String serviceResult = services.isEmpty ? 'не выбраны' : 'запрошены в примечании';
-        String? serviceIssue;
-        if (services.isNotEmpty && widget.stay.backendOwnerId != null) {
+        final productRequested = services.any((item) => item.toLowerCase().contains('продукт'));
+        final serviceSelections = services.where((item) => !item.toLowerCase().contains('продукт')).toList();
+        String serviceResult = services.isEmpty ? 'не выбраны' : 'ожидают передачи';
+        final serviceIssues = <String>[];
+
+        if (serviceSelections.isNotEmpty && widget.stay.backendOwnerId != null) {
           try {
             final catalogue = await BookingBackend.loadAvailableServices(widget.stay.backendOwnerId!);
             final requested = <Map<String, dynamic>>[];
             final usedServiceIds = <String>{};
-            for (final selection in services) {
+            for (final selection in serviceSelections) {
               final name = selection.toLowerCase();
               final candidates = name.contains('гид')
                   ? ['гид', 'экскурс', 'guide']
-                  : name.contains('продукт')
-                      ? ['продукт', 'магаз', 'товар', 'grocery', 'shop']
-                      : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
+                  : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
               BookingService? match;
               for (final item in catalogue) {
                 final serviceName = item.name.toLowerCase();
@@ -1517,18 +1518,52 @@ class _BookingPageState extends State<BookingPage> {
                 reservationId: reservationId,
                 items: requested,
               );
-              serviceResult = 'переданы владельцу на согласование';
+              serviceResult = 'услуги переданы владельцу на согласование';
             }
-            if (requested.length != services.length) {
-              serviceIssue = 'Не все выбранные категории найдены в серверном каталоге услуг.';
+            if (requested.length != serviceSelections.length) {
+              serviceIssues.add('Не все выбранные услуги найдены в серверном каталоге.');
             }
           } catch (e) {
-            serviceIssue = e.toString();
-            AppLog.add('Ошибка передачи услуг владельцу', serviceIssue);
+            serviceIssues.add('Услуги: $e');
+            AppLog.add('Ошибка передачи услуг владельцу', e.toString());
           }
-        } else if (services.isNotEmpty) {
-          serviceIssue = 'Не найден владелец квартиры для привязки услуг.';
+        } else if (serviceSelections.isNotEmpty) {
+          serviceIssues.add('Не найден владелец квартиры для привязки услуг.');
         }
+
+        if (productRequested) {
+          final match = RegExp(r'Продукты к приезду:\\s*([\\s\\S]+)', caseSensitive: false)
+              .firstMatch(serviceDetails);
+          final rawItems = (match?.group(1) ?? '')
+              .split(RegExp(r'[,;\\n]+'))
+              .map((item) => item.trim())
+              .where((item) => item.isNotEmpty)
+              .toList(growable: false);
+          if (rawItems.isEmpty) {
+            serviceIssues.add('Укажите список продуктов в разделе «Магазин».');
+          } else {
+            try {
+              final items = rawItems.map((raw) {
+                final quantityMatch = RegExp(r'^(.*?)(?:\\s*[xх×]\\s*(\\d+))?$').firstMatch(raw);
+                final name = (quantityMatch?.group(1) ?? raw).trim();
+                final quantity = int.tryParse(quantityMatch?.group(2) ?? '') ?? 1;
+                return <String, Object?>{'name': name, 'quantity': quantity};
+              }).toList(growable: false);
+              final orderId = await BookingBackend.createGroceryOrder(
+                reservationId: reservationId,
+                items: items,
+              );
+              serviceResult = serviceResult == 'не выбраны'
+                  ? 'список продуктов отправлен владельцу'
+                  : '$serviceResult; список продуктов отправлен владельцу';
+              AppLog.add('Создан запрос продуктов', 'Заказ: $orderId · Бронь: $reservationId');
+            } catch (e) {
+              serviceIssues.add('Продукты: $e');
+              AppLog.add('Ошибка создания запроса продуктов', e.toString());
+            }
+          }
+        }
+        final serviceIssue = serviceIssues.isEmpty ? null : serviceIssues.join(' ');
         AppLog.add('Создана серверная заявка', 'ID: $reservationId · ${widget.stay.title}');
         widget.onSave('ЗАЯВКА · $reservationId · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Услуги: $serviceResult');
         if (serviceIssue != null && mounted) {
