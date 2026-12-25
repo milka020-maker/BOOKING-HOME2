@@ -483,7 +483,7 @@ class ApartmentReviewsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = stay.details.split(' · ');
     final rating = parts.isNotEmpty ? parts.first : '—';
-    final count = parts.length > 1 ? parts[1] : 'Отзывы гостей';
+    final count = parts.length > 1 ? parts[1] : 'Отзывы';
     return Scaffold(
       backgroundColor: bg,
       body: SafeArea(child: Column(children: [
@@ -497,13 +497,11 @@ class ApartmentReviewsPage extends StatelessWidget {
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
-            decoration: BoxDecoration(
-              color: const Color(0xAA242F43),
+            decoration: BoxDecoration(color: const Color(0xAA242F43),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: .09)),
-            ),
+              border: Border.all(color: Colors.white.withValues(alpha: .09))),
             child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 27),
                 const SizedBox(width: 7),
                 Text(rating, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
@@ -519,16 +517,22 @@ class ApartmentReviewsPage extends StatelessWidget {
               ]),
             ]),
           ),
-          const SizedBox(height: 12),
-          _ReviewCard(initials: 'АП', name: 'Анна Петрова', date: '15.12.2026',
-            text: 'Отличные апартаменты! Всё чисто, удобно, в самом центре. Рекомендую!'),
-          _ReviewCard(initials: 'ИС', name: 'Игорь Соколов', date: '10.12.2026',
-            text: 'Прекрасный сервис и гостеприимство!'),
-          _ReviewCard(initials: 'МИ', name: 'Мария Иванова', date: '05.12.2026',
-            text: 'Очень понравилось. Обязательно вернёмся!'),
-          const SizedBox(height: 6),
-          const Text('Отзывы в этом макете — демонстрационное содержимое. Перед публикацией они будут заменены подтверждёнными отзывами из базы.',
-            style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: const Color(0xAA242F43),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: .08))),
+            child: const Column(children: [
+              Icon(Icons.rate_review_outlined, size: 32, color: muted),
+              SizedBox(height: 9),
+              Text('Отзывы гостей', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              SizedBox(height: 6),
+              Text('Подтверждённые тексты отзывов ещё не загружены. Мы не показываем вымышленные имена, фотографии или комментарии. После подключения аккаунтов и хранилища здесь появятся отзывы гостей, связанные с проживанием.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted, fontSize: 10, height: 1.45)),
+            ]),
+          ),
         ])),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
@@ -545,31 +549,6 @@ class ApartmentReviewsPage extends StatelessWidget {
       ])),
     );
   }
-}
-
-class _ReviewCard extends StatelessWidget {
-  final String initials, name, date, text;
-  const _ReviewCard({required this.initials, required this.name, required this.date, required this.text});
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: Colors.white.withValues(alpha: .08))),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      CircleAvatar(radius: 17, backgroundColor: const Color(0xFF536782),
-        child: Text(initials, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700))),
-      const SizedBox(width: 9),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(name, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
-          Text(date, style: const TextStyle(color: muted, fontSize: 8)),
-        ]),
-        const SizedBox(height: 5),
-        Text(text, style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.35)),
-      ])),
-    ]),
-  );
 }
 
 class SearchPanel extends StatelessWidget {
