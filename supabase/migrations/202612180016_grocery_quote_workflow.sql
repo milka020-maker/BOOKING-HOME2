@@ -26,12 +26,12 @@ begin
     raise exception 'A product request must contain 1 to 30 items';
   end if;
   if exists (
-    select 1 from jsonb_array_elements(p_items) item
-    where jsonb_typeof(item) <> 'object'
-      or nullif(trim(item->>'name'), '') is null
-      or char_length(trim(item->>'name')) > 120
-      or coalesce((item->>'quantity')::integer, 0) < 1
-      or coalesce((item->>'quantity')::integer, 0) > 99
+    select 1 from jsonb_array_elements(p_items) as e(item)
+    where jsonb_typeof(e.item) <> 'object'
+      or nullif(trim(e.item->>'name'), '') is null
+      or char_length(trim(e.item->>'name')) > 120
+      or coalesce((e.item->>'quantity')::integer, 0) < 1
+      or coalesce((e.item->>'quantity')::integer, 0) > 99
   ) then
     raise exception 'Each product requires a name and quantity from 1 to 99';
   end if;
@@ -47,11 +47,11 @@ begin
   end if;
 
   select jsonb_agg(jsonb_build_object(
-    'name', trim(item->>'name'),
-    'quantity', (item->>'quantity')::integer
+    'name', trim(e.item->>'name'),
+    'quantity', (e.item->>'quantity')::integer
   ))
   into v_items
-  from jsonb_array_elements(p_items) item;
+  from jsonb_array_elements(p_items) as e(item);
 
   insert into public.reservation_grocery_orders(
     reservation_id, guest_id, items, status, quote_status
