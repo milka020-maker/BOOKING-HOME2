@@ -51,16 +51,17 @@ class BookingApp extends StatelessWidget {
 }
 
 class Stay {
-  final String title, place, price, details;
+  final String title, place, displayPrice, details;
+  final int nightlyRateUzs;
   final Color color;
   final String imageAsset;
-  const Stay(this.title, this.place, this.price, this.details, this.color, this.imageAsset);
+  const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset);
 }
 const stays = [
-  Stay('Апартаменты Registan', 'Бухара · ул. Регистан', '50', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
-  Stay('Апартаменты Ark', 'Бухара · Старый город', '60', '4.8 · 96 отзывов', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
-  Stay('Апартаменты Lyabi House', 'Бухара · Ляби-Хауз', '45', '4.7 · 82 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-3-main.JPG'),
-  Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', '55', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
+  Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
+  Stay('Апартаменты Ark', 'Бухара · Старый город', 600000, '\u002460', '4.8 · 96 отзывов', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
+  Stay('Апартаменты Lyabi House', 'Бухара · Ляби-Хауз', 450000, '\u002445', '4.7 · 82 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-3-main.JPG'),
+  Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
 class HomePage extends StatefulWidget {
@@ -244,16 +245,14 @@ class StayCard extends StatelessWidget {
     Expanded(child: Stack(fit: StackFit.expand, children: [
       Image.asset(stay.imageAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [stay.color, stay.color.withValues(alpha: .5), const Color(0xFF182231)])), child: const Center(child: Icon(Icons.apartment, size: 58, color: Colors.white70)))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .35)]))),
-      const Positioned(left: 12, top: 12, child: DemoTag()), const Positioned(right: 12, bottom: 12, child: Icon(Icons.arrow_outward, color: Colors.white))
     ])),
     Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(stay.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(stay.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4), Text(stay.place, style: const TextStyle(color: muted, fontSize: 11)),
-      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text('от ]),
+      const SizedBox(height: 6), Row(children: [Expanded(child: Text(stay.details, style: const TextStyle(color: muted, fontSize: 10))), Text('от ' + stay.displayPrice + ' / ночь', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
     ])),
   ])));
 }
-
 class BookingPage extends StatefulWidget {
   final Stay stay; final ValueChanged<String> onSave;
   const BookingPage({super.key, required this.stay, required this.onSave});
@@ -266,7 +265,7 @@ class _BookingPageState extends State<BookingPage> {
   final wishes = TextEditingController();
   final prices = {'Встреча и трансфер': 80000, 'Обратный трансфер': 80000, 'Поиск гида': 150000, 'Автомобиль с водителем': 200000};
   int get extra => selected.fold(0, (sum, name) => sum + (prices[name] ?? 0));
-  int get total => int.parse(widget.stay.price.replaceAll(' ', '')) * nights + extra;
+  int get total => widget.stay.nightlyRateUzs * nights + extra;
   @override
   void dispose() { wishes.dispose(); super.dispose(); }
   @override
@@ -711,8 +710,4 @@ class DiagnosticsPage extends StatelessWidget {
       else ...AppLog.events.take(40).map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(e, style: const TextStyle(color: muted, fontSize: 10)))),
     ]));
   }
-}
- + stay.price + ' / ночь', style: const TextStyle(color: lime, fontWeight: FontWeight.bold, fontSize: 12))]),
-    ])),
-  ])));
 }
