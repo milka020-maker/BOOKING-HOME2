@@ -9,7 +9,7 @@ Status vocabulary:
 
 | Product requirement | Current evidence / status | Foundation destination | Acceptance proof still required |
 |---|---|---|---|
-| Premium BOOKING HOME visual layout | Existing Flutter and Compose UI; not fully design-accepted | Design tokens + existing frontends | Side-by-side comparison against approved mockup on phone/tablet/TV |
+| Strict pixel-accurate visual reproduction | **NOT ACCEPTED / NOT VERIFIED**. Original mockup is `foundation/mockup-original.PNG`; current screens have not been proven pixel-matched | Existing Flutter + Compose frontends; mandatory gate in `foundation/VISUAL_ACCEPTANCE.md` | Screenshot evidence per screen/platform, same-viewport overlays and diff reports; correct every discrepancy, document only hard platform constraints |
 | Original logo and user photos | Assets exist in repository | Existing asset pipeline | Verify exact asset identity and placement in every app target |
 | Adaptive phone/tablet/TV | Flutter responsive demo + separate Compose TV client | Platform-specific presentation adapters | Real device/TV Box checks; no cropping or clipped panels |
 | Guest and owner applications | Flutter role builds exist as demo; TV client is guest-only | Role-aware app shell and authorization | Real accounts, role isolation, Guest + Owner APKs and iOS install/signing |
