@@ -726,11 +726,11 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                     ),
                   ),
                 ),
-                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+                IgnorePointer(child: DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topCenter, end: Alignment.bottomCenter,
                   colors: [Color(0x55000000), Color(0x00000000), Color(0xD9000000)],
                   stops: [0, .42, 1],
-                ))),
+                )))),
                 Positioned(left: 8, right: 8, top: 4, child: Row(children: [
                   _PhotoAction(icon: Icons.arrow_back, onTap: () => Navigator.maybePop(context)),
                   const Spacer(),
