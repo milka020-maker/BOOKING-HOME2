@@ -175,15 +175,15 @@ class GuestPage extends StatelessWidget {
     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Ваш следующий адрес', style: TextStyle(fontSize: wide ? 20 : 16, fontWeight: FontWeight.w500, color: Colors.white70, shadows: [Shadow(color: Colors.white.withValues(alpha: .18), blurRadius: 3)])),
       const SizedBox(height: 3),
-      Text('Узбекистан', maxLines: 1, softWrap: false, overflow: TextOverflow.clip, style: TextStyle(fontSize: wide ? 38 : 30, height: 1.02, fontWeight: FontWeight.w700, color: Colors.white, shadows: [Shadow(color: Colors.white.withValues(alpha: .34), blurRadius: 7)])),
+      Text('Добро пожаловать в Бухару!', maxLines: 2, softWrap: false, overflow: TextOverflow.clip, style: TextStyle(fontSize: wide ? 38 : 30, height: 1.02, fontWeight: FontWeight.w700, color: Colors.white, shadows: [Shadow(color: Colors.white.withValues(alpha: .34), blurRadius: 7)])),
       const SizedBox(height: 1),
       Text('Почувствуй восточное\nгостеприимство', style: TextStyle(fontSize: wide ? 16 : 14, height: 1.12, fontWeight: FontWeight.w400, color: Colors.white70, shadows: [Shadow(color: Colors.white.withValues(alpha: .12), blurRadius: 2)])),
     ]),
     const SizedBox(height: 9),
-    const Text('Частные квартиры. Продуманный комфорт. Поездки без лишних хлопот.', style: TextStyle(color: muted, fontSize: 13)),
+    const Text('Private Apartments in Uzbekistan', style: TextStyle(color: muted, fontSize: 13)),
     const SizedBox(height: 20),
     ClipRRect(borderRadius: BorderRadius.circular(24), child: SizedBox(height: wide ? 230 : 195, child: Stack(fit: StackFit.expand, children: [
-      Image.asset(stays[0].imageAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
+      Image.asset('assets/backgrounds/welcome-screen.JPG', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF35445A), Color(0xFF151D2A)])))),
       DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.black.withValues(alpha: .78), Colors.black.withValues(alpha: .08)]))),
       Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('БУХАРА · УЗБЕКИСТАН', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold)), const SizedBox(height: 9), Text('Почувствуйте\nатмосферу дома', style: TextStyle(fontSize: wide ? 30 : 23, height: 1.08, fontWeight: FontWeight.w700)), const SizedBox(height: 7), const Text('Частные апартаменты для особенных поездок', style: TextStyle(color: Colors.white70, fontSize: 11))]))
     ]))),
