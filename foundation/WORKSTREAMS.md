@@ -12,8 +12,8 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - [ ] Apply the selected theme to every screen and platform.
 - [ ] Rebuild welcome/home composition against the master image; preserve original Bukhara background and welcome image; logo deliberately deferred.
 - [ ] Replace single-file navigation with named routes and role-aware navigation.
-- [ ] Ensure phone/tablet responsive layout and TV remote focus behavior.
-- Evidence: widget tests at 360x800, tablet portrait/landscape and 1920x1080; visual comparison to original eight-screen reference.
+- [ ] Ensure iPhone/iPad responsive layout and iOS navigation behavior.
+- Evidence: widget tests at iPhone portrait and iPad portrait/landscape sizes; visual comparison to original eight-screen reference.
 - [ ] iOS safe-area, Dynamic Type, VoiceOver, 44 pt touch-target, Reduce Motion and native back-gesture checks.
 - [ ] Profile scroll and transitions on iPhone; investigate frame hitches, image decode stalls, unnecessary rebuilds and main-thread work.
 - [ ] Verify 60 fps baseline during ordinary scrolling and interactions; record device, refresh rate and measured results rather than assuming smoothness.
@@ -71,7 +71,7 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - [ ] Supabase auth bootstrap, RLS, storage rules and realtime policies.
 - [ ] Click and Payme adapters with signature-verified callbacks and idempotency; remain test-only until merchant credentials are supplied.
 - [ ] iOS configuration and signing path.
-- [ ] Android TV Compose integration with shared backend contracts; D-pad, Back, focus restore and scroll verification.
+- [x] Android TV adaptation excluded from Premium; handled by separate BOOKING HOME ULTRA project.
 - [ ] Market price data sources and provenance; no invented prices.
 - Evidence: static/unit/integration checks and real provider sandbox/device checks.
 
