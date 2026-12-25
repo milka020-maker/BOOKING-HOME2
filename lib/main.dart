@@ -1030,7 +1030,6 @@ class ProfilePage extends StatelessWidget {
 
 class FramePerformanceMonitor {
   static bool _started = false;
-  static Timer? _flushTimer;
   static int _slowFrames = 0;
   static Duration _maxTotal = Duration.zero;
   static Duration _maxBuild = Duration.zero;
@@ -1041,7 +1040,7 @@ class FramePerformanceMonitor {
     if (_started) return;
     _started = true;
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
-    _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => _flush());
+    Timer.periodic(const Duration(seconds: 30), (_) => _flush());
   }
 
   static void _onTimings(List<ui.FrameTiming> timings) {
