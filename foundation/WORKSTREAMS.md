@@ -13,6 +13,9 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - [ ] Replace single-file navigation with named routes and role-aware navigation.
 - [ ] Ensure phone/tablet responsive layout and TV remote focus behavior.
 - Evidence: widget tests at 360x800, tablet portrait/landscape and 1920x1080; visual comparison to original eight-screen reference.
+- [ ] iOS safe-area, Dynamic Type, VoiceOver, 44 pt touch-target, Reduce Motion and native back-gesture checks.
+- [ ] Profile scroll and transitions on iPhone; investigate frame hitches, image decode stalls, unnecessary rebuilds and main-thread work.
+- [ ] Verify 60 fps baseline during ordinary scrolling and interactions; record device, refresh rate and measured results rather than assuming smoothness.
 
 ## Workstream B — catalog and apartment details
 - [ ] Four approved Bukhara apartment records and exact original cover assets.
