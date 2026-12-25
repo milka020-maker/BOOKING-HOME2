@@ -194,8 +194,8 @@ if 'testTag("booking_home_logo")' in source:
     errors.append("Main screen must not render the removed logo")
 if "cardRequesters: List<FocusRequester>, firstFocus: FocusRequester" not in source:
     errors.append("Home hero must not receive or display weather data")
-if "Modifier.fillMaxWidth().fillMaxHeight(0.65f).padding(horizontal = 64.dp)" not in source or "Modifier.weight(46f)" not in source or "Modifier.weight(40f)" not in source or "Spacer(Modifier.weight(4f))" not in source:
-    errors.append("Details screen must use 46/40/4 proportions, 5% side margins and 65% height")
+if "Modifier.fillMaxWidth().fillMaxHeight(0.82f).padding(horizontal = 64.dp)" not in source or "Modifier.weight(46f)" not in source or "Modifier.weight(40f)" not in source or "Spacer(Modifier.weight(4f))" not in source:
+    errors.append("Details screen must use 46/40/4 proportions, 5% side margins and 82% height")
 if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" in source:
     errors.append("Playfair Display must be the sole bundled UI font; Manrope must not be referenced")
 if "inPreferredConfig = Bitmap.Config.ARGB_8888" not in source:
