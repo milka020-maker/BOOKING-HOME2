@@ -7,7 +7,7 @@
 
 ## Non-negotiable design rule
 
-The uploaded BOOKING HOME reference is the master. External projects may contribute reviewed architecture, domain logic, reusable functional modules, and implementation patterns. Their layouts, typography, colors, navigation, imagery, or branding must not override this reference. Existing BOOKING HOME UI and Android TV work must be preserved until a replacement is implemented and accepted. No wholesale template replacement.
+The uploaded BOOKING HOME reference is the master. External projects may contribute reviewed architecture, domain logic, reusable functional modules, and implementation patterns. Their layouts, typography, colors, navigation, imagery, or branding must not override this reference. Existing BOOKING HOME iOS UI must be preserved until a replacement is implemented and accepted. No wholesale template replacement.
 
 ## Global visual language
 
@@ -18,7 +18,7 @@ The uploaded BOOKING HOME reference is the master. External projects may contrib
 - No gold accent theme. Gold/yellow appears only as the rating star and natural sun/weather imagery shown in the reference.
 - Keep the approved Booking Home logo, original apartment photography, Bukhara background photography, and actual service photos. Do not substitute generic stock imagery.
 - Typography should follow the agreed family plan: Plus Jakarta Sans for large hero headline; Manrope for titles and card headings; Inter for small UI, calendar, prices, labels and buttons. Verify actual font files and weights before marking this implemented.
-- Adapt layout to iPhone, tablet, Android phone, and Android TV/TV Box. TV adaptation must preserve the same visual identity while providing visible focus states and complete D-pad navigation. Do not make touch gestures the only way to operate any TV screen.
+- Adapt layout to iPhone and iPad only. Android TV is a separate BOOKING HOME ULTRA product and is not part of BOOKING HOME PREMIUM.
 - The mockup depicts an iPhone status area and home indicator; these are device chrome, not app controls.
 
 ## Screen 1 — Home / apartment catalogue
@@ -162,7 +162,7 @@ Behavior:
 - No dead-end scroll states. Long pages must scroll both down and back up, with controls remaining reachable.
 - Primary actions are blue and full-width where the reference shows them.
 - All controls need loading, disabled, empty, validation, success, and error states appropriate to their function.
-- Touch, keyboard, accessibility, and Android TV remote interactions must be tested separately.
+- iOS touch, VoiceOver, Dynamic Type, safe areas and native back gestures must be tested.
 - Do not introduce extra top-right role badges, oversized CTA blocks, duplicate backgrounds, heavy liquid-glass effects, or gold accent styling not shown in the reference.
 
 ## Asset inventory — must be checked before final design integration
@@ -186,7 +186,7 @@ Do not replace missing originals with stock images. Report exact missing filenam
 
 - Current repository: https://github.com/amirankhalilov020-jpg/BOOKING-HOME2
 - Current isolated foundation branch: `foundation/booking-home-platform`
-- Existing Flutter and native Android TV implementations must be inspected before edits.
+- The existing Flutter iOS implementation must be inspected before edits.
 - External candidate projects are evaluated for reusable code and architecture separately from visual design. Review the exact source file and its license before copying code. Missing/restrictive license does not prevent research, but does not grant reuse permission.
 - No app build, release, deployment, merge, production database migration, or deletion until the owner explicitly authorizes the relevant step.
 
@@ -200,7 +200,7 @@ A screen is not complete merely because it resembles the screenshot. Verify:
 - [ ] Text is readable at target phone sizes and scales correctly on tablet/TV.
 - [ ] Every control has working behavior and correct state handling.
 - [ ] Data shown is real or explicitly labeled as demo; no fake success.
-- [ ] Back/scroll/navigation behavior works, including D-pad on TV.
+- [ ] Back/scroll/navigation behavior works with native iOS navigation gestures.
 - [ ] Screenshots from the running app are compared against the master reference.
 - [ ] No existing working version is removed before the new version is accepted.
 - [ ] All eight screens and cross-screen flows are checked.
@@ -223,7 +223,7 @@ Implementation requirements:
 - “Как на устройстве” must remain a real system-following mode, not a one-time copy of the current theme.
 - Switching theme must update every screen and component consistently, including dialogs, calendar, cards, navigation, forms, owner cabinet, and diagnostics.
 - Do not alter the approved layout or replace the brand palette when implementing the light theme; derive a coherent light counterpart from the same design system.
-- Add acceptance checks for all three modes on phone, tablet, and Android TV. Verify contrast, selected/focused states, icons, status/system bars, and persistence.
+- Add acceptance checks for iPhone and iPad. Verify contrast, selected states, icons, status/system bars, safe areas and persistence.
 
 
 ## iOS platform adaptation — required, without changing the master design
