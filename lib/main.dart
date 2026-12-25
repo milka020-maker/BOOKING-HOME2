@@ -224,7 +224,6 @@ class _HomePageState extends State<HomePage> {
       _stays = remote.asMap().entries.map((entry) {
         final item = entry.value;
         final local = stays[entry.key % stays.length];
-        final price = item.nightlyPrice.toString();
         final grouped = _groupThousands(item.nightlyPrice);
         final label = item.currency.toUpperCase() == 'UZS' ? '$grouped сум' : '$grouped ${item.currency}';
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
