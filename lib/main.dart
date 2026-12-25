@@ -384,7 +384,7 @@ Future<HomeWeatherSnapshot?> loadHomeWeather() async {
     final request = await client.getUrl(uri);
     final response = await request.close();
     if (response.statusCode != 200) {
-      throw HttpException('Open-Meteo HTTP \${response.statusCode}');
+      throw HttpException('Open-Meteo HTTP ${response.statusCode}');
     }
     final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
     final current = data['current'] as Map<String, dynamic>;
@@ -470,7 +470,7 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
     final temperature = _weather?.temperature;
     final temperatureLabel = temperature == null
         ? '—°'
-        : '\${temperature > 0 ? '+' : ''}$temperature°';
+        : '${temperature > 0 ? '+' : ''}$temperature°';
     final emoji = _weather == null
         ? '☁️'
         : weatherEmojiForCode(_weather!.code, isDay: _weather!.isDay);
