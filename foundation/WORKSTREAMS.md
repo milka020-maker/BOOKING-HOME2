@@ -159,3 +159,12 @@ Workstreams are separated so independent reviews can proceed without conflicting
   - ports package analyze
 - This validates source and automated tests only. No PostgreSQL migration replay, Supabase runtime/RLS verification, real provider calls, real-device checks, or app build occurred.
 - Still blocked by missing Supabase URL/public key and external credentials. Payment, Opto Go, Yandex Weather, automated diagnostic email, push, reviews, owner property editing, and complete driver/guide data capture remain open.
+
+
+## Diagnostic email delivery source (2026-12-25)
+
+- Added authenticated Supabase Edge Function using Resend, fixed recipient `amiran.khalilov@yandex.com`, explicit consent validation and report-size validation.
+- Flutter calls the function when an authenticated backend session exists. Without that, the iOS share sheet is labelled as manual and not treated as delivery.
+- Required server secrets: `RESEND_API_KEY`, `BOOKING_HOME_REPORT_FROM`. No secrets were added to source.
+- Function is not deployed and email delivery has not been runtime-tested. Explicit deployment authorization and provider setup remain required.
+- CI now type-checks the Deno function.
