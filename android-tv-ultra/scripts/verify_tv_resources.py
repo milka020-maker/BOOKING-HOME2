@@ -194,6 +194,7 @@ if 'testTag("booking_home_logo")' in source:
     errors.append("Main screen must not render the removed logo")
 if "cardRequesters: List<FocusRequester>, firstFocus: FocusRequester" not in source:
     errors.append("Home hero must not receive or display weather data")
+# TV apartment detail panels must remain equal-width 46/46 with a 4-unit gap.
 if "Modifier.fillMaxWidth().fillMaxHeight(0.82f).padding(horizontal = 64.dp)" not in source or "Modifier.weight(46f)" not in source or source.count("Modifier.weight(46f).fillMaxHeight()") < 2 or "Spacer(Modifier.weight(4f))" not in source:
     errors.append("Details screen must use equal 46/46 panel widths, 4% gap, 5% side margins and 82% height")
 if "R.font.playfair_display_variable" not in source or "R.font.manrope_variable" in source:
