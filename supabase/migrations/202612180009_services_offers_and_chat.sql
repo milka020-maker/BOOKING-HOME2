@@ -97,7 +97,7 @@ declare
   v_approval text;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
-  if jsonb_typeof(p_items) <> 'array' then raise exception 'Service list must be an array'; end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then raise exception 'Service list must be an array'; end if;
   select * into v_res from public.reservations
     where id=p_reservation_id and guest_id=v_uid for update;
   if not found then raise exception 'Reservation not found'; end if;
@@ -150,12 +150,18 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_total bigint;
+  v_res public.reservations%rowtype;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
-  if not exists (
-    select 1 from public.reservations r join public.apartments a on a.id=r.apartment_id
+  select r.* into v_res
+    from public.reservations r join public.apartments a on a.id=r.apartment_id
     where r.id=p_reservation_id and a.owner_id=v_uid
-  ) then raise exception 'Reservation not found or access denied'; end if;
+    for update of r;
+  if not found then raise exception 'Reservation not found or access denied'; end if;
+  if v_res.payment_status in ('paid','refunded')
+     or v_res.status in ('cancelled','declined','checked_out') then
+    raise exception 'Services cannot be reviewed for this reservation state';
+  end if;
   update public.reservation_services
     set approval_status=case when p_approve then 'approved' else 'declined' end
     where reservation_id=p_reservation_id and id=any(p_service_line_ids)
@@ -235,13 +241,17 @@ begin
   if not found or v_offer.status<>'pending' then raise exception 'Offer not found or already processed'; end if;
   if v_offer.expires_at<=now() then
     update public.reservation_price_offers set status='expired' where id=p_offer_id;
-    raise exception 'Price offer expired';
+    return;
   end if;
   if p_accept then
-    update public.reservations set total=v_offer.proposed_total,updated_at=now()
+    update public.reservations
+      set accommodation_total = v_offer.proposed_total - coalesce(services_total,0),
+          total = v_offer.proposed_total,
+          updated_at = now()
       where id=v_offer.reservation_id and guest_id=v_uid
       and payment_status not in ('paid','refunded')
-      and status not in ('cancelled','declined','checked_out');
+      and status not in ('cancelled','declined','checked_out')
+      and v_offer.proposed_total >= coalesce(services_total,0);
     if not found then raise exception 'Reservation cannot accept this offer'; end if;
   end if;
   update public.reservation_price_offers
