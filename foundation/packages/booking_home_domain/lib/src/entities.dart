@@ -31,6 +31,8 @@ enum ApprovalStatus { requested, approved, declined, completed }
 
 enum QuoteStatus { draft, sent, accepted, rejected, expired, cancelled }
 
+enum OwnerTaskStatus { pending, inProgress, done, blocked }
+
 class Money {
   const Money({required this.amount, this.currency = 'UZS'})
       : assert(amount >= 0),
@@ -99,7 +101,7 @@ class Apartment {
     required this.description,
     required this.nightlyPrice,
     required this.maxGuests,
-    required this.photos,
+    required List<ApartmentPhoto> photos,
     this.address,
     this.isActive = false,
     this.amenities = const [],
@@ -320,7 +322,7 @@ class OwnerTask {
   final String ownerId;
   final String title;
   final DateTime dueAt;
-  final ApprovalStatus status;
+  final OwnerTaskStatus status;
   final String details;
 }
 
