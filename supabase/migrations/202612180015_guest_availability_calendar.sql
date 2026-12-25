@@ -10,12 +10,13 @@ stable
 security definer
 set search_path = public
 as $$
-  select r.check_in::date, r.check_out::date
+  select (r.check_in at time zone 'Asia/Tashkent')::date,
+         (r.check_out at time zone 'Asia/Tashkent')::date
   from public.reservations r
   where r.apartment_id = p_apartment_id
     and r.status in ('requested','confirmed','preparing','ready_for_arrival','checked_in')
-    and r.check_in < (p_to + 1)::timestamptz
-    and r.check_out > p_from::timestamptz
+    and r.check_in < ((p_to + 1)::timestamp at time zone 'Asia/Tashkent')
+    and r.check_out > (p_from::timestamp at time zone 'Asia/Tashkent')
     and (
       r.status <> 'requested'
       or r.payment_deadline_at is null
