@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const appRole = String.fromEnvironment('APP_ROLE', defaultValue: 'guest');
@@ -17,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLog.init();
   await AppearanceController.load();
+  FramePerformanceMonitor.start();
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     AppLog.add('FLUTTER UI ERROR', '${details.exceptionAsString()} | ${details.stack ?? ''}');
@@ -31,7 +33,7 @@ Future<void> main() async {
     final info = await const MethodChannel('booking_home/device').invokeMapMethod<String, dynamic>('deviceInfo');
     if (info != null) AppLog.deviceInfo = info;
   } catch (e) { AppLog.add('DEVICE INFO ERROR', e.toString()); }
-  AppLog.add('Запуск приложения', tv ? 'Обнаружен Android TV / Leanback' : 'Обычный Android режим');
+  AppLog.add('Запуск приложения', tv ? 'Обнаружен Android TV / Leanback' : AppLog.platformLabel);
   runApp(BookingApp(isTv: tv));
 }
 
@@ -1016,7 +1018,58 @@ class ProfilePage extends StatelessWidget {
 }
 
 
+class FramePerformanceMonitor {
+  static bool _started = false;
+  static Timer? _flushTimer;
+  static int _slowFrames = 0;
+  static Duration _maxTotal = Duration.zero;
+  static Duration _maxBuild = Duration.zero;
+  static Duration _maxRaster = Duration.zero;
+  static const _frameBudget = Duration(milliseconds: 16);
+
+  static void start() {
+    if (_started) return;
+    _started = true;
+    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => _flush());
+  }
+
+  static void _onTimings(List<ui.FrameTiming> timings) {
+    for (final timing in timings) {
+      if (timing.totalSpan <= _frameBudget) continue;
+      _slowFrames++;
+      if (timing.totalSpan > _maxTotal) _maxTotal = timing.totalSpan;
+      if (timing.buildDuration > _maxBuild) _maxBuild = timing.buildDuration;
+      if (timing.rasterDuration > _maxRaster) _maxRaster = timing.rasterDuration;
+    }
+  }
+
+  static void _flush() {
+    if (_slowFrames == 0) return;
+    AppLog.add(
+      'ПРОИЗВОДИТЕЛЬНОСТЬ / FRAME HITCH',
+      'За последние 30 секунд кадров дольше 16 мс: $_slowFrames; '
+      'максимум кадра: ${_maxTotal.inMilliseconds} мс; '
+      'build: ${_maxBuild.inMilliseconds} мс; '
+      'raster: ${_maxRaster.inMilliseconds} мс',
+    );
+    _slowFrames = 0;
+    _maxTotal = Duration.zero;
+    _maxBuild = Duration.zero;
+    _maxRaster = Duration.zero;
+  }
+}
+
 class AppLog {
+  static String get platformLabel => kIsWeb ? 'Web' : switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => 'iOS / iPhone or iPad',
+    TargetPlatform.android => 'Android',
+    TargetPlatform.macOS => 'macOS',
+    TargetPlatform.windows => 'Windows',
+    TargetPlatform.linux => 'Linux',
+    TargetPlatform.fuchsia => 'Fuchsia',
+  };
+
   static const _storageKey = 'booking_home_diagnostic_events_v1';
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
@@ -1055,9 +1108,9 @@ class AppLog {
     final b = StringBuffer()
       ..writeln('BOOKING HOME DIAGNOSTIC REPORT')
       ..writeln('Email: $diagnosticsEmail')
-      ..writeln('Device mode: ${isTv ? 'Android TV / D-pad' : 'Android touch / adaptive'}')
+      ..writeln('Device mode: ${isTv ? 'Android TV / D-pad' : AppLog.platformLabel}')
       ..writeln('Screen: ${size.width.toStringAsFixed(0)} x ${size.height.toStringAsFixed(0)}')
-      ..writeln('Platform: Android / Flutter')
+      ..writeln('Platform: ${AppLog.platformLabel} / Flutter')
       ..writeln('Device details: $deviceInfo')
       ..writeln('Integration health:');
     for (final entry in integrations.entries) {
