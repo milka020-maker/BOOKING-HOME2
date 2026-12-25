@@ -135,6 +135,29 @@ class BookingBackend {
     return result == true;
   }
 
+  static Future<String?> reviewableReservationId(String apartmentId) async {
+    _requireAuthenticated();
+    final reservations = await client
+        .from('reservations')
+        .select('id')
+        .eq('apartment_id', apartmentId)
+        .eq('guest_id', currentUser!.id)
+        .eq('status', 'checked_out')
+        .order('check_out', ascending: false);
+    final submitted = await client
+        .from('apartment_reviews')
+        .select('reservation_id')
+        .eq('guest_id', currentUser!.id);
+    final reviewedIds = (submitted as List<dynamic>)
+        .map((row) => (row as Map<String, dynamic>)['reservation_id'].toString())
+        .toSet();
+    for (final row in reservations as List<dynamic>) {
+      final id = (row as Map<String, dynamic>)['id'].toString();
+      if (!reviewedIds.contains(id)) return id;
+    }
+    return null;
+  }
+
   static Future<String> submitApartmentReview({
     required String reservationId,
     required int rating,
