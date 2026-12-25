@@ -9,7 +9,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const BookingApp(isTv: false));
+    await tester.pumpWidget(const BookingApp());
     await tester.pump();
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
@@ -27,7 +27,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const BookingApp(isTv: false));
+    await tester.pumpWidget(const BookingApp());
     await tester.pump();
     await tester.tap(find.text('Профиль'));
     await tester.pumpAndSettle();
