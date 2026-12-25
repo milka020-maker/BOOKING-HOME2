@@ -244,3 +244,19 @@ Default/production branch: unchanged.
 - Flutter now parses the guest's requested product list and quantities, sends a separate grocery order after reservation creation, exposes owner quote management, and lets the guest accept/reject and include/remove the accepted final amount from the booking total.
 - The owner-entered supplier subtotal is a manual quote fallback. Automated Opto Go availability/pricing and internet supplier search are not implemented because official provider access/source permissions are not available.
 - Migration 016 has not been replayed or applied; no live product order or quote has been runtime-tested.
+
+
+## Automatic diagnostic email consent and cadence (2026-12-26)
+
+- Added a separate, default-off consent toggle for automatic diagnostic email delivery. It is independent from the consent to record user actions.
+- When enabled, an authenticated user with a configured backend can trigger a report at app launch/sign-in, with a maximum cadence of once per 24 hours. The report goes to the configured Booking Home destination, amiran.khalilov@yandex.com. Manual sending remains available from Reports.
+- User-action events are included only when the separate action-logging consent is enabled. Credential strings and email addresses in event details are redacted before persistence/reporting.
+- The email Edge Function still requires Resend configuration and authorized deployment; automatic delivery has not been verified against a real mailbox. No email delivery is claimed.
+
+## Latest source validation evidence
+
+- Commit validated: b92eba7c87bdaebb1d2389458aefc580eccffefa
+- GitHub Actions run: 51851748413 — success.
+- Verified steps: Flutter static analysis; all widget/unit tests (including apartment photo gallery, product item parsing and diagnostic redaction/consent); PostgreSQL migration SQL syntax for the migration set; Deno type-check for Supabase Edge Functions; domain and ports package validation.
+- This is source/CI validation only. It does not verify a live Supabase project, applied migrations, Storage RLS, provider credentials, email delivery, iOS simulator/device behavior, signing or App Store readiness.
+- No IPA/APK build, deployment, database migration apply, merge or publication was run.
