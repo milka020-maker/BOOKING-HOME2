@@ -936,9 +936,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           ]),
         ),
         const SizedBox(height: 13),
-        _service(Icons.directions_car_outlined, 'Водитель', 'Трансфер и поездки', 'от $15', 'Встреча и трансфер'),
-        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'от $20', 'Поиск гида'),
-        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары', 'от $10', 'Продукты к приезду'),
+        _service(Icons.directions_car_outlined, 'Водитель', 'Трансфер и поездки', 'от \$15', 'Встреча и трансфер'),
+        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'от \$20', 'Поиск гида'),
+        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары', 'от \$10', 'Продукты к приезду'),
         Container(
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
