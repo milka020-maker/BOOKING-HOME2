@@ -2295,6 +2295,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
 
   Future<void> _edit(Map<String, dynamic> apartment) async {
     final title = TextEditingController(text: apartment['title']?.toString() ?? '');
+    final description = TextEditingController(text: apartment['description']?.toString() ?? '');
     final price = TextEditingController(text: apartment['nightly_price']?.toString() ?? '');
     final guests = TextEditingController(text: apartment['max_guests']?.toString() ?? '1');
     String? validationError;
@@ -2306,6 +2307,8 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
           title: const Text('Изменить апартаменты'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Название')),
+            TextField(controller: description, minLines: 2, maxLines: 5,
+              maxLength: 5000, decoration: const InputDecoration(labelText: 'Описание')),
             TextField(controller: price, keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Цена за ночь')),
             TextField(controller: guests, keyboardType: TextInputType.number,
@@ -2337,6 +2340,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
         await BookingBackend.updateOwnerApartment(
           apartmentId: apartment['id'].toString(),
           title: title.text,
+          description: description.text,
           nightlyPrice: int.parse(price.text.trim()),
           maxGuests: int.parse(guests.text.trim()),
         );
@@ -2350,6 +2354,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       }
     }
     title.dispose();
+    description.dispose();
     price.dispose();
     guests.dispose();
   }
