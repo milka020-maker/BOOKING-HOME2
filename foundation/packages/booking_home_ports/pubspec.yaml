@@ -1,0 +1,9 @@
+name: booking_home_ports
+description: Provider-independent repository and integration interfaces.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  booking_home_domain:
+    path: ../booking_home_domain
