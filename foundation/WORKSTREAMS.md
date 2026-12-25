@@ -57,6 +57,9 @@ This is an execution ledger, not a claim that the work is complete. Each checkbo
 - [ ] Reservation-linked chat, realtime messages, read receipts and attachments.
 - [ ] Diagnostics event schema for every user action, failed operation and technical context.
 - [ ] Persistent “Посмотреть отчёт” journal with filtering and event details.
+- [ ] Explicit opt-in and clear disclosure for user-activity diagnostics; allow revocation and never collect raw touch coordinates/key presses.
+- [ ] In-app privacy policy and App Store Connect privacy disclosure aligned with actual data flows.
+- [ ] In-app account deletion once account creation is enabled, including associated user data and review content subject to lawful retention.
 - [ ] Server-side automatic report delivery to amiran.khalilov@yandex.com, retry and delivery status.
 - [ ] Push notifications for guest/owner events.
 - Evidence: integration tests, access-control tests, redaction tests and verified delivery receipt.
