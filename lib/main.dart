@@ -763,11 +763,11 @@ class _BookingPageState extends State<BookingPage> {
     return '${months[date.month - 1]} ${date.year}';
   }
 
-  Future<void> _finishBooking(Set<String> services) async {
+  Future<void> _finishBooking(Set<String> services, String serviceDetails) async {
     final serviceNote = services.isEmpty
         ? ''
         : 'Запрошенные услуги (ожидают согласования владельцем): ${services.join(', ')}';
-    final note = [wishes.text.trim(), serviceNote]
+    final note = [wishes.text.trim(), serviceDetails.trim(), serviceNote]
         .where((part) => part.isNotEmpty)
         .join('\n');
     try {
@@ -810,7 +810,7 @@ class _BookingPageState extends State<BookingPage> {
                 requested.add({
                   'service_id': match.id,
                   'quantity': 1,
-                  'details': wishes.text.trim(),
+                  'details': serviceDetails.trim().isEmpty ? wishes.text.trim() : serviceDetails.trim(),
                 });
               }
             }
@@ -1017,7 +1017,7 @@ class _BookingPageState extends State<BookingPage> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
               stay: widget.stay,
               selectedServices: Set<String>.from(selected),
-              onDone: (services) { _finishBooking(services); },
+              onDone: (selection) { _finishBooking(selection.services, selection.details); },
             )));
           },
           child: const Text('Продолжить', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
@@ -1027,10 +1027,16 @@ class _BookingPageState extends State<BookingPage> {
   );
 }
 
+class ServiceSelection {
+  final Set<String> services;
+  final String details;
+  const ServiceSelection(this.services, this.details);
+}
+
 class ServiceDetailsPage extends StatefulWidget {
   final Stay stay;
   final Set<String> selectedServices;
-  final ValueChanged<Set<String>> onDone;
+  final ValueChanged<ServiceSelection> onDone;
   const ServiceDetailsPage({super.key, required this.stay, required this.selectedServices, required this.onDone});
   @override
   State<ServiceDetailsPage> createState() => _ServiceDetailsPageState();
@@ -1038,13 +1044,113 @@ class ServiceDetailsPage extends StatefulWidget {
 
 class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   late final Set<String> selected;
+  final _driverNotes = TextEditingController();
+  final _productNotes = TextEditingController();
+  String _tripType = 'Аэропорт';
+  String _guideGender = 'Без предпочтения';
+  DateTime? _pickupDate;
+  TimeOfDay? _pickupTime;
+  bool _returnTransfer = false;
+  DateTime? _returnDate;
+  TimeOfDay? _returnTime;
+
+  bool get _driverSelected =>
+      selected.contains('Встреча и трансфер') || selected.contains('Автомобиль с водителем');
+
   @override
   void initState() {
     super.initState();
     selected = Set<String>.from(widget.selectedServices);
   }
 
-  Widget _service(IconData icon, String title, String subtitle, String price, String keyName) {
+  @override
+  void dispose() {
+    _driverNotes.dispose();
+    _productNotes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _chooseDate({required bool returning}) async {
+    final now = DateTime.now();
+    final initial = returning
+        ? (_returnDate ?? _pickupDate ?? now.add(const Duration(days: 1)))
+        : (_pickupDate ?? now.add(const Duration(days: 1)));
+    final value = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(DateTime(now.year, now.month, now.day)) ? now : initial,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2, now.month, now.day),
+    );
+    if (value == null || !mounted) return;
+    setState(() {
+      if (returning) {
+        _returnDate = value;
+      } else {
+        _pickupDate = value;
+        if (_returnDate != null && !_returnDate!.isAfter(value)) {
+          _returnDate = value.add(const Duration(days: 1));
+        }
+      }
+    });
+  }
+
+  Future<void> _chooseTime({required bool returning}) async {
+    final value = await showTimePicker(
+      context: context,
+      initialTime: returning ? (_returnTime ?? TimeOfDay.now()) : (_pickupTime ?? TimeOfDay.now()),
+    );
+    if (value == null || !mounted) return;
+    setState(() {
+      if (returning) {
+        _returnTime = value;
+      } else {
+        _pickupTime = value;
+      }
+    });
+  }
+
+  String _dateLabel(DateTime? date) => date == null
+      ? 'Выбрать дату'
+      : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+
+  String _timeLabel(TimeOfDay? time) {
+    if (time == null) return 'Выбрать время';
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $period';
+  }
+
+  void _submit() {
+    if (_driverSelected && (_pickupDate == null || _pickupTime == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Укажите дату и время подачи автомобиля.')),
+      );
+      return;
+    }
+    if (_returnTransfer && (_returnDate == null || _returnTime == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Укажите дату и время обратного трансфера.')),
+      );
+      return;
+    }
+    final details = <String>[];
+    if (_driverSelected) {
+      details.add('Водитель: $_tripType; подача: ${_dateLabel(_pickupDate)} ${_timeLabel(_pickupTime)}; место/маршрут: ${_driverNotes.text.trim()}');
+      if (_returnTransfer) {
+        details.add('Обратный трансфер: ${_dateLabel(_returnDate)} ${_timeLabel(_returnTime)}');
+      }
+    }
+    if (selected.contains('Поиск гида')) {
+      details.add('Предпочтение по полу гида: $_guideGender');
+    }
+    if (selected.contains('Продукты к приезду') && _productNotes.text.trim().isNotEmpty) {
+      details.add('Продукты к приезду: ${_productNotes.text.trim()}');
+    }
+    widget.onDone(ServiceSelection(Set<String>.from(selected), details.join('\n')));
+  }
+
+  Widget _service(IconData icon, String title, String subtitle, String keyName) {
     final active = selected.contains(keyName);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -1061,7 +1167,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           const SizedBox(height: 3),
           Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
         ])),
-        Text(price, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+        const Text('по запросу', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: muted)),
         const SizedBox(width: 7),
         Switch(value: active, onChanged: (v) => setState(() {
           if (v) { selected.add(keyName); } else { selected.remove(keyName); }
@@ -1069,6 +1175,30 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       ]),
     );
   }
+
+  Widget _dateTimeRow({
+    required String title,
+    required DateTime? date,
+    required TimeOfDay? time,
+    required VoidCallback onDate,
+    required VoidCallback onTime,
+  }) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+    const SizedBox(height: 6),
+    Row(children: [
+      Expanded(child: OutlinedButton.icon(
+        onPressed: onDate,
+        icon: const Icon(Icons.calendar_today_outlined, size: 15),
+        label: Text(_dateLabel(date), style: const TextStyle(fontSize: 10)),
+      )),
+      const SizedBox(width: 7),
+      Expanded(child: OutlinedButton.icon(
+        onPressed: onTime,
+        icon: const Icon(Icons.access_time, size: 15),
+        label: Text(_timeLabel(time), style: const TextStyle(fontSize: 10)),
+      )),
+    ]),
+  ]);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -1095,14 +1225,85 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             Positioned(left: 15, bottom: 15, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
               Text('Водитель', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               SizedBox(height: 4),
-              Text('Трансфер по городу\nи в аэропорт', style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.25)),
+              Text('Трансфер и поездки по Бухаре', style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.25)),
             ])),
           ]),
         ),
         const SizedBox(height: 13),
-        _service(Icons.directions_car_outlined, 'Водитель', 'Трансфер и поездки', 'от \$15', 'Встреча и трансфер'),
-        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'от \$20', 'Поиск гида'),
-        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары', 'от \$10', 'Продукты к приезду'),
+        _service(Icons.directions_car_outlined, 'Трансфер', 'Аэропорт, железнодорожный или автовокзал', 'Встреча и трансфер'),
+        _service(Icons.directions_car_filled_outlined, 'Водитель по городу', 'Автомобиль с водителем на выбранное время', 'Автомобиль с водителем'),
+        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'Поиск гида'),
+        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары к приезду', 'Продукты к приезду'),
+        if (_driverSelected) Container(
+          margin: const EdgeInsets.only(top: 3, bottom: 10),
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Данные для водителя', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _tripType,
+              decoration: const InputDecoration(labelText: 'Тип поездки'),
+              items: const ['Аэропорт', 'Железнодорожный вокзал', 'Автовокзал', 'Поездка по городу']
+                  .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+              onChanged: (value) { if (value != null) setState(() => _tripType = value); },
+            ),
+            const SizedBox(height: 8),
+            _dateTimeRow(
+              title: 'Дата и время подачи (AM/PM)',
+              date: _pickupDate,
+              time: _pickupTime,
+              onDate: () => _chooseDate(returning: false),
+              onTime: () => _chooseTime(returning: false),
+            ),
+            TextField(
+              controller: _driverNotes,
+              decoration: const InputDecoration(labelText: 'Номер рейса / место встречи / адрес'),
+              minLines: 1,
+              maxLines: 2,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _returnTransfer,
+              onChanged: (value) => setState(() => _returnTransfer = value),
+              title: const Text('Нужен обратный трансфер', style: TextStyle(fontSize: 11)),
+            ),
+            if (_returnTransfer) _dateTimeRow(
+              title: 'Дата и время обратной подачи (AM/PM)',
+              date: _returnDate,
+              time: _returnTime,
+              onDate: () => _chooseDate(returning: true),
+              onTime: () => _chooseTime(returning: true),
+            ),
+          ]),
+        ),
+        if (selected.contains('Поиск гида')) Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white12)),
+          child: DropdownButtonFormField<String>(
+            initialValue: _guideGender,
+            decoration: const InputDecoration(labelText: 'Предпочтение по полу гида'),
+            items: const ['Без предпочтения', 'Мужчина', 'Женщина']
+                .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+            onChanged: (value) { if (value != null) setState(() => _guideGender = value); },
+          ),
+        ),
+        if (selected.contains('Продукты к приезду')) Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: TextField(
+            controller: _productNotes,
+            maxLines: 2,
+            decoration: InputDecoration(
+              hintText: 'Какие продукты или товары подготовить?',
+              filled: true,
+              fillColor: const Color(0x99242F43),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none),
+            ),
+          ),
+        ),
         Container(
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
@@ -1120,18 +1321,18 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                 Expanded(child: Text(name, style: const TextStyle(fontSize: 10))),
               ]),
             )),
+            const SizedBox(height: 5),
+            const Text('Окончательная стоимость дополнительных услуг будет рассчитана по серверному каталогу и, если требуется, согласована владельцем.',
+              style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
           ]),
         ),
-        const SizedBox(height: 7),
-        const Text('Цены на этой демонстрационной странице приведены для отображения макета и не являются подтверждённым предложением.',
-          style: TextStyle(color: muted, fontSize: 9, height: 1.35)),
       ])),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
         decoration: BoxDecoration(color: const Color(0xEE151E2D),
           border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
         child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
-          onPressed: () => widget.onDone(selected),
+          onPressed: _submit,
           style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
           child: const Text('Готово', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
