@@ -209,6 +209,7 @@ class BookingApp extends StatelessWidget {
 
 class Stay {
   final String title, place, displayPrice, details;
+  final String description;
   final int nightlyRateUzs;
   final Color color;
   final String imageAsset;
@@ -223,6 +224,7 @@ class Stay {
     this.maxGuests = 8,
     this.photoUrls = const [],
     this.amenities = const [],
+    this.description = '',
   });
 }
 
@@ -296,7 +298,8 @@ class _HomePageState extends State<HomePage> {
             : local.details;
         return Stay(item.title, 'Бухара · Узбекистан', item.nightlyPrice, label,
           reviewSummary, local.color, local.imageAsset, backendId: item.id, backendOwnerId: item.ownerId,
-          maxGuests: item.maxGuests, photoUrls: item.photoUrls, amenities: item.amenities);
+          maxGuests: item.maxGuests, photoUrls: item.photoUrls, amenities: item.amenities,
+          description: item.description);
       }).toList(growable: false);
       AppLog.setIntegration('Apartment catalogue', 'LIVE · ${_stays.length} LISTINGS', 'Loaded from Supabase.');
     } catch (e) {
@@ -800,25 +803,27 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
             sliver: SliverList(delegate: SliverChildListDelegate([
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Row(children: widget.stay.amenities.isEmpty
-                  ? const [
-                      _AmenityIcon(Icons.wifi, 'Wi-Fi'),
-                      SizedBox(width: 12),
-                      _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
-                      SizedBox(width: 12),
-                      _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
-                      SizedBox(width: 12),
-                      _AmenityIcon(Icons.tv, 'ТВ'),
-                      SizedBox(width: 12),
-                      _AmenityIcon(Icons.pets_outlined, 'Удобства'),
-                    ]
-                  : widget.stay.amenities.map((item) => Padding(
+                child: Row(children: widget.stay.amenities.isNotEmpty
+                  ? widget.stay.amenities.map((item) => Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: _AmenityIcon(
                         _amenityIconFor(item['key'] ?? ''),
                         item['label'] ?? 'Удобства',
                       ),
-                    )).toList(growable: false)),
+                    )).toList(growable: false)
+                  : widget.stay.backendId == null
+                    ? const [
+                        _AmenityIcon(Icons.wifi, 'Wi-Fi'),
+                        SizedBox(width: 12),
+                        _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
+                        SizedBox(width: 12),
+                        _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
+                        SizedBox(width: 12),
+                        _AmenityIcon(Icons.tv, 'ТВ'),
+                        SizedBox(width: 12),
+                        _AmenityIcon(Icons.pets_outlined, 'Удобства'),
+                      ]
+                    : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))]),
               ),
               const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -840,7 +845,11 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               const SizedBox(height: 22),
               const Text('Описание', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Text(widget.stay.title + ' — частные апартаменты в Бухаре. Подробные сведения об удобствах, вместимости и правилах проживания будут показаны после подтверждения данных объекта владельцем.',
+              Text(widget.stay.description.isNotEmpty
+                  ? widget.stay.description
+                  : widget.stay.backendId == null
+                    ? 'Частные апартаменты в Бухаре. Подробные сведения об объекте уточняются.'
+                    : 'Описание квартиры пока не добавлено владельцем.',
                 style: const TextStyle(color: muted, height: 1.55)),
               const SizedBox(height: 20),
               const Text('Отзывы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
