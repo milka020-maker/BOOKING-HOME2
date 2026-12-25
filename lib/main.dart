@@ -2150,7 +2150,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             controller: _productNotes,
             maxLines: 2,
             decoration: InputDecoration(
-              hintText: 'Какие продукты или товары подготовить?',
+              hintText: 'Список через запятую · количество укажите x2 (например, молоко x2)',
               filled: true,
               fillColor: const Color(0x99242F43),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none),
