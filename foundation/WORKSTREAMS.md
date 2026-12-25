@@ -184,3 +184,11 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Run #151 passed on commit `1c48bc2569c9de52655f5aa7df4110c353cbee16`: Flutter analyze/tests, SQL parse (all migrations), Deno type-check (both Edge Functions), domain tests/analyze and ports analysis.
 - Guest booking cards now display the server-generated payment deadline and 15-minute window. Follow-up commits `cef37881b9eb0ddd27f64f8aab0bdf1694610075` and `a73d20a7481109b23f9d6c8a112af114d5ad1d5d` add this display and payment status to the guest query; revalidation is pending.
 - Migration 010 and the expiry Edge Function remain undeployed and unscheduled. No live payments or email deliveries have been performed.
+
+
+## Verified review workflow (2026-12-25)
+
+- Added verified post-checkout guest review schema and secure submission RPC; one review per reservation.
+- Connected review loading and submission to the Flutter screen; live rating/count are derived from stored reviews, while demo star values remain explicitly demo-only and no fake comments are displayed.
+- Run #161 passed on commit `1989155d875bc3495e302a313fb0a20d1eb7c04e`: Flutter analyze/tests, all migration SQL parse, both Edge Function Deno type-checks, domain tests/analyze and ports analysis.
+- Database migration is not applied; live review flow remains unverified until Supabase credentials and disposable database replay are available.
