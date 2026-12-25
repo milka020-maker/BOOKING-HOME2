@@ -6,6 +6,24 @@ alter table public.reservations
   add column if not exists no_show_policy_snapshot text not null default
     'После оплаты бронирование считается подтверждённым; при незаезде возврат не производится.';
 
+create or replace function public.set_reservation_payment_deadline()
+returns trigger language plpgsql set search_path=public
+as $
+begin
+  if new.payment_deadline_at is null
+     and new.status='requested'
+     and new.payment_status='demo_unpaid' then
+    new.payment_deadline_at := now() + interval '15 minutes';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists reservation_payment_deadline on public.reservations;
+create trigger reservation_payment_deadline
+  before insert on public.reservations
+  for each row execute function public.set_reservation_payment_deadline();
+revoke all on function public.set_reservation_payment_deadline() from public;
+
 create table if not exists public.reservation_price_offers (
   id uuid primary key default gen_random_uuid(),
   reservation_id uuid not null references public.reservations(id) on delete cascade,
