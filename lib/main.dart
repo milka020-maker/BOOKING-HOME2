@@ -1402,6 +1402,21 @@ class _BookingPageState extends State<BookingPage> {
         _unavailableDates
           ..clear()
           ..addAll(dates);
+        if (_isUnavailable(selectedDates.start)) {
+          var candidate = DateTime(today.year, today.month, today.day).add(const Duration(days: 1));
+          var attempts = 0;
+          while (_isUnavailable(candidate) && attempts < 365) {
+            candidate = candidate.add(const Duration(days: 1));
+            attempts++;
+          }
+          if (!_isUnavailable(candidate)) {
+            selectedDates = DateTimeRange(
+              start: candidate,
+              end: candidate.add(const Duration(days: 1)),
+            );
+            visibleMonth = DateTime(candidate.year, candidate.month);
+          }
+        }
       });
       AppLog.setIntegration('Apartment availability', 'LIVE · ${dates.length} OCCUPIED DAYS');
     } catch (e) {
