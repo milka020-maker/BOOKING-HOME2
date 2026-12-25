@@ -785,10 +785,14 @@ class _BookingPageState extends State<BookingPage> {
                   : name.contains('продукт')
                       ? ['продукт', 'магаз', 'товар', 'grocery', 'shop']
                       : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
-              final match = catalogue.where((item) {
+              BookingService? match;
+              for (final item in catalogue) {
                 final serviceName = item.name.toLowerCase();
-                return candidates.any(serviceName.contains);
-              }).firstOrNull;
+                if (candidates.any(serviceName.contains)) {
+                  match = item;
+                  break;
+                }
+              }
               if (match != null) {
                 requested.add({
                   'service_id': match.id,
