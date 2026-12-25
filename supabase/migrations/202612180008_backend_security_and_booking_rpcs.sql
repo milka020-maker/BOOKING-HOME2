@@ -13,7 +13,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   insert into public.profiles(id, role, display_name)
   values (
@@ -24,7 +24,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.handle_new_user_profile() from public;
 drop trigger if exists booking_home_auth_user_profile on auth.users;
