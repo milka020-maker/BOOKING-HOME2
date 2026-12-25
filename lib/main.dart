@@ -179,6 +179,16 @@ class Stay {
   final int maxGuests;
   const Stay(this.title, this.place, this.nightlyRateUzs, this.displayPrice, this.details, this.color, this.imageAsset, {this.backendId, this.maxGuests = 8});
 }
+String _groupThousands(int value) {
+  final digits = value.abs().toString();
+  final out = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) out.write(' ');
+    out.write(digits[i]);
+  }
+  return value < 0 ? '-$out' : out.toString();
+}
+
 const stays = [
   Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
   Stay('Апартаменты Ark', 'Бухара · Старый город', 600000, '\u002460', '4.8 · 96 отзывов', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
@@ -1672,15 +1682,58 @@ class MarketMonitorPage extends StatelessWidget {
   ]));
 }
 
-class BookingListPage extends StatelessWidget {
+class BookingListPage extends StatefulWidget {
   final List<String> items;
   const BookingListPage({super.key, required this.items});
   @override
+  State<BookingListPage> createState() => _BookingListPageState();
+}
+
+class _BookingListPageState extends State<BookingListPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _remote = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) return;
+    setState(() { _loading = true; _error = null; });
+    try {
+      _remote = await BookingBackend.loadMyReservations();
+      AppLog.setIntegration('Guest reservations', 'LIVE · ${_remote.length} RECORDS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Guest reservations', 'LOAD ERROR', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Мои бронирования', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 12),
-    if (items.isEmpty) const Text('Тестовые бронирования появятся здесь после оформления.', style: TextStyle(color: muted))
-    else ...items.map((e) => InfoPanel('Бронирование DEMO', e)),
+    Row(children: [
+      const Expanded(child: Text('Мои бронирования', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold))),
+      IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+    ]),
+    if (_loading) const LinearProgressIndicator(),
+    if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
+    if (_remote.isNotEmpty) ..._remote.map((row) {
+      final total = row['total'] ?? '—';
+      final currency = row['currency'] ?? '';
+      return InfoPanel(
+        'Бронирование · ${row['status'] ?? 'статус не указан'}',
+        'Заезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency\nID: ${row['id']}',
+      );
+    }),
+    if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
+      e.startsWith('ЗАЯВКА') ? 'Серверная заявка' : 'Бронирование DEMO', e)),
+    if (_remote.isEmpty && widget.items.isEmpty && !_loading && _error == null)
+      const Text('Бронирований пока нет.', style: TextStyle(color: muted)),
   ]));
 }
 class ProfilePage extends StatefulWidget {
