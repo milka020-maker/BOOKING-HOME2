@@ -32,9 +32,6 @@ Future<void> openDiagnosticEmail(String subject, String body) async {
   });
 }
 Future<bool> deliverDiagnosticReport(String report) async {
-  if (!AppLog.usageConsent.value) {
-    throw StateError('Сначала включите «Журнал действий» в профиле и подтвердите отправку диагностических данных.');
-  }
   if (BookingBackend.isInitialized && BookingBackend.currentUser != null) {
     final emailId = await BookingBackend.sendDiagnosticReport(report);
     AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
@@ -80,6 +77,7 @@ Future<void> main() async {
   };
   AppLog.add('Запуск приложения', AppLog.platformLabel);
   runApp(const BookingApp());
+  unawaited(AppLog.sendAutomaticReportIfDue());
 }
 
 class AppearanceController {
@@ -4117,6 +4115,16 @@ class _ProfilePageState extends State<ProfilePage> {
           subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
         ),
       ),
+      ValueListenableBuilder<bool>(
+        valueListenable: AppLog.automaticEmailConsent,
+        builder: (context, enabled, _) => SwitchListTile(
+          value: enabled,
+          onChanged: (value) => AppLog.setAutomaticEmailConsent(value),
+          secondary: const Icon(Icons.mark_email_read_outlined),
+          title: const Text('Автоматически отправлять отчёты'),
+          subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 11)),
+        ),
+      ),
       const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 10)),
     ]));
   }
@@ -4166,6 +4174,7 @@ class _AuthDialogState extends State<AuthDialog> {
         await BookingBackend.signIn(email: _email.text, password: _password.text);
       }
       AppLog.add('Авторизация', _createAccount ? 'Создан аккаунт' : 'Вход выполнен');
+      unawaited(AppLog.sendAutomaticReportIfDue());
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       setState(() => _error = 'Ошибка авторизации: $e');
@@ -4223,7 +4232,7 @@ class PrivacyPolicyPage extends StatelessWidget {
         SizedBox(height: 14),
         InfoPanel('Текущий режим приложения', 'Booking Home находится в тестовом режиме. Авторизация, серверные бронирования, платежи, чат и push-уведомления ещё не подключены. Не вводите платёжные реквизиты или документы в демо-версию.'),
         InfoPanel('Журнал действий', 'Сбор пользовательских действий выключен по умолчанию. Он включается только переключателем «Журнал действий» в профиле. Сохраняются понятные действия внутри приложения, а не координаты касаний или сырые нажатия клавиш. Вы можете отключить сбор в любой момент.'),
-        InfoPanel('Техническая диагностика', 'Приложение сохраняет локальный технический журнал ошибок, статуса интеграций и агрегированных задержек кадров для диагностики. Автоматическая отправка отчётов на сервер ещё не подключена; перед отправкой диагностических данных потребуется понятное уведомление и согласие.'),
+        InfoPanel('Техническая диагностика', 'Технические ошибки сохраняются локально. Автоматическая отправка на amiran.khalilov@yandex.com выключена по умолчанию и включается отдельным переключателем. При включении отчёт отправляется не чаще раза в 24 часа после входа в аккаунт и только при доступном сервере; журнал действий добавляется только при отдельном согласии.'),
         InfoPanel('Данные и удаление', 'В текущей демо-версии регистрация реального аккаунта не включена. Перед выпуском с аккаунтами будет добавлена функция удаления аккаунта и связанных данных, кроме сведений, которые необходимо хранить по закону.'),
         InfoPanel('Обновление политики', 'Перед релизом App Store эту политику необходимо дополнить точным перечнем данных, сроками хранения, поставщиками сервисов, контактами оператора и URL публичной политики. Текст будет обновляться вместе с реальными интеграциями.'),
       ],
@@ -4284,7 +4293,10 @@ class AppLog {
 
   static const _storageKey = 'booking_home_diagnostic_events_v1';
   static const _consentKey = 'booking_home_usage_diagnostics_consent_v1';
+  static const _emailConsentKey = 'booking_home_automatic_email_consent_v1';
+  static const _emailLastSentKey = 'booking_home_automatic_email_last_sent_v1';
   static final ValueNotifier<bool> usageConsent = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> automaticEmailConsent = ValueNotifier<bool>(false);
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
@@ -4301,8 +4313,54 @@ class AppLog {
       final prefs = await SharedPreferences.getInstance();
       events.addAll(prefs.getStringList(_storageKey) ?? const []);
       usageConsent.value = prefs.getBool(_consentKey) ?? false;
+      automaticEmailConsent.value = prefs.getBool(_emailConsentKey) ?? false;
     } catch (_) {}
   }
+  static Future<void> setAutomaticEmailConsent(bool enabled) async {
+    automaticEmailConsent.value = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_emailConsentKey, enabled);
+      add('Согласие на автоматическую почту', enabled
+          ? 'Пользователь разрешил автоматическую отправку отчётов'
+          : 'Автоматическая отправка отключена');
+      if (enabled) await sendAutomaticReportIfDue();
+    } catch (e) {
+      add('Ошибка сохранения согласия на автоматическую почту', e.toString());
+    }
+  }
+
+  static Future<void> sendAutomaticReportIfDue() async {
+    if (!automaticEmailConsent.value ||
+        !BookingBackend.isInitialized ||
+        BookingBackend.currentUser == null ||
+        events.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      final lastSent = prefs.getInt(_emailLastSentKey);
+      if (lastSent != null &&
+          now.millisecondsSinceEpoch - lastSent < const Duration(hours: 24).inMilliseconds) {
+        return;
+      }
+      final views = WidgetsBinding.instance.platformDispatcher.views;
+      final view = views.isEmpty ? null : views.first;
+      final size = view == null ? Size.zero : Size(
+        view.physicalSize.width / view.devicePixelRatio,
+        view.physicalSize.height / view.devicePixelRatio,
+      );
+      final emailId = await BookingBackend.sendDiagnosticReport(report(size: size));
+      await prefs.setInt(_emailLastSentKey, now.millisecondsSinceEpoch);
+      add('Автоматический диагностический отчёт отправлен',
+          'Адрес: $diagnosticsEmail · id=${emailId ?? 'not returned'}');
+      setIntegration('Email delivery', 'AUTOMATIC REPORT ACCEPTED',
+          'Maximum cadence: once per 24 hours.');
+    } catch (e) {
+      add('Ошибка автоматической отправки диагностического отчёта', e.toString());
+      setIntegration('Email delivery', 'AUTOMATIC SEND ERROR', e.toString());
+    }
+  }
+
   static Future<void> setUsageConsent(bool enabled) async {
     usageConsent.value = enabled;
     try {
@@ -4362,6 +4420,7 @@ class AppLog {
       ..writeln('Platform: ${AppLog.platformLabel} / Flutter')
       ..writeln('Device details: $deviceInfo')
       ..writeln('User action logging consent: ${usageConsent.value ? 'ON' : 'OFF'}')
+      ..writeln('Automatic email consent: ${automaticEmailConsent.value ? 'ON' : 'OFF'}')
       ..writeln('Integration health:');
     for (final entry in integrations.entries) {
       b.writeln(' - ${entry.key}: ${entry.value}');
