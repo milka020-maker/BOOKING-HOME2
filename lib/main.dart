@@ -389,71 +389,177 @@ class WeatherPage extends StatefulWidget {
   @override
   State<WeatherPage> createState() => _WeatherPageState();
 }
-class _WeatherPageState extends State<WeatherPage> {
+
+class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
+  // The coordinates and Open-Meteo request follow the working Booking Home Ultra implementation.
   static const cities = <String, List<double>>{
-    'Бухара': [39.7747, 64.4286],
-    'Самарканд': [39.6542, 66.9597],
     'Ташкент': [41.2995, 69.2401],
+    'Самарканд': [39.6542, 66.9597],
+    'Бухара': [39.7747, 64.4286],
+    'Хива': [41.3775, 60.3649],
   };
+
   String city = 'Бухара';
   bool loading = false;
+  bool refreshing = false;
   String? error;
   List<Map<String, dynamic>> days = [];
   int? currentTemp;
   int? currentCode;
+  bool isDay = true;
   int? feelsLike;
   int? humidity;
   double? windSpeed;
   double? pressure;
+  Timer? refreshTimer;
+  int requestGeneration = 0;
+
+  String get _cacheKey => 'booking_home_weather_${city.toLowerCase()}';
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+    refreshTimer = Timer.periodic(const Duration(minutes: 15), (_) => _load(silent: true));
+  }
 
-  Future<void> _load() async {
-    setState(() { loading = true; error = null; });
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load(silent: true);
+  }
+
+  @override
+  void dispose() {
+    refreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Map<String, dynamic> _snapshot() => {
+    'current': currentTemp,
+    'code': currentCode,
+    'isDay': isDay,
+    'feelsLike': feelsLike,
+    'humidity': humidity,
+    'windSpeed': windSpeed,
+    'pressure': pressure,
+    'days': days,
+  };
+
+  Future<void> _restoreCache() async {
     try {
-      final coords = cities[city]!;
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey);
+      if (raw == null) return;
+      final cached = jsonDecode(raw) as Map<String, dynamic>;
+      final cachedDays = (cached['days'] as List? ?? const [])
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        currentTemp = (cached['current'] as num?)?.round();
+        currentCode = (cached['code'] as num?)?.toInt();
+        isDay = cached['isDay'] as bool? ?? true;
+        feelsLike = (cached['feelsLike'] as num?)?.round();
+        humidity = (cached['humidity'] as num?)?.round();
+        windSpeed = (cached['windSpeed'] as num?)?.toDouble();
+        pressure = (cached['pressure'] as num?)?.toDouble();
+        days = cachedDays;
+      });
+    } catch (e) {
+      AppLog.add('Ошибка чтения кеша погоды', '$city | $e');
+    }
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    final generation = ++requestGeneration;
+    if (!silent && currentTemp == null && mounted) {
+      setState(() { loading = true; error = null; });
+    } else if (mounted) {
+      setState(() { refreshing = true; error = null; });
+    }
+
+    if (currentTemp == null) await _restoreCache();
+    final coordinates = cities[city]!;
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      // Same live provider, endpoint, coordinate scheme and five-day forecast as Booking Home Ultra.
+      // Extra current fields are requested for the approved mockup's humidity/wind/pressure row.
       final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
-        'latitude': coords[0].toString(), 'longitude': coords[1].toString(),
-        'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure,weather_code',
-        'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-        'forecast_days': '5', 'timezone': 'auto',
+        'latitude': coordinates[0].toString(),
+        'longitude': coordinates[1].toString(),
+        'current': 'temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure',
+        'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
+        'forecast_days': '5',
+        'timezone': 'auto',
       });
       final request = await client.getUrl(uri);
       final response = await request.close();
-      if (response.statusCode != 200) throw Exception('Сервис погоды ответил кодом ${response.statusCode}');
+      if (response.statusCode != 200) {
+        throw HttpException('Open-Meteo HTTP ${response.statusCode}');
+      }
       final data = jsonDecode(await response.transform(utf8.decoder).join()) as Map<String, dynamic>;
       final current = data['current'] as Map<String, dynamic>;
       final daily = data['daily'] as Map<String, dynamic>;
       final dates = (daily['time'] as List).cast<String>();
-      final highs = (daily['temperature_2m_max'] as List);
-      final lows = (daily['temperature_2m_min'] as List);
-      final codes = (daily['weather_code'] as List);
-      final rain = (daily['precipitation_probability_max'] as List);
+      final highs = daily['temperature_2m_max'] as List;
+      final lows = daily['temperature_2m_min'] as List;
+      final codes = daily['weather_code'] as List;
+      final freshDays = List.generate(dates.length, (i) => <String, dynamic>{
+        'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i],
+      });
+      final payload = <String, dynamic>{
+        'current': (current['temperature_2m'] as num).round(),
+        'code': (current['weather_code'] as num).toInt(),
+        'isDay': (current['is_day'] as num?)?.toInt() != 0,
+        'feelsLike': (current['apparent_temperature'] as num?)?.round(),
+        'humidity': (current['relative_humidity_2m'] as num?)?.round(),
+        'windSpeed': (current['wind_speed_10m'] as num?)?.toDouble(),
+        'pressure': (current['surface_pressure'] as num?)?.toDouble(),
+        'days': freshDays,
+      };
+      if (!mounted || generation != requestGeneration) return;
+      setState(() {
+        currentTemp = payload['current'] as int;
+        currentCode = payload['code'] as int;
+        isDay = payload['isDay'] as bool;
+        feelsLike = payload['feelsLike'] as int?;
+        humidity = payload['humidity'] as int?;
+        windSpeed = payload['windSpeed'] as double?;
+        pressure = payload['pressure'] as double?;
+        days = freshDays;
+        error = null;
+      });
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_cacheKey, jsonEncode(payload));
+      } catch (e) {
+        AppLog.add('Ошибка сохранения кеша погоды', '$city | $e');
+      }
+      AppLog.setIntegration('Weather API', 'CONNECTED', 'Open-Meteo · $city · 5-day forecast · cache enabled');
+    } catch (e) {
+      if (!mounted || generation != requestGeneration) return;
+      if (currentTemp == null) await _restoreCache();
       if (!mounted) return;
       setState(() {
-        currentTemp = (current['temperature_2m'] as num).round();
-        currentCode = (current['weather_code'] as num).toInt();
-        feelsLike = (current['apparent_temperature'] as num?)?.round();
-        humidity = (current['relative_humidity_2m'] as num?)?.round();
-        windSpeed = (current['wind_speed_10m'] as num?)?.toDouble();
-        pressure = (current['surface_pressure'] as num?)?.toDouble();
-        days = List.generate(dates.length, (i) => {'date': dates[i], 'high': highs[i], 'low': lows[i], 'code': codes[i], 'rain': rain[i]});
-        AppLog.setIntegration('Weather API', 'TEMPORARY LIVE SOURCE', 'Open-Meteo · $city · Yandex Weather server key pending');
+        error = currentTemp == null
+            ? 'Не удалось загрузить прогноз. Проверьте интернет и повторите.'
+            : null;
       });
-    } catch (e) {
-      if (mounted) setState(() { error = 'Не удалось загрузить прогноз. Проверьте интернет и повторите.'; AppLog.setIntegration('Weather API', 'ERROR', '$city | $e'); });
+      AppLog.setIntegration('Weather API', currentTemp == null ? 'ERROR' : 'CACHE FALLBACK', '$city | $e');
       AppLog.add('Ошибка загрузки погоды', '$city | $e');
     } finally {
       client.close(force: true);
-      if (mounted) setState(() { loading = false; });
+      if (mounted && generation == requestGeneration) {
+        setState(() { loading = false; refreshing = false; });
+      }
     }
   }
 
   String _description(int code) {
     if (code == 0) return 'Ясно';
-    if ([1, 2, 3].contains(code)) return 'Облачно';
+    if ([1, 2, 3].contains(code)) return 'Переменная облачность';
     if ([45, 48].contains(code)) return 'Туман';
     if ([51, 53, 55, 56, 57].contains(code)) return 'Морось';
     if ([61, 63, 65, 66, 67, 80, 81, 82].contains(code)) return 'Дождь';
@@ -462,21 +568,55 @@ class _WeatherPageState extends State<WeatherPage> {
     return 'Переменная погода';
   }
 
+  IconData _weatherIcon(int code, {bool? day}) {
+    if (code == 0) return (day ?? isDay) ? Icons.wb_sunny_rounded : Icons.nightlight_round;
+    if ([1, 2].contains(code)) return Icons.wb_cloudy_rounded;
+    if ([3, 45, 48].contains(code)) return Icons.cloud_rounded;
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].contains(code)) return Icons.water_drop_rounded;
+    if ([71, 73, 75, 77, 85, 86].contains(code)) return Icons.ac_unit_rounded;
+    if ([95, 96, 99].contains(code)) return Icons.thunderstorm_rounded;
+    return Icons.cloud_rounded;
+  }
+
+  String _weekday(String value) {
+    final date = DateTime.tryParse(value);
+    if (date == null) return value;
+    const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    return names[date.weekday - 1];
+  }
+
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    Row(children: [const Expanded(child: Text('Погода', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold))), IconButton(onPressed: loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'Обновить прогноз')]),
-    const Text('Актуальный прогноз для Бухары', style: TextStyle(color: muted)),
-    const SizedBox(height: 12),
-    DropdownButtonFormField<String>(value: city, decoration: const InputDecoration(labelText: 'Город', filled: true, fillColor: panel, border: OutlineInputBorder()), items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(), onChanged: (v) { if (v != null) setState(() { city = v; days = []; }); _load(); }),
+    Row(children: [
+      const Expanded(child: Text('Погода в Бухаре', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold))),
+      if (refreshing) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh), tooltip: 'Обновить прогноз'),
+    ]),
+    DropdownButtonFormField<String>(
+      value: city,
+      decoration: const InputDecoration(labelText: 'Город', filled: true, fillColor: panel, border: OutlineInputBorder()),
+      items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+      onChanged: (v) async {
+        if (v == null || v == city) return;
+        setState(() {
+          city = v; currentTemp = null; currentCode = null; days = [];
+          feelsLike = null; humidity = null; windSpeed = null; pressure = null;
+          loading = true; error = null;
+        });
+        await _load();
+      },
+    ),
     const SizedBox(height: 16),
-    if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
-    else if (error != null) InfoPanel('Нет соединения', error!)
+    if (loading && currentTemp == null)
+      const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+    else if (error != null && currentTemp == null)
+      InfoPanel('Нет соединения', error!)
     else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(24), child: Column(children: [
       SizedBox(height: 210, child: Stack(fit: StackFit.expand, children: [
         Image.asset('assets/backgrounds/booking-home-background.jpg', fit: BoxFit.cover),
         const ColoredBox(color: Color(0x990B1020)),
-        Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(currentCode == 0 ? Icons.wb_sunny_rounded : Icons.cloud_rounded, color: const Color(0xFFFFC84A), size: 62),
+        Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(_weatherIcon(currentCode ?? 0), color: const Color(0xFFFFC84A), size: 62),
           Text('$currentTemp°C', style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w700, color: Colors.white)),
           Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white)),
           Text('Ощущается как ${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
@@ -491,12 +631,13 @@ class _WeatherPageState extends State<WeatherPage> {
     const SizedBox(height: 18),
     const Text('ПРОГНОЗ НА 5 ДНЕЙ', style: TextStyle(color: lime, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
     const SizedBox(height: 9),
-    ...days.map((d) {
-      final date = DateTime.tryParse(d['date'] as String);
-      final label = date == null ? d['date'] as String : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}';
-      return Card(color: panel, child: ListTile(leading: const Icon(Icons.cloud_outlined, color: lime), title: Text('$label · ${_description((d['code'] as num).toInt())}'), subtitle: Text('Осадки: ${d['rain'] ?? '—'}%'), trailing: Text('${(d['low'] as num).round()}° / ${(d['high'] as num).round()}°', style: const TextStyle(fontWeight: FontWeight.bold))));
-    }),
-    const Text('Временный источник: Open-Meteo. Yandex Weather подключается через защищённый серверный адаптер после настройки ключа.', style: TextStyle(color: muted, fontSize: 10)),
+    ...days.map((d) => Card(color: panel, child: ListTile(
+      leading: Icon(_weatherIcon((d['code'] as num).toInt()), color: const Color(0xFFFFC84A)),
+      title: Text('${_weekday(d['date'] as String)} · ${_description((d['code'] as num).toInt())}'),
+      subtitle: Text(d['date'] as String),
+      trailing: Text('${(d['low'] as num).round()}° / ${(d['high'] as num).round()}°', style: const TextStyle(fontWeight: FontWeight.bold)),
+    ))),
+    const Text('Данные погоды обновляются автоматически каждые 15 минут. При отсутствии сети показывается последний сохранённый прогноз.', style: TextStyle(color: muted, fontSize: 10)),
   ]));
 }
 
