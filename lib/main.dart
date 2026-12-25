@@ -588,7 +588,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     Row(children: [
-      const Expanded(child: Text('Погода в Бухаре', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold))),
+      Expanded(child: Text('Погода в $city', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold))),
       if (refreshing) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
       IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh), tooltip: 'Обновить прогноз'),
     ]),
