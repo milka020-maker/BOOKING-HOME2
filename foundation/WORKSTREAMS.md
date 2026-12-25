@@ -203,3 +203,11 @@ Workstreams are separated so independent reviews can proceed without conflicting
 - Added a server-side Yandex Weather adapter with a seven-day normalized forecast; Open-Meteo remains the explicit fallback until the Yandex API key is configured.
 - Added diagnostic redaction for authorization tokens, API keys, passwords and email addresses, with a regression test.
 - The above items remain unchecked until the latest GitHub Actions validation succeeds and backend migrations/provider configuration are verified. No live migration, deployment, IPA build or device acceptance has occurred.
+
+
+## Product quote source pass (2026-12-26) — source only, not accepted yet
+
+- Migration 016 adds guest product-request creation, owner-only order projection, owner quote/decline RPCs, guest accept/decline RPCs and a server-enforced fixed 30% markup.
+- Guest product names and quantities are submitted separately from service requests. The owner can enter a confirmed supplier subtotal; the server calculates the guest total. The guest projection never returns supplier subtotal or markup.
+- Guest UI supports accepting/rejecting a quote and adding/removing the accepted final amount from the reservation total before payment. Owner UI lists product requests and sends quotes.
+- Opto Go API access and automated internet supplier lookup are still unavailable. The current owner-entered subtotal is an explicit manual quote path, not a claim that automated sourcing is live. These requirements remain unchecked pending migration replay and runtime authorization tests.
