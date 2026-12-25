@@ -1137,6 +1137,12 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       );
       return;
     }
+    if (_returnTransfer && _pickupDate != null && _returnDate != null && !_returnDate!.isAfter(_pickupDate!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Обратный трансфер должен быть позже подачи автомобиля.')),
+      );
+      return;
+    }
     if (_returnTransfer && (_returnDate == null || _returnTime == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Укажите дату и время обратного трансфера.')),
@@ -1252,6 +1258,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             const Text('Данные для водителя', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _tripType,
               decoration: const InputDecoration(labelText: 'Тип поездки'),
               items: const ['Аэропорт', 'Железнодорожный вокзал', 'Автовокзал', 'Поездка по городу']
@@ -1272,12 +1279,12 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               minLines: 1,
               maxLines: 2,
             ),
-            SwitchListTile(
+            Material(color: Colors.transparent, child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _returnTransfer,
               onChanged: (value) => setState(() => _returnTransfer = value),
               title: const Text('Нужен обратный трансфер', style: TextStyle(fontSize: 11)),
-            ),
+            )),
             if (_returnTransfer) _dateTimeRow(
               title: 'Дата и время обратной подачи (AM/PM)',
               date: _returnDate,
@@ -1293,6 +1300,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white12)),
           child: DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _guideGender,
             decoration: const InputDecoration(labelText: 'Предпочтение по полу гида'),
             items: const ['Без предпочтения', 'Мужчина', 'Женщина']
