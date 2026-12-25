@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: booking-home-foundation-validation-${{ github.ref }}
+  group: booking-home-foundation-validation-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
