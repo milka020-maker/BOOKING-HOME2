@@ -35,6 +35,17 @@ void main() {
     expect(event, contains('[EMAIL REDACTED]'));
   });
 
+  test('automatic email consent persists independently from action logging consent', () async {
+    await AppLog.setUsageConsent(false);
+    await AppLog.setAutomaticEmailConsent(true);
+
+    expect(AppLog.usageConsent.value, isFalse);
+    expect(AppLog.automaticEmailConsent.value, isTrue);
+
+    await AppLog.init();
+    expect(AppLog.automaticEmailConsent.value, isTrue);
+  });
+
   test('consent persists across AppLog initialization', () async {
     await AppLog.setUsageConsent(true);
     AppLog.usageConsent.value = false;
