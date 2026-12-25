@@ -1,0 +1,95 @@
+# BOOKING HOME — execution workstreams
+
+Updated: 2026-12-25
+Branch: `foundation/booking-home-platform`
+
+This is an execution ledger, not a claim that the work is complete. Each checkbox may be marked complete only after source inspection plus the required tests/evidence. The approved eight-screen photo mockup is the immutable UI reference.
+
+## Workstream A — visual system and app shell
+- [ ] Extract shared design tokens: colors, typography, spacing, radii, panel opacity, shadows and focus states.
+- [ ] Add persisted appearance preference with exactly: Dark, Light, As on device.
+- [ ] Apply the selected theme to every screen and platform.
+- [ ] Rebuild welcome/home composition against the master image; preserve original Bukhara background and welcome image; logo deliberately deferred.
+- [ ] Replace single-file navigation with named routes and role-aware navigation.
+- [ ] Ensure phone/tablet responsive layout and TV remote focus behavior.
+- Evidence: widget tests at 360x800, tablet portrait/landscape and 1920x1080; visual comparison to original eight-screen reference.
+
+## Workstream B — catalog and apartment details
+- [ ] Four approved Bukhara apartment records and exact original cover assets.
+- [ ] Detail screen with same-height paired information/photo panels where specified by TV mockup.
+- [ ] Bind all available interior photos to ordered galleries.
+- [ ] Amenities, location, guest capacity, rating/review aggregates and nightly rate.
+- [ ] Owner-only listing/photo/amenity editing and upload.
+- Evidence: repository tests, asset existence checks, guest/owner authorization tests and layout overflow tests.
+
+## Workstream C — booking and pricing
+- [ ] Search/filter and availability calendar.
+- [ ] Atomic server-side booking hold; prevent overlapping active stays.
+- [ ] Reservation state machine and immutable price snapshot.
+- [ ] 15-minute payment deadline enforced by server, not client timer.
+- [ ] Owner approval and counter-offer; guest accept/reject; expiry and event log.
+- [ ] No-show/cancellation policy represented as a booking-time snapshot.
+- Evidence: PostgreSQL concurrency tests, state-transition authorization tests, timezone/date boundary tests.
+
+## Workstream D — services and products
+- [ ] Service catalog: transfer, city driver, guide, cleaning and owner-configured services.
+- [ ] Transfer: airport/rail/bus pickup and return; date, time, AM/PM and pickup/destination details.
+- [ ] Guide gender preference stored and visible only to authorized parties.
+- [ ] Owner approval and service line items included in the final quote.
+- [ ] Product basket, availability/price observation and owner quote workflow.
+- [ ] Apply agreed 30% markup on the server; guest projection must never expose supplier cost or markup.
+- [ ] Guest can include/remove accepted product quote from booking total.
+- [ ] Opto Go adapter remains blocked until official API/access is verified; never simulate live supplier availability.
+- Evidence: domain tests, server quote tests, RLS projection tests and provider contract tests.
+
+## Workstream E — owner operations
+- [ ] Owner dashboard for new bookings, tomorrow's arrivals/departures and outstanding approvals.
+- [ ] Cleaning/preparation, transfer pickup and guide tasks with due times.
+- [ ] Task completion and reminders.
+- [ ] Owner price/availability controls and competitor comparison view.
+- Evidence: owner-isolation tests, task scheduling tests and end-to-end booking-to-task scenario.
+
+## Workstream F — communications, reviews and reports
+- [ ] Apartment-specific review submission, moderation policy and average/count aggregation.
+- [ ] Reservation-linked chat, realtime messages, read receipts and attachments.
+- [ ] Diagnostics event schema for every user action, failed operation and technical context.
+- [ ] Persistent “Посмотреть отчёт” journal with filtering and event details.
+- [ ] Server-side automatic report delivery to amiran.khalilov@yandex.com, retry and delivery status.
+- [ ] Push notifications for guest/owner events.
+- Evidence: integration tests, access-control tests, redaction tests and verified delivery receipt.
+
+## Workstream G — platform and integrations
+- [x] Inspect and document working Open-Meteo implementation from Booking Home Ultra; Flutter source parity documented.
+- [ ] Align weather visual layout to master mockup; test live, cache and offline states on device.
+- [ ] Supabase auth bootstrap, RLS, storage rules and realtime policies.
+- [ ] Click and Payme adapters with signature-verified callbacks and idempotency; remain test-only until merchant credentials are supplied.
+- [ ] iOS configuration and signing path.
+- [ ] Android TV Compose integration with shared backend contracts; D-pad, Back, focus restore and scroll verification.
+- [ ] Market price data sources and provenance; no invented prices.
+- Evidence: static/unit/integration checks and real provider sandbox/device checks.
+
+## Workstream H — security and release readiness
+- [ ] Fix role escalation, unrestricted reservation updates, overlap protection, missing grocery table migration dependency and market write policies.
+- [ ] Inspect live Supabase project/migration history before any migration operation.
+- [ ] Verify all secrets stay server-side; redact tokens, payment data and personal data in logs.
+- [ ] Dependency/license review for any adopted external source.
+- [ ] Complete test matrix and traceability; no release build until all approved requirements are implemented and verified.
+- Evidence: SQL policy tests, migration replay in isolated test DB, dependency audit, Flutter static analysis and test reports.
+
+## Current blockers requiring external configuration
+- Supabase project URL/anon config and confirmation of target project.
+- Click/Payme merchant sandbox credentials and callback configuration.
+- Opto Go official partner API access/documentation.
+- Email provider credentials for automatic delivery (destination address is already fixed).
+- FCM/APNs credentials and app registrations.
+- Original separate logo intentionally deferred by user.
+- Original vehicle/driver and guide imagery may be needed if not already present in repository.
+
+## Parallelization / agent note
+Workstreams are separated so independent reviews can proceed without conflicting edits. No autonomous sub-agent creation/dispatch tool is available in this connected GitHub workspace; do not claim that agents were created. Work is coordinated sequentially here, with independent source audits and commits on this isolated branch.
+
+## Change-control rules
+- Do not modify the production/default branch.
+- Do not run APK/IPA builds, merge, deploy, publish, apply live migrations, delete data or enable live payments without explicit user approval.
+- Before any code edit, inspect the target file and its callers.
+- After each workstream, record changed files, commit SHA, tests actually run and remaining blockers in `IMPLEMENTATION_STATUS.md`.
