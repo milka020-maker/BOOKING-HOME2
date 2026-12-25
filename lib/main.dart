@@ -2044,6 +2044,7 @@ class _OwnerPageState extends State<OwnerPage> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _rows = const [];
+  List<Map<String, dynamic>> _tasks = const [];
 
   @override
   void initState() {
@@ -2062,14 +2063,32 @@ class _OwnerPageState extends State<OwnerPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
-      _rows = await BookingBackend.loadOwnerReservations();
-      AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS');
+      final results = await Future.wait([
+        BookingBackend.loadOwnerReservations(),
+        BookingBackend.loadOwnerTasks(),
+      ]);
+      _rows = results[0];
+      _tasks = results[1];
+      AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Owner dashboard', 'LOAD ERROR', _error!);
       AppLog.add('Ошибка загрузки кабинета владельца', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _completeTask(String taskId) async {
+    try {
+      await BookingBackend.completeOwnerTask(taskId);
+      AppLog.add('Задача владельца выполнена', taskId);
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка завершения задачи владельца', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось завершить задачу: $e')),
+      );
     }
   }
 
@@ -2232,6 +2251,41 @@ class _OwnerPageState extends State<OwnerPage> {
         if (productRequests.isNotEmpty) _task(context, Icons.shopping_basket_outlined,
           'Подготовить продукты', '${productRequests.length} активных заявок содержат список продуктов',
           onTap: () => _openReservations('продукты')),
+        if (_tasks.any((task) => task['status'] != 'done')) ...[
+          const SizedBox(height: 10),
+          const Text('ПЕРСОНАЛЬНЫЕ ЗАДАЧИ', style: TextStyle(
+            color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          ..._tasks.where((task) => task['status'] != 'done').map((task) {
+            final due = _localDate(task['due_at']);
+            final dueLabel = due == null ? 'Срок не указан' :
+              '${due.day.toString().padLeft(2, '0')}.${due.month.toString().padLeft(2, '0')} · ${due.hour.toString().padLeft(2, '0')}:${due.minute.toString().padLeft(2, '0')}';
+            return Container(
+              margin: const EdgeInsets.only(bottom: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: const Color(0x99242F43),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.white.withValues(alpha: .08))),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(task['title']?.toString() ?? 'Задача',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 3),
+                  Text(task['details']?.toString() ?? '',
+                    style: const TextStyle(color: muted, fontSize: 9)),
+                  const SizedBox(height: 3),
+                  Text(dueLabel, style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+                ])),
+                Checkbox(
+                  value: false,
+                  onChanged: _loading ? null : (value) {
+                    if (value == true) _completeTask(task['id'].toString());
+                  },
+                ),
+              ]),
+            );
+          }),
+        ],
         const SizedBox(height: 13),
         _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
