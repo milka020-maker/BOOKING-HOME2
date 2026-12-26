@@ -1,0 +1,37 @@
+name: BOOKING HOME competitor price monitor
+
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor-public-listings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate monitor secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BOOKING_HOME_MARKET_MONITOR_SECRET: ${{ secrets.BOOKING_HOME_MARKET_MONITOR_SECRET }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$BOOKING_HOME_MARKET_MONITOR_SECRET"
+      - name: Run scheduled price observation
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BOOKING_HOME_MARKET_MONITOR_SECRET: ${{ secrets.BOOKING_HOME_MARKET_MONITOR_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 180 \
+            -X POST "$SUPABASE_URL/functions/v1/booking-home-price-agent" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "x-market-monitor-secret: $BOOKING_HOME_MARKET_MONITOR_SECRET" \
+            -H "Content-Type: application/json" \
+            --data '{"mode":"scheduled-monitor"}'
