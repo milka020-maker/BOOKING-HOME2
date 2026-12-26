@@ -108,3 +108,27 @@ language sql stable security definer set search_path=public as $$
 $$;
 revoke all on function public.owner_list_market_sources() from public;
 grant execute on function public.owner_list_market_sources() to authenticated;
+
+create or replace function public.guest_list_shopping_agent_runs()
+returns table(id uuid,reservation_id uuid,request_items jsonb,status text,customer_estimate_total bigint,
+ currency text,confidence numeric,source_summary jsonb,agent_notes text,created_at timestamptz,completed_at timestamptz)
+language sql stable security definer set search_path=public as $$
+ select id,reservation_id,request_items,status,customer_estimate_total,currency,confidence,source_summary,agent_notes,created_at,completed_at
+ from public.shopping_agent_runs where guest_id=auth.uid()
+ order by created_at desc limit 100;
+$$;
+revoke all on function public.guest_list_shopping_agent_runs() from public;
+grant execute on function public.guest_list_shopping_agent_runs() to authenticated;
+
+create or replace function public.owner_list_shopping_agent_runs()
+returns table(id uuid,reservation_id uuid,guest_id uuid,request_items jsonb,status text,supplier_subtotal bigint,
+ customer_estimate_total bigint,currency text,confidence numeric,source_summary jsonb,agent_notes text,created_at timestamptz,completed_at timestamptz)
+language sql stable security definer set search_path=public as $$
+ select g.id,g.reservation_id,g.guest_id,g.request_items,g.status,g.supplier_subtotal,
+        g.customer_estimate_total,g.currency,g.confidence,g.source_summary,g.agent_notes,g.created_at,g.completed_at
+ from public.shopping_agent_runs g join public.reservations r on r.id=g.reservation_id
+ join public.apartments a on a.id=r.apartment_id where a.owner_id=auth.uid()
+ order by g.created_at desc limit 200;
+$$;
+revoke all on function public.owner_list_shopping_agent_runs() from public;
+grant execute on function public.owner_list_shopping_agent_runs() to authenticated;
