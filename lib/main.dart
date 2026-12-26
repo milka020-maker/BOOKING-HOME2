@@ -733,7 +733,7 @@ class WelcomeStartPage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/backgrounds/welcome-screen.JPG',
+          'assets/backgrounds/Welcom_gost.JPG',
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
         ),
