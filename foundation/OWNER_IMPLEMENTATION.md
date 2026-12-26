@@ -137,3 +137,10 @@ These source additions still require final CI, clean-database migration replay, 
 - [ ] CI validation for commit 0750b8976bca8b0dd775f5124e8240ed4a412e10 is pending; no app build or live backend verification performed.
 
 - [x] Owner reservation chat load errors are now recorded in the diagnostic journal with reservation context (commit 4554e90). The chat still requires live Supabase/auth and realtime runtime checks.
+
+
+### Owner reservation action reliability fix — 2026-12-26
+- [x] Prevent repeated rapid taps from submitting duplicate reservation lifecycle transitions for the same reservation. Owner queue tracks in-flight reservation IDs, disables that row's transition action and shows an activity indicator while the request is pending.
+- [x] Error diagnostics now include the affected reservation ID; existing failure snackbar remains visible.
+- Evidence: source commit `49ff5eac59fd346e376998d3804875119d09a1b5`; latest fetched `lib/main.dart` contains the per-reservation in-flight guard and disabled/loading button state.
+- [ ] Flutter analyze/widget tests and CI result pending. No IPA/APK build or live Supabase lifecycle test performed.
