@@ -581,7 +581,7 @@ class BookingBackend {
     _requireAuthenticated();
     final rows = await client
         .from('reservations')
-        .select('id, apartment_id, guest_id, created_at, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id)')
+        .select('id, apartment_id, guest_id, created_at, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id), reservation_services(service_name, quantity, unit_price, guest_details)')
         .eq('apartments.owner_id', currentUser!.id)
         .eq('payment_status', 'paid')
         .inFilter('status', ['confirmed', 'preparing', 'ready_for_arrival', 'checked_in', 'checked_out'])
