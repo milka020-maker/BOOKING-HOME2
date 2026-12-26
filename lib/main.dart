@@ -245,26 +245,26 @@ class BookingApp extends StatelessWidget {
       title: isOwnerBuild ? 'BOOKING HOME PREMIUM — Owner' : 'BOOKING HOME PREMIUM',
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
-      cupertinoTheme: CupertinoThemeData(
-        primaryColor: lime,
-        brightness: _resolvedBrightness(mode),
-        scaffoldBackgroundColor: _resolvedBrightness(mode) == Brightness.light
-            ? const Color(0xFFF3F5F8) : bg,
-        barBackgroundColor: _resolvedBrightness(mode) == Brightness.light
-            ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
-        textTheme: CupertinoTextThemeData(
-          primaryColor: lime,
-          textStyle: TextStyle(fontFamily: 'Inter',
-            color: _resolvedBrightness(mode) == Brightness.light ? const Color(0xFF182230) : Colors.white),
-          navTitleTextStyle: const TextStyle(fontFamily: 'Manrope',
-            fontSize: 17, fontWeight: FontWeight.w700),
-          largeTitleTextStyle: const TextStyle(fontFamily: 'PlusJakartaSans',
-            fontSize: 32, fontWeight: FontWeight.w800),
-        ),
-      ),
       themeMode: mode,
       scrollBehavior: const CupertinoScrollBehavior(),
-      builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => CupertinoTheme(
+        data: CupertinoThemeData(
+          primaryColor: lime,
+          brightness: _resolvedBrightness(mode),
+          scaffoldBackgroundColor: _resolvedBrightness(mode) == Brightness.light
+              ? const Color(0xFFF3F5F8) : bg,
+          barBackgroundColor: _resolvedBrightness(mode) == Brightness.light
+              ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
+          textTheme: CupertinoTextThemeData(
+            primaryColor: lime,
+            textStyle: TextStyle(fontFamily: 'Inter',
+              color: _resolvedBrightness(mode) == Brightness.light ? const Color(0xFF182230) : Colors.white),
+            navTitleTextStyle: const TextStyle(fontFamily: 'Manrope',
+              fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+        ),
+        child: GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
+      ),
       home: const HomePage(),
     ),
   );
