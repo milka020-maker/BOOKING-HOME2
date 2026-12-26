@@ -135,3 +135,5 @@ These source additions still require final CI, clean-database migration replay, 
 - [x] Reservation status and payment status are rendered through Russian user-facing labels rather than raw backend enum strings.
 - [x] Owner reservation queue load failures are added to the diagnostic event journal in addition to the integration health state.
 - [ ] CI validation for commit 0750b8976bca8b0dd775f5124e8240ed4a412e10 is pending; no app build or live backend verification performed.
+
+- [x] Owner reservation chat load errors are now recorded in the diagnostic journal with reservation context (commit 4554e90). The chat still requires live Supabase/auth and realtime runtime checks.
