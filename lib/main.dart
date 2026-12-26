@@ -2984,6 +2984,30 @@ class _OwnerPageState extends State<OwnerPage> {
           ],
         ),
         const SizedBox(height: 13),
+        Row(children: [
+          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 30),
+            onPressed: () => _openReservations('все события'),
+            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+          ),
+        ]),
+        if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
+        if (_error == null && !_loading && _rows.isEmpty)
+          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
+        if (_error == null) ..._rows.take(3).map((row) {
+          final apartment = row['apartments'];
+          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
+          final created = _localDate(row['created_at']);
+          final eventTime = created == null ? 'Дата не указана' :
+            '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+          return _task(context, CupertinoIcons.bell,
+            'Бронирование · ${row['status'] ?? 'новое событие'}',
+            '$apartmentName · $eventTime',
+            onTap: () => _openReservations('последние события'));
+        }),
+        const SizedBox(height: 13),
         const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
