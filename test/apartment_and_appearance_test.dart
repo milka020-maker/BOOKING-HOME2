@@ -109,11 +109,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выбрать дату').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
+    expect(find.byType(CupertinoDatePicker), findsOneWidget);
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выбрать время').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
+    expect(find.byType(CupertinoDatePicker), findsOneWidget);
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
