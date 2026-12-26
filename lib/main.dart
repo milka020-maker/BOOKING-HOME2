@@ -3172,6 +3172,15 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final estimate = run['customer_estimate_total'] is num
             ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
             : 'ориентир агента отсутствует';
+        final supplierSubtotal = run['supplier_subtotal'] is num
+            ? '${_groupThousands((run['supplier_subtotal'] as num).toInt())} UZS'
+            : 'нет полного расчёта';
+        final marginAmount = run['supplier_subtotal'] is num && run['customer_estimate_total'] is num
+            ? '${_groupThousands(((run['customer_estimate_total'] as num) - (run['supplier_subtotal'] as num)).toInt())} UZS'
+            : 'не рассчитана';
+        final findings = (run['source_summary'] as List? ?? const [])
+            .whereType<Map>()
+            .toList(growable: false);
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
@@ -3182,7 +3191,62 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
             const SizedBox(height: 6),
             Text(items, style: const TextStyle(color: muted, fontSize: 11)),
-            Text('Ориентир агента: $estimate', style: const TextStyle(color: muted, fontSize: 10)),
+            const SizedBox(height: 8),
+            const Text('ЗАКУПОЧНАЯ ЦЕНА И ИСТОЧНИКИ ПО ПОЗИЦИЯМ',
+              style: TextStyle(color: muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            if (findings.isEmpty)
+              const Text('Агент ещё не сохранил подтверждения источников по товарам.',
+                style: TextStyle(color: muted, fontSize: 10)),
+            ...findings.map((finding) {
+              final selected = finding['selected'];
+              final selectedMap = selected is Map ? selected : const <String, dynamic>{};
+              final candidates = (finding['candidates'] as List? ?? const [])
+                  .whereType<Map>()
+                  .toList(growable: false);
+              final selectedPrice = selectedMap['unit_price'];
+              final source = candidates.firstWhere(
+                (candidate) => candidate['price'] == selectedPrice && candidate['source_url'] != null,
+                orElse: () => const <String, dynamic>{},
+              );
+              final sourceName = source['source']?.toString() ?? 'Источник не подтверждён';
+              final sourceUrl = source['source_url']?.toString() ?? '';
+              final confidence = selectedMap['confidence'];
+              final lineTotal = selectedMap['line_total'];
+              final unitPrice = selectedPrice is num
+                  ? '${_groupThousands(selectedPrice.toInt())} UZS / ед.'
+                  : 'Цена не найдена';
+              final totalLabel = lineTotal is num
+                  ? '${_groupThousands(lineTotal.toInt())} UZS за позицию'
+                  : 'Сумма позиции не рассчитана';
+              return Container(
+                margin: const EdgeInsets.only(bottom: 7),
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0x55303A4D),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: Colors.white.withValues(alpha: .10)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${finding['requested_name'] ?? 'Товар'} × ${finding['quantity'] ?? '—'}',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(unitPrice, style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w600)),
+                  Text(totalLabel, style: const TextStyle(color: muted, fontSize: 10)),
+                  Text('Источник: $sourceName · уверенность: ${confidence is num ? confidence.toStringAsFixed(0) : '—'}%',
+                    style: const TextStyle(color: muted, fontSize: 9)),
+                  if (sourceUrl.isNotEmpty)
+                    SelectableText(sourceUrl, style: const TextStyle(color: Color(0xFFB9D6FF), fontSize: 9)),
+                  if ((finding['estimate_type']?.toString() ?? '').contains('approximate'))
+                    const Text('Приблизительная рыночная оценка, не подтверждение наличия или точной цены.',
+                      style: TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+                ]),
+              );
+            }),
+            const SizedBox(height: 8),
+            Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
             const Text('Статус: к исполнению',
               style: TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
           ]),
