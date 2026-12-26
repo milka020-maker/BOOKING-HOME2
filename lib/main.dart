@@ -2705,7 +2705,7 @@ class _OwnerPageState extends State<OwnerPage> {
   }) => Container(
     margin: const EdgeInsets.only(bottom: 8),
     decoration: BoxDecoration(
-      color: const Color(0x99242F43),
+      color: const Color(0x77303A4D),
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: Colors.white.withValues(alpha: .09)),
     ),
@@ -2721,8 +2721,8 @@ class _OwnerPageState extends State<OwnerPage> {
               child: Container(
                 width: 38,
                 height: 38,
-                color: const Color(0x553B5D9B),
-                child: Icon(icon, color: Colors.white, size: 19),
+                color: ownerAppleGreen.withValues(alpha: .16),
+                child: Icon(icon, color: ownerAppleGreen, size: 19),
               ),
             ),
             const SizedBox(width: 11),
