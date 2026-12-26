@@ -207,7 +207,7 @@ class _CupertinoChoiceField extends StatelessWidget {
         Text(title, style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 10,
           color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         const SizedBox(height: 3),
-        Text(value, style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+        Text(value, style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 13,
           fontWeight: FontWeight.w600, color: CupertinoColors.label.resolveFrom(context))),
       ])),
       Icon(CupertinoIcons.chevron_down, size: 15,
@@ -250,7 +250,7 @@ class BookingApp extends StatelessWidget {
     final base = ThemeData(
       brightness: brightness,
       platform: TargetPlatform.iOS,
-      fontFamily: 'Inter',
+      fontFamily: isOwnerBuild ? 'Inter' : null,
       splashFactory: NoSplash.splashFactory,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
@@ -285,7 +285,7 @@ class BookingApp extends StatelessWidget {
         shadowColor: Colors.transparent, splashFactory: NoSplash.splashFactory,
         padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 14),
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, fontSize: 13),
+        textStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontWeight: FontWeight.w800, fontSize: 13),
       )),
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
@@ -293,12 +293,12 @@ class BookingApp extends StatelessWidget {
         side: BorderSide.none,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
-        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12, fontWeight: FontWeight.w600),
       )),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(
         foregroundColor: accent, splashFactory: NoSplash.splashFactory,
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12, fontWeight: FontWeight.w600),
       )),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
@@ -320,23 +320,23 @@ class BookingApp extends StatelessWidget {
         backgroundColor: dark ? const Color(0xE82A3548) : const Color(0xF2202A3A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-        contentTextStyle: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 12),
+        contentTextStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: Colors.white, fontSize: 12),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: dark ? bg.withValues(alpha: .94) : const Color(0xFFF8FAFC),
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 17,
+        titleTextStyle: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17,
           fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: dark ? const Color(0xF21C2638) : Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 19,
+        titleTextStyle: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 19,
           fontWeight: FontWeight.w800, color: dark ? Colors.white : const Color(0xFF182230)),
-        contentTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.4,
+        contentTextStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 13, height: 1.4,
           color: dark ? const Color(0xFFD5DCE8) : const Color(0xFF475467)),
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -348,11 +348,11 @@ class BookingApp extends StatelessWidget {
         filled: true,
         fillColor: dark ? const Color(0x442A3547) : const Color(0xFFF1F4F8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        labelStyle: TextStyle(fontFamily: 'Inter', fontSize: 12,
+        labelStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12,
           color: dark ? muted : const Color(0xFF667085)),
-        floatingLabelStyle: TextStyle(fontFamily: 'Inter', fontSize: 11,
+        floatingLabelStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 11,
           fontWeight: FontWeight.w600, color: accent),
-        hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 12,
+        hintStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12,
           color: dark ? Colors.white54 : const Color(0xFF98A2B3)),
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
@@ -395,9 +395,9 @@ class BookingApp extends StatelessWidget {
               ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
           textTheme: CupertinoTextThemeData(
             primaryColor: lime,
-            textStyle: TextStyle(fontFamily: 'Inter',
+            textStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null,
               color: _resolvedBrightness(mode) == Brightness.light ? const Color(0xFF182230) : Colors.white),
-            navTitleTextStyle: const TextStyle(fontFamily: 'Manrope',
+            navTitleTextStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null,
               fontSize: 17, fontWeight: FontWeight.w700),
           ),
         ),
@@ -716,7 +716,7 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                   const SizedBox(height: 5),
                                   Text(labels[index], maxLines: 1,
-                                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                                    style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 9,
                                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                                       color: selected ? Colors.white : Colors.white70)),
                                 ],
@@ -832,7 +832,7 @@ class WelcomeStartPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: const Text('Продолжить',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 16,
+                    style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 16,
                       fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -1044,7 +1044,7 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
                   Text(emoji, style: const TextStyle(fontSize: 19)),
                   const SizedBox(width: 8),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(temperatureLabel, style: const TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800)),
+                    Text(temperatureLabel, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800)),
                     const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
                   ]),
                   const SizedBox(width: 3),
@@ -1084,7 +1084,7 @@ class GuestPage extends StatelessWidget {
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
+            const Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
             Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
           ])),
           HomeWeatherChip(onTap: onWeatherTap),
@@ -1096,7 +1096,7 @@ class GuestPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Добро пожаловать\nв Бухару',
-                style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
+                style: TextStyle(fontFamily: isOwnerBuild ? 'PlusJakartaSans' : null, fontSize: 29,
                   height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
               SizedBox(height: 9),
               Text('Найдите апартаменты для вашего отдыха',
@@ -1221,7 +1221,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 ])),
                 Positioned(left: 17, right: 17, bottom: 17, child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.stay.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                    Text(widget.stay.title, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
                     const SizedBox(height: 5),
                     if (widget.stay.details.isNotEmpty)
                       Row(children: [
@@ -1590,7 +1590,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           Row(children: [
             IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+              style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
             IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
           ]),
           if (_loading) const LinearProgressIndicator(),
@@ -1731,7 +1731,7 @@ class StayCard extends StatelessWidget {
             children: [
               Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
+                style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
               const SizedBox(height: 8),
               Row(children: [
                 if (stay.details.isNotEmpty) ...[
@@ -2057,7 +2057,7 @@ class _BookingPageState extends State<BookingPage> {
         Row(children: [
           const Expanded(child: Text('Выберите даты',
             maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 13, fontWeight: FontWeight.w700))),
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             padding: EdgeInsets.zero,
@@ -2156,7 +2156,7 @@ class _BookingPageState extends State<BookingPage> {
         Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Бронирование', textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
         ]),
         const SizedBox(height: 8),
@@ -2312,7 +2312,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
                   child: const Text('Отмена')),
                 const Expanded(child: Text('Выберите дату', textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700))),
+                  style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontWeight: FontWeight.w700))),
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
                   child: const Text('Готово')),
               ]),
@@ -2362,7 +2362,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
                   child: const Text('Отмена')),
                 const Expanded(child: Text('Выберите время', textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700))),
+                  style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontWeight: FontWeight.w700))),
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
                   child: const Text('Готово')),
               ]),
@@ -2492,7 +2492,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Детали сервиса', textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
         ]),
         const SizedBox(height: 7),
@@ -2867,7 +2867,7 @@ class _OwnerPageState extends State<OwnerPage> {
               Icon(icon, size: 18, color: Colors.white70),
               const SizedBox(width: 10),
               Expanded(child: Text(title, style: const TextStyle(
-                fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
+                fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
               const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
             ]),
           ),
@@ -2893,7 +2893,7 @@ class _OwnerPageState extends State<OwnerPage> {
               Icon(icon, color: Colors.white, size: 19),
               const SizedBox(width: 9),
               Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Inter', fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
+                style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
               const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
             ]),
           ),
@@ -2907,7 +2907,7 @@ class _OwnerPageState extends State<OwnerPage> {
     children: [
       Icon(icon, color: ownerAppleGreen, size: 20),
       const SizedBox(height: 5),
-      Text(value, style: const TextStyle(fontFamily: 'Manrope', fontSize: 22, fontWeight: FontWeight.w800)),
+      Text(value, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 22, fontWeight: FontWeight.w800)),
       Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 9)),
     ],
   );
@@ -2974,7 +2974,7 @@ class _OwnerPageState extends State<OwnerPage> {
       children: [
         Row(children: [
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
+            Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
             SizedBox(height: 3),
             Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
           ])),
@@ -2998,7 +2998,7 @@ class _OwnerPageState extends State<OwnerPage> {
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
                     SizedBox(width: 5),
-                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 11, fontWeight: FontWeight.w800)),
                   ]),
                 ),
               ),
@@ -3015,7 +3015,7 @@ class _OwnerPageState extends State<OwnerPage> {
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
         const SizedBox(height: 15),
-        Text('Кабинет владельца', style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -.6)),
+        Text('Кабинет владельца', style: const TextStyle(fontFamily: isOwnerBuild ? 'PlusJakartaSans' : null, fontSize: 29, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -.6)),
         const SizedBox(height: 6),
         const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 17),
@@ -3051,7 +3051,7 @@ class _OwnerPageState extends State<OwnerPage> {
               padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
               decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
+                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
                 const SizedBox(height: 12),
                 SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(monthlyBookings))),
               ]),
@@ -3162,7 +3162,7 @@ class _OwnerPageState extends State<OwnerPage> {
         ),
         const SizedBox(height: 13),
         Row(children: [
-          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
+          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
           CupertinoButton(
             padding: EdgeInsets.zero,
             minimumSize: const Size(44, 30),
@@ -3275,7 +3275,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         IconButton(onPressed: () => Navigator.maybePop(context),
           icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _loading ? null : _load,
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
@@ -3708,7 +3708,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
@@ -3825,7 +3825,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
     return Scaffold(
       backgroundColor: bg,
       appBar: CupertinoNavigationBar(
-        middle: Text(widget.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 16)),
+        middle: Text(widget.title, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16)),
         backgroundColor: bg.withValues(alpha: .88),
         border: const Border(bottom: BorderSide(color: Colors.white12)),
         leading: const CupertinoNavigationBarBackButton(color: Colors.white),
@@ -3985,7 +3985,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Бронирования', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
@@ -4320,7 +4320,7 @@ class _CalendarPageState extends State<CalendarPage> {
         Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
           const Expanded(child: Text('Календарь доступности', textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800))),
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
           IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
             icon: const Icon(CupertinoIcons.refresh)),
         ]),
@@ -4337,7 +4337,7 @@ class _CalendarPageState extends State<CalendarPage> {
               const Icon(CupertinoIcons.house, color: ownerAppleGreen, size: 18),
               const SizedBox(width: 8),
               Expanded(child: Text(apartment['title']?.toString() ?? 'Выбрать апартаменты',
-                style: const TextStyle(fontFamily: 'Manrope', fontSize: 12, fontWeight: FontWeight.w700))),
+                style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 12, fontWeight: FontWeight.w700))),
               const Icon(CupertinoIcons.chevron_down, color: muted, size: 15),
             ]),
           ),
@@ -4353,7 +4353,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
                   icon: const Icon(CupertinoIcons.chevron_left, size: 18)),
                 Expanded(child: Text(monthLabel, textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
+                  style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
                 IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
                   icon: const Icon(CupertinoIcons.chevron_right, size: 18)),
               ]),
@@ -4424,7 +4424,7 @@ class _CalendarPageState extends State<CalendarPage> {
           const SizedBox(height: 10),
           const InfoPanel('Управление доступностью', 'Нажмите на свободную будущую дату, чтобы закрыть её. Нажмите на закрытую дату, чтобы открыть. Подтверждённые бронирования менять нельзя. Изменения сохраняются на сервере и учитываются в гостевом календаре.'),
           if (_blockedRanges.isNotEmpty) ...[
-            const Text('Закрытые диапазоны', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w800)),
+            const Text('Закрытые диапазоны', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800)),
             const SizedBox(height: 7),
             ..._blockedRanges.map((range) => Container(
               margin: const EdgeInsets.only(bottom: 7),
@@ -4623,7 +4623,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Услуги владельца', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800))),
+          style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
         IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
@@ -4954,7 +4954,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
     Row(children: [
-      Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+      Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
       if (refreshing) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
       IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
@@ -4968,7 +4968,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         minimumSize: const Size(0, 32),
         onPressed: () => _showCityChoices(),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(city, style: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 11)),
+          Text(city, style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: Colors.white, fontSize: 11)),
           const SizedBox(width: 5),
           const Icon(CupertinoIcons.chevron_down, size: 12, color: muted),
         ]),
@@ -4991,11 +4991,11 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
           const SizedBox(width: 16),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${currentTemp! > 0 ? '+' : ''}${currentTemp!}°C',
-              style: const TextStyle(fontFamily: 'Manrope', fontSize: 42, height: 1, fontWeight: FontWeight.w800, color: Colors.white,
+              style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 42, height: 1, fontWeight: FontWeight.w800, color: Colors.white,
                 shadows: [Shadow(color: Color(0xCC000000), blurRadius: 16, offset: Offset(0, 5))])), 
             const SizedBox(height: 7),
             Text(_description(currentCode ?? 0),
-              style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700,
+              style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700,
                 shadows: [Shadow(color: Color(0xCC000000), blurRadius: 10, offset: Offset(0, 3))])), 
             Text('Ощущается как ${feelsLike ?? currentTemp}°',
               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600,
@@ -5049,10 +5049,10 @@ class _WeatherMetric extends StatelessWidget {
         boxShadow: const [BoxShadow(color: Color(0x77000000), blurRadius: 12, offset: Offset(0, 4))]),
       child: Icon(icon, size: 18, color: Colors.white)), 
     const SizedBox(height: 5),
-    Text(label, style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600,
+    Text(label, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600,
       shadows: [Shadow(color: Color(0xAA000000), blurRadius: 7, offset: Offset(0, 2))])), 
     const SizedBox(height: 3),
-    Text(value, style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800,
+    Text(value, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800,
       shadows: [Shadow(color: Color(0xCC000000), blurRadius: 9, offset: Offset(0, 3))])), 
   ]);
 }
@@ -5067,7 +5067,7 @@ class ReportsPage extends StatelessWidget {
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
     return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), children: [
       const Center(child: Text('Посмотреть отчёт',
-        style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+        style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
@@ -5245,7 +5245,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     Row(children: [
       IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
       const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
-        style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+        style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
       IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     const InfoPanel('Как работает агент',
@@ -5510,13 +5510,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(e, style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+              Text(e, style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12,
                 fontWeight: FontWeight.w600, color: Colors.white)),
               if (e == 'Тема оформления') ValueListenableBuilder<ThemeMode>(
                 valueListenable: AppearanceController.mode,
                 builder: (_, mode, __) => Text(
                   mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве',
-                  style: const TextStyle(fontFamily: 'Inter', color: muted, fontSize: 10)),
+                  style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: muted, fontSize: 10)),
               ),
             ])),
             const Icon(CupertinoIcons.chevron_right, color: muted, size: 17),
