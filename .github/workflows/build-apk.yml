@@ -37,16 +37,20 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Report backend configuration state
+      - name: Require live backend configuration
         env:
           SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::warning::Supabase secrets are not configured; the app will start in clearly labelled demo/offline mode."
-          else
-            echo "Supabase client configuration is present."
+            echo "::error::Missing BOOKING_HOME_SUPABASE_URL or BOOKING_HOME_SUPABASE_ANON_KEY. Refusing to package a demo/offline IPA."
+            exit 1
           fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) echo "Supabase project URL format accepted." ;;
+            *) echo "::error::BOOKING_HOME_SUPABASE_URL must be an HTTPS Supabase project URL."; exit 1 ;;
+          esac
+          echo "Required public Supabase client configuration is present."
       - name: Run automated tests
         run: flutter test
       - name: Analyze Dart source
