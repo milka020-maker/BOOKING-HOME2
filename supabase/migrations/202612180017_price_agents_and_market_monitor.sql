@@ -111,9 +111,9 @@ grant execute on function public.owner_list_market_sources() to authenticated;
 
 create or replace function public.guest_list_shopping_agent_runs()
 returns table(id uuid,reservation_id uuid,request_items jsonb,status text,customer_estimate_total bigint,
- currency text,confidence numeric,source_summary jsonb,agent_notes text,created_at timestamptz,completed_at timestamptz)
+ currency text,confidence numeric,agent_notes text,created_at timestamptz,completed_at timestamptz)
 language sql stable security definer set search_path=public as $$
- select id,reservation_id,request_items,status,customer_estimate_total,currency,confidence,source_summary,agent_notes,created_at,completed_at
+ select id,reservation_id,request_items,status,customer_estimate_total,currency,confidence,agent_notes,created_at,completed_at
  from public.shopping_agent_runs where guest_id=auth.uid()
  order by created_at desc limit 100;
 $$;
