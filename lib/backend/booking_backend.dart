@@ -294,6 +294,80 @@ class BookingBackend {
     });
   }
 
+  /// Runs server-side public supplier catalog analysis. Source prices are estimates until owner confirms stock and subtotal.
+  static Future<Map<String, dynamic>> runShoppingPriceAgent({
+    required String reservationId,
+    required List<Map<String, Object?>> items,
+  }) async {
+    _requireAuthenticated();
+    final response = await client.functions.invoke('booking-home-price-agent', body: {
+      'mode': 'shopping',
+      'reservation_id': reservationId,
+      'items': items,
+    });
+    if (response.status < 200 || response.status >= 300 || response.data is! Map) {
+      throw StateError('Shopping agent returned HTTP ${response.status}.');
+    }
+    final data = Map<String, dynamic>.from(response.data as Map);
+    AppLog.add('Агент закупок завершил анализ', 'Статус: ${data['status']} · confidence: ${data['confidence']}%');
+    return data;
+  }
+
+  static Future<List<Map<String, dynamic>>> loadGuestShoppingAgentRuns() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('guest_list_shopping_agent_runs');
+    if (rows is! List) throw StateError('Shopping agent history is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadOwnerShoppingAgentRuns() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('owner_list_shopping_agent_runs');
+    if (rows is! List) throw StateError('Owner shopping agent history is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<String> addMarketListingSource({
+    required String sourceName,
+    required String listingUrl,
+    String? apartmentId,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc('owner_add_market_listing_source', params: {
+      'p_source_name': sourceName,
+      'p_listing_url': listingUrl,
+      'p_apartment_id': apartmentId,
+    });
+    if (result is! String) throw StateError('Market source was not saved.');
+    return result;
+  }
+
+  static Future<Map<String, dynamic>> runMarketPriceMonitor(String sourceId) async {
+    _requireAuthenticated();
+    final response = await client.functions.invoke('booking-home-price-agent', body: {
+      'mode': 'monitor',
+      'source_id': sourceId,
+    });
+    if (response.status < 200 || response.status >= 300 || response.data is! Map) {
+      throw StateError('Market monitor returned HTTP ${response.status}.');
+    }
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadOwnerMarketSources() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('owner_list_market_sources');
+    if (rows is! List) throw StateError('Market source list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> loadOwnerMarketObservations() async {
+    _requireAuthenticated();
+    final rows = await client.rpc('owner_list_market_observations');
+    if (rows is! List) throw StateError('Market observation list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
   static Future<List<BookingService>> loadAvailableServices(String ownerId) async {
     _requireInitialized();
     final rows = await client
