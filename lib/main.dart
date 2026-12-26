@@ -3080,7 +3080,7 @@ class _OwnerPageState extends State<OwnerPage> {
           _openReservations('полный список');
         }),
         _menu(context, CupertinoIcons.cube_box, 'Услуги', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerServicesPage()));
         }),
         _menu(context, CupertinoIcons.bag, 'Заказы продуктов', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
