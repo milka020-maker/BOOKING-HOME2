@@ -3815,6 +3815,7 @@ class OwnerReservationsPage extends StatefulWidget {
 class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
   bool _loading = false;
   String? _error;
+  final Set<String> _updatingReservationIds = <String>{};
   List<Map<String, dynamic>> _rows = const [];
 
   @override
@@ -3860,19 +3861,23 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
 
   Future<void> _advanceStatus(Map<String, dynamic> reservation) async {
     final next = _nextStatus(reservation['status']);
-    if (next == null || _loading) return;
+    final reservationId = reservation['id'].toString();
+    if (next == null || _loading || _updatingReservationIds.contains(reservationId)) return;
+    setState(() => _updatingReservationIds.add(reservationId));
     try {
       await BookingBackend.updateReservationStatus(
-        reservationId: reservation['id'].toString(),
+        reservationId: reservationId,
         status: next,
       );
-      AppLog.add('Владелец изменил статус бронирования', '${reservation['id']} → $next');
+      AppLog.add('Владелец изменил статус бронирования', '$reservationId → $next');
       await _load();
     } catch (e) {
-      AppLog.add('Ошибка изменения статуса бронирования', e.toString());
+      AppLog.add('Ошибка изменения статуса бронирования', '$reservationId · $e');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Не удалось изменить статус: $e')),
       );
+    } finally {
+      if (mounted) setState(() => _updatingReservationIds.remove(reservationId));
     }
   }
 
@@ -3923,8 +3928,12 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
             Wrap(spacing: 7, runSpacing: 4, children: [
               if (_nextStatusLabel(row['status']) != null)
                 OutlinedButton(
-                  onPressed: _loading ? null : () => _advanceStatus(row),
-                  child: Text(_nextStatusLabel(row['status'])!),
+                  onPressed: _loading || _updatingReservationIds.contains(id)
+                      ? null
+                      : () => _advanceStatus(row),
+                  child: _updatingReservationIds.contains(id)
+                      ? const CupertinoActivityIndicator(radius: 8)
+                      : Text(_nextStatusLabel(row['status'])!),
                 ),
               OutlinedButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
