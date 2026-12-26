@@ -295,3 +295,11 @@ Default/production branch: unchanged.
 - Source commits: `2471af3e5d490a378fbd05f9f13307459a3637ac` (Flutter owner quote UI removal + paid filtering), `b86ace4cfce35913f0c265a1d91efc1d1230726a` and `11672fd66565bab118f050ee8e35246086c90923` (owner payment-status query), `34f433e4b7ef506b95d4fb87ec05b20b90bf73dc` (internet search price fallback), `c482e696db2a9e6929df39bbda03fd361708431e` (spec).
 - **Not yet verified:** Flutter analyze/tests, Deno type-check, CI, migration behavior, live web search extraction, live payment success/callback, and actual post-payment owner notification. UI filtering is in source, but database-level owner RPC access for grocery orders still needs a paid-only security gate. The existing payment flow and total calculation must be reviewed to ensure agent estimates are incorporated into the amount before the full payment request; no claim of end-to-end payment completion is made.
 - No build, migration apply, Supabase/Edge Function deployment, merge or publication was run.
+
+
+## Apple/iOS design adaptation work (2026-12-26)
+
+- Source commit f095e97c0ef26fcc33b4c638a956c48c75b51094 adds Cupertino theme data, iOS-inspired app bar/dialog/form field styling and a Cupertino appearance chooser while preserving the exact three theme options.
+- Added foundation/APPLE_DESIGN_CHECKLIST.md to track design implementation and proof gates. This is a partial source-level refinement, not full Apple HIG compliance or visual acceptance.
+- Flutter analyze/tests have not been run after this commit. No iPhone/iPad screenshot comparison or runtime test is claimed.
+- Legacy owner price-offer and guest negotiation UI remains in the current app; the final no-owner-pricing-approval flow is not end-to-end implemented yet. See foundation/PRICE_AGENTS_SPEC.md for the explicit implementation gap.
