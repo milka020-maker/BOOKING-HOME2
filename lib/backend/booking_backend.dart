@@ -38,7 +38,7 @@ class BookingBackend {
     if (!isConfigured) return false;
 
     try {
-      await Supabase.initialize(url: _url, anonKey: _anonKey);
+      await Supabase.initialize(url: _url, publishableKey: _anonKey);
       _initialized = true;
       return true;
     } catch (_) {
