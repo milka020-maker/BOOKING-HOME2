@@ -2444,10 +2444,7 @@ class _OwnerPageState extends State<OwnerPage> {
 
     return Frame(child: Container(
       decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/branding/owner-background.PNG'),
-          fit: BoxFit.cover,
-        ),
+        color: Color(0xFF0B1220),
       ),
       child: Container(
         color: const Color(0x990B1220),
