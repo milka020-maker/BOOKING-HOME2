@@ -1,0 +1,45 @@
+name: BOOKING HOME iOS — Flutter validation (no IPA build)
+
+on:
+  push:
+    branches:
+      - fix/guest-ui-safe-pass-2026-12-26
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios-validation.yml'
+  pull_request:
+    branches:
+      - fix/guest-ui-safe-pass-2026-12-26
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Analyze and test iOS app source
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Flutter tests
+        run: flutter test
+
+      - name: Confirm validation only
+        run: echo "Flutter analyze and tests completed. No IPA, archive, signing, upload, or release was run."
