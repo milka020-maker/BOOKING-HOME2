@@ -4387,6 +4387,7 @@ class OwnerServicesPage extends StatefulWidget {
 class _OwnerServicesPageState extends State<OwnerServicesPage> {
   bool _loading = false;
   String? _error;
+  final Set<String> _updatingServiceIds = <String>{};
   List<Map<String, dynamic>> _services = const [];
 
   @override
@@ -4491,9 +4492,12 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
   }
 
   Future<void> _toggle(Map<String, dynamic> service, bool enabled) async {
+    final serviceId = service['id'].toString();
+    if (_loading || _updatingServiceIds.contains(serviceId)) return;
+    setState(() => _updatingServiceIds.add(serviceId));
     try {
       await BookingBackend.updateOwnerService(
-        serviceId: service['id'].toString(),
+        serviceId: serviceId,
         name: service['name']?.toString() ?? '',
         description: service['description']?.toString() ?? '',
         price: (service['price'] as num?)?.toInt() ?? 0,
@@ -4502,10 +4506,12 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
       AppLog.userAction('Услуги владельца', '${service['name']}: ${enabled ? 'включена' : 'выключена'}');
       await _load();
     } catch (e) {
-      AppLog.add('Ошибка изменения доступности услуги', e.toString());
+      AppLog.add('Ошибка изменения доступности услуги', '$serviceId · $e');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Не удалось изменить услугу: $e')),
       );
+    } finally {
+      if (mounted) setState(() => _updatingServiceIds.remove(serviceId));
     }
   }
 
@@ -4548,7 +4554,9 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
           ])),
           CupertinoSwitch(
             value: service['enabled'] == true,
-            onChanged: _loading ? null : (value) => _toggle(service, value),
+            onChanged: _loading || _updatingServiceIds.contains(service['id'].toString())
+                ? null
+                : (value) => _toggle(service, value),
           ),
           IconButton(onPressed: () => _edit(service), tooltip: 'Редактировать',
             icon: const Icon(CupertinoIcons.pencil, size: 18)),
