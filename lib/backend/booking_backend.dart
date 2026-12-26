@@ -210,6 +210,19 @@ class BookingBackend {
     await client.from('apartment_photos').delete().eq('id', photoId);
   }
 
+  static Future<int> reorderOwnerApartmentPhotos({
+    required String apartmentId,
+    required List<String> photoIds,
+  }) async {
+    await requireOwnerAccount();
+    final result = await client.rpc('owner_reorder_apartment_photos', params: {
+      'p_apartment_id': apartmentId,
+      'p_photo_ids': photoIds,
+    });
+    if (result is! num) throw StateError('Photo order update returned an invalid result.');
+    return result.toInt();
+  }
+
   static Future<int> replaceOwnerApartmentAmenities({
     required String apartmentId,
     required List<Map<String, String>> amenities,
