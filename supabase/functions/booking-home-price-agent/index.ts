@@ -9,7 +9,7 @@ function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 const UZS = "UZS";
-const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "corp.korzinka.uz", "t.me"]);
+const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "corp.korzinka.uz", "t.me", "google.com", "www.google.com", "bing.com", "www.bing.com"]);
 const allowedMarketHosts = new Set(["airbnb.com", "booking.com", "olx.uz", "uybor.uz", "yandex.com", "2gis.uz", "trip.com", "hotels.com", "expedia.com"]);
 function cleanText(value: string) {
   return value.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -41,6 +41,41 @@ async function fetchPublicPage(url: URL) {
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("text/html") && !contentType.includes("application/json")) throw new Error("Source is not public HTML/JSON");
   return await response.text();
+}
+async function findInternetMarketEstimate(productName: string) {
+  const queries = [
+    new URL("https://www.google.com/search"),
+    new URL("https://www.bing.com/search"),
+  ];
+  for (const queryUrl of queries) {
+    try {
+      queryUrl.searchParams.set("q", productName + " цена Узбекистан сум");
+      const page = await fetchPublicPage(queryUrl);
+      const text = cleanText(page);
+      const tokens = productName.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(token => token.length > 2);
+      const lines = text.split(/\\n/);
+      const relevant = lines.filter(line =>
+        tokens.length > 0 && tokens.filter(token => line.toLowerCase().includes(token)).length / tokens.length >= 0.5);
+      for (const line of relevant) {
+        const price = parsePrice(line);
+        if (price !== null) {
+          return {
+            source: queryUrl.hostname,
+            source_url: queryUrl.toString(),
+            price,
+            currency: UZS,
+            availability: "unknown",
+            confidence: 15,
+            estimate_type: "approximate_market_search",
+            evidence: line.slice(0, 450),
+          };
+        }
+      }
+    } catch {
+      // Continue with the next public search engine; do not expose raw source errors to guests.
+    }
+  }
+  return null;
 }
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -106,17 +141,27 @@ Deno.serve(async (request: Request) => {
         } catch (e) { candidates.push({ source: base, error: String(e).slice(0,180), confidence: 0 }); }
       }
       const priced = candidates.filter(c=>typeof c.price==="number" && c.availability!=="unavailable") as Array<{price:number;confidence:number}>;
-      const best = priced.sort((a,b)=>a.price-b.price)[0] ?? null;
-      findings.push({ requested_name:item.name, quantity:item.quantity, candidates, selected:best ? {unit_price:best.price, line_total:best.price*item.quantity, confidence:best.confidence} : null });
+      let best = priced.sort((a,b)=>a.price-b.price)[0] ?? null;
+      let estimateType = "source_price_estimate";
+      if (!best) {
+        const fallback = await findInternetMarketEstimate(item.name);
+        if (fallback) {
+          candidates.push(fallback);
+          best = { price: fallback.price, confidence: fallback.confidence };
+          estimateType = "approximate_market_search";
+        }
+      }
+      findings.push({ requested_name:item.name, quantity:item.quantity, candidates, estimate_type:estimateType,
+        selected:best ? {unit_price:best.price, line_total:best.price*item.quantity, confidence:best.confidence, estimate_type:estimateType} : null });
     }
     const pricedLines = findings.map(f=>f.selected as {line_total:number;confidence:number}|null);
     const subtotal = pricedLines.every(Boolean) ? pricedLines.reduce((sum,line)=>sum+(line?.line_total ?? 0),0) : null;
     const confidence = pricedLines.length ? pricedLines.reduce((sum,line)=>sum+(line?.confidence ?? 0),0)/pricedLines.length : 0;
     const total = subtotal === null ? null : Math.ceil(subtotal*1.30);
     const status = subtotal === null ? "partial" : "estimated";
-    const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public-page price extraction is an estimate; source pages may show location/offer-specific pricing. Owner must verify stock and final supplier subtotal.", completed_at:new Date().toISOString() }).eq("id",run.id);
+    const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public catalog prices and general internet search fallbacks are estimates, not verified stock/region prices. A low-confidence market-search approximation may be used when exact product pricing is unavailable; owner fulfillment starts only after reservation payment.", completed_at:new Date().toISOString() }).eq("id",run.id);
     if (updateError) return json(500,{error:"Could not save agent result"});
-    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:true});
+    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
   }
   if (payload.mode === "monitor") {
     if (!user) return json(401,{error:"Owner session required"});
