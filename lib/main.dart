@@ -3694,6 +3694,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
       }
     } catch (e) {
       _error = e.toString();
+      AppLog.add('Ошибка загрузки чата бронирования', 'Бронирование ${widget.reservationId} · $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
