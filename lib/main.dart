@@ -2522,7 +2522,12 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
-      _orders = await BookingBackend.loadOwnerGroceryOrders();
+      final results = await Future.wait([
+        BookingBackend.loadOwnerGroceryOrders(),
+        BookingBackend.loadOwnerShoppingAgentRuns(),
+      ]);
+      _orders = results[0];
+      _agentRuns = results[1];
     } catch (e) {
       _error = e.toString();
       AppLog.add('Ошибка загрузки заказов продуктов владельца', _error!);
@@ -2532,8 +2537,11 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   }
 
   Future<void> _quote(Map<String, dynamic> order) async {
+    final agentRun = _agentRuns.where((run) =>
+      run['reservation_id']?.toString() == order['reservation_id']?.toString() &&
+      run['supplier_subtotal'] is num).firstOrNull;
     final controller = TextEditingController(
-      text: order['supplier_subtotal']?.toString() ?? '',
+      text: (agentRun?['supplier_subtotal'] ?? order['supplier_subtotal'] ?? '').toString(),
     );
     final subtotal = await showDialog<int>(
       context: context,
@@ -2612,8 +2620,33 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         IconButton(onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh)),
       ]),
-      const InfoPanel('Расчёт стоимости',
-        'Укажите подтверждённую сумму закупки. Наценка 30% применяется на сервере; гость не получает базовую цену и размер наценки. Автоматический источник Opto Go ещё не подключён.'),
+      const InfoPanel('Агент закупок',
+        'Агент анализирует публичные страницы Korzinka и OptoGo, собирает совпадения и предварительную корзину. Проверенные остатки и итоговую закупочную сумму владелец подтверждает перед отправкой гостю.'),
+      ..._agentRuns.where((run) => run['status'] == 'estimated' || run['status'] == 'partial').map((run) {
+        final items = (run['request_items'] as List? ?? const [])
+          .whereType<Map>().map((item) => '${item['name']} × ${item['quantity']}').join(' · ');
+        final subtotal = run['supplier_subtotal'] is num
+          ? '${_groupThousands((run['supplier_subtotal'] as num).toInt())} UZS'
+          : 'не удалось найти все цены';
+        final total = run['customer_estimate_total'] is num
+          ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
+          : 'неполная оценка';
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: const Color(0xAA304B78), borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Агент · бронь ${run['reservation_id']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+            Text(items, style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Оценка закупки: $subtotal · сумма с +30%: $total',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('Достоверность: ${run['confidence']}% · ${run['status']}',
+              style: const TextStyle(color: muted, fontSize: 9)),
+            const Text('Проверить наличие, упаковку, регион и сумму перед отправкой цены гостю.',
+              style: TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+          ]),
+        );
+      }),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Заказы недоступны', _error!),
       if (!_loading && _error == null && _orders.isEmpty)
