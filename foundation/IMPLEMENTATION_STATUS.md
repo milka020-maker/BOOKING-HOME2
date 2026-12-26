@@ -310,3 +310,26 @@ Default/production branch: unchanged.
 - Commit 4d5975c76ec6aee57697d69b40fa39c6f915eeda removes guest-facing owner price offers, quote accept/reject and pre-payment product quote inclusion controls. Guest booking history now displays product basket and the agent's estimate/history instead of a price-negotiation UI. Commit c310efb519aa16da7c643ac45ecf8e8872ca74f9 polishes the UI source.
 - These are UI/source-level changes only. Legacy database RPCs and migration structures for offers/approvals remain in the backend; no live migration or database change was applied. The client still lacks a complete checkout/payment callback that atomically confirms the fully paid booking, recalculates the final total, and sends an owner notification. Until this is implemented and runtime-tested, owner visibility is only client-filtered by payment_status and is not a proven server notification/security gate.
 - Latest source validation workflow was queued; no passing result after these commits is yet confirmed. No IPA/APK build, deployment, merge or publication was run.
+
+
+## Paid-only checkout and legacy negotiation removal source pass (2026-12-26)
+
+- Added migration `202612180018_paid_checkout_owner_fulfillment.sql`: removes old owner service-approval RPC, reservation price-offer RPC/table, owner grocery quote/decline RPCs and guest quote accept/reject/selection RPC; service catalog approval flag and reservation-service approval state are removed from the new schema path.
+- Service selections are priced immediately from the enabled service catalog and included in the reservation total; no owner service approval or price offer is expected.
+- Owner reservation and service-line RLS now limit owner visibility to paid bookings. Owner grocery and price-agent list RPCs filter to paid reservations. Reservation chat is restricted to after payment.
+- Added migration `202612180019_atomic_shopping_estimate.sql`: a service-role-only, row-locking RPC applies the agent's product estimate into product_total and the reservation total; it rejects paid/refunded/cancelled/closed reservations.
+- Updated the price-agent Edge Function to apply the 30%-marked estimate through the atomic RPC, update the private order estimate and return the total to the guest. Public product search is still an estimate; exact stock/price/fulfillment is not guaranteed.
+- Removed old service approval and price negotiation client methods and catalog approval field from `lib/backend/booking_backend.dart`; main UI had no remaining direct references to those methods when inspected.
+- Added a screen-by-screen Apple HIG audit matrix and iPhone/iPad accessibility test protocol in `foundation/APPLE_HIG_AUDIT.md`.
+- Source read-back was performed after each GitHub write. No SQL migration was applied to a Supabase project, no payment gateway callback was configured or tested, no owner notification dispatcher/push delivery was run, and no app build/release occurred.
+
+### Still blocked / not proven
+
+- Click/Payme gateway callback must verify provider signature/transaction details before calling `confirm_booking_payment`. The SQL function is trusted-server-only, but no callback Edge Function, merchant credentials or runtime gateway test exists.
+- `confirm_booking_payment` records confirmed payment and queues an owner notification outbox row. Actual email/push notification delivery worker and delivery status handling are not implemented.
+- The complete guest UI checkout sequence is not yet wired to a real payment method; current reservation creation is still demo_unpaid until a trusted payment callback marks it paid.
+- Price-agent public-source fetch/parsing has not been run against live sources in this session; exact and approximate pricing cases, unavailable products, confidence, retries and concurrency remain untested.
+- The SQL migration chain has not been replayed in an isolated PostgreSQL/Supabase database. Source migration parsing in CI is pending after these latest commits.
+- Apple HIG audit is started but not passed. Existing widget tests cover a few viewport sizes, not all screens or iOS accessibility behavior. Actual iPhone/iPad screenshots, VoiceOver, Dynamic Type, Reduce Motion, safe-area/gesture and performance evidence remain pending.
+- The eight-screen visual master composite is not in the repository snapshot, so exact layout/crop acceptance remains blocked.
+- No IPA build, merge, live migration apply, deployment, TestFlight or App Store publication has been performed or authorized.
