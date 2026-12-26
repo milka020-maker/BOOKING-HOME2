@@ -2663,6 +2663,7 @@ class _OwnerPageState extends State<OwnerPage> {
           ),
         ),
         const SizedBox(height: 16),
+        if (_error == null)
         ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: BackdropFilter(
