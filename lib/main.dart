@@ -306,7 +306,7 @@ class BookingApp extends StatelessWidget {
               fit: BoxFit.cover,
               color: const Color(0x99080D16),
               colorBlendMode: BlendMode.darken,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF0B1020)),
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xCC0B1020)),
             ),
             child ?? const SizedBox.shrink(),
           ]),
@@ -1081,7 +1081,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
         ]))),
         Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: Container(
           padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
-          decoration: BoxDecoration(color: const Color(0xEE141D2B),
+          decoration: BoxDecoration(color: const Color(0xAA141D2B),
             border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .12)))),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1268,7 +1268,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xFF1B2437),
+            backgroundColor: const Color(0xCC1B2437),
             title: const Text('Оставить отзыв'),
             content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('Ваша оценка', style: TextStyle(color: muted, fontSize: 12)),
@@ -1351,7 +1351,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
-            decoration: BoxDecoration(color: const Color(0xAA242F43),
+            decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: .09))),
             child: Column(children: [
@@ -1371,7 +1371,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           const SizedBox(height: 14),
           if (_reviews.isEmpty) Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xAA242F43),
+            decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: .08))),
             child: Column(children: [
@@ -1386,7 +1386,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           ) else ..._reviews.map((review) => Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xAA242F43),
+            decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Colors.white.withValues(alpha: .08))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1407,7 +1407,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
         ])),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-          decoration: BoxDecoration(color: const Color(0xEE151E2D),
+          decoration: BoxDecoration(color: const Color(0xBB151E2D),
             border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
           child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
             onPressed: _canReview ? _openReviewForm : () => ScaffoldMessenger.of(context).showSnackBar(
@@ -1963,7 +1963,7 @@ class _BookingPageState extends State<BookingPage> {
       ])),
       Container(
         padding: const EdgeInsets.fromLTRB(17, 10, 17, 10),
-        decoration: BoxDecoration(color: const Color(0xEE151E2D),
+        decoration: BoxDecoration(color: const Color(0xBB151E2D),
           border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
         child: SizedBox(width: double.infinity, height: 48, child: FilledButton(
           onPressed: () {
@@ -2123,7 +2123,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
+      decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white.withValues(alpha: .08))),
       child: Row(children: [
         Container(width: 38, height: 38,
@@ -2206,7 +2206,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         if (_driverSelected) Container(
           margin: const EdgeInsets.only(top: 3, bottom: 10),
           padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
+          decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Данные для водителя', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -2251,7 +2251,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         if (selected.contains('Поиск гида')) Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(14),
+          decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white12)),
           child: Column(
             children: [
@@ -2371,7 +2371,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ),
         Container(
           padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(15),
+          decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(15),
             border: Border.all(color: Colors.white.withValues(alpha: .08))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Выбранные услуги', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -2394,7 +2394,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       ])),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-        decoration: BoxDecoration(color: const Color(0xEE151E2D),
+        decoration: BoxDecoration(color: const Color(0xBB151E2D),
           border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
         child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
           onPressed: _submit,
@@ -2958,7 +2958,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1B2437),
+          backgroundColor: const Color(0xCC1B2437),
           title: const Text('Изменить апартаменты'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Название')),
@@ -3039,7 +3039,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xFF1B2437),
+            backgroundColor: const Color(0xCC1B2437),
             title: const Text('Фотографии и удобства'),
             content: SizedBox(
               width: 520,
@@ -3341,7 +3341,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
             )),
         Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          decoration: const BoxDecoration(color: Color(0xEE151E2D)),
+          decoration: const BoxDecoration(color: Color(0xBB151E2D)),
           child: Row(children: [
             Expanded(child: TextField(
               controller: _message,
@@ -3888,7 +3888,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       itemBuilder: (context, index) {
         final d = days[index];
         return Container(width: 62, padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-          decoration: BoxDecoration(color: const Color(0xAA242F43), borderRadius: BorderRadius.circular(13),
+          decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.white.withValues(alpha: .08))),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
@@ -4426,7 +4426,7 @@ class _AuthDialogState extends State<AuthDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: const Color(0xFF1B2437),
+    backgroundColor: const Color(0xCC1B2437),
     title: Text(_createAccount ? 'Создать аккаунт' : 'Вход в Booking Home'),
     content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       if (_createAccount) ...[
