@@ -5297,12 +5297,22 @@ class _BookingListPageState extends State<BookingListPage> {
               child: Text('Оплатить до: ${row['payment_deadline_at']} · срок 15 минут',
                 style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 10, fontWeight: FontWeight.w600)),
             ),
-          Align(alignment: Alignment.centerRight, child: TextButton.icon(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(
-              builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
-            icon: const Icon(CupertinoIcons.chat_bubble, size: 16),
-            label: const Text('Чат с владельцем'),
-          )),
+          if (row['payment_status'] == 'paid')
+            Align(alignment: Alignment.centerRight, child: TextButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(
+                builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
+              icon: const Icon(CupertinoIcons.chat_bubble, size: 16),
+              label: const Text('Чат с владельцем'),
+            ))
+          else
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Чат станет доступен после подтверждения оплаты',
+                  style: TextStyle(color: muted, fontSize: 9)),
+              ),
+            ),
         ]),
       );
     }),
