@@ -7,7 +7,7 @@ void main() {
   const requiredAssets = <String>[
     'assets/backgrounds/main-background.JPG',
     'assets/backgrounds/weather-background.jpg',
-    'assets/backgrounds/welcome-screen.JPG',
+    'assets/backgrounds/Welcom_gost.JPG',
     'assets/backgrounds/booking-home-background.jpg',
     'assets/services/transfer-car.jpg',
     'assets/services/guide-man.JPG',
