@@ -2801,12 +2801,21 @@ class _OwnerPageState extends State<OwnerPage> {
       (row['guest_note'] ?? '').toString().toLowerCase().contains('гид')).toList();
     final productRequests = activeReservations.where((row) =>
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
-    // Dashboard trend uses actual booking timestamps; missing dates are not fabricated.
+    // Dashboard metrics use actual owner inventory, reservation timestamps and review rows.
+    // Missing server values are displayed as unavailable rather than fabricated.
     final today = DateTime.now();
-    final weeklyBookings = List<int>.generate(7, (index) {
-      final day = DateTime(today.year, today.month, today.day).subtract(Duration(days: 6 - index));
+    final monthBookings = _rows.where((row) {
+      final date = _localDate(row['created_at']);
+      return date != null && date.year == today.year && date.month == today.month;
+    }).length;
+    final averageRating = _reviewRatings.isEmpty
+        ? '—'
+        : (_reviewRatings.reduce((a, b) => a + b) / _reviewRatings.length).toStringAsFixed(1);
+    final daysInMonth = DateTime(today.year, today.month + 1, 0).day;
+    final monthlyBookings = List<int>.generate(daysInMonth, (index) {
+      final day = DateTime(today.year, today.month, index + 1);
       return _rows.where((row) {
-        final date = _localDate(row['created_at'] ?? row['check_in']);
+        final date = _localDate(row['created_at']);
         return date != null && date.year == day.year && date.month == day.month && date.day == day.day;
       }).length;
     });
@@ -2844,11 +2853,11 @@ class _OwnerPageState extends State<OwnerPage> {
                 border: Border.all(color: Colors.white.withValues(alpha: .22)),
               ),
               child: Row(children: [
-                Expanded(child: _ownerStat('Бронирований', '${_rows.length}', CupertinoIcons.house_fill)),
+                Expanded(child: _ownerStat('Апартаменты', '${_apartments.length}', CupertinoIcons.house_fill)),
                 Container(width: 1, height: 55, color: Colors.white24),
-                Expanded(child: _ownerStat('Заезд завтра', '${arrivals.length}', CupertinoIcons.calendar)),
+                Expanded(child: _ownerStat('Брони в этом месяце', '$monthBookings', CupertinoIcons.calendar)),
                 Container(width: 1, height: 55, color: Colors.white24),
-                Expanded(child: _ownerStat('Выезд завтра', '${departures.length}', CupertinoIcons.star)),
+                Expanded(child: _ownerStat('Рейтинг гостей', '$averageRating', CupertinoIcons.star)),
               ]),
             ),
           ),
@@ -2863,9 +2872,9 @@ class _OwnerPageState extends State<OwnerPage> {
               padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
               decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .20))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))), Text('7 дней', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
+                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
                 const SizedBox(height: 12),
-                SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(weeklyBookings))),
+                SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(monthlyBookings))),
               ]),
             ),
           ),
