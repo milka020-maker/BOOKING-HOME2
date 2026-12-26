@@ -18,6 +18,26 @@ const bool isOwnerBuild = appRole == 'owner';
 const diagnosticsEmail = 'amiran.khalilov@yandex.com';
 const weatherForecastDays = 7;
 
+String ownerReservationStatusLabel(Object? status) => switch (status?.toString()) {
+  'confirmed' => 'Подтверждено',
+  'preparing' => 'Подготовка',
+  'ready_for_arrival' => 'Готово к заезду',
+  'checked_in' => 'Гость заселён',
+  'checked_out' => 'Гость выехал',
+  'cancelled' => 'Отменено',
+  'declined' => 'Отклонено',
+  _ => 'Статус не указан',
+};
+
+String ownerPaymentStatusLabel(Object? status) => switch (status?.toString()) {
+  'paid' => 'Оплачено',
+  'pending' => 'Ожидает оплату',
+  'failed' => 'Ошибка оплаты',
+  'refunded' => 'Возврат',
+  'not_required' => 'Не требуется',
+  _ => 'Не оплачено',
+};
+
 Future<void> openDiagnosticEmail(String subject, String body) async {
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     // iOS has no Booking Home emailReport MethodChannel implementation.
@@ -3063,7 +3083,7 @@ class _OwnerPageState extends State<OwnerPage> {
           final eventTime = created == null ? 'Дата не указана' :
             '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
           return _task(context, CupertinoIcons.bell,
-            'Бронирование · ${row['status'] ?? 'новое событие'}',
+            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
             '$apartmentName · $eventTime',
             onTap: () => _openReservations('последние события'));
         }),
