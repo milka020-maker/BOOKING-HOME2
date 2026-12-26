@@ -2583,6 +2583,7 @@ class _OwnerPageState extends State<OwnerPage> {
       (row['guest_note'] ?? '').toString().toLowerCase().contains('гид')).toList();
     final productRequests = activeReservations.where((row) =>
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
+    // Dashboard trend uses actual booking timestamps; missing dates are not fabricated.
 
     return Frame(child: Container(
       color: Colors.transparent,
