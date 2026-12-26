@@ -2510,31 +2510,6 @@ class _OwnerPageState extends State<OwnerPage> {
     _load();
   }
 
-  Future<void> _showCityChoices() async {
-    final selected = await showCupertinoModalPopup<String>(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Выберите город'),
-        actions: cities.keys.map((name) => CupertinoActionSheetAction(
-          isDefaultAction: name == city,
-          onPressed: () => Navigator.of(context).pop(name),
-          child: Text(name),
-        )).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Отмена'),
-        ),
-      ),
-    );
-    if (selected == null || selected == city || !mounted) return;
-    setState(() {
-      city = selected; currentTemp = null; currentCode = null; days = [];
-      feelsLike = null; humidity = null; windSpeed = null; pressure = null;
-      loading = true; error = null;
-    });
-    await _load();
-  }
-
   Future<void> _load() async {
     if (!BookingBackend.isInitialized) {
       if (mounted) setState(() => _error = 'Сервер не настроен. Реальные заявки и задачи пока недоступны.');
@@ -4145,6 +4120,31 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     _name.dispose();
     _url.dispose();
     super.dispose();
+  }
+
+  Future<void> _showCityChoices() async {
+    final selected = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Выберите город'),
+        actions: cities.keys.map((name) => CupertinoActionSheetAction(
+          isDefaultAction: name == city,
+          onPressed: () => Navigator.of(context).pop(name),
+          child: Text(name),
+        )).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (selected == null || selected == city || !mounted) return;
+    setState(() {
+      city = selected; currentTemp = null; currentCode = null; days = [];
+      feelsLike = null; humidity = null; windSpeed = null; pressure = null;
+      loading = true; error = null;
+    });
+    await _load();
   }
 
   Future<void> _load() async {
