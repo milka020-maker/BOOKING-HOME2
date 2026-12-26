@@ -164,6 +164,12 @@ class _AppearanceOption extends StatelessWidget {
 
 class BookingApp extends StatelessWidget {
   const BookingApp({super.key});
+
+  Brightness _resolvedBrightness(ThemeMode mode) => switch (mode) {
+    ThemeMode.light => Brightness.light,
+    ThemeMode.dark => Brightness.dark,
+    ThemeMode.system => WidgetsBinding.instance.platformDispatcher.platformBrightness,
+  };
   ThemeData _theme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
     final accent = lime;
@@ -241,15 +247,15 @@ class BookingApp extends StatelessWidget {
       darkTheme: _theme(Brightness.dark),
       cupertinoTheme: CupertinoThemeData(
         primaryColor: lime,
-        brightness: mode == ThemeMode.light ? Brightness.light : Brightness.dark,
-        scaffoldBackgroundColor: mode == ThemeMode.light
+        brightness: _resolvedBrightness(mode),
+        scaffoldBackgroundColor: _resolvedBrightness(mode) == Brightness.light
             ? const Color(0xFFF3F5F8) : bg,
-        barBackgroundColor: mode == ThemeMode.light
+        barBackgroundColor: _resolvedBrightness(mode) == Brightness.light
             ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
         textTheme: CupertinoTextThemeData(
           primaryColor: lime,
           textStyle: TextStyle(fontFamily: 'Inter',
-            color: mode == ThemeMode.light ? const Color(0xFF182230) : Colors.white),
+            color: _resolvedBrightness(mode) == Brightness.light ? const Color(0xFF182230) : Colors.white),
           navTitleTextStyle: const TextStyle(fontFamily: 'Manrope',
             fontSize: 17, fontWeight: FontWeight.w700),
           largeTitleTextStyle: const TextStyle(fontFamily: 'PlusJakartaSans',
