@@ -502,6 +502,15 @@ class BookingBackend {
     }
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerUnavailablePeriods(String apartmentId) async {
+    await requireOwnerAccount();
+    final rows = await client.rpc('owner_list_apartment_unavailable_periods', params: {
+      'p_apartment_id': apartmentId,
+    });
+    if (rows is! List) throw StateError('Owner unavailable date list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerBlockedDates(String apartmentId) async {
     await requireOwnerAccount();
     final rows = await client.rpc('owner_list_apartment_blocked_dates', params: {
