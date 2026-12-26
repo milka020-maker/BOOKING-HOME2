@@ -4199,33 +4199,47 @@ class _CalendarPageState extends State<CalendarPage> {
           if (_blockedRanges.isNotEmpty) ...[
             const Text('Закрытые диапазоны', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w800)),
             const SizedBox(height: 7),
-            ..._blockedRanges.map((range) => _task(
-              context,
-              CupertinoIcons.lock,
-              '${range['start_date']} — ${range['end_date']}',
-              range['reason']?.toString() ?? 'Закрыто владельцем',
-              onTap: () async {
-                final confirmed = await showCupertinoDialog<bool>(
-                  context: context,
-                  builder: (dialogContext) => CupertinoAlertDialog(
-                    title: const Text('Открыть даты?'),
-                    content: Text('${range['start_date']} — ${range['end_date']}'),
-                    actions: [
-                      CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-                      CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Открыть')),
-                    ],
-                  ),
-                );
-                if (confirmed == true) {
-                  try {
-                    await BookingBackend.removeOwnerBlockedDateRange(range['id'].toString());
-                    await _loadCalendarData();
-                    if (mounted) setState(() {});
-                  } catch (e) {
-                    AppLog.add('Ошибка открытия диапазона', e.toString());
+            ..._blockedRanges.map((range) => Container(
+              margin: const EdgeInsets.only(bottom: 7),
+              decoration: BoxDecoration(
+                color: const Color(0x77303A4D),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: .12)),
+              ),
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                onPressed: () async {
+                  final confirmed = await showCupertinoDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => CupertinoAlertDialog(
+                      title: const Text('Открыть даты?'),
+                      content: Text('${range['start_date']} — ${range['end_date']}'),
+                      actions: [
+                        CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
+                        CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Открыть')),
+                      ],
+                    ),
+                  );
+                  if (confirmed == true) {
+                    try {
+                      await BookingBackend.removeOwnerBlockedDateRange(range['id'].toString());
+                      await _loadCalendarData();
+                      if (mounted) setState(() {});
+                    } catch (e) {
+                      AppLog.add('Ошибка открытия диапазона', e.toString());
+                    }
                   }
-                }
-              },
+                },
+                child: Row(children: [
+                  const Icon(CupertinoIcons.lock, color: muted, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${range['start_date']} — ${range['end_date']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    Text(range['reason']?.toString() ?? 'Закрыто владельцем', style: const TextStyle(color: muted, fontSize: 10)),
+                  ])),
+                  const Icon(CupertinoIcons.chevron_right, color: muted, size: 16),
+                ]),
+              ),
             )),
           ],
         ],
