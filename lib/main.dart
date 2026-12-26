@@ -1121,6 +1121,7 @@ class GuestPage extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           );
         },
       ),
