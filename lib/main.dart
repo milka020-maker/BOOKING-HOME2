@@ -120,7 +120,7 @@ class AppearanceController {
       context: context,
       builder: (dialogContext) => ValueListenableBuilder<ThemeMode>(
         valueListenable: mode,
-        builder: (context, selected, _) => CupertinoAlertDialog(
+        builder: (context, selected, _) => CupertinoCupertinoAlertDialog(
           title: const Text('Тема оформления'),
           content: Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -1252,11 +1252,10 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
       final controller = TextEditingController();
       int rating = 5;
       String? validationError;
-      final draft = await showDialog<ReviewDraft>(
+      final draft = await showCupertinoDialog<ReviewDraft>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xCC1B2437),
+          builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
             title: const Text('Оставить отзыв'),
             content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('Ваша оценка', style: TextStyle(color: muted, fontSize: 12)),
@@ -2947,10 +2946,10 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
     final price = TextEditingController(text: apartment['nightly_price']?.toString() ?? '');
     final guests = TextEditingController(text: apartment['max_guests']?.toString() ?? '1');
     String? validationError;
-    final result = await showDialog<bool>(
+    final result = await showCupertinoDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
+        builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
           backgroundColor: const Color(0xCC1B2437),
           title: const Text('Изменить апартаменты'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -3028,11 +3027,10 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       ];
       final selected = current.map((item) => item['amenity_key']?.toString() ?? '').toSet();
       var busy = false;
-      final saved = await showDialog<bool>(
+      final saved = await showCupertinoDialog<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xCC1B2437),
+          builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
             title: const Text('Фотографии и удобства'),
             content: SizedBox(
               width: 520,
@@ -4274,7 +4272,7 @@ class _ProfilePageState extends State<ProfilePage> {
       );
       return;
     }
-    final changed = await showDialog<bool>(
+    final changed = await showCupertinoDialog<bool>(
       context: context,
       builder: (_) => const AuthDialog(),
     );
@@ -4334,8 +4332,8 @@ class _ProfilePageState extends State<ProfilePage> {
           ? () => AppearanceController.showChooser(context)
           : e == 'Конфиденциальность'
             ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
-            : () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-              backgroundColor: panel, title: Text(e),
+            : () => showCupertinoDialog<void>(context: context, builder: (dialogContext) => CupertinoAlertDialog(
+              title: Text(e),
               content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Синхронизация избранного ещё не подключена.' : e == 'Личные данные' ? 'Редактирование личных данных будет доступно после подключения профиля к форме настроек.' : e == 'Уведомления' ? 'Push-уведомления ещё не подключены.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
               actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
         title: Text(e),
@@ -4422,8 +4420,7 @@ class _AuthDialogState extends State<AuthDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: const Color(0xCC1B2437),
+  Widget build(BuildContext context) => CupertinoAlertDialog(
     title: Text(_createAccount ? 'Создать аккаунт' : 'Вход в Booking Home'),
     content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       if (_createAccount) ...[
