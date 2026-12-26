@@ -2551,6 +2551,33 @@ class _OwnerPageState extends State<OwnerPage> {
       ),
     );
 
+  Widget _quickAction(IconData icon, String title, VoidCallback onTap) => ClipRRect(
+    borderRadius: BorderRadius.circular(18),
+    child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+      child: Material(
+        color: const Color(0x77303A4D),
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: .17)),
+            ),
+            child: Row(children: [
+              Icon(icon, color: Colors.white, size: 19),
+              const SizedBox(width: 9),
+              Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'Inter', fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
+              const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget _ownerStat(String label, String value, IconData icon) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -2740,6 +2767,23 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 13),
         const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 9),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 9,
+          mainAxisSpacing: 9,
+          childAspectRatio: 2.35,
+          children: [
+            _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
+            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
+            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()))),
+            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
+          ],
+        ),
+        const SizedBox(height: 13),
+        const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
         _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
           Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
