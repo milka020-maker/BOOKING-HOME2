@@ -412,6 +412,18 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<void> requireOwnerAccount() async {
+    _requireAuthenticated();
+    final row = await client
+        .from('profiles')
+        .select('role')
+        .eq('id', currentUser!.id)
+        .maybeSingle();
+    if (row == null || !const {'owner', 'admin'}.contains(row['role'])) {
+      throw StateError('Для кабинета владельца требуется аккаунт с серверной ролью owner или admin.');
+    }
+  }
+
   static Future<BookingProfile?> loadCurrentProfile() async {
     _requireAuthenticated();
     final row = await client
