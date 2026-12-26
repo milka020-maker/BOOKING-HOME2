@@ -1079,6 +1079,7 @@ class ApartmentPhotoViewer extends StatefulWidget {
 class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
   late final PageController _controller;
   late int _index;
+  int? _dismissPointer;
   double _dismissDrag = 0;
 
   @override
@@ -1097,15 +1098,27 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
-    body: GestureDetector(
+    body: Listener(
       behavior: HitTestBehavior.translucent,
-      onVerticalDragUpdate: (details) {
-        _dismissDrag += details.delta.dy;
+      onPointerDown: (event) {
+        _dismissPointer = event.pointer;
+        _dismissDrag = 0;
       },
-      onVerticalDragEnd: (details) {
-        final shouldDismiss = _dismissDrag > 90 || (details.primaryVelocity ?? 0) > 650;
+      onPointerMove: (event) {
+        if (event.pointer == _dismissPointer) _dismissDrag += event.delta.dy;
+      },
+      onPointerUp: (event) {
+        if (event.pointer != _dismissPointer) return;
+        final shouldDismiss = _dismissDrag > 120;
+        _dismissPointer = null;
         _dismissDrag = 0;
         if (shouldDismiss && mounted) Navigator.of(context).maybePop();
+      },
+      onPointerCancel: (event) {
+        if (event.pointer == _dismissPointer) {
+          _dismissPointer = null;
+          _dismissDrag = 0;
+        }
       },
       child: SafeArea(
       child: Stack(
