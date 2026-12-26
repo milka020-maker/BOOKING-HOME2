@@ -427,7 +427,21 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : ClipRRect(
+        bottomNavigationBar: wide ? null : owner ? NavigationBar(
+          height: 70,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          selectedIndex: tab,
+          onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+          backgroundColor: const Color(0xD9141D2B),
+          indicatorColor: Colors.transparent,
+          destinations: const [
+            NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
+            NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
+            NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+            NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+            NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
+          ],
+        ) : ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
           child: BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
