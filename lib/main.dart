@@ -479,20 +479,33 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : owner ? NavigationBar(
-          height: 70,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: tab,
-          onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xD9141D2B),
-          indicatorColor: Colors.transparent,
-          destinations: const [
-            NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
-            NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-            NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
-            NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-            NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
-          ],
+        bottomNavigationBar: wide ? null : owner ? ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: NavigationBar(
+              height: 72,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              selectedIndex: tab,
+              onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+              backgroundColor: const Color(0xB8141D2B),
+              indicatorColor: guestAccent.withValues(alpha: .16),
+              selectedIconTheme: const IconThemeData(color: guestAccent, size: 23),
+              unselectedIconTheme: IconThemeData(color: Colors.white.withValues(alpha: .72), size: 21),
+              labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+                fontFamily: 'Inter', fontSize: 10,
+                fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+                color: states.contains(WidgetState.selected) ? guestAccent : Colors.white.withValues(alpha: .72),
+              )),
+              destinations: const [
+                NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
+                NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
+                NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+                NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+                NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
+              ],
+            ),
+          )
         ) : ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
           child: BackdropFilter(
