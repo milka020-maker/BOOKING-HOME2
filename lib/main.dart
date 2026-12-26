@@ -4961,7 +4961,7 @@ class ReportsPage extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
               backgroundColor: const Color(0xAA59677F),
-              side: BorderSide(color: Colors.white.withValues(alpha: .17)),
+              side: BorderSide.none,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
             ),
             child: const Text('Открыть отчёт', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
