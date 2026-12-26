@@ -2810,7 +2810,6 @@ class _OwnerPageState extends State<OwnerPage> {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
         }),
       ],
-        ),
       ),
     ));
   }
