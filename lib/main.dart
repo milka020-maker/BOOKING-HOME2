@@ -3800,7 +3800,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
                   : 'цена не указана';
               final details = service['guest_details']?.toString() ?? '';
               return '${service['service_name'] ?? 'Услуга'} × ${service['quantity'] ?? 1} · $price${details.isEmpty ? '' : ' · $details'}';
-            }).join('\\n');
+            }).join('\n');
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
@@ -3813,7 +3813,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
               style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
             if (selectedServices.isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
-                child: Text('Услуги и детали:\\n$selectedServices',
+                child: Text('Услуги и детали:\n$selectedServices',
                   style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
@@ -5126,7 +5126,7 @@ class _BookingListPageState extends State<BookingListPage> {
       final estimate = run['customer_estimate_total'] is num
           ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
           : 'Оценка цены ещё не рассчитана';
-      return InfoPanel('Корзина дополнительных товаров', '$items\nПредварительный ориентир агента: $estimate\\nБронирование: $reservationId');
+      return InfoPanel('Корзина дополнительных товаров', '$items\nПредварительный ориентир агента: $estimate\nБронирование: $reservationId');
     }),
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
@@ -5141,7 +5141,7 @@ class _BookingListPageState extends State<BookingListPage> {
           Text('Бронирование · ${row['status'] ?? 'статус не указан'}',
             style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 5),
-          Text('Заезд: ${row['check_in'] ?? '—'}\\nВыезд: ${row['check_out'] ?? '—'}\\nГостей: ${row['guest_count'] ?? '—'}\\nИтого: $total $currency',
+          Text('Заезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency',
             style: const TextStyle(color: muted, fontSize: 11, height: 1.45)),
           if (row['payment_deadline_at'] != null && row['payment_status'] != 'paid')
             Padding(
