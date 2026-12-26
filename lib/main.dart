@@ -2620,11 +2620,13 @@ class _OwnerPageState extends State<OwnerPage> {
         BookingBackend.loadOwnerReservations(),
         BookingBackend.loadOwnerTasks(),
       ]);
+      // Keep pending/unpaid requests visible to the owner for review and negotiation.
+      // Operational tasks remain linked to paid reservations only.
       final paidReservations = results[0]
           .where((reservation) => reservation['payment_status'] == 'paid')
           .toList(growable: false);
       final paidIds = paidReservations.map((reservation) => reservation['id'].toString()).toSet();
-      _rows = paidReservations;
+      _rows = results[0];
       _tasks = results[1]
           .where((task) => paidIds.contains(task['reservation_id']?.toString()))
           .toList(growable: false);
