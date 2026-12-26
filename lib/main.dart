@@ -669,6 +669,11 @@ class _HomePageState extends State<HomePage> {
                           CupertinoIcons.calendar, CupertinoIcons.person,
                           CupertinoIcons.doc_text,
                         ];
+                        const guestActiveIcons = [
+                          CupertinoIcons.search, CupertinoIcons.cloud_sun_fill,
+                          CupertinoIcons.calendar, CupertinoIcons.person_crop_circle_fill,
+                          CupertinoIcons.doc_text_fill,
+                        ];
                         const ownerIcons = [
                           CupertinoIcons.house, CupertinoIcons.calendar,
                           CupertinoIcons.cube_box, CupertinoIcons.chart_bar,
@@ -701,8 +706,14 @@ class _HomePageState extends State<HomePage> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(icons[index], size: 21,
-                                    color: selected ? ownerSelectedColor : Colors.white.withValues(alpha: .72)),
+                                  if (owner)
+                                    Icon(icons[index], size: 21,
+                                      color: selected ? ownerSelectedColor : Colors.white.withValues(alpha: .72))
+                                  else
+                                    _AppleNavGlyph(
+                                      icon: selected ? guestActiveIcons[index] : icons[index],
+                                      selected: selected,
+                                    ),
                                   const SizedBox(height: 5),
                                   Text(labels[index], maxLines: 1,
                                     style: TextStyle(fontFamily: 'Inter', fontSize: 9,
