@@ -29,7 +29,7 @@ as $$
   join public.apartments a on a.id=r.apartment_id
   where a.owner_id=auth.uid()
     and r.payment_status='paid'
-    and r.status in ('confirmed','checked_in','checked_out')
+    and r.status in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out')
   order by g.created_at desc;
 $$;
 
@@ -64,7 +64,7 @@ as $$
   join public.apartments a on a.id=r.apartment_id
   where a.owner_id=auth.uid()
     and r.payment_status='paid'
-    and r.status in ('confirmed','checked_in','checked_out')
+    and r.status in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out')
   order by g.created_at desc limit 200;
 $$;
 
