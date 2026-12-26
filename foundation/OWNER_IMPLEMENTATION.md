@@ -129,3 +129,9 @@ These source additions still require final CI, clean-database migration replay, 
 - [x] Preserved rounded translucent fills, background image treatment, existing font assets (Manrope / Inter / Plus Jakarta Sans), iOS transition and Cupertino controls. No logo/photo assets replaced.
 - [ ] This is a source styling pass only, not Apple visual acceptance. Actual iPhone screenshot capture, reference overlay/diff, screen-by-screen review, safe-area/scroll/keyboard checks remain for user's runtime test. User previously reported Guest still looked Android-like; source cannot prove that the current rendered app has reached the target Apple aesthetic.
 - [ ] Current push-triggered foundation validation run #457 was cancelled before Flutter setup/tests; no app build/APK/IPA was run. User asked to perform app tests personally.
+
+
+### Owner reservation UX follow-up — 2026-12-26
+- [x] Reservation status and payment status are rendered through Russian user-facing labels rather than raw backend enum strings.
+- [x] Owner reservation queue load failures are added to the diagnostic event journal in addition to the integration health state.
+- [ ] CI validation for commit 0750b8976bca8b0dd775f5124e8240ed4a412e10 is pending; no app build or live backend verification performed.
