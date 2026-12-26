@@ -2516,13 +2516,17 @@ class _OwnerPageState extends State<OwnerPage> {
   );
 
   Widget _menu(BuildContext context, IconData icon, String title, VoidCallback onTap) =>
-    Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        color: const Color(0x99242F43),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: .07)),
-      ),
+    ClipRRect(
+      borderRadius: BorderRadius.circular(17),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 7),
+          decoration: BoxDecoration(
+            color: const Color(0x77303A4D),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: Colors.white.withValues(alpha: .16)),
+          ),
       child: Material(color: Colors.transparent, child: ListTile(
         dense: true,
         onTap: onTap,
@@ -2531,7 +2535,18 @@ class _OwnerPageState extends State<OwnerPage> {
         trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
         visualDensity: const VisualDensity(vertical: -2),
       )),
+      ),
     );
+
+  Widget _ownerStat(String label, String value, IconData icon) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, color: lime, size: 20),
+      const SizedBox(height: 5),
+      Text(value, style: const TextStyle(fontFamily: 'Manrope', fontSize: 22, fontWeight: FontWeight.w800)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 9)),
+    ],
+  );
 
   void _openReservations(String source) {
     AppLog.userAction('Кабинет владельца', 'Открыта очередь заявок: $source');
@@ -2557,22 +2572,47 @@ class _OwnerPageState extends State<OwnerPage> {
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
 
     return Frame(child: Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0B1220),
-      ),
-      child: Container(
-        color: const Color(0x990B1220),
-        child: ListView(
+      color: Colors.transparent,
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Row(children: [
-          const Expanded(child: Text('Кабинет владельца',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
+            SizedBox(height: 3),
+            Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
+          ])),
           if (_loading) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
           IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить задачи',
-            icon: const Icon(Icons.refresh, size: 19)),
+            icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: 15),
+        Text('Кабинет владельца', style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -.6)),
+        const SizedBox(height: 6),
+        const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 17),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 17, sigmaY: 17),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0x88303A4D),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.white.withValues(alpha: .22)),
+              ),
+              child: Row(children: [
+                Expanded(child: _ownerStat('Бронирований', '${_rows.length}', CupertinoIcons.house_fill)),
+                Container(width: 1, height: 55, color: Colors.white24),
+                Expanded(child: _ownerStat('Заезд завтра', '${arrivals.length}', CupertinoIcons.calendar)),
+                Container(width: 1, height: 55, color: Colors.white24),
+                Expanded(child: _ownerStat('Выезд завтра', '${departures.length}', CupertinoIcons.star)),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 17),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -2660,29 +2700,31 @@ class _OwnerPageState extends State<OwnerPage> {
           }),
         ],
         const SizedBox(height: 13),
-        _menu(context, Icons.home_work_outlined, 'Мои апартаменты', () {
+        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 9),
+        _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
           Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
         }),
-        _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
+        _menu(context, CupertinoIcons.calendar, 'Календарь', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
         }),
-        _menu(context, Icons.fact_check_outlined, 'Оплаченные бронирования', () {
+        _menu(context, CupertinoIcons.ticket, 'Оплаченные бронирования', () {
           _openReservations('полный список');
         }),
-        _menu(context, Icons.room_service_outlined, 'Услуги', () {
+        _menu(context, CupertinoIcons.cube_box, 'Услуги', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesPage()));
         }),
-        _menu(context, Icons.shopping_basket_outlined, 'Заказы продуктов', () {
+        _menu(context, CupertinoIcons.bag, 'Заказы продуктов', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
         }),
         _menu(context, Icons.price_change_outlined, 'Мониторинг рынка', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketMonitorPage()));
         }),
-        _menu(context, Icons.assessment_outlined, 'Отчёты', () {
+        _menu(context, CupertinoIcons.chart_bar, 'Отчёты', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
         }),
-        _menu(context, Icons.settings_outlined, 'Настройки', () {
+        _menu(context, CupertinoIcons.gear, 'Настройки', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
         }),
       ],
