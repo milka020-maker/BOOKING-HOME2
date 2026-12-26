@@ -253,7 +253,7 @@ grant execute on function public.owner_complete_reservation_task(uuid) to authen
 
 create or replace function public.owner_update_reservation_status(
   p_reservation_id uuid,p_status public.reservation_status,p_owner_note text default null
-) returns void language plpgsql security definer set search_path=public as $
+) returns void language plpgsql security definer set search_path=public as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if not exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin')) then
