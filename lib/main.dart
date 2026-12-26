@@ -490,8 +490,6 @@ class _HomePageState extends State<HomePage> {
               onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
               backgroundColor: const Color(0xB8141D2B),
               indicatorColor: guestAccent.withValues(alpha: .16),
-              selectedIconTheme: const IconThemeData(color: guestAccent, size: 23),
-              unselectedIconTheme: IconThemeData(color: Colors.white.withValues(alpha: .72), size: 21),
               labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
                 fontFamily: 'Inter', fontSize: 10,
                 fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
@@ -523,9 +521,7 @@ class _HomePageState extends State<HomePage> {
                 onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
                 backgroundColor: Colors.transparent,
                 indicatorColor: guestAccent.withValues(alpha: .16),
-                selectedIconTheme: const IconThemeData(color: guestAccent, size: 23),
-                unselectedIconTheme: IconThemeData(color: Colors.white.withValues(alpha: .72), size: 21),
-                labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+                    labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,
                   fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
@@ -2540,14 +2536,18 @@ class _OwnerPageState extends State<OwnerPage> {
             borderRadius: BorderRadius.circular(17),
             border: Border.all(color: Colors.white.withValues(alpha: .16)),
           ),
-      child: Material(color: Colors.transparent, child: ListTile(
-        dense: true,
-        onTap: onTap,
-        leading: Icon(icon, size: 18, color: Colors.white70),
-        title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
-        trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
-        visualDensity: const VisualDensity(vertical: -2),
-      )),
+          child: Material(
+            color: Colors.transparent,
+            child: ListTile(
+              dense: true,
+              onTap: onTap,
+              leading: Icon(icon, size: 18, color: Colors.white70),
+              title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+              trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
+              visualDensity: const VisualDensity(vertical: -2),
+            ),
+          ),
+        ),
       ),
     );
 
