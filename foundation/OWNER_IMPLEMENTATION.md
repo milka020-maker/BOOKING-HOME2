@@ -80,3 +80,15 @@ This is a working progress ledger. It does not claim the Owner app is complete o
 - No IPA build, signing, merge, deployment, migration apply or publication has been run or authorized.
 
 This section records source work only. It is not a release-readiness or visual-acceptance claim.
+
+
+### Additional Owner source pass
+- Owner reservation records now include structured reservation_services lines, quantities, unit prices and guest-provided service details; the Owner booking screen shows these and offers forward lifecycle actions (prepare, ready, check-in, check-out) through the server RPC.
+- Dashboard transport/guide reminders now use selected structured service records; product reminders use paid grocery orders/agent runs instead of keyword-scanning the free-text guest note.
+- Owner calendar replaced its fixed local December demo grid with an apartment selector, live occupied ranges, server-backed blocked dates, month navigation and date open/close actions.
+- Migration 202612180022_owner_calendar_blocked_dates.sql adds owner role-scoped date blocks, privacy-safe occupied-range lookup, prevents blocks overlapping active bookings, serializes owner blocking against guest booking holds, and adds blocked ranges to the guest availability RPC. The migration has not been applied remotely.
+- Migration 202612180023_owner_photo_order.sql adds a role-checked atomic owner gallery-order RPC; the apartment media editor now provides up/down ordering controls alongside photo upload/delete.
+- Owner status transition RPC now checks the server-granted owner/admin role in migration 021.
+- Additional widget tests cover offline owner services and calendar states without fixed demo data.
+
+These source additions still require final CI, clean-database migration replay, Supabase RLS/runtime checks and iPhone visual comparison.
