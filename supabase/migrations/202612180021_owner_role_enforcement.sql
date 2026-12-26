@@ -251,6 +251,35 @@ end; $$;
 revoke all on function public.owner_complete_reservation_task(uuid) from public;
 grant execute on function public.owner_complete_reservation_task(uuid) to authenticated;
 
+create or replace function public.owner_update_reservation_status(
+  p_reservation_id uuid,p_status public.reservation_status,p_owner_note text default null
+) returns void language plpgsql security definer set search_path=public as $
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin')) then
+    raise exception 'Owner role required';
+  end if;
+  if p_status not in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out','cancelled','declined') then
+    raise exception 'Status transition is not allowed';
+  end if;
+  update public.reservations r set status=p_status,
+    owner_note=coalesce(p_owner_note,r.owner_note),updated_at=now()
+  where r.id=p_reservation_id
+    and exists(select 1 from public.apartments a where a.id=r.apartment_id and a.owner_id=auth.uid())
+    and (
+      (r.status='requested' and p_status in ('confirmed','declined','cancelled'))
+      or (r.status='confirmed' and p_status in ('preparing','cancelled'))
+      or (r.status='preparing' and p_status in ('ready_for_arrival','cancelled'))
+      or (r.status='ready_for_arrival' and p_status in ('checked_in','cancelled'))
+      or (r.status='checked_in' and p_status='checked_out')
+    );
+  if not found then raise exception 'Reservation not found or access denied'; end if;
+  insert into public.reservation_events(reservation_id,actor_id,event_type,message)
+  values(p_reservation_id,auth.uid(),'owner_status_changed','Владелец изменил статус бронирования на '||p_status::text);
+end; $;
+revoke all on function public.owner_update_reservation_status(uuid,public.reservation_status,text) from public;
+grant execute on function public.owner_update_reservation_status(uuid,public.reservation_status,text) to authenticated;
+
 -- Owner-only market read RPCs verify the role even though they are SECURITY DEFINER.
 create or replace function public.owner_list_market_sources()
 returns table(id uuid,source_name text,listing_url text,apartment_id uuid,enabled boolean,created_at timestamptz)
