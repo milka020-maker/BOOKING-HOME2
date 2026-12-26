@@ -254,6 +254,28 @@ class BookingBackend {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
+  static Future<void> respondToGroceryQuote({
+    required String orderId,
+    required bool accept,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc('guest_respond_grocery_quote', params: {
+      'p_order_id': orderId,
+      'p_accept': accept,
+    });
+  }
+
+  static Future<void> selectGroceryQuote({
+    required String orderId,
+    required bool selected,
+  }) async {
+    _requireAuthenticated();
+    await client.rpc('guest_select_grocery_quote', params: {
+      'p_order_id': orderId,
+      'p_selected': selected,
+    });
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerGroceryOrders() async {
     await requireOwnerAccount();
     final rows = await client.rpc('owner_list_grocery_orders');
