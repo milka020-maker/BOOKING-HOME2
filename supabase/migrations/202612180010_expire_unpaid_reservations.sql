@@ -17,15 +17,14 @@ create or replace function public.set_booking_payment_deadline()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $booking_home$
 begin
   if new.payment_status = 'demo_unpaid' and new.payment_deadline_at is null then
     new.payment_deadline_at := coalesce(new.created_at, now()) + interval '15 minutes';
   end if;
   return new;
 end;
-$;
-
+$booking_home$;
 drop trigger if exists booking_payment_deadline on public.reservations;
 create trigger booking_payment_deadline
 before insert or update of payment_status on public.reservations
