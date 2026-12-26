@@ -309,7 +309,6 @@ class BookingBackend {
       throw StateError('Shopping agent returned HTTP ${response.status}.');
     }
     final data = Map<String, dynamic>.from(response.data as Map);
-    AppLog.add('Агент закупок завершил анализ', 'Статус: ${data['status']} · confidence: ${data['confidence']}%');
     return data;
   }
 
