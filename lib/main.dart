@@ -2810,6 +2810,7 @@ class _OwnerPageState extends State<OwnerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final today = DateTime.now();
     final newBookings = _rows.where((row) {
       final created = _localDate(row['created_at']);
       return created != null && created.year == today.year &&
@@ -2832,7 +2833,6 @@ class _OwnerPageState extends State<OwnerPage> {
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
     // Dashboard metrics use actual owner inventory, reservation timestamps and review rows.
     // Missing server values are displayed as unavailable rather than fabricated.
-    final today = DateTime.now();
     final monthBookings = _rows.where((row) {
       final date = _localDate(row['created_at']);
       return date != null && date.year == today.year && date.month == today.month;
