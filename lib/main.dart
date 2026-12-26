@@ -143,6 +143,57 @@ class AppearanceController {
   }
 }
 
+class _CupertinoChoiceField extends StatelessWidget {
+  final String title;
+  final String value;
+  final List<String> choices;
+  final ValueChanged<String> onChanged;
+
+  const _CupertinoChoiceField({
+    required this.title,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  Future<void> _showChoices(BuildContext context) async {
+    final selected = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: Text(title),
+        actions: choices.map((choice) => CupertinoActionSheetAction(
+          isDefaultAction: choice == value,
+          onPressed: () => Navigator.of(context).pop(choice),
+          child: Text(choice),
+        )).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (selected != null && selected != value) onChanged(selected);
+  }
+
+  @override
+  Widget build(BuildContext context) => CupertinoButton(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    minimumSize: const Size(0, 44),
+    onPressed: () => _showChoices(context),
+    child: Row(children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+        const SizedBox(height: 3),
+        Text(value, style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+          fontWeight: FontWeight.w600, color: CupertinoColors.label.resolveFrom(context))),
+      ])),
+      Icon(CupertinoIcons.chevron_down, size: 15,
+        color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+    ]),
+  );
+}
+
 class _AppearanceOption extends StatelessWidget {
   final String label;
   final ThemeMode value;
@@ -2248,13 +2299,11 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Данные для водителя', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _tripType,
-              decoration: const InputDecoration(labelText: 'Тип поездки'),
-              items: const ['Аэропорт', 'Железнодорожный вокзал', 'Автовокзал', 'Поездка по городу']
-                  .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-              onChanged: (value) { if (value != null) setState(() => _tripType = value); },
+            _CupertinoChoiceField(
+              title: 'Тип поездки',
+              value: _tripType,
+              choices: const ['Аэропорт', 'Железнодорожный вокзал', 'Автовокзал', 'Поездка по городу'],
+              onChanged: (value) => setState(() => _tripType = value),
             ),
             const SizedBox(height: 8),
             _dateTimeRow(
@@ -2292,13 +2341,11 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             border: Border.all(color: Colors.white12)),
           child: Column(
             children: [
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _guideGender,
-                decoration: const InputDecoration(labelText: 'Предпочтение по полу гида'),
-                items: const ['Без предпочтения', 'Мужчина', 'Женщина']
-                    .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                onChanged: (value) { if (value != null) setState(() => _guideGender = value); },
+              _CupertinoChoiceField(
+                title: 'Предпочтение по полу гида',
+                value: _guideGender,
+                choices: const ['Без предпочтения', 'Мужчина', 'Женщина'],
+                onChanged: (value) => setState(() => _guideGender = value),
               ),
               const SizedBox(height: 10),
               Row(children: [
@@ -2461,6 +2508,31 @@ class _OwnerPageState extends State<OwnerPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _showCityChoices() async {
+    final selected = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Выберите город'),
+        actions: cities.keys.map((name) => CupertinoActionSheetAction(
+          isDefaultAction: name == city,
+          onPressed: () => Navigator.of(context).pop(name),
+          child: Text(name),
+        )).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (selected == null || selected == city || !mounted) return;
+    setState(() {
+      city = selected; currentTemp = null; currentCode = null; days = [];
+      feelsLike = null; humidity = null; windSpeed = null; pressure = null;
+      loading = true; error = null;
+    });
+    await _load();
   }
 
   Future<void> _load() async {
@@ -3873,22 +3945,15 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       const SizedBox(width: 4),
       const Text('Узбекистан', style: TextStyle(color: muted, fontSize: 10)),
       const Spacer(),
-      DropdownButton<String>(
-        value: city,
-        underline: const SizedBox.shrink(),
-        isDense: true,
-        style: const TextStyle(color: Colors.white, fontSize: 11),
-        dropdownColor: const Color(0xFF202B3D),
-        items: cities.keys.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-        onChanged: (v) async {
-          if (v == null || v == city) return;
-          setState(() {
-            city = v; currentTemp = null; currentCode = null; days = [];
-            feelsLike = null; humidity = null; windSpeed = null; pressure = null;
-            loading = true; error = null;
-          });
-          await _load();
-        },
+      CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        minimumSize: const Size(0, 32),
+        onPressed: () => _showCityChoices(),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(city, style: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 11)),
+          const SizedBox(width: 5),
+          const Icon(CupertinoIcons.chevron_down, size: 12, color: muted),
+        ]),
       ),
     ]),
     const SizedBox(height: 10),
