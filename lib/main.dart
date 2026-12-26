@@ -2882,17 +2882,11 @@ class _OwnerPageState extends State<OwnerPage> {
             ),
           ),
           const SizedBox(width: 4),
-          Stack(alignment: Alignment.topRight, children: [
-            IconButton(
-              onPressed: () => _openReservations('уведомления'),
-              tooltip: 'Уведомления',
-              icon: const Icon(CupertinoIcons.bell, size: 20),
-            ),
-            Positioned(right: 10, top: 10, child: Container(
-              width: 7, height: 7,
-              decoration: const BoxDecoration(color: Color(0xFFFF5B65), shape: BoxShape.circle),
-            )),
-          ]),
+          IconButton(
+            onPressed: () => _openReservations('уведомления'),
+            tooltip: 'Уведомления',
+            icon: const Icon(CupertinoIcons.bell, size: 20),
+          ),
           if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
           IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
