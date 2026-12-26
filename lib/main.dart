@@ -472,10 +472,68 @@ class _HomePageState extends State<HomePage> {
           )),
           child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
-            if (wide) NavigationRail(
-              selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-              backgroundColor: bg, indicatorColor: const Color(0xFF29374A),
-              labelType: NavigationRailLabelType.all, destinations: destinations(owner)),
+            if (wide) ClipRRect(
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(22)),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  width: 92,
+                  decoration: BoxDecoration(
+                    color: const Color(0xB8141D2B),
+                    border: Border(right: BorderSide(color: Colors.white.withValues(alpha: .12))),
+                  ),
+                  child: SafeArea(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        const icons = [
+                          CupertinoIcons.search, CupertinoIcons.cloud_sun,
+                          CupertinoIcons.calendar, CupertinoIcons.person,
+                          CupertinoIcons.doc_text,
+                        ];
+                        const labels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                        final selected = tab == index;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(76, 64),
+                            onPressed: () {
+                              AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
+                              setState(() => tab = index);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 76,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: selected ? const Color(0x553478F6) : Colors.transparent,
+                                borderRadius: BorderRadius.circular(17),
+                                border: Border.all(
+                                  color: selected ? const Color(0x663478F6) : Colors.transparent,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(icons[index], size: 21,
+                                    color: selected ? guestAccent : Colors.white.withValues(alpha: .72)),
+                                  const SizedBox(height: 5),
+                                  Text(labels[index], maxLines: 1,
+                                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                      color: selected ? Colors.white : Colors.white70)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Expanded(child: pages[tab]),
           ])),
         ]))),
@@ -513,14 +571,6 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
-  List<NavigationRailDestination> destinations(bool host) => const [
-    NavigationRailDestination(icon: Icon(CupertinoIcons.search), label: Text('Поиск')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.cloud_sun), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.calendar), label: Text('Брони')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.person), label: Text('Профиль')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.doc_text), label: Text('Отчёты')),
-  ];
 
   void book(Stay stay) {
     AppLog.userAction('Открытие карточки квартиры', stay.title);
