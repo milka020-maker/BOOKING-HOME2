@@ -3031,7 +3031,7 @@ class _OwnerPageState extends State<OwnerPage> {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 9,
           mainAxisSpacing: 9,
-          childAspectRatio: 2.35,
+          childAspectRatio: 3.15,
           children: [
             _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
             _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
