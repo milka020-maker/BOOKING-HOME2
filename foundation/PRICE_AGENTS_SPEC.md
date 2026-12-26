@@ -5,15 +5,16 @@ Branch: `foundation/booking-home-platform`
 
 ## Shopping price agent
 
-Guest supplies a product wish list in the existing booking flow. After the reservation and product request are stored, the server-side `booking-home-price-agent` Edge Function:
-1. validates the signed-in guest and that the reservation belongs to them and remains eligible;
-2. creates a private agent run record with requested product names and quantities;
-3. reads public product pages from the configured allowlisted sources (default Korzinka public catalog and OptoGo public Telegram channel);
-4. matches product text to requested names and only extracts price values adjacent to explicit price labels/currency markers, rather than treating weights/IDs as prices;
-5. stores source links, matching evidence snippets, confidence, estimated supplier subtotal and a guest-facing estimate with the agreed 30% uplift;
-6. returns a result explicitly marked as an estimate and requiring owner confirmation.
+Guest adds product names and quantities to the reservation. After saving the reservation and product request, the server-side `booking-home-price-agent` Edge Function:
+1. validates the signed-in guest and reservation ownership/eligibility;
+2. reads public product pages from allowlisted sources (Korzinka public catalog and OptoGo public Telegram channel);
+3. searches public Google/Bing result pages for approximate market pricing when no price match is found in the supplier sources;
+4. stores source URLs, evidence snippets and confidence internally and calculates a guest-facing product estimate with the agreed 30% uplift;
+5. labels public catalog prices as estimates and general web-search fallback prices as low-confidence approximations. It does not claim verified local stock, exact Bukhara store price or supplier availability.
 
-The existing owner grocery quote RPC remains the authoritative final quote. The owner must confirm current stock and the final supplier subtotal before sending a binding quote. Guest projections do not expose supplier subtotal or margin. Partial matches do not become a full cart total; unavailable/missing prices are surfaced as partial estimates.
+**No owner quote or price-approval step exists in the guest flow.** The guest sees the calculated estimate, selects the final basket and pays the full reservation total. Owner-facing reservation/product/agent details are gated to reservations whose payment status is `paid`. After payment the owner sees the purchased products and selected services and fulfills them. Owner is not asked to send a quote to the guest.
+
+Missing source price does not by itself block the basket if public market search finds a plausible price. If no reliable price can be extracted even from fallback search, the item remains unpriced and the total must not be represented as complete. Exact stock and final retail price are not guaranteed by public search snippets.
 
 ## Public source notes
 
