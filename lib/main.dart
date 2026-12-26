@@ -2598,6 +2598,8 @@ class _OwnerPageState extends State<OwnerPage> {
   String? _error;
   List<Map<String, dynamic>> _rows = const [];
   List<Map<String, dynamic>> _tasks = const [];
+  List<Map<String, dynamic>> _apartments = const [];
+  List<int> _reviewRatings = const [];
 
   @override
   void initState() {
@@ -2619,6 +2621,8 @@ class _OwnerPageState extends State<OwnerPage> {
       final results = await Future.wait([
         BookingBackend.loadOwnerReservations(),
         BookingBackend.loadOwnerTasks(),
+        BookingBackend.loadOwnerApartments(),
+        BookingBackend.loadOwnerReviewRatings(),
       ]);
       // Keep pending/unpaid requests visible to the owner for review and negotiation.
       // Operational tasks remain linked to paid reservations only.
@@ -2630,6 +2634,8 @@ class _OwnerPageState extends State<OwnerPage> {
       _tasks = results[1]
           .where((task) => paidIds.contains(task['reservation_id']?.toString()))
           .toList(growable: false);
+      _apartments = results[2];
+      _reviewRatings = results[3];
       AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
     } catch (e) {
       _error = e.toString();
