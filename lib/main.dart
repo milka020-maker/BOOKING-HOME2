@@ -505,7 +505,7 @@ class HomePage extends StatefulWidget {
 }
 class _HomePageState extends State<HomePage> {
   final bool owner = isOwnerBuild;
-  int tab = isOwnerBuild ? 3 : 0;
+  int tab = 0;
   final reservations = <String>[];
   List<Stay> _stays = stays;
   bool _catalogLoading = false;
@@ -558,7 +558,7 @@ class _HomePageState extends State<HomePage> {
         ? <Widget>[
             const OwnerPage(),
             const OwnerReservationsPage(),
-            const OwnerGroceryOrdersPage(),
+            const OwnerServicesPage(),
             const ReportsPage(),
             const ProfilePage(),
           ]
