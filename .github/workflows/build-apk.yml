@@ -1,6 +1,15 @@
 name: Build Booking Home iOS IPA packages (Guest + Owner)
 # IPA-only. Manual trigger only; no Android APKs, releases, deployments or automatic builds.
 on:
+  push:
+    branches:
+      - foundation/booking-home-platform
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
     inputs:
       build_guest:
@@ -52,13 +61,13 @@ jobs:
       - name: Analyze Dart source
         run: flutter analyze lib --no-fatal-infos
       - name: Build unsigned Guest iOS app
-        if: inputs.build_guest == true
+        if: github.event_name == 'push' || inputs.build_guest == true
         env:
           SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
         run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
       - name: Package Guest IPA
-        if: inputs.build_guest == true
+        if: github.event_name == 'push' || inputs.build_guest == true
         run: |
           mkdir -p guest/Payload
           cp -R build/ios/iphoneos/Runner.app guest/Payload/BookingHomeGuest.app
