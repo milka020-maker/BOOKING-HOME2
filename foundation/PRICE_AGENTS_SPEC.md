@@ -43,3 +43,10 @@ The agent does not infer a nightly rate when the listing period is not explicit,
 - Public source parsing has not been runtime-tested against live provider pages from the Edge Function. Actual result completeness and rate limits remain unverified.
 - No scheduled market polling job is configured yet. Owner can trigger a manual check from the monitor screen; recurring automated checks require a scheduled Edge Function/cron and deployment approval.
 - No IPA/APK build, migration apply, Edge Function deploy, merge, or publication was run.
+
+## Scheduled monitoring
+
+- Added `.github/workflows/booking-home-market-monitor.yml` with a twice-daily scheduled run plus manual dispatch.
+- It calls the secret-protected `scheduled-monitor` mode and records observations for all enabled owner listing sources (up to 100 per run).
+- Required GitHub Actions secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `BOOKING_HOME_MARKET_MONITOR_SECRET`. The same monitor secret must be configured in Supabase Edge Function secrets.
+- GitHub scheduled workflows execute from the repository default branch; because this work is isolated on `foundation/booking-home-platform`, the schedule will not become active until an authorized merge/promotion to the default branch. No merge or deployment was performed.
