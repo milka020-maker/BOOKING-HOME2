@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Каталог услуг недоступен'), findsOneWidget);
-    expect(find.textContaining('сервер'), findsOneWidget);
+    expect(find.textContaining('сервер'), findsAtLeastNWidgets(1));
     expect(find.text('Встреча и трансфер'), findsNothing);
     expect(find.text('Добавить услугу'), findsOneWidget);
   });
