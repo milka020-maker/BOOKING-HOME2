@@ -18,7 +18,7 @@ function cleanText(value: string) {
     .split("\n").map(line=>line.replace(/\s+/g," ").trim()).filter(Boolean).join("\n").slice(0, 250000);
 }
 function parsePrice(text: string): number | null {
-  const labeled = text.match(/(?:💵\\s*(?:narx\\s*:\\s*)?|narx\\s*:\\s*|нарх\\s*:\\s*|цена\\s*:\\s*|price\\s*:\\s*)([0-9][0-9\\s.,]{2,})/i);
+  const labeled = text.match(/(?:💵\s*(?:narx\s*:\s*)?|narx\s*:\s*|нарх\s*:\s*|цена\s*:\s*|price\s*:\s*)([0-9][0-9\s.,]{2,})/i);
   const currency = text.match(/([0-9][0-9\s.,]{2,})\s*(?:сум|UZS|so['’]?m)/i);
   const raw = (labeled?.[1] ?? currency?.[1] ?? "").trim();
   if (!raw) return null;
