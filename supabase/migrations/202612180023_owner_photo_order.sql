@@ -23,8 +23,8 @@ begin
   if cardinality(p_photo_ids)<>v_expected then
     raise exception 'Photo order must include every photo exactly once';
   end if;
-  if exists(select 1 from unnest(p_photo_ids) x
-    where not exists(select 1 from public.apartment_photos p where p.id=u.photo_id and p.apartment_id=p_apartment_id) from unnest(p_photo_ids) as u(photo_id)) then
+  if exists(select 1 from unnest(p_photo_ids) as u(photo_id)
+    where not exists(select 1 from public.apartment_photos p where p.id=u.photo_id and p.apartment_id=p_apartment_id)) then
     raise exception 'Photo ownership check failed';
   end if;
   update public.apartment_photos p set sort_order=ordered.position-1
