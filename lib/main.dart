@@ -244,6 +244,12 @@ class BookingApp extends StatelessWidget {
       cardColor: dark ? const Color(0x8C202A3B) : Colors.white.withValues(alpha: .94),
       dividerColor: dark ? Colors.white.withValues(alpha: .16) : const Color(0xFFDCE2EA),
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: accent,
+        linearTrackColor: dark ? Colors.white.withValues(alpha: .12) : const Color(0xFFE5EAF1),
+        circularTrackColor: dark ? Colors.white.withValues(alpha: .12) : const Color(0xFFE5EAF1),
+        linearMinHeight: 2.5,
+      ),
       focusColor: accent.withValues(alpha: .18),
       useMaterial3: true,
       cardTheme: CardThemeData(
@@ -2785,7 +2791,7 @@ class _OwnerPageState extends State<OwnerPage> {
             SizedBox(height: 3),
             Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
           ])),
-          if (_loading) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
+          if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
           IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить задачи',
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
@@ -3513,7 +3519,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
             IconButton(
               onPressed: _sending || _error != null ? null : _send,
               icon: _sending
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
                 : const Icon(CupertinoIcons.paperplane, color: lime),
             ),
           ]),
@@ -3978,7 +3984,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
     Row(children: [
       Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
-      if (refreshing) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
+      if (refreshing) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
       IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
     Row(children: [
@@ -3999,7 +4005,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     ]),
     const SizedBox(height: 10),
     if (loading && currentTemp == null)
-      const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+      const Center(child: Padding(padding: EdgeInsets.all(24), child: CupertinoActivityIndicator(radius: 14)))
     else if (error != null && currentTemp == null)
       InfoPanel('Нет соединения', error!)
     else if (currentTemp != null) Stack(children: [
@@ -4648,7 +4654,7 @@ class _AuthDialogState extends State<AuthDialog> {
       ),
       FilledButton(
         onPressed: _busy ? null : _submit,
-        child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        child: _busy ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
           : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
       ),
     ],
