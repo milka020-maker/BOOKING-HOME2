@@ -564,7 +564,7 @@ class _HomePageState extends State<HomePage> {
           decoration: BoxDecoration(image: DecorationImage(
             image: AssetImage(owner ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG'),
             fit: BoxFit.cover,
-            colorFilter: const ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
+            colorFilter: ColorFilter.mode(owner ? const Color(0x55080D16) : const Color(0x99080D16), BlendMode.darken),
           )),
           child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
