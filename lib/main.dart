@@ -2643,6 +2643,7 @@ class _OwnerPageState extends State<OwnerPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       final results = await Future.wait([
         BookingBackend.loadOwnerReservations(),
         BookingBackend.loadOwnerTasks(),
@@ -3124,6 +3125,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       final results = await Future.wait([
         BookingBackend.loadOwnerGroceryOrders(),
         BookingBackend.loadOwnerShoppingAgentRuns(),
@@ -3286,6 +3288,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       _apartments = await BookingBackend.loadOwnerApartments();
       AppLog.setIntegration('Owner apartments', 'LIVE · ${_apartments.length} LISTINGS');
     } catch (e) {
@@ -3739,6 +3742,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       _rows = await BookingBackend.loadOwnerReservations();
       AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} RESERVATIONS / REQUESTS');
     } catch (e) {
@@ -3943,6 +3947,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       _services = await BookingBackend.loadOwnerServices();
       AppLog.setIntegration('Owner service catalog', 'LIVE · ${_services.length} SERVICES');
     } catch (e) {
@@ -4603,6 +4608,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
+      await BookingBackend.requireOwnerAccount();
       final results = await Future.wait([
         BookingBackend.loadOwnerMarketSources(),
         BookingBackend.loadOwnerMarketObservations(),
