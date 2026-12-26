@@ -48,3 +48,35 @@ Branch: `foundation/booking-home-platform`
 - [ ] Full owner requirement traceability and tests completed.
 
 This is a working progress ledger. It does not claim the Owner app is complete or visually accepted.
+
+
+## Owner implementation progress — 2026-12-26
+
+### Source changes made (awaiting current CI result and runtime verification)
+- Owner build now routes to Owner Dashboard, paid confirmed Bookings, Services/Products fulfillment, Reports and Profile. Guest route list remains separate; Owner no longer opens the Guest catalogue as its initial/home tab.
+- Owner iOS bottom navigation now uses the reference roles/labels: Главная, Брони, Сервисы, Отчёты, Профиль; Owner selected state uses the reference green accent. Guest blue navigation styling is role-isolated.
+- Owner dashboard metrics now load real owner inventory, paid confirmed booking timestamps and public apartment review ratings. It shows apartment count, bookings this month and actual review average; no fabricated rating/count fallback.
+- Owner dashboard chart changed from a 7-day demo-like chart to a current-month daily booking series with real reservation timestamps.
+- Added server-backed recent reservation events and translucent OptoGo / notification header actions. The red unread badge was intentionally omitted because no unread-notification count is available.
+- Owner dashboard glass cards, task cards, alert and bottom bar were adjusted toward the supplied reference translucency; quick-action card height reduced. Owner background dark overlay is lighter and role-specific. Guest background/design rules are not changed by these Owner style edits.
+- Owner reservation screen displays actual status/payment values and receives only paid confirmed booking states through the owner query/RLS.
+- Owner Services screen added for the authenticated owner’s actual service_catalog records: load, create, edit, price, description and enable/disable. Empty/offline states do not invent preset services.
+- Owner product fulfillment now displays item-level supplier unit/line prices, selected public source host/link, confidence, approximation warning, supplier subtotal and guest estimate/margin difference. These details remain in owner-only UI; guest projections must not expose supplier cost or source internals.
+- Owner screens now check the authenticated profile’s server-granted owner/admin role before loading owner records.
+- Added source migration 202612180020_owner_paid_confirmed_visibility.sql to enforce paid + confirmed states in owner reservation/service/product/source views.
+- Added source migration 202612180021_owner_role_enforcement.sql to role-gate owner inventory/service writes, media, task operations, market sources and privileged owner RPCs. It has not been applied to any remote database.
+- Owner dashboard tests now cover the reference actions/event section and confirm that the service catalog does not display fake offers when backend configuration is missing.
+
+### Still open — not marked complete
+- Exact pixel geometry, original logo placement, icon shapes, font sizes/weights, crop and all screen states must be measured against the owner template. Logo placement remains deferred by the current visual-acceptance instruction until explicitly authorized; do not draw or substitute a logo.
+- Owner reference screenshot comparison on actual iPhone and iPad; aligned overlay/diff, safe-area, Dynamic Type, VoiceOver, touch target, frame performance and scroll tests.
+- Owner apartment data, image ordering/upload/delete and amenities require live Supabase RLS/storage runtime checks and a visual pass; source UI alone is not acceptance.
+- Calendar currently has local/demo blocked/reserved dates and must be replaced by server-backed availability/owner date controls.
+- Owner service request fulfillment, transport/guide details and reminder generation must use structured reservation-service/order records, not guest-note keyword heuristics.
+- Reservation chat/reports/diagnostic journal/push and automatic email delivery require full end-to-end backend and delivery verification.
+- Payment callback, idempotency, reservation confirmation, 15-minute server expiry and owner event notification remain live-integration blockers.
+- Market monitor source extraction and twice-daily scheduled execution need source provenance review, migration replay and runtime tests; do not treat GitHub workflow source as proof of deployed Supabase cron.
+- Re-run full Flutter analysis/widget tests, PostgreSQL migration-chain replay in an isolated DB, Deno checks, RLS/role-isolation tests and actual iOS screenshots after the current changes stabilize.
+- No IPA build, signing, merge, deployment, migration apply or publication has been run or authorized.
+
+This section records source work only. It is not a release-readiness or visual-acceptance claim.
