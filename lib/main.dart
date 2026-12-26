@@ -816,7 +816,7 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
                   const SizedBox(width: 8),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(temperatureLabel, style: const TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800)),
-                    const Text('БУХАРА', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
+                    const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
                   ]),
                   const SizedBox(width: 3),
                   const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 12),
@@ -2640,6 +2640,7 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 6),
         const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 17),
+        if (_error == null)
         ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: BackdropFilter(
