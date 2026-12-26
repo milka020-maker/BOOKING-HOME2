@@ -18,28 +18,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: booking-home-ios-validation-v1-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
-    name: Analyze and test iOS app source
+  flutter-validation:
+    name: Flutter analyze and tests (no IPA)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Install dependencies
+      - name: Resolve dependencies
         run: flutter pub get
-
       - name: Static analysis
         run: flutter analyze --no-pub --no-fatal-infos
-
       - name: Flutter tests
-        run: flutter test
-
+        run: flutter test --no-pub
       - name: Confirm validation only
         run: echo "Flutter analyze and tests completed. No IPA, archive, signing, upload, or release was run."
