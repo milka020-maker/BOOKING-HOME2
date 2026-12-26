@@ -16,9 +16,12 @@ function cleanText(value: string) {
     .replace(/\s+/g, " ").trim().slice(0, 250000);
 }
 function parsePrice(text: string): number | null {
-  const matches = [...text.matchAll(/(?:цена|price|сум|UZS|so['’]?m)?\s*([0-9][0-9\s.,]{2,})\s*(?:сум|UZS|so['’]?m)?/gi)];
-  const values = matches.map(m => Number(m[1].replace(/[\s,.]/g, ""))).filter(n => Number.isSafeInteger(n) && n >= 100 && n <= 100000000);
-  return values.length ? values.sort((a,b)=>a-b)[Math.floor(values.length/2)] : null;
+  const labeled = text.match(/(?:💵|нарх\\s*:|цена\\s*:|price\\s*:)\\s*([0-9][0-9\\s.,]{2,})/i);
+  const currency = text.match(/([0-9][0-9\\s.,]{2,})\\s*(?:сум|UZS|so['’]?m)/i);
+  const raw = (labeled?.[1] ?? currency?.[1] ?? "").trim();
+  if (!raw) return null;
+  const value = Number(raw.replace(/[\\s,.]/g, ""));
+  return Number.isSafeInteger(value) && value >= 100 && value <= 100000000 ? value : null;
 }
 function titleFromPage(text: string, url: string) {
   const title = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
