@@ -3829,18 +3829,156 @@ class ReportsPage extends StatelessWidget {
   }
 }
 
-class MarketMonitorPage extends StatelessWidget {
+class MarketMonitorPage extends StatefulWidget {
   const MarketMonitorPage({super.key});
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Мониторинг рынка', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-    const Text('Бухара · квартиры, гостиницы, отели и гостевые дома', style: TextStyle(color: muted)),
-    const SizedBox(height: 16),
-    const InfoPanel('Что сравниваем', 'Стоимость за сутки с одинаковыми датами, количеством гостей, категорией номера, питанием, условиями отмены и дополнительными сборами.'),
-    const InfoPanel('Источники и актуальность', 'Для автоматического мониторинга нужны подключённые источники бронирования или партнёрские API. Они пока не подключены, поэтому реальные цены здесь не подменяются выдуманными.'),
-    const InfoPanel('Аналитика владельца', 'После подключения источников здесь появятся минимальная, средняя и максимальная цена, динамика, дата проверки и ссылка на источник.'),
-    const InfoPanel('Рекомендации', 'Система сможет предложить повысить, снизить или оставить цену. Изменение тарифа всегда подтверждает владелец. Автоматически цены не меняются.'),
-    const Text('Следующий этап интеграции: подключение источников данных рынка и серверного расписания проверок.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
+  State<MarketMonitorPage> createState() => _MarketMonitorPageState();
+}
+
+class _MarketMonitorPageState extends State<MarketMonitorPage> {
+  final _name = TextEditingController();
+  final _url = TextEditingController();
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _sources = const [];
+  List<Map<String, dynamic>> _observations = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _url.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца и подключите Supabase для мониторинга.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      final results = await Future.wait([
+        BookingBackend.loadOwnerMarketSources(),
+        BookingBackend.loadOwnerMarketObservations(),
+      ]);
+      _sources = results[0];
+      _observations = results[1];
+    } catch (e) {
+      _error = e.toString();
+      AppLog.add('Ошибка загрузки мониторинга рынка', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _addSource() async {
+    final name = _name.text.trim();
+    final url = _url.text.trim();
+    if (name.isEmpty || !url.startsWith('https://')) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Укажи название конкурента и публичную HTTPS-ссылку на объявление.')));
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await BookingBackend.addMarketListingSource(sourceName: name, listingUrl: url);
+      _name.clear();
+      _url.clear();
+      AppLog.userAction('Мониторинг рынка', 'Добавлен источник: $name · $url');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка добавления источника рынка', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось сохранить источник: $e')));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _run(Map<String, dynamic> source) async {
+    setState(() => _loading = true);
+    try {
+      final result = await BookingBackend.runMarketPriceMonitor(source['id'].toString());
+      AppLog.add('Агент мониторинга рынка проверил объявление',
+        '${source['source_name']} · цена: ${(result['observation'] as Map?)?['observed_price'] ?? 'не найдена'}');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Объявление проверено. Сверь период аренды и цену вручную.')));
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка агента мониторинга рынка', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось проверить источник: $e')));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(18), children: [
+    Row(children: [
+      IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+      const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
+        style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
+      IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+    ]),
+    const InfoPanel('Как работает агент',
+      'Сохраняешь публичные объявления конкурентов, агент проверяет страницу и фиксирует найденную цену с датой, ссылкой и фрагментом доказательства. Он не меняет тарифы автоматически. Цена за сутки, вместимость и наличие требуют подтверждения, если источник не указывает их явно.'),
+    const Text('ДОБАВИТЬ ОБЪЯВЛЕНИЕ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+    const SizedBox(height: 8),
+    TextField(controller: _name, decoration: const InputDecoration(labelText: 'Название конкурента / площадки')),
+    const SizedBox(height: 8),
+    TextField(controller: _url, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Публичная HTTPS-ссылка на объявление')),
+    const SizedBox(height: 8),
+    FilledButton.icon(onPressed: _loading ? null : _addSource,
+      icon: const Icon(Icons.add_link), label: const Text('Сохранить источник')),
+    const SizedBox(height: 15),
+    const Text('ИСТОЧНИКИ ДЛЯ ПРОВЕРКИ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+    if (_loading) const LinearProgressIndicator(),
+    if (_error != null) InfoPanel('Мониторинг недоступен', _error!),
+    if (_sources.isEmpty && !_loading) const InfoPanel('Источники пока не добавлены',
+      'Добавь ссылку на публичное объявление квартиры/отеля. Автоматический поиск по всем сайтам без источников не запускается.'),
+    ..._sources.map((source) => Container(
+      margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 9)),
+        Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
+          onPressed: _loading ? null : () => _run(source),
+          icon: const Icon(Icons.search, size: 15), label: const Text('Проверить сейчас'))),
+      ]),
+    )),
+    const SizedBox(height: 15),
+    const Text('ИСТОРИЯ НАБЛЮДЕНИЙ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+    if (_observations.isEmpty) const InfoPanel('Наблюдений нет',
+      'После проверки источника здесь появится зафиксированная цена, время, статус парсинга и доказательный фрагмент страницы.'),
+    ..._observations.map((row) => Container(
+      margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(row['listing_title']?.toString() ?? 'Объявление',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(row['observed_price'] is num
+          ? '${_groupThousands((row['observed_price'] as num).toInt())} ${row['currency']} · период: ${row['price_period']}'
+          : 'Цена не распознана · требуется ручная проверка',
+          style: const TextStyle(color: muted, fontSize: 10)),
+        Text('Достоверность парсинга: ${row['confidence']}% · ${row['observed_at']}',
+          style: const TextStyle(color: muted, fontSize: 9)),
+        if ((row['evidence_text']?.toString() ?? '').isNotEmpty)
+          Text('Фрагмент: ${row['evidence_text']}', style: const TextStyle(color: muted, fontSize: 9)),
+        Text(row['source_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 8)),
+      ]),
+    )),
+    const SizedBox(height: 10),
+    const Text('Результаты автоматического извлечения — ориентировочные. Для сопоставления рынка нужно дополнительно нормализовать локацию, число гостей, даты, тип жилья, уборку и период аренды. Рекомендация по цене и автоприменение тарифа пока не включены.',
+      style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
   ]));
 }
 
