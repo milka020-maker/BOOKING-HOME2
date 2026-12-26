@@ -135,5 +135,34 @@ Deno.serve(async (request: Request) => {
       return json(200,{observation,notice:"Raw public listing extraction. Confirm rental period, availability, location and guest capacity manually; price may not be nightly."});
     } catch(e) { return json(502,{error:"Listing fetch/parse failed",detail:String(e).slice(0,220)}); }
   }
-  return json(400,{error:"mode must be shopping or monitor"});
+  if (payload.mode === "scheduled-monitor") {
+    const secret = Deno.env.get("BOOKING_HOME_MARKET_MONITOR_SECRET");
+    if (!secret || request.headers.get("x-market-monitor-secret") !== secret)
+      return json(401,{error:"Scheduled monitor secret is missing or invalid"});
+    const {data:sources,error:sourceError}=await admin.from("market_listing_sources")
+      .select("id,owner_id,source_name,listing_url").eq("enabled",true).limit(100);
+    if(sourceError || !sources) return json(500,{error:"Could not load enabled market sources"});
+    const outcomes:Array<Record<string,unknown>>=[];
+    for(const source of sources) {
+      try {
+        const host=new URL(source.listing_url).hostname.toLowerCase();
+        if (![...allowedMarketHosts].some(domain=>host===domain || host.endsWith("."+domain))) {
+          outcomes.push({source_id:source.id,status:"blocked_host"});
+          continue;
+        }
+        const url=safeHttpsUrl(source.listing_url,new Set([host]));
+        const page=await fetchPublicPage(url), text=cleanText(page);
+        const price=parsePrice(text), title=titleFromPage(page,url.toString());
+        const evidence=text.match(/.{0,80}(?:цена|price|сум|UZS).{0,120}/i)?.[0] ?? text.slice(0,250);
+        const row={source_id:source.id,owner_id:source.owner_id,listing_title:title,observed_price:price,
+          currency:UZS,price_period:"unknown",source_url:url.toString(),evidence_text:evidence,
+          confidence:price===null?0:25,observation_status:price===null?"price_missing":"observed"};
+        const {data:observation,error:saveError}=await admin.from("market_price_observations")
+          .insert(row).select("id,observed_price,observation_status,observed_at").single();
+        outcomes.push(saveError?{source_id:source.id,status:"save_error"}:{source_id:source.id,status:"checked",observation});
+      } catch(e) { outcomes.push({source_id:source.id,status:"fetch_error",detail:String(e).slice(0,160)}); }
+    }
+    return json(200,{checked:outcomes.length,outcomes});
+  }
+  return json(400,{error:"mode must be shopping, monitor, or scheduled-monitor"});
 });
