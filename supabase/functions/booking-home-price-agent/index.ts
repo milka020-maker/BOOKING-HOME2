@@ -9,7 +9,7 @@ function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 const UZS = "UZS";
-const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "optogo.uz", "www.optogo.uz"]);
+const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "corp.korzinka.uz", "t.me"]);
 function cleanText(value: string) {
   return value.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&")
@@ -73,7 +73,7 @@ Deno.serve(async (request: Request) => {
       if(insertError || !data) return json(500,{error:"Could not create shopping-agent run"});
       run=data;
     }
-    const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://korzinka.uz,https://optogo.uz")
+    const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://www.korzinka.uz/ru/catalog/,https://t.me/s/OptoGo")
       .split(",").map(s=>s.trim()).filter(Boolean);
     const findings: Array<Record<string, unknown>> = [];
     for (const item of run.request_items as Array<{name:string;quantity:number}>) {
@@ -82,13 +82,17 @@ Deno.serve(async (request: Request) => {
         try {
           const baseUrl = safeHttpsUrl(base, allowedSupplierHosts);
           const searchUrl = new URL(baseUrl.toString());
-          searchUrl.searchParams.set("q", item.name);
+          if (baseUrl.hostname.includes("korzinka")) searchUrl.searchParams.set("q", item.name);
           const page = await fetchPublicPage(searchUrl);
           const text = cleanText(page);
-          const price = parsePrice(text);
-          candidates.push({ source: baseUrl.hostname, source_url: searchUrl.toString(), match: titleFromPage(page,searchUrl.toString()), price, currency: UZS,
-            availability: /нет в наличии|out of stock|sold out/i.test(text) ? "unavailable" : "unknown",
-            confidence: price === null ? 0 : 35, evidence: text.slice(0,450) });
+          const tokens = item.name.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(token=>token.length>2);
+          const sourceLines = text.split(/(?<=[.!?])\\s+|\\n/);
+          const matchedLine = sourceLines.find(line => tokens.length>0 && tokens.filter(token=>line.toLowerCase().includes(token)).length/tokens.length>=0.6);
+          const evidence = matchedLine ?? "";
+          const price = evidence ? parsePrice(evidence) : null;
+          candidates.push({ source: baseUrl.hostname, source_url: searchUrl.toString(), match: evidence.slice(0,180), price, currency: UZS,
+            availability: /нет в наличии|out of stock|sold out/i.test(evidence) ? "unavailable" : "unknown",
+            confidence: price === null ? 0 : (baseUrl.hostname==="t.me" ? 65 : 50), evidence: evidence.slice(0,450) });
         } catch (e) { candidates.push({ source: base, error: String(e).slice(0,180), confidence: 0 }); }
       }
       const priced = candidates.filter(c=>typeof c.price==="number" && c.availability!=="unavailable") as Array<{price:number;confidence:number}>;
