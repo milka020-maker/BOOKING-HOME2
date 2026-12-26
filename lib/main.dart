@@ -2142,8 +2142,10 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ? (_returnDate ?? _pickupDate ?? now.add(const Duration(days: 1)))
         : (_pickupDate ?? now.add(const Duration(days: 1)));
     final minimum = DateTime(now.year, now.month, now.day);
-    final initial = initialValue.isBefore(minimum) ? minimum : initialValue;
     final maximum = DateTime(now.year + 2, now.month, now.day);
+    final initial = initialValue.isBefore(minimum)
+        ? minimum
+        : initialValue.isAfter(maximum) ? maximum : initialValue;
     final value = await showCupertinoModalPopup<DateTime>(
       context: context,
       builder: (pickerContext) {
