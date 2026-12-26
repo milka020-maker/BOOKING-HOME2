@@ -577,11 +577,21 @@ class _HomePageState extends State<HomePage> {
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Container(
-          decoration: BoxDecoration(image: DecorationImage(
-            image: AssetImage(owner ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG'),
+          decoration: BoxDecoration(
+          color: owner || tab == 0 || tab == 1 ? null : const Color(0xFF20242B),
+          image: (owner || tab == 0 || tab == 1) ? DecorationImage(
+            image: AssetImage(owner
+                ? 'assets/branding/owner-background/owner-background.PNG'
+                : tab == 1
+                    ? 'assets/backgrounds/weather-background.jpg'
+                    : 'assets/backgrounds/main-background.JPG'),
             fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(owner ? const Color(0x55080D16) : const Color(0x99080D16), BlendMode.darken),
-          )),
+            colorFilter: ColorFilter.mode(
+              owner ? const Color(0x55080D16) : const Color(0x99080D16),
+              BlendMode.darken,
+            ),
+          ) : null,
+        ),
           child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
             if (wide) ClipRRect(
@@ -5216,7 +5226,20 @@ class _BookingListPageState extends State<BookingListPage> {
   }
 
   Future<void> _load() async {
-    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) return;
+    if (!BookingBackend.isInitialized) {
+      if (mounted) setState(() {
+        _error = 'Сервер бронирований пока не подключён. После настройки backend и входа в аккаунт здесь будут отображаться ваши реальные брони.';
+      });
+      AppLog.setIntegration('Guest reservations', 'BACKEND NOT CONFIGURED');
+      return;
+    }
+    if (BookingBackend.currentUser == null) {
+      if (mounted) setState(() {
+        _error = 'Войдите в аккаунт гостя, чтобы загрузить бронирования и корзины услуг. Сейчас список пуст не из-за ошибки приложения — данные доступны только после авторизации.';
+      });
+      AppLog.setIntegration('Guest reservations', 'AUTH REQUIRED');
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
       final results = await Future.wait([
@@ -5291,8 +5314,8 @@ class _BookingListPageState extends State<BookingListPage> {
     }),
     if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
       e.startsWith('ЗАЯВКА') ? 'Серверная заявка' : 'Бронирование DEMO', e)),
-    if (_remote.isEmpty && widget.items.isEmpty && !_loading && _error == null)
-      const Text('Бронирований пока нет.', style: TextStyle(color: muted)),
+    if (_remote.isEmpty && _groceryOrders.isEmpty && widget.items.isEmpty && !_loading && _error == null)
+      const InfoPanel('Бронирований пока нет', 'Когда вы оформите и подтвердите бронь, она появится здесь. Потяните обновить или нажмите кнопку обновления, чтобы проверить актуальные данные.'),
   ]));
 }
 class ProfilePage extends StatefulWidget {
