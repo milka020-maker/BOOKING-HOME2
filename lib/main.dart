@@ -717,6 +717,15 @@ class WelcomeStartPage extends StatelessWidget {
     body: Stack(
       fit: StackFit.expand,
       children: [
+        // Keep the full Welcome artwork visible on iPhone screens.
+        // The existing main background fills the unused space instead of black bars.
+        Image.asset(
+          'assets/backgrounds/main-background.JPG',
+          fit: BoxFit.cover,
+          color: const Color(0x99080D16),
+          colorBlendMode: BlendMode.darken,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
+        ),
         Image.asset(
           'assets/backgrounds/welcome-screen.JPG',
           fit: BoxFit.contain,
