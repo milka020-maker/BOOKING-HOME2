@@ -3774,6 +3774,40 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     }
   }
 
+  String? _nextStatus(Object? status) => switch (status?.toString()) {
+    'confirmed' => 'preparing',
+    'preparing' => 'ready_for_arrival',
+    'ready_for_arrival' => 'checked_in',
+    'checked_in' => 'checked_out',
+    _ => null,
+  };
+
+  String? _nextStatusLabel(Object? status) => switch (status?.toString()) {
+    'confirmed' => 'Начать подготовку',
+    'preparing' => 'Готово к заезду',
+    'ready_for_arrival' => 'Заселить гостя',
+    'checked_in' => 'Завершить проживание',
+    _ => null,
+  };
+
+  Future<void> _advanceStatus(Map<String, dynamic> reservation) async {
+    final next = _nextStatus(reservation['status']);
+    if (next == null || _loading) return;
+    try {
+      await BookingBackend.updateReservationStatus(
+        reservationId: reservation['id'].toString(),
+        status: next,
+      );
+      AppLog.add('Владелец изменил статус бронирования', '${reservation['id']} → $next');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения статуса бронирования', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось изменить статус: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
     padding: const EdgeInsets.all(18),
@@ -3819,6 +3853,11 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
               Padding(padding: const EdgeInsets.only(top: 7),
                 child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
             Wrap(spacing: 7, runSpacing: 4, children: [
+              if (_nextStatusLabel(row['status']) != null)
+                OutlinedButton(
+                  onPressed: _loading ? null : () => _advanceStatus(row),
+                  child: Text(_nextStatusLabel(row['status'])!),
+                ),
               OutlinedButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ReservationChatPage(reservationId: id, title: apartmentName))),
