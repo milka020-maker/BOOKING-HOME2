@@ -260,3 +260,17 @@ Default/production branch: unchanged.
 - Verified steps: Flutter static analysis; all widget/unit tests (including apartment photo gallery, product item parsing and diagnostic redaction/consent); PostgreSQL migration SQL syntax for the migration set; Deno type-check for Supabase Edge Functions; domain and ports package validation.
 - This is source/CI validation only. It does not verify a live Supabase project, applied migrations, Storage RLS, provider credentials, email delivery, iOS simulator/device behavior, signing or App Store readiness.
 - No IPA/APK build, deployment, database migration apply, merge or publication was run.
+
+
+## Price-agent implementation pass (2026-12-26) — source implementation, live validation pending
+
+- Added migration 017 for private shopping-agent run records, owner-scoped public competitor source registration, timestamped price observations, and guest/owner result projections.
+- Added `supabase/functions/booking-home-price-agent/index.ts`: validates Supabase Auth/reservation ownership; creates and runs a shopping price analysis against public Korzinka catalog and OptoGo public Telegram channel sources; extracts only labelled/currency-backed prices near a matching product; saves source evidence, confidence, supplier estimate and customer estimate with 30% uplift; returns partial status if not all items are priced.
+- Existing product request flow now invokes the price agent after creating the guest product request. Agent failure is logged and does not discard the booking/product request. The agent result is not a binding quote: owner confirmation through the existing server quote RPC is still required.
+- Added owner APIs for market sources/observations and a working Market Monitoring screen: owner can add public HTTPS listing sources, run a manual check, and view extracted price, source URL, timestamp, confidence and evidence.
+- Market monitor only allows known public listing domains; raw observations are owner-scoped. It does not automatically modify apartment rates.
+- Updated CI to Deno-check the new Edge Function and added `foundation/PRICE_AGENTS_SPEC.md` describing source selection, data/security boundaries, caveats and acceptance gates.
+- Public source review: Korzinka's official catalog is public, but its catalog page indicates Tashkent region and states prices/assortment may differ by region/store. OptoGo public Telegram channel posts include product price/date/location text for Bukhara. These are public web/channel sources, not confirmed official partner APIs. The app must not claim confirmed Bukhara Korzinka prices or live stock based on these pages.
+- Validation is pending the GitHub Actions run for the latest commit. Migration 017 has not been replayed in PostgreSQL or applied to Supabase. Edge Function has not been deployed or runtime-tested against live sources. Recurring competitor checks are not scheduled; the owner screen currently supports manual checks.
+- No IPA/APK build, migration apply, Edge Function deploy, merge, or publication was run.
+- Workstream status: source implementation added; **not accepted as live/production-complete** until CI, isolated migration replay, Supabase runtime authorization, and live-source parsing tests pass.
