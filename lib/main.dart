@@ -3577,10 +3577,8 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
-      _rows = (await BookingBackend.loadOwnerReservations())
-          .where((reservation) => reservation['payment_status'] == 'paid')
-          .toList(growable: false);
-      AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} PAID BOOKINGS');
+      _rows = await BookingBackend.loadOwnerReservations();
+      AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} RESERVATIONS / REQUESTS');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Owner reservation queue', 'LOAD ERROR', _error!);
@@ -3595,7 +3593,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     children: [
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
-        const Expanded(child: Text('Оплаченные бронирования', textAlign: TextAlign.center,
+        const Expanded(child: Text('Заявки и бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
@@ -3615,7 +3613,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            Text('Оплата: полностью получена\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
+            Text('Статус: ${row['status'] ?? 'не указан'}\nОплата: ${row['payment_status'] ?? 'не указана'}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
               style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
