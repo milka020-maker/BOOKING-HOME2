@@ -161,7 +161,30 @@ Deno.serve(async (request: Request) => {
     const status = subtotal === null ? "partial" : "estimated";
     const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public catalog prices and general internet search fallbacks are estimates, not verified stock/region prices. A low-confidence market-search approximation may be used when exact product pricing is unavailable; owner fulfillment starts only after reservation payment.", completed_at:new Date().toISOString() }).eq("id",run.id);
     if (updateError) return json(500,{error:"Could not save agent result"});
-    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
+    if (total !== null) {
+      const { data: currentReservation, error: reservationReadError } = await admin.from("reservations")
+        .select("id,guest_id,accommodation_total,services_total,payment_status,status")
+        .eq("id",reservation.id).eq("guest_id",user.id).maybeSingle();
+      if (reservationReadError || !currentReservation) return json(500,{error:"Could not reload reservation for final price"});
+      if (["paid","refunded"].includes(currentReservation.payment_status) ||
+          ["cancelled","declined","checked_out"].includes(currentReservation.status))
+        return json(409,{error:"Reservation is no longer editable; price estimate saved but booking total not changed"});
+      const finalTotal = Number(currentReservation.accommodation_total) +
+        Number(currentReservation.services_total) + total;
+      const {error: reservationUpdateError} = await admin.from("reservations").update({
+        product_total:total,total:finalTotal,updated_at:new Date().toISOString()
+      }).eq("id",reservation.id).eq("guest_id",user.id).not("payment_status","in","(paid,refunded)");
+      if (reservationUpdateError) return json(500,{error:"Could not apply agent estimate to reservation total"});
+      await admin.from("reservation_events").insert({
+        reservation_id:reservation.id,actor_id:user.id,event_type:"shopping_estimate_applied",
+        message:"Автоматическая оценка продуктов добавлена к итоговой сумме бронирования"
+      });
+      await admin.from("reservation_grocery_orders").update({
+        supplier_subtotal:subtotal,markup_percent:30.00,customer_quote_total:total,
+        quote_status:"estimated",status:"estimated",updated_at:new Date().toISOString()
+      }).eq("reservation_id",reservation.id).eq("guest_id",user.id);
+    }
+    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, final_booking_total:total===null?null:"server-calculated accommodation + selected services + products", price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
   }
   if (payload.mode === "monitor") {
     if (!user) return json(401,{error:"Owner session required"});
