@@ -3928,7 +3928,7 @@ class _CalendarPageState extends State<CalendarPage> {
   String? _error;
   List<Map<String, dynamic>> _apartments = const [];
   List<Map<String, dynamic>> _blockedRanges = const [];
-  List<Map<String, dynamic>> _reservations = const [];
+  List<Map<String, dynamic>> _bookedRanges = const [];
   String? _selectedApartmentId;
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
@@ -3963,17 +3963,15 @@ class _CalendarPageState extends State<CalendarPage> {
     final apartmentId = _selectedApartmentId;
     if (apartmentId == null) {
       _blockedRanges = const [];
-      _reservations = const [];
+      _bookedRanges = const [];
       return;
     }
     final results = await Future.wait([
       BookingBackend.loadOwnerBlockedDates(apartmentId),
-      BookingBackend.loadOwnerReservations(),
+      BookingBackend.loadOwnerUnavailablePeriods(apartmentId),
     ]);
     _blockedRanges = results[0];
-    _reservations = results[1]
-        .where((row) => row['apartment_id']?.toString() == apartmentId)
-        .toList(growable: false);
+    _bookedRanges = results[1];
   }
 
   Future<void> _selectApartment() async {
@@ -4026,8 +4024,8 @@ class _CalendarPageState extends State<CalendarPage> {
     return start != null && end != null && !day.isBefore(start) && day.isBefore(end);
   });
 
-  bool _isBooked(DateTime day) => _reservations.any((reservation) {
-    final start = _date(reservation['check_in']), end = _date(reservation['check_out']);
+  bool _isBooked(DateTime day) => _bookedRanges.any((range) {
+    final start = _date(range['check_in']), end = _date(range['check_out']);
     if (start == null || end == null) return false;
     final startDay = DateTime(start.year, start.month, start.day);
     final endDay = DateTime(end.year, end.month, end.day);
