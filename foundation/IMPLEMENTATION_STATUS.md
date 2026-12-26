@@ -354,3 +354,13 @@ Default/production branch: unchanged.
 - `.github/workflows/build-apk.yml`: the manual Guest IPA workflow now refuses to proceed when the live Supabase project URL or public client key is absent/invalid. This prevents silently packaging a demo/offline IPA.
 - `foundation/REQUIREMENTS.md`: updated the Opto Go row to distinguish source priority from verified provider integration.
 - These changes are committed on the isolated working branch only. No workflow was dispatched, no IPA was built, and no Supabase migration/function was deployed.
+
+
+## iOS validation runner failure investigation — 2026-12-26
+
+- Compared the isolated iOS validation workflow with the successful foundation-validation.yml run 51960683414 on the foundation branch. Both use GitHub-hosted ubuntu-latest runners and the same Flutter setup/analyze/test toolchain; the foundation run completed all steps successfully.
+- Inspected the iOS validation jobs 160706615461, retry 160707337334, and subsequent workflow run 51977938107. Each failed with runner_id: 0, no runner name, and an empty steps list. GitHub did not start a hosted runner, so there is no Dart/Flutter error output to fix in application source.
+- The iOS workflow log download endpoint returned BlobNotFound; GitHub job metadata is the available evidence. The failure is upstream of checkout and Flutter setup.
+- Updated .github/workflows/ios-validation.yml in commit 1188f8e017c4c5d49061b5ebb31a00329ad2015c to mirror the known-good foundation workflow concurrency control (cancel-in-progress: true) and flutter test --no-pub, reducing overlapping queued runs and keeping dependency resolution deterministic. The new run 51977938107 still failed before runner assignment (runner_id: 0, zero steps).
+- Conclusion: workflow source now matches the known-good runner pattern, but the underlying GitHub-hosted runner allocation failure is not repairable from repository code. It requires GitHub Actions service/account runner availability investigation by the repository owner or GitHub Support. No analyzer/test pass is claimed.
+- No build, signing, deployment, migration apply, merge or publication was performed.
