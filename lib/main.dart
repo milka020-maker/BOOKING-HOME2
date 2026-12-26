@@ -44,6 +44,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
 
 const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF3478F6);
 const guestAccent = Color(0xFF3478F6);
+const ownerAppleGreen = Color(0xFF9BDC4A);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
@@ -2795,7 +2796,7 @@ class _OwnerPageState extends State<OwnerPage> {
   Widget _ownerStat(String label, String value, IconData icon) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, color: lime, size: 20),
+      Icon(icon, color: ownerAppleGreen, size: 20),
       const SizedBox(height: 5),
       Text(value, style: const TextStyle(fontFamily: 'Manrope', fontSize: 22, fontWeight: FontWeight.w800)),
       Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 9)),
@@ -3702,8 +3703,8 @@ class OwnerTrendPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty || size.isEmpty) return;
     final grid = Paint()..color = Colors.white.withValues(alpha: .12)..strokeWidth = 1;
-    final line = Paint()..color = lime..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..color = lime.withValues(alpha: .12)..style = PaintingStyle.fill;
+    final line = Paint()..color = ownerAppleGreen..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..color = ownerAppleGreen.withValues(alpha: .12)..style = PaintingStyle.fill;
     final chart = Rect.fromLTWH(4, 5, size.width - 8, size.height - 22);
     for (var i = 0; i < 3; i++) {
       final y = chart.top + chart.height * i / 2;
@@ -3725,7 +3726,7 @@ class OwnerTrendPainter extends CustomPainter {
     final area = Path.from(path)..lineTo(chart.right, chart.bottom)..lineTo(chart.left, chart.bottom)..close();
     canvas.drawPath(area, fill);
     canvas.drawPath(path, line);
-    final dot = Paint()..color = lime;
+    final dot = Paint()..color = ownerAppleGreen;
     for (final point in points) canvas.drawCircle(point, 3.2, dot);
     final label = TextPainter(textDirection: TextDirection.ltr);
     final now = DateTime.now();
