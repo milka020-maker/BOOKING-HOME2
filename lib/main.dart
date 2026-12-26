@@ -2165,17 +2165,19 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       builder: (pickerContext) {
         var selected = initial;
         return Container(
+          width: MediaQuery.sizeOf(pickerContext).width,
           decoration: const BoxDecoration(
             color: Color(0xF21A2435),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(children: [
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
                   child: const Text('Отмена')),
-                const Text('Выберите дату', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)),
+                const Expanded(child: Text('Выберите дату', textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700))),
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
                   child: const Text('Готово')),
               ]),
@@ -2213,17 +2215,19 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       builder: (pickerContext) {
         var selected = current;
         return Container(
+          width: MediaQuery.sizeOf(pickerContext).width,
           decoration: const BoxDecoration(
             color: Color(0xF21A2435),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(children: [
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
                   child: const Text('Отмена')),
-                const Text('Выберите время', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)),
+                const Expanded(child: Text('Выберите время', textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700))),
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
                   child: const Text('Готово')),
               ]),
