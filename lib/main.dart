@@ -43,6 +43,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
 }
 
 const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF2878F0);
+const guestAccent = Color(0xFF9BE34A);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
@@ -426,18 +427,41 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : NavigationBar(
-          height: 70,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-          backgroundColor: const Color(0xD9141D2B), indicatorColor: Colors.transparent,
-          destinations: const [
-            NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
-            NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-            NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
-            NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-            NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
-          ],
+        bottomNavigationBar: wide ? null : ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xB8141D2B),
+                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
+                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, -5))],
+              ),
+              child: NavigationBar(
+                height: 72,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                selectedIndex: tab,
+                onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+                backgroundColor: Colors.transparent,
+                indicatorColor: guestAccent.withValues(alpha: .16),
+                selectedIconTheme: const IconThemeData(color: guestAccent, size: 23),
+                unselectedIconTheme: IconThemeData(color: Colors.white.withValues(alpha: .72), size: 21),
+                labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10,
+                  fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+                  color: states.contains(WidgetState.selected) ? guestAccent : Colors.white.withValues(alpha: .72),
+                )),
+                destinations: const [
+                  NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
+                  NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
+                  NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+                  NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+                  NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -700,21 +724,30 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
         child: InkWell(
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(15),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0x55313D54),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0x66303B50),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.white.withValues(alpha: .22)),
+                  boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 18, offset: Offset(0, 6))],
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(emoji, style: const TextStyle(fontSize: 19)),
+                  const SizedBox(width: 8),
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(temperatureLabel, style: const TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800)),
+                    const Text('БУХАРА', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
+                  ]),
+                  const SizedBox(width: 3),
+                  const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 12),
+                ]),
+              ),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 7),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(temperatureLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 9)),
-              ]),
-            ]),
           ),
         ),
       ),
@@ -743,31 +776,31 @@ class GuestPage extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < 390;
     return Frame(child: ListView(
-      padding: EdgeInsets.fromLTRB(compact ? 13 : 18, 8, compact ? 13 : 18, 18),
+      padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 22),
       children: [
-        Row(children: [
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-            Text('Private Apartments in Uzbekistan', style: TextStyle(color: Colors.white70, fontSize: 9)),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
+            Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
           ])),
           HomeWeatherChip(onTap: onWeatherTap),
         ]),
-        const SizedBox(height: 18),
+        const SizedBox(height: 25),
         const Padding(
           padding: EdgeInsets.only(left: 2, right: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Добро пожаловать в Бухару!',
-                style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 23,
-                  height: 1.08, fontWeight: FontWeight.w800, color: Colors.white)),
-              SizedBox(height: 6),
-              Text('Комфортные апартаменты для вашего отдыха',
-                style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.3)),
+              Text('Добро пожаловать\nв Бухару',
+                style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
+                  height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
+              SizedBox(height: 9),
+              Text('Найдите апартаменты для вашего отдыха',
+                style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 21),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
@@ -779,7 +812,7 @@ class GuestPage extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.35 : .98,
+              childAspectRatio: columns == 1 ? 1.42 : 1.02,
             ),
             itemBuilder: (context, index) => StayCard(
               stay: items[index],
@@ -1351,7 +1384,7 @@ class StayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(13),
+    borderRadius: BorderRadius.circular(22),
     child: Material(
       color: const Color(0xAA1A2232),
       child: InkWell(
@@ -1363,36 +1396,51 @@ class StayCard extends StatelessWidget {
             errorBuilder: (_, __, ___) => Container(color: stay.color)),
           const DecoratedBox(decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0x00000000), Color(0x33000000), Color(0xE8000000)],
-              stops: [0, .42, 1]),
+              colors: [Color(0x08000000), Color(0x30000000), Color(0xF0000000)],
+              stops: [0, .40, 1]),
           )),
-          Positioned(left: 9, right: 8, bottom: 9, child: Column(
+          Positioned(left: 13, right: 13, bottom: 13, child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 11, height: 1.08, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
+                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
+              const SizedBox(height: 8),
               Row(children: [
                 if (stay.details.isNotEmpty) ...[
-                  const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 12),
-                  const SizedBox(width: 3),
+                  Icon(CupertinoIcons.star_fill, color: guestAccent, size: 12),
+                  const SizedBox(width: 4),
                   Expanded(child: Text(stay.details, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 9))),
-                  const SizedBox(width: 6),
+                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w500))),
+                  const SizedBox(width: 5),
                 ] else
                   const Expanded(child: Text('Рейтинг и отзывы',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: 9))),
-                Text('от ${stay.displayPrice}', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: Colors.white70, fontSize: 10))),
+                Flexible(child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0x66313D54),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white.withValues(alpha: .20)),
+                      ),
+                      child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                )),
               ]),
             ],
           )),
-          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-            border: Border.all(color: Colors.white.withValues(alpha: .27), width: .8),
-            borderRadius: BorderRadius.circular(13),
-          ))),
+          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+            border: Border.all(color: Colors.white.withValues(alpha: .28), width: 1),
+            borderRadius: BorderRadius.circular(22),
+          )))),
         ]),
       ),
     ),
