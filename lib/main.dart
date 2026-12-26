@@ -1017,33 +1017,26 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
     final temperature = _weather?.temperature;
     final temperatureLabel = temperature == null
         ? '—°'
-        : '${temperature > 0 ? '+' : ''}$temperature°';
+        : '${temperature > 0 ? '+' : ''}${temperature}°';
     final emoji = _weather == null
         ? '☁️'
         : weatherEmojiForCode(_weather!.code, isDay: _weather!.isDay);
 
+    // Plain inline weather information: no pill, card, border, fill or highlight.
     return Semantics(
       button: true,
       label: 'Открыть погоду в Бухаре. Температура: $temperatureLabel',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(15),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(emoji, style: const TextStyle(fontSize: 19)),
-              const SizedBox(width: 7),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(temperatureLabel, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
-                const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
-              ]),
-              const SizedBox(width: 3),
-              const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 12),
-            ]),
-          ),
-        ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(emoji, style: const TextStyle(fontSize: 19)),
+          const SizedBox(width: 7),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(temperatureLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
+            const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
+          ]),
+        ]),
       ),
     );
   }
@@ -1069,56 +1062,69 @@ class GuestPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < 390;
-    return Frame(child: ListView(
-      padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 6),
-      children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
-            Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
-          ])),
-          HomeWeatherChip(onTap: onWeatherTap),
-        ]),
-        const SizedBox(height: 25),
-        const Padding(
-          padding: EdgeInsets.only(left: 2, right: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Добро пожаловать\nв Бухару',
-                style: TextStyle(fontFamily: isOwnerBuild ? 'PlusJakartaSans' : null, fontSize: 29,
-                  height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
-              SizedBox(height: 9),
-              Text('Найдите апартаменты для вашего отдыха',
-                style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
-            ],
+    return Frame(
+      child: LayoutBuilder(
+        builder: (context, viewport) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 6),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: viewport.maxHeight - 16),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
+                      Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
+                    ])),
+                    HomeWeatherChip(onTap: onWeatherTap),
+                  ]),
+                  const SizedBox(height: 25),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 2, right: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Добро пожаловать\nв Бухару',
+                          style: TextStyle(fontFamily: isOwnerBuild ? 'PlusJakartaSans' : null, fontSize: 29,
+                            height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
+                        SizedBox(height: 9),
+                        Text('Найдите апартаменты для вашего отдыха',
+                          style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
+                  LayoutBuilder(builder: (context, constraints) {
+                    final columns = constraints.maxWidth < 340 ? 1 : 2;
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: items.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: columns == 1 ? 1.15 : 1.0,
+                      ),
+                      itemBuilder: (context, index) => StayCard(
+                        stay: items[index],
+                        onTap: () {
+                          AppLog.userAction('Нажатие карточки квартиры', items[index].title);
+                          onBook(items[index]);
+                        },
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
           ),
         ),
-        SizedBox(height: (MediaQuery.sizeOf(context).height * .095).clamp(64.0, 92.0)),
-        if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
-        LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth < 340 ? 1 : 2;
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.15 : 1.0,
-            ),
-            itemBuilder: (context, index) => StayCard(
-              stay: items[index],
-              onTap: () {
-                AppLog.userAction('Нажатие карточки квартиры', items[index].title);
-                onBook(items[index]);
-              },
-            ),
-          );
-        }),
-      ],
-    ));
+      ),
+    );
   }
 }
 class _PhotoAction extends StatelessWidget {
