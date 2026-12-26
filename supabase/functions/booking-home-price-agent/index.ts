@@ -162,25 +162,19 @@ Deno.serve(async (request: Request) => {
     const status = subtotal === null ? "partial" : "estimated";
     const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public catalog prices and general internet search fallbacks are estimates, not verified stock/region prices. A low-confidence market-search approximation may be used when exact product pricing is unavailable; owner fulfillment starts only after reservation payment.", completed_at:new Date().toISOString() }).eq("id",run.id);
     if (updateError) return json(500,{error:"Could not save agent result"});
-    if (total !== null) {
-      const { data: currentReservation, error: reservationReadError } = await admin.from("reservations")
-        .select("id,guest_id,accommodation_total,services_total,payment_status,status")
-        .eq("id",reservation.id).eq("guest_id",user.id).maybeSingle();
-      if (reservationReadError || !currentReservation) return json(500,{error:"Could not reload reservation for final price"});
-      if (["paid","refunded"].includes(currentReservation.payment_status) ||
-          ["cancelled","declined","checked_out"].includes(currentReservation.status))
-        return json(409,{error:"Reservation is no longer editable; price estimate saved but booking total not changed"});
-      const {data: finalTotal, error: reservationUpdateError} = await admin.rpc("apply_shopping_estimate_to_booking",{
-        p_reservation_id:reservation.id,p_guest_id:user.id,p_product_total:total
-      });
-      if (reservationUpdateError || typeof finalTotal !== "number")
-        return json(409,{error:"Could not atomically apply agent estimate to reservation total"});
-      await admin.from("reservation_grocery_orders").update({
-        supplier_subtotal:subtotal,markup_percent:30.00,customer_quote_total:total,
-        quote_status:"requested",status:"requested",updated_at:new Date().toISOString()
-      }).eq("reservation_id",reservation.id).eq("guest_id",user.id);
+    if (subtotal !== null) {
+      // Keep the agent's supplier-side estimate separate from the customer quote.
+      // Only the owner quote RPC may create the final 30% customer quote, and the
+      // guest must explicitly accept it before it is included in the reservation total.
+      const { error: orderUpdateError } = await admin.from("reservation_grocery_orders").update({
+        supplier_subtotal:subtotal,
+        markup_percent:30.00,
+        updated_at:new Date().toISOString()
+      }).eq("reservation_id",reservation.id).eq("guest_id",user.id)
+        .eq("quote_status","requested");
+      if (orderUpdateError) return json(500,{error:"Could not save supplier-side estimate for owner review"});
     }
-    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, final_booking_total:total===null?null:"server-calculated accommodation + selected services + products", price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
+    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:true, final_booking_total:null, price_note:"This is a preliminary estimate only. The owner must confirm the customer quote, and you must accept it before it is added to the booking total."});
   }
   if (payload.mode === "monitor") {
     if (!user) return json(401,{error:"Owner session required"});
