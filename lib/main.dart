@@ -2645,6 +2645,7 @@ class _OwnerPageState extends State<OwnerPage> {
   List<Map<String, dynamic>> _tasks = const [];
   List<Map<String, dynamic>> _apartments = const [];
   List<int> _reviewRatings = const [];
+  List<Map<String, dynamic>> _groceryOrders = const [];
 
   @override
   void initState() {
@@ -2669,6 +2670,7 @@ class _OwnerPageState extends State<OwnerPage> {
         BookingBackend.loadOwnerTasks(),
         BookingBackend.loadOwnerApartments(),
         BookingBackend.loadOwnerReviewRatings(),
+        BookingBackend.loadOwnerGroceryOrders(),
       ]);
       // Keep pending/unpaid requests visible to the owner for review and negotiation.
       // Operational tasks remain linked to paid reservations only.
@@ -2682,6 +2684,7 @@ class _OwnerPageState extends State<OwnerPage> {
           .toList(growable: false);
       _apartments = results[2];
       _reviewRatings = results[3];
+      _groceryOrders = results[4];
       AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
     } catch (e) {
       _error = e.toString();
@@ -2845,14 +2848,24 @@ class _OwnerPageState extends State<OwnerPage> {
     final activeReservations = _rows.where((row) =>
       row['status'] == 'confirmed' || row['status'] == 'preparing' ||
       row['status'] == 'ready_for_arrival' || row['status'] == 'checked_in').toList();
-    final transport = activeReservations.where((row) {
-      final note = (row['guest_note'] ?? '').toString().toLowerCase();
-      return note.contains('водитель') || note.contains('трансфер');
-    }).toList();
+    bool reservationHasService(Map<String, dynamic> reservation, List<String> tokens) {
+      final services = (reservation['reservation_services'] as List? ?? const [])
+          .whereType<Map>();
+      return services.any((service) {
+        final text = '${service['service_name'] ?? ''} ${service['guest_details'] ?? ''}'.toLowerCase();
+        return tokens.any(text.contains);
+      });
+    }
+    final transport = activeReservations.where((row) =>
+      reservationHasService(row, ['трансфер', 'водитель', 'автомобиль', 'transfer', 'driver'])).toList();
     final guideRequests = activeReservations.where((row) =>
-      (row['guest_note'] ?? '').toString().toLowerCase().contains('гид')).toList();
+      reservationHasService(row, ['гид', 'guide'])).toList();
+    final groceryReservationIds = _groceryOrders
+        .map((order) => order['reservation_id']?.toString())
+        .whereType<String>()
+        .toSet();
     final productRequests = activeReservations.where((row) =>
-      (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
+      groceryReservationIds.contains(row['id']?.toString())).toList();
     // Dashboard metrics use actual owner inventory, reservation timestamps and review rows.
     // Missing server values are displayed as unavailable rather than fabricated.
     final monthBookings = _rows.where((row) {
