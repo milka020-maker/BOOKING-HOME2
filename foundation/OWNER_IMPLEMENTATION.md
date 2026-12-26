@@ -71,7 +71,7 @@ This is a working progress ledger. It does not claim the Owner app is complete o
 - Exact pixel geometry, original logo placement, icon shapes, font sizes/weights, crop and all screen states must be measured against the owner template. Logo placement remains deferred by the current visual-acceptance instruction until explicitly authorized; do not draw or substitute a logo.
 - Owner reference screenshot comparison on actual iPhone and iPad; aligned overlay/diff, safe-area, Dynamic Type, VoiceOver, touch target, frame performance and scroll tests.
 - Owner apartment data, image ordering/upload/delete and amenities require live Supabase RLS/storage runtime checks and a visual pass; source UI alone is not acceptance.
-- Calendar currently has local/demo blocked/reserved dates and must be replaced by server-backed availability/owner date controls.
+- Owner calendar source now uses apartment selection, server occupied ranges, owner blocked dates, month navigation and block/unblock RPC actions; still blocked on migration replay, Supabase RLS/runtime and guest-availability regression verification.
 - Owner service request fulfillment, transport/guide details and reminder generation must use structured reservation-service/order records, not guest-note keyword heuristics.
 - Reservation chat/reports/diagnostic journal/push and automatic email delivery require full end-to-end backend and delivery verification.
 - Payment callback, idempotency, reservation confirmation, 15-minute server expiry and owner event notification remain live-integration blockers.
