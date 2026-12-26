@@ -4356,7 +4356,11 @@ class _CalendarPageState extends State<CalendarPage> {
                       await _loadCalendarData();
                       if (mounted) setState(() {});
                     } catch (e) {
-                      AppLog.add('Ошибка открытия диапазона', e.toString());
+                      final rangeId = range['id']?.toString() ?? 'unknown';
+                      AppLog.add('Ошибка открытия диапазона', '$rangeId · $e');
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Не удалось открыть даты: $e')),
+                      );
                     }
                   }
                 },
