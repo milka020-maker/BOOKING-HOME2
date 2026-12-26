@@ -173,7 +173,7 @@ class BookingBackend {
     required Uint8List bytes,
     required String contentType,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     if (bytes.isEmpty || bytes.length > 12 * 1024 * 1024) {
       throw ArgumentError('Фото должно быть не пустым и не превышать 12 МБ.');
     }
@@ -202,7 +202,7 @@ class BookingBackend {
     required String photoId,
     required String storagePath,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     await client.storage.from('booking-home-apartments').remove([storagePath]);
     await client.from('apartment_photos').delete().eq('id', photoId);
   }
@@ -224,7 +224,7 @@ class BookingBackend {
     required String apartmentId,
     required List<Map<String, String>> amenities,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final result = await client.rpc('owner_replace_apartment_amenities', params: {
       'p_apartment_id': apartmentId,
       'p_amenities': amenities,
@@ -255,7 +255,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerGroceryOrders() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client.rpc('owner_list_grocery_orders');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
@@ -284,7 +284,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerShoppingAgentRuns() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client.rpc('owner_list_shopping_agent_runs');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
@@ -294,7 +294,7 @@ class BookingBackend {
     required String listingUrl,
     String? apartmentId,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final result = await client.rpc('owner_add_market_listing_source', params: {
       'p_source_name': sourceName,
       'p_listing_url': listingUrl,
@@ -305,7 +305,7 @@ class BookingBackend {
   }
 
   static Future<Map<String, dynamic>> runMarketPriceMonitor(String sourceId) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final response = await client.functions.invoke('booking-home-price-agent', body: {
       'mode': 'monitor',
       'source_id': sourceId,
@@ -317,13 +317,13 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerMarketSources() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client.rpc('owner_list_market_sources');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerMarketObservations() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client.rpc('owner_list_market_observations');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
@@ -439,7 +439,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerApartments() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client
         .from('apartments')
         .select('id, title, description, nightly_price, currency, max_guests, active')
@@ -451,7 +451,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerServices() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client
         .from('service_catalog')
         .select('id, owner_id, name, description, price, currency, enabled, created_at')
@@ -467,7 +467,7 @@ class BookingBackend {
     required String description,
     required int price,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     if (name.trim().length < 2 || name.trim().length > 100 ||
         description.trim().length > 2000 || price < 0 || price > 1000000000) {
       throw ArgumentError('Проверьте название, описание и цену услуги.');
@@ -555,7 +555,7 @@ class BookingBackend {
     required int nightlyPrice,
     required int maxGuests,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     await client.rpc(
       'owner_update_apartment_listing_details',
       params: {
@@ -569,7 +569,7 @@ class BookingBackend {
   }
 
   static Future<List<int>> loadOwnerReviewRatings() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client
         .from('apartment_reviews')
         .select('rating, apartments!inner(owner_id)')
@@ -580,7 +580,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerReservations() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client
         .from('reservations')
         .select('id, apartment_id, guest_id, created_at, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id), reservation_services(service_name, quantity, unit_price, guest_details)')
@@ -594,7 +594,7 @@ class BookingBackend {
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerTasks() async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     final rows = await client
         .from('reservation_tasks')
         .select('id, reservation_id, title, details, due_at, status, completed_at')
@@ -606,7 +606,7 @@ class BookingBackend {
   }
 
   static Future<void> completeOwnerTask(String taskId) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     await client.rpc('owner_complete_reservation_task', params: {
       'p_task_id': taskId,
     });
@@ -656,7 +656,7 @@ class BookingBackend {
     required String status,
     String? ownerNote,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     await client.rpc(
       'owner_update_reservation_status',
       params: {
