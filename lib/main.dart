@@ -202,7 +202,7 @@ class BookingApp extends StatelessWidget {
           side: BorderSide(color: dark ? Colors.white.withValues(alpha: .17) : const Color(0xFFDCE2EA))),
       ),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
-        backgroundColor: accent, foregroundColor: const Color(0xFF14200C), elevation: 0,
+        backgroundColor: accent, foregroundColor: Colors.white, elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800),
@@ -944,7 +944,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                     onTap: () => _openPhotoGallery(gallery, index),
                     child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: panel,
-                      child: const Center(child: Icon(Icons.apartment, size: 56, color: muted))),
+                      child: const Center(child: Icon(CupertinoIcons.building_2_fill, size: 56, color: muted))),
                     ),
                   ),
                 ),
@@ -956,10 +956,10 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 Positioned(left: 8, right: 8, top: 4, child: Row(children: [
                   _PhotoAction(icon: CupertinoIcons.back, onTap: () => Navigator.maybePop(context)),
                   const Spacer(),
-                  _PhotoAction(icon: favorite ? Icons.favorite : Icons.favorite_border,
+                  _PhotoAction(icon: favorite ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
                     onTap: () => setState(() => favorite = !favorite), active: favorite),
                   const SizedBox(width: 7),
-                  _PhotoAction(icon: Icons.ios_share, onTap: () => Share.share('${widget.stay.title} · ${widget.stay.place}')),
+                  _PhotoAction(icon: CupertinoIcons.share, onTap: () => Share.share('${widget.stay.title} · ${widget.stay.place}')),
                 ])),
                 Positioned(left: 17, right: 17, bottom: 17, child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -967,13 +967,13 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                     const SizedBox(height: 5),
                     if (widget.stay.details.isNotEmpty)
                       Row(children: [
-                        const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 16),
+                        const Icon(CupertinoIcons.star_fill, color: Color(0xFFFFC84A), size: 16),
                         const SizedBox(width: 4),
                         Text(widget.stay.details, style: const TextStyle(color: Colors.white, fontSize: 11)),
                       ]),
                     const SizedBox(height: 4),
                     Row(children: [
-                      const Icon(Icons.location_on_outlined, color: Colors.white70, size: 14),
+                      const Icon(CupertinoIcons.location, color: Colors.white70, size: 14),
                       const SizedBox(width: 4),
                       Text(widget.stay.place, style: const TextStyle(color: Colors.white, fontSize: 11)),
                     ]),
@@ -1017,7 +1017,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                     borderRadius: BorderRadius.circular(13),
                     child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: panel,
-                        child: const Icon(Icons.image_not_supported_outlined, color: muted)))),
+                        child: const Icon(CupertinoIcons.photo, color: muted)))),
                   ),
                 ),
               )),
@@ -1037,7 +1037,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
-                icon: const Icon(Icons.rate_review_outlined), label: const Text('Открыть отзывы'),
+                icon: const Icon(CupertinoIcons.star_bubble), label: const Text('Открыть отзывы'),
               ),
             ]))),
         ]))),
@@ -1265,7 +1265,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setDialogState(() => rating = index + 1),
-                  icon: Icon(Icons.star_rounded, color: index < rating ? const Color(0xFFFFC84A) : Colors.white24, size: 28),
+                  icon: Icon(CupertinoIcons.star_fill, color: index < rating ? const Color(0xFFFFC84A) : Colors.white24, size: 28),
                 ))),
               TextField(
                 controller: controller,
@@ -1332,7 +1332,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
               style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
-            IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+            IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
           ]),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null) InfoPanel('Не удалось загрузить отзывы', _error!),
@@ -1344,7 +1344,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
               border: Border.all(color: Colors.white.withValues(alpha: .09))),
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.star_rounded, color: Color(0xFFFFC84A), size: 27),
+                const Icon(CupertinoIcons.star_fill, color: Color(0xFFFFC84A), size: 27),
                 const SizedBox(width: 7),
                 Text(average, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
               ]),
@@ -1352,7 +1352,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
                 style: const TextStyle(color: muted, fontSize: 10)),
               const SizedBox(height: 7),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (index) =>
-                Icon(Icons.star, color: index < (_reviews.isEmpty ? 5 : double.tryParse(average)!.round())
+                Icon(CupertinoIcons.star, color: index < (_reviews.isEmpty ? 5 : double.tryParse(average)!.round())
                   ? const Color(0xFFFFC84A) : Colors.white24, size: 19))),
             ]),
           ),
@@ -1363,7 +1363,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: .08))),
             child: Column(children: [
-              const Icon(Icons.rate_review_outlined, size: 32, color: muted),
+              const Icon(CupertinoIcons.star_bubble, size: 32, color: muted),
               const SizedBox(height: 9),
               const Text('Отзывы гостей', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -1385,7 +1385,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
                   style: const TextStyle(color: muted, fontSize: 9)),
               ]),
               const SizedBox(height: 4),
-              Row(children: List.generate(5, (index) => Icon(Icons.star_rounded,
+              Row(children: List.generate(5, (index) => Icon(CupertinoIcons.star_fill,
                 color: index < ((review['rating'] as num?)?.toInt() ?? 0)
                   ? const Color(0xFFFFC84A) : Colors.white24, size: 14))),
               const SizedBox(height: 7),
@@ -1418,16 +1418,16 @@ class SearchPanel extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
       const SizedBox(height: 14),
-      const SearchInfo(Icons.location_on_outlined, 'Город', 'Бухара, Узбекистан'),
+      const SearchInfo(CupertinoIcons.location, 'Город', 'Бухара, Узбекистан'),
       const Divider(color: Colors.white12, height: 24),
       const Wrap(spacing: 26, runSpacing: 14, children: [
-        SearchInfo(Icons.calendar_today_outlined, 'Заезд', 'Выбрать дату'),
-        SearchInfo(Icons.event_available_outlined, 'Выезд', 'Выбрать дату'),
-        SearchInfo(Icons.people_outline, 'Гости', '2 взрослых'),
+        SearchInfo(CupertinoIcons.calendar, 'Заезд', 'Выбрать дату'),
+        SearchInfo(CupertinoIcons.calendar, 'Выезд', 'Выбрать дату'),
+        SearchInfo(CupertinoIcons.person_2, 'Гости', '2 взрослых'),
       ]),
       const SizedBox(height: 15),
       FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
-        icon: const Icon(Icons.search), label: const Text('Найти квартиру'),
+        icon: const Icon(CupertinoIcons.search), label: const Text('Найти квартиру'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
     ]));
 }
@@ -1807,7 +1807,7 @@ class _BookingPageState extends State<BookingPage> {
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month - 1)),
-            icon: const Icon(Icons.chevron_left, size: 18),
+            icon: const Icon(CupertinoIcons.chevron_left, size: 18),
           ),
           Text(_monthName(visibleMonth), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
           IconButton(
@@ -1815,7 +1815,7 @@ class _BookingPageState extends State<BookingPage> {
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             onPressed: () => setState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1)),
-            icon: const Icon(Icons.chevron_right, size: 18),
+            icon: const Icon(CupertinoIcons.chevron_right, size: 18),
           ),
         ]),
         if (_availabilityLoading)
@@ -1877,7 +1877,7 @@ class _BookingPageState extends State<BookingPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: .09)),
       ),
-      child: Material(color: Colors.transparent, child: SwitchListTile(
+      child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(
         value: value,
         onChanged: onChanged,
         activeThumbColor: lime,
@@ -1916,27 +1916,27 @@ class _BookingPageState extends State<BookingPage> {
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: guests > 1 ? () => setState(() => guests--) : null,
-              icon: const Icon(Icons.remove_circle_outline, size: 21),
+              icon: const Icon(CupertinoIcons.minus_circle, size: 21),
             ),
             Text('$guests ${guests == 1 ? 'гость' : 'гостей'}', style: const TextStyle(fontSize: 11)),
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: guests < widget.stay.maxGuests ? () => setState(() => guests++) : null,
-              icon: const Icon(Icons.add_circle_outline, size: 21),
+              icon: const Icon(CupertinoIcons.add_circled, size: 21),
             ),
           ]),
         ),
         const SizedBox(height: 18),
         const Text('Дополнительные услуги', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 9),
-        _serviceTile('Магазин', 'Продукты и товары к приезду', Icons.shopping_cart_outlined,
+        _serviceTile('Магазин', 'Продукты и товары к приезду', CupertinoIcons.cart,
           selected.contains('Продукты к приезду'), (v) => setState(() => v ? selected.add('Продукты к приезду') : selected.remove('Продукты к приезду'))),
-        _serviceTile('Водитель', 'Трансфер и поездки по городу', selected.contains('Автомобиль с водителем') ? Icons.directions_car_filled : Icons.directions_car_outlined,
+        _serviceTile('Водитель', 'Трансфер и поездки по городу', selected.contains('Автомобиль с водителем') ? CupertinoIcons.car : CupertinoIcons.car,
           selected.contains('Встреча и трансфер') || selected.contains('Автомобиль с водителем'), (v) => setState(() {
             if (v) { selected.add('Встреча и трансфер'); }
             else { selected.remove('Встреча и трансфер'); selected.remove('Обратный трансфер'); selected.remove('Автомобиль с водителем'); }
           })),
-        _serviceTile('Гид', 'Экскурсии по Бухаре', Icons.tour_outlined,
+        _serviceTile('Гид', 'Экскурсии по Бухаре', CupertinoIcons.map,
           selected.contains('Поиск гида'), (v) => setState(() => v ? selected.add('Поиск гида') : selected.remove('Поиск гида'))),
         if (selected.contains('Продукты к приезду'))
           Padding(padding: const EdgeInsets.only(top: 4), child: TextField(
@@ -2144,13 +2144,13 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     Row(children: [
       Expanded(child: OutlinedButton.icon(
         onPressed: onDate,
-        icon: const Icon(Icons.calendar_today_outlined, size: 15),
+        icon: const Icon(CupertinoIcons.calendar, size: 15),
         label: Text(_dateLabel(date), style: const TextStyle(fontSize: 10)),
       )),
       const SizedBox(width: 7),
       Expanded(child: OutlinedButton.icon(
         onPressed: onTime,
-        icon: const Icon(Icons.access_time, size: 15),
+        icon: const Icon(CupertinoIcons.clock, size: 15),
         label: Text(_timeLabel(time), style: const TextStyle(fontSize: 10)),
       )),
     ]),
@@ -2187,10 +2187,10 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           ]),
         ),
         const SizedBox(height: 13),
-        _service(Icons.directions_car_outlined, 'Трансфер', 'Аэропорт, железнодорожный или автовокзал', 'Встреча и трансфер'),
-        _service(Icons.directions_car_filled_outlined, 'Водитель по городу', 'Автомобиль с водителем на выбранное время', 'Автомобиль с водителем'),
-        _service(Icons.person_outline, 'Гид', 'Экскурсии по Бухаре', 'Поиск гида'),
-        _service(Icons.shopping_cart_outlined, 'Магазин', 'Продукты и товары к приезду', 'Продукты к приезду'),
+        _service(CupertinoIcons.car, 'Трансфер', 'Аэропорт, железнодорожный или автовокзал', 'Встреча и трансфер'),
+        _service(CupertinoIcons.car, 'Водитель по городу', 'Автомобиль с водителем на выбранное время', 'Автомобиль с водителем'),
+        _service(CupertinoIcons.person, 'Гид', 'Экскурсии по Бухаре', 'Поиск гида'),
+        _service(CupertinoIcons.cart, 'Магазин', 'Продукты и товары к приезду', 'Продукты к приезду'),
         if (_driverSelected) Container(
           margin: const EdgeInsets.only(top: 3, bottom: 10),
           padding: const EdgeInsets.all(13),
@@ -2221,7 +2221,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               minLines: 1,
               maxLines: 2,
             ),
-            Material(color: Colors.transparent, child: SwitchListTile(
+            Material(color: Colors.transparent, child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: _returnTransfer,
               onChanged: (value) => setState(() => _returnTransfer = value),
@@ -2369,7 +2369,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             else ...selected.map((name) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(children: [
-                const Icon(Icons.check_circle, color: Color(0xFF4DBB83), size: 16),
+                const Icon(CupertinoIcons.check_mark_circled, color: Color(0xFF4DBB83), size: 16),
                 const SizedBox(width: 7),
                 Expanded(child: Text(name, style: const TextStyle(fontSize: 10))),
               ]),
@@ -2509,7 +2509,7 @@ class _OwnerPageState extends State<OwnerPage> {
               const SizedBox(height: 3),
               Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
             ])),
-            const Icon(Icons.chevron_right, color: muted, size: 19),
+            const Icon(CupertinoIcons.chevron_right, color: muted, size: 19),
           ]),
         ),
       ),
@@ -2535,7 +2535,7 @@ class _OwnerPageState extends State<OwnerPage> {
               onTap: onTap,
               leading: Icon(icon, size: 18, color: Colors.white70),
               title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
-              trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
+              trailing: const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
               visualDensity: const VisualDensity(vertical: -2),
             ),
           ),
@@ -2685,14 +2685,14 @@ class _OwnerPageState extends State<OwnerPage> {
           child: Row(children: [
             Container(width: 43, height: 43,
               decoration: BoxDecoration(color: const Color(0x553F83FF), borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 23)),
+              child: const Icon(CupertinoIcons.calendar, color: Colors.white, size: 23)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               Text(_error != null ? '—' : '${newRequests.length}',
                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             ])),
-            const Icon(Icons.chevron_right, color: Colors.white70),
+            const Icon(CupertinoIcons.chevron_right, color: Colors.white70),
           ]),
         ),
         const SizedBox(height: 17),
@@ -2705,22 +2705,22 @@ class _OwnerPageState extends State<OwnerPage> {
             productRequests.isEmpty)
           const InfoPanel('Предстоящих задач нет',
             'Когда появятся серверные бронирования, здесь отобразятся новые заявки, заезды, выезды и запросы на транспорт.'),
-        if (newRequests.isNotEmpty) _task(context, Icons.mark_email_unread_outlined,
+        if (newRequests.isNotEmpty) _task(context, CupertinoIcons.envelope,
           'Новые заявки', '${newRequests.length} бронирований ожидают решения',
           onTap: () => _openReservations('новые заявки')),
-        if (arrivals.isNotEmpty) _task(context, Icons.key_outlined,
+        if (arrivals.isNotEmpty) _task(context, CupertinoIcons.key,
           'Заезд завтра', '${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
           onTap: () => _openReservations('заезды завтра')),
-        if (departures.isNotEmpty) _task(context, Icons.cleaning_services_outlined,
+        if (departures.isNotEmpty) _task(context, CupertinoIcons.sparkles,
           'Выезд и уборка завтра', '${departures.length} выездов · подготовьте уборку после гостей',
           onTap: () => _openReservations('выезды и уборка')),
-        if (transport.isNotEmpty) _task(context, Icons.directions_car_outlined,
+        if (transport.isNotEmpty) _task(context, CupertinoIcons.car,
           'Транспортные запросы', '${transport.length} активных заявок содержат запрос водителя или трансфера',
           onTap: () => _openReservations('транспорт')),
-        if (guideRequests.isNotEmpty) _task(context, Icons.tour_outlined,
+        if (guideRequests.isNotEmpty) _task(context, CupertinoIcons.map,
           'Запросы гида', '${guideRequests.length} активных заявок содержат пожелания по гиду',
           onTap: () => _openReservations('гид')),
-        if (productRequests.isNotEmpty) _task(context, Icons.shopping_basket_outlined,
+        if (productRequests.isNotEmpty) _task(context, CupertinoIcons.cart,
           'Подготовить продукты', '${productRequests.length} активных заявок содержат список продуктов',
           onTap: () => _openReservations('продукты')),
         if (_tasks.any((task) => task['status'] != 'done')) ...[
@@ -2794,7 +2794,7 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, CupertinoIcons.bag, 'Заказы продуктов', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
         }),
-        _menu(context, Icons.price_change_outlined, 'Мониторинг рынка', () {
+        _menu(context, CupertinoIcons.tag, 'Мониторинг рынка', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketMonitorPage()));
         }),
         _menu(context, CupertinoIcons.chart_bar, 'Отчёты', () {
@@ -2867,7 +2867,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _loading ? null : _load,
-          icon: const Icon(Icons.refresh)),
+          icon: const Icon(CupertinoIcons.refresh)),
       ]),
       const InfoPanel('Заказы после полной оплаты',
         'Здесь отображаются только полностью оплаченные бронирования. Просмотрите выбранные гостем продукты и услуги и выполните заказ. Агентская цена — ориентир для гостя, согласование цены владельцем не требуется.'),
@@ -3050,7 +3050,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                       ClipRRect(borderRadius: BorderRadius.circular(10),
                         child: Image.network(photo['url'].toString(), fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: panel, child: Icon(Icons.broken_image_outlined, color: muted)))),
+                            color: panel, child: Icon(CupertinoIcons.photo, color: muted)))),
                       Positioned(right: 2, top: 2, child: IconButton(
                         visualDensity: VisualDensity.compact,
                         style: IconButton.styleFrom(backgroundColor: Colors.black87),
@@ -3068,7 +3068,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                             AppLog.add('Ошибка удаления фото квартиры', e.toString());
                           }
                         },
-                        icon: const Icon(Icons.close, size: 15, color: Colors.white),
+                        icon: const Icon(CupertinoIcons.xmark, size: 15, color: Colors.white),
                       )),
                     ]),
                   )).toList()),
@@ -3105,7 +3105,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                         AppLog.add('Ошибка загрузки фото квартиры', e.toString());
                       }
                     },
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    icon: const Icon(CupertinoIcons.photo),
                     label: const Text('Добавить фото'),
                   ),
                   const Divider(height: 24),
@@ -3169,7 +3169,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Каталог владельца недоступен', _error!),
@@ -3189,12 +3189,12 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
           Wrap(alignment: WrapAlignment.end, spacing: 6, children: [
             TextButton.icon(
               onPressed: () => _edit(apartment),
-              icon: const Icon(Icons.edit_outlined, size: 16),
+              icon: const Icon(CupertinoIcons.pencil, size: 16),
               label: const Text('Изменить данные'),
             ),
             TextButton.icon(
               onPressed: () => _manageMedia(apartment),
-              icon: const Icon(Icons.photo_library_outlined, size: 16),
+              icon: const Icon(CupertinoIcons.photo_on_rectangle, size: 16),
               label: const Text('Фото и удобства'),
             ),
           ]),
@@ -3283,9 +3283,11 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
     final userId = BookingBackend.currentUser?.id;
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 16)),
-        backgroundColor: bg,
+      appBar: CupertinoNavigationBar(
+        middle: Text(widget.title, style: const TextStyle(fontFamily: 'Manrope', fontSize: 16)),
+        backgroundColor: bg.withValues(alpha: .88),
+        border: const Border(bottom: BorderSide(color: Colors.white12)),
+        leading: const CupertinoNavigationBarBackButton(color: Colors.white),
       ),
       body: SafeArea(child: Column(children: [
         if (_loading) const LinearProgressIndicator(),
@@ -3351,7 +3353,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
               onPressed: _sending || _error != null ? null : _send,
               icon: _sending
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.send, color: lime),
+                : const Icon(CupertinoIcons.paperplane, color: lime),
             ),
           ]),
         ),
@@ -3404,7 +3406,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Оплаченные бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Очередь заявок недоступна', _error!),
@@ -3555,7 +3557,7 @@ class _CalendarPageState extends State<CalendarPage> {
       final busy = reserved.contains(day);
       final closed = blocked.contains(day);
       final color = busy ? const Color(0xFF8D514C) : closed ? const Color(0xFF6A7280) : const Color(0xFF276B57);
-      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? Icons.event_busy : closed ? Icons.lock_outline : Icons.check, size: 12, color: Colors.white70)])));
+      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
     })),
     const SizedBox(height: 16),
     const Wrap(spacing: 14, runSpacing: 8, children: [Text('● Забронировано', style: TextStyle(color: Color(0xFFE58A7E), fontSize: 11)), Text('● Закрыто владельцем', style: TextStyle(color: Color(0xFFADB8C8), fontSize: 11)), Text('● Свободно', style: TextStyle(color: Color(0xFF68C5A4), fontSize: 11))]),
@@ -3575,7 +3577,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(Icons.room_service_outlined, color: lime)))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(CupertinoIcons.tray, color: lime)))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
@@ -3816,10 +3818,10 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     Row(children: [
       Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
       if (refreshing) const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)),
-      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(Icons.refresh, size: 19), tooltip: 'Обновить прогноз'),
+      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
     Row(children: [
-      const Icon(Icons.location_on_outlined, size: 14, color: muted),
+      const Icon(CupertinoIcons.location, size: 14, color: muted),
       const SizedBox(width: 4),
       const Text('Узбекистан', style: TextStyle(color: muted, fontSize: 10)),
       const Spacer(),
@@ -3868,9 +3870,9 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         ]),
         const Spacer(),
         Row(children: [
-          Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', Icons.water_drop_outlined)),
-          Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', Icons.air)),
-          Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', Icons.speed)),
+          Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', CupertinoIcons.drop)),
+          Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', CupertinoIcons.wind)),
+          Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', CupertinoIcons.speedometer)),
         ]),
       ]))),
     ]),
@@ -3938,8 +3940,8 @@ class ReportsPage extends StatelessWidget {
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFB9C7DC), width: 2)),
             child: const Stack(alignment: Alignment.center, children: [
-              Icon(Icons.assignment_outlined, size: 51, color: Color(0xFFB9C7DC)),
-              Positioned(bottom: 1, right: 0, child: Icon(Icons.check_circle, size: 27, color: Color(0xFF4DBB83))),
+              Icon(CupertinoIcons.doc_text, size: 51, color: Color(0xFFB9C7DC)),
+              Positioned(bottom: 1, right: 0, child: Icon(CupertinoIcons.check_mark_circled, size: 27, color: Color(0xFF4DBB83))),
             ]),
           ),
           const SizedBox(height: 13),
@@ -3978,7 +3980,7 @@ class ReportsPage extends StatelessWidget {
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
               }
             },
-            icon: const Icon(Icons.email_outlined, size: 16),
+            icon: const Icon(CupertinoIcons.mail, size: 16),
             label: const Text('Отправить отчёт', style: TextStyle(fontSize: 10)),
           )),
         ]),
@@ -3993,7 +3995,7 @@ class ReportsPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(color: const Color(0x99242F43), borderRadius: BorderRadius.circular(12)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.check_circle, color: Color(0xFF4DBB83), size: 15),
+          const Icon(CupertinoIcons.check_mark_circled, color: Color(0xFF4DBB83), size: 15),
           const SizedBox(width: 8),
           Expanded(child: Text(event, style: const TextStyle(color: Colors.white70, fontSize: 9, height: 1.35))),
         ]),
@@ -4101,7 +4103,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
       const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
         style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
-      IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+      IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     const InfoPanel('Как работает агент',
       'Сохраняешь публичные объявления конкурентов, агент проверяет страницу и фиксирует найденную цену с датой, ссылкой и фрагментом доказательства. Он не меняет тарифы автоматически. Цена за сутки, вместимость и наличие требуют подтверждения, если источник не указывает их явно.'),
@@ -4112,7 +4114,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     TextField(controller: _url, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Публичная HTTPS-ссылка на объявление')),
     const SizedBox(height: 8),
     FilledButton.icon(onPressed: _loading ? null : _addSource,
-      icon: const Icon(Icons.add_link), label: const Text('Сохранить источник')),
+      icon: const Icon(CupertinoIcons.link), label: const Text('Сохранить источник')),
     const SizedBox(height: 15),
     const Text('ИСТОЧНИКИ ДЛЯ ПРОВЕРКИ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
     if (_loading) const LinearProgressIndicator(),
@@ -4128,7 +4130,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
         Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 9)),
         Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
           onPressed: _loading ? null : () => _run(source),
-          icon: const Icon(Icons.search, size: 15), label: const Text('Проверить сейчас'))),
+          icon: const Icon(CupertinoIcons.search, size: 15), label: const Text('Проверить сейчас'))),
       ]),
     )),
     const SizedBox(height: 15),
@@ -4203,7 +4205,7 @@ class _BookingListPageState extends State<BookingListPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     Row(children: [
       const Expanded(child: Text('Мои бронирования', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold))),
-      IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
+      IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     if (_loading) const LinearProgressIndicator(),
     if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
@@ -4246,7 +4248,7 @@ class _BookingListPageState extends State<BookingListPage> {
           Align(alignment: Alignment.centerRight, child: TextButton.icon(
             onPressed: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
-            icon: const Icon(Icons.chat_bubble_outline, size: 16),
+            icon: const Icon(CupertinoIcons.chat_bubble, size: 16),
             label: const Text('Чат с владельцем'),
           )),
         ]),
@@ -4316,12 +4318,12 @@ class _ProfilePageState extends State<ProfilePage> {
           SizedBox(width: double.infinity, child: user == null
             ? FilledButton.icon(
                 onPressed: _openAuthentication,
-                icon: const Icon(Icons.login),
+                icon: const Icon(CupertinoIcons.person),
                 label: const Text('Войти / Создать аккаунт'),
               )
             : OutlinedButton.icon(
                 onPressed: _signOut,
-                icon: const Icon(Icons.logout),
+                icon: const Icon(CupertinoIcons.rectangle_portrait_and_arrow_right),
                 label: const Text('Выйти из аккаунта'),
               )),
         ]),
@@ -4338,24 +4340,24 @@ class _ProfilePageState extends State<ProfilePage> {
               actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
         title: Text(e),
         subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
-        trailing: const Icon(Icons.chevron_right, color: muted),
+        trailing: const Icon(CupertinoIcons.chevron_right, color: muted),
       ))),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.usageConsent,
-        builder: (context, enabled, _) => SwitchListTile(
+        builder: (context, enabled, _) => SwitchListTile.adaptive(
           value: enabled,
           onChanged: (value) => AppLog.setUsageConsent(value),
-          secondary: const Icon(Icons.privacy_tip_outlined),
+          secondary: const Icon(CupertinoIcons.lock_shield),
           title: const Text('Журнал действий'),
           subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
         ),
       ),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.automaticEmailConsent,
-        builder: (context, enabled, _) => SwitchListTile(
+        builder: (context, enabled, _) => SwitchListTile.adaptive(
           value: enabled,
           onChanged: (value) => AppLog.setAutomaticEmailConsent(value),
-          secondary: const Icon(Icons.mark_email_read_outlined),
+          secondary: const Icon(CupertinoIcons.envelope_badge),
           title: const Text('Автоматически отправлять отчёты'),
           subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 11)),
         ),
@@ -4698,7 +4700,7 @@ class DiagnosticsPage extends StatelessWidget {
       const SizedBox(height: 12),
       FilledButton.icon(
         onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
-        icon: const Icon(Icons.copy), label: const Text('Скопировать отчёт'),
+        icon: const Icon(CupertinoIcons.doc_on_doc), label: const Text('Скопировать отчёт'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
@@ -4717,7 +4719,7 @@ class DiagnosticsPage extends StatelessWidget {
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
           }
         },
-        icon: const Icon(Icons.email_outlined), label: const Text('Отправить отчёт на почту'),
+        icon: const Icon(CupertinoIcons.mail), label: const Text('Отправить отчёт на почту'),
       ),
       const SizedBox(height: 12),
       const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
