@@ -44,7 +44,7 @@ grant execute on function public.owner_list_apartment_blocked_dates(uuid) to aut
 
 create or replace function public.owner_list_apartment_unavailable_periods(p_apartment_id uuid)
 returns table(check_in date,check_out date)
-language sql stable security definer set search_path=public as $
+language sql stable security definer set search_path=public as $$
   select (r.check_in at time zone 'Asia/Tashkent')::date,
          (r.check_out at time zone 'Asia/Tashkent')::date
   from public.reservations r
@@ -106,7 +106,7 @@ grant execute on function public.owner_remove_apartment_blocked_dates(uuid) to a
 
 create or replace function public.guest_create_reservation(
   p_apartment_id uuid,p_check_in timestamptz,p_check_out timestamptz,p_guest_count integer,p_guest_note text default ''
-) returns uuid language plpgsql security definer set search_path=public as $
+) returns uuid language plpgsql security definer set search_path=public as $$
 declare
   v_uid uuid:=auth.uid();
   v_apartment public.apartments%rowtype;
@@ -151,13 +151,13 @@ begin
   return v_reservation_id;
 exception when exclusion_violation then
   raise exception 'Selected dates are no longer available';
-end; $;
+end; $$;
 revoke all on function public.guest_create_reservation(uuid,timestamptz,timestamptz,integer,text) from public;
 grant execute on function public.guest_create_reservation(uuid,timestamptz,timestamptz,integer,text) to authenticated;
 
 -- Replace legacy guest-note keyword task creation with structured reservation services/orders.
 create or replace function public.create_owner_tasks_for_confirmed_reservation()
-returns trigger language plpgsql security definer set search_path=public as $
+returns trigger language plpgsql security definer set search_path=public as $$
 declare v_owner_id uuid;
 begin
   if new.status='confirmed' and old.status is distinct from 'confirmed' then
@@ -195,7 +195,7 @@ begin
     end if;
   end if;
   return new;
-end; $;
+end; $$;
 revoke all on function public.create_owner_tasks_for_confirmed_reservation() from public,anon,authenticated;
 
 drop trigger if exists reservations_create_owner_tasks on public.reservations;
