@@ -2584,6 +2584,14 @@ class _OwnerPageState extends State<OwnerPage> {
     final productRequests = activeReservations.where((row) =>
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
     // Dashboard trend uses actual booking timestamps; missing dates are not fabricated.
+    final today = DateTime.now();
+    final weeklyBookings = List<int>.generate(7, (index) {
+      final day = DateTime(today.year, today.month, today.day).subtract(Duration(days: 6 - index));
+      return _rows.where((row) {
+        final date = _localDate(row['created_at'] ?? row['check_in']);
+        return date != null && date.year == day.year && date.month == day.month && date.day == day.day;
+      }).length;
+    });
 
     return Frame(child: Container(
       color: Colors.transparent,
@@ -2626,7 +2634,23 @@ class _OwnerPageState extends State<OwnerPage> {
             ),
           ),
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 16),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
+              decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .20))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))), Text('7 дней', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
+                const SizedBox(height: 12),
+                SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(weeklyBookings))),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -3378,6 +3402,53 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
       }),
     ],
   ));
+}
+
+class OwnerTrendPainter extends CustomPainter {
+  final List<int> values;
+  OwnerTrendPainter(this.values);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty || size.isEmpty) return;
+    final grid = Paint()..color = Colors.white.withValues(alpha: .12)..strokeWidth = 1;
+    final line = Paint()..color = lime..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..color = lime.withValues(alpha: .12)..style = PaintingStyle.fill;
+    final chart = Rect.fromLTWH(4, 5, size.width - 8, size.height - 22);
+    for (var i = 0; i < 3; i++) {
+      final y = chart.top + chart.height * i / 2;
+      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), grid);
+    }
+    final maxValue = values.fold<int>(1, (a, b) => b > a ? b : a).toDouble();
+    final points = <Offset>[];
+    for (var i = 0; i < values.length; i++) {
+      final x = chart.left + chart.width * i / (values.length - 1);
+      final y = chart.bottom - (values[i] / maxValue) * (chart.height * .82) - chart.height * .08;
+      points.add(Offset(x, y));
+    }
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final previous = points[i - 1], current = points[i];
+      final middle = (previous.dx + current.dx) / 2;
+      path.cubicTo(middle, previous.dy, middle, current.dy, current.dx, current.dy);
+    }
+    final area = Path.from(path)..lineTo(chart.right, chart.bottom)..lineTo(chart.left, chart.bottom)..close();
+    canvas.drawPath(area, fill);
+    canvas.drawPath(path, line);
+    final dot = Paint()..color = lime;
+    for (final point in points) canvas.drawCircle(point, 3.2, dot);
+    final label = TextPainter(textDirection: TextDirection.ltr);
+    for (var i = 0; i < 7; i++) {
+      final x = chart.left + chart.width * i / 6;
+      final d = DateTime.now().subtract(Duration(days: 6 - i));
+      label.text = TextSpan(text: '${d.day}.${d.month}', style: const TextStyle(color: Colors.white70, fontSize: 9));
+      label.layout();
+      label.paint(canvas, Offset(x - label.width / 2, size.height - label.height));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant OwnerTrendPainter oldDelegate) => oldDelegate.values != values;
 }
 
 class MetricCard extends StatelessWidget {
