@@ -53,12 +53,19 @@ Future<void> openDiagnosticEmail(String subject, String body) async {
 }
 Future<bool> deliverDiagnosticReport(String report) async {
   if (BookingBackend.isInitialized && BookingBackend.currentUser != null) {
-    final emailId = await BookingBackend.sendDiagnosticReport(report);
-    AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
-    return true;
+    try {
+      final emailId = await BookingBackend.sendDiagnosticReport(report);
+      AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
+      return true;
+    } catch (error) {
+      // A configured backend does not guarantee that the email Edge Function
+      // or its Resend credentials are deployed. Preserve the failure in the
+      // journal, then offer the user an explicit manual-send fallback.
+      AppLog.add('DIAGNOSTIC EMAIL DELIVERY FAILED', error.toString());
+    }
   }
   await openDiagnosticEmail('[BOOKING HOME] Diagnostic report', report);
-  AppLog.add('DIAGNOSTIC REPORT SHARED MANUALLY', 'System share sheet opened; automatic email delivery was not performed.');
+  AppLog.add('DIAGNOSTIC REPORT SHARED MANUALLY', 'System share sheet opened; automatic email delivery was not confirmed.');
   return false;
 }
 
