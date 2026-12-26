@@ -532,22 +532,30 @@ class _HomePageState extends State<HomePage> {
       });
     }
     final wide = MediaQuery.sizeOf(context).width >= 850;
-    final pages = <Widget>[
-      GuestPage(
-        wide: wide,
-        items: _stays,
-        loading: _catalogLoading,
-        onBook: book,
-        onWeatherTap: () {
-          AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
-          setState(() => tab = 1);
-        },
-      ),
-      const WeatherPage(),
-      BookingListPage(items: reservations),
-      owner ? const OwnerPage() : const ProfilePage(),
-      const ReportsPage(),
-    ];
+    final pages = owner
+        ? <Widget>[
+            const OwnerPage(),
+            const OwnerReservationsPage(),
+            const OwnerGroceryOrdersPage(),
+            const ReportsPage(),
+            const ProfilePage(),
+          ]
+        : <Widget>[
+            GuestPage(
+              wide: wide,
+              items: _stays,
+              loading: _catalogLoading,
+              onBook: book,
+              onWeatherTap: () {
+                AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
+                setState(() => tab = 1);
+              },
+            ),
+            const WeatherPage(),
+            BookingListPage(items: reservations),
+            const ProfilePage(),
+            const ReportsPage(),
+          ];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
