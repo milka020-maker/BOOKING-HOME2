@@ -9,19 +9,20 @@ function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 const UZS = "UZS";
-const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "corp.korzinka.uz", "t.me"]);\nconst allowedMarketHosts = new Set(["airbnb.com", "booking.com", "olx.uz", "uybor.uz", "yandex.com", "2gis.uz", "trip.com", "hotels.com", "expedia.com"]);
+const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "corp.korzinka.uz", "t.me"]);
+const allowedMarketHosts = new Set(["airbnb.com", "booking.com", "olx.uz", "uybor.uz", "yandex.com", "2gis.uz", "trip.com", "hotels.com", "expedia.com"]);
 function cleanText(value: string) {
-  return value.replace(/<script[\\s\\S]*?<\\/script>/gi, " ").replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<\\/(?:div|p|article|li|section|h[1-6])\\s*>|<br\\s*\\/?\\s*>/gi, "\\n")
+  return value.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<\/(?:div|p|article|li|section|h[1-6])\s*>|<br\s*\/?\s*>/gi, "\n")
     .replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&")
-    .split("\\n").map(line=>line.replace(/\\s+/g," ").trim()).filter(Boolean).join("\\n").slice(0, 250000);
+    .split("\n").map(line=>line.replace(/\s+/g," ").trim()).filter(Boolean).join("\n").slice(0, 250000);
 }
 function parsePrice(text: string): number | null {
-  const labeled = text.match(/(?:💵|нарх\\s*:|цена\\s*:|price\\s*:)\\s*([0-9][0-9\\s.,]{2,})/i);
-  const currency = text.match(/([0-9][0-9\\s.,]{2,})\\s*(?:сум|UZS|so['’]?m)/i);
+  const labeled = text.match(/(?:💵|нарх\s*:|цена\s*:|price\s*:)\s*([0-9][0-9\s.,]{2,})/i);
+  const currency = text.match(/([0-9][0-9\s.,]{2,})\s*(?:сум|UZS|so['’]?m)/i);
   const raw = (labeled?.[1] ?? currency?.[1] ?? "").trim();
   if (!raw) return null;
-  const value = Number(raw.replace(/[\\s,.]/g, ""));
+  const value = Number(raw.replace(/[\s,.]/g, ""));
   return Number.isSafeInteger(value) && value >= 100 && value <= 100000000 ? value : null;
 }
 function titleFromPage(text: string, url: string) {
@@ -51,7 +52,7 @@ Deno.serve(async (request: Request) => {
   const { data: { user }, error: authError } = await userClient.auth.getUser();
   if (authError || !user) return json(401, { error: "Invalid or expired session" });
   const admin = createClient(supabaseUrl, serviceKey);
-  let payload: { mode?: unknown; reservation_id?: unknown; run_id?: unknown; source_id?: unknown };
+  let payload: { mode?: unknown; reservation_id?: unknown; run_id?: unknown; source_id?: unknown; items?: unknown };
   try { payload = await request.json(); } catch { return json(400, { error: "Invalid JSON" }); }
   if (payload.mode === "shopping") {
     if (typeof payload.reservation_id !== "string") return json(400, { error: "reservation_id required" });
@@ -89,8 +90,8 @@ Deno.serve(async (request: Request) => {
           if (baseUrl.hostname.includes("korzinka")) searchUrl.searchParams.set("q", item.name);
           const page = await fetchPublicPage(searchUrl);
           const text = cleanText(page);
-          const tokens = item.name.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(token=>token.length>2);
-          const sourceLines = text.split(/\\n/);
+          const tokens = item.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(token=>token.length>2);
+          const sourceLines = text.split(/\n/);
           const matchIndex = sourceLines.findIndex(line => tokens.length>0 &&
             tokens.filter(token=>line.toLowerCase().includes(token)).length/tokens.length>=0.6);
           const evidence = matchIndex < 0 ? "" : sourceLines.slice(Math.max(0,matchIndex-1),Math.min(sourceLines.length,matchIndex+3)).join(" · ");
@@ -118,7 +119,11 @@ Deno.serve(async (request: Request) => {
       .eq("id",payload.source_id).eq("owner_id",user.id).eq("enabled",true).maybeSingle();
     if (error || !source) return json(404,{error:"Market source not found or not owned"});
     let url: URL;
-    try {\n      const host=new URL(source.listing_url).hostname.toLowerCase();\n      if (![...allowedMarketHosts].some(domain=>host===domain || host.endsWith("."+domain))) return json(400,{error:"Listing host is not in the approved public-source allowlist"});\n      url = safeHttpsUrl(source.listing_url, new Set([host]));\n    }
+    try {
+      const host=new URL(source.listing_url).hostname.toLowerCase();
+      if (![...allowedMarketHosts].some(domain=>host===domain || host.endsWith("."+domain))) return json(400,{error:"Listing host is not in the approved public-source allowlist"});
+      url = safeHttpsUrl(source.listing_url, new Set([host]));
+    }
     catch { return json(400,{error:"Only HTTPS listing URLs are allowed"}); }
     try {
       const page=await fetchPublicPage(url), text=cleanText(page);
