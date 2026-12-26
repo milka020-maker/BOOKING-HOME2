@@ -3883,7 +3883,7 @@ class _BookingListPageState extends State<BookingListPage> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _remote = const [];
-  List<Map<String, dynamic>> _offers = const [];
+  List<Map<String, dynamic>> _agentRuns = const [];
   List<Map<String, dynamic>> _groceryOrders = const [];
 
   @override
@@ -3898,57 +3898,18 @@ class _BookingListPageState extends State<BookingListPage> {
     try {
       final results = await Future.wait([
         BookingBackend.loadMyReservations(),
-        BookingBackend.loadGuestPriceOffers(),
         BookingBackend.loadGuestGroceryOrders(),
+        BookingBackend.loadGuestShoppingAgentRuns(),
       ]);
       _remote = results[0];
-      _offers = results[1];
-      _groceryOrders = results[2];
-      AppLog.setIntegration('Guest reservations', 'LIVE · ${_remote.length} RECORDS · ${_offers.where((offer) => offer['status'] == 'pending').length} PRICE OFFERS · ${_groceryOrders.length} PRODUCT ORDERS');
+      _groceryOrders = results[1];
+      _agentRuns = results[2];
+      AppLog.setIntegration('Guest reservations', 'LIVE · ${_remote.length} BOOKINGS · ${_groceryOrders.length} PRODUCT BASKETS · ${_agentRuns.length} PRICE ESTIMATES');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Guest reservations', 'LOAD ERROR', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _respondOffer(String offerId, bool accept) async {
-    try {
-      await BookingBackend.respondToPriceOffer(offerId: offerId, accept: accept);
-      AppLog.add('Ответ на предложение цены', '$offerId · accepted=$accept');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка ответа на предложение цены', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось обработать предложение: $e')),
-      );
-    }
-  }
-
-  Future<void> _respondGroceryQuote(String orderId, bool accept) async {
-    try {
-      await BookingBackend.guestRespondGroceryQuote(orderId: orderId, accept: accept);
-      AppLog.add('Ответ на предложение продуктов', '$orderId · accepted=$accept');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка ответа на предложение продуктов', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось обработать предложение: $e')),
-      );
-    }
-  }
-
-  Future<void> _selectGroceryQuote(String orderId, bool selected) async {
-    try {
-      await BookingBackend.guestSelectGroceryQuote(orderId: orderId, selected: selected);
-      AppLog.add('Изменён состав бронирования: продукты', '$orderId · selected=$selected');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка изменения состава бронирования: продукты', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось обновить сумму бронирования: $e')),
-      );
     }
   }
 
@@ -3960,79 +3921,20 @@ class _BookingListPageState extends State<BookingListPage> {
     ]),
     if (_loading) const LinearProgressIndicator(),
     if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
-    ..._offers.where((offer) => offer['status'] == 'pending').map((offer) => Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(color: const Color(0xAA34475D), borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white24)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Новое предложение владельца', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 5),
-        Text('${offer['proposed_total']} ${offer['currency']} · действует до ${offer['expires_at']}',
-          style: const TextStyle(color: Colors.white, fontSize: 12)),
-        if ((offer['note']?.toString() ?? '').isNotEmpty)
-          Text(offer['note'].toString(), style: const TextStyle(color: muted, fontSize: 10)),
-        Wrap(spacing: 8, children: [
-          FilledButton(onPressed: () => _respondOffer(offer['id'].toString(), true),
-            child: const Text('Принять')),
-          OutlinedButton(onPressed: () => _respondOffer(offer['id'].toString(), false),
-            child: const Text('Отклонить')),
-        ]),
-      ]),
-    )),
     ..._groceryOrders.map((order) {
-      final orderId = order['id'].toString();
+      final reservationId = order['reservation_id']?.toString();
       final items = (order['items'] as List? ?? const [])
           .whereType<Map>()
           .map((item) => '${item['name']} × ${item['quantity']}')
           .join(' · ');
-      final status = order['quote_status']?.toString() ?? 'requested';
-      final total = order['customer_quote_total'] is num
-          ? _groupThousands((order['customer_quote_total'] as num).toInt())
-          : null;
-      final included = order['included_in_booking'] == true;
-      return Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(color: const Color(0xAA26364B),
-          borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.white12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Магазин · заказ продуктов', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 5),
-          Text(items, style: const TextStyle(color: muted, fontSize: 11)),
-          const SizedBox(height: 5),
-          if (status == 'requested')
-            const Text('Список отправлен владельцу. Ожидается расчёт стоимости.',
-              style: TextStyle(color: Color(0xFFFFC46B), fontSize: 10)),
-          if (status == 'quoted') ...[
-            Text('Предложение владельца: $total UZS',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            if (order['deadline'] != null)
-              Text('Действует до: ${order['deadline']}',
-                style: const TextStyle(color: muted, fontSize: 9)),
-            Wrap(spacing: 8, children: [
-              FilledButton(onPressed: () => _respondGroceryQuote(orderId, true),
-                child: const Text('Принять')),
-              OutlinedButton(onPressed: () => _respondGroceryQuote(orderId, false),
-                child: const Text('Отклонить')),
-            ]),
-          ],
-          if (status == 'accepted') ...[
-            Text('Согласовано: $total UZS',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: included,
-              onChanged: (value) => _selectGroceryQuote(orderId, value),
-              title: const Text('Включить в сумму бронирования', style: TextStyle(fontSize: 11)),
-              subtitle: const Text('Изменение доступно до оплаты', style: TextStyle(color: muted, fontSize: 9)),
-            ),
-          ],
-          if (status == 'declined' || status == 'expired')
-            Text(status == 'declined' ? 'Предложение отклонено' : 'Срок предложения истёк',
-              style: const TextStyle(color: muted, fontSize: 10)),
-        ]),
+      final run = _agentRuns.firstWhere(
+        (entry) => entry['reservation_id']?.toString() == reservationId,
+        orElse: () => const <String, dynamic>{},
       );
+      final estimate = run['customer_estimate_total'] is num
+          ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
+          : 'Оценка цены ещё не рассчитана';
+      return InfoPanel('Корзина дополнительных товаров', '$items\\nПредварительный ориентир агента: $estimate\\nБронирование: $reservationId');
     }),
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
