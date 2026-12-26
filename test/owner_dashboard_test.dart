@@ -15,7 +15,19 @@ void main() {
     expect(find.text('Заезд завтра'), findsNothing);
     expect(find.text('Выезд и уборка завтра'), findsNothing);
     expect(find.text('Транспортные запросы'), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.text('Мои апартаменты'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Мои апартаменты'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Мониторинг рынка'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Мониторинг рынка'), findsOneWidget);
   });
 }
