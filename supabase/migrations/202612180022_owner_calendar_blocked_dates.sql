@@ -42,6 +42,22 @@ $$;
 revoke all on function public.owner_list_apartment_blocked_dates(uuid) from public;
 grant execute on function public.owner_list_apartment_blocked_dates(uuid) to authenticated;
 
+create or replace function public.owner_list_apartment_unavailable_periods(p_apartment_id uuid)
+returns table(check_in date,check_out date)
+language sql stable security definer set search_path=public as $
+  select (r.check_in at time zone 'Asia/Tashkent')::date,
+         (r.check_out at time zone 'Asia/Tashkent')::date
+  from public.reservations r
+  join public.apartments a on a.id=r.apartment_id
+  where r.apartment_id=p_apartment_id and a.owner_id=auth.uid()
+    and r.status in ('requested','confirmed','preparing','ready_for_arrival','checked_in')
+    and (r.status<>'requested' or r.payment_deadline_at is null or r.payment_deadline_at>now())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  order by r.check_in;
+$;
+revoke all on function public.owner_list_apartment_unavailable_periods(uuid) from public;
+grant execute on function public.owner_list_apartment_unavailable_periods(uuid) to authenticated;
+
 create or replace function public.owner_add_apartment_blocked_dates(
   p_apartment_id uuid,p_start_date date,p_end_date date,p_reason text default 'Закрыто владельцем'
 ) returns uuid language plpgsql security definer set search_path=public as $$
