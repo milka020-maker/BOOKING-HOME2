@@ -3507,8 +3507,10 @@ class InfoPanel extends StatelessWidget {
   const InfoPanel(this.title, this.body, {super.key});
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(19),
-    child: Container(
+    borderRadius: BorderRadius.circular(21),
+    child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -3535,6 +3537,7 @@ class InfoPanel extends StatelessWidget {
           const SizedBox(height: 7),
           Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
         ],
+      ),
       ),
     ),
   );
