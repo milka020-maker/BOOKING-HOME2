@@ -515,6 +515,7 @@ class BookingBackend {
         .from('reservations')
         .select('id, apartment_id, guest_id, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id)')
         .eq('apartments.owner_id', currentUser!.id)
+        .eq('payment_status', 'paid')
         .order('created_at', ascending: false);
     return (rows as List<dynamic>)
         .map((row) => Map<String, dynamic>.from(row as Map))
