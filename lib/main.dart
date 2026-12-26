@@ -2853,7 +2853,7 @@ class _OwnerPageState extends State<OwnerPage> {
           .whereType<Map>();
       return services.any((service) {
         final text = '${service['service_name'] ?? ''} ${service['guest_details'] ?? ''}'.toLowerCase();
-        return tokens.any(text.contains);
+        return tokens.any((token) => text.contains(token));
       });
     }
     final transport = activeReservations.where((row) =>
