@@ -2624,16 +2624,17 @@ class _OwnerPageState extends State<OwnerPage> {
             borderRadius: BorderRadius.circular(17),
             border: Border.all(color: Colors.white.withValues(alpha: .16)),
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: ListTile(
-              dense: true,
-              onTap: onTap,
-              leading: Icon(icon, size: 18, color: Colors.white70),
-              title: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
-              trailing: const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
-              visualDensity: const VisualDensity(vertical: -2),
-            ),
+          child: CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            minimumSize: const Size(0, 50),
+            onPressed: onTap,
+            child: Row(children: [
+              Icon(icon, size: 18, color: Colors.white70),
+              const SizedBox(width: 10),
+              Expanded(child: Text(title, style: const TextStyle(
+                fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
+              const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
+            ]),
           ),
         ),
       ),
@@ -4442,19 +4443,39 @@ class _ProfilePageState extends State<ProfilePage> {
         ]),
       ),
       const SizedBox(height: 12),
-      ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка'].map((e) => Card(color: panel, margin: const EdgeInsets.only(bottom: 7), child: ListTile(
-        onTap: e == 'Тема оформления'
-          ? () => AppearanceController.showChooser(context)
-          : e == 'Конфиденциальность'
-            ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
-            : () => showCupertinoDialog<void>(context: context, builder: (dialogContext) => CupertinoAlertDialog(
-              title: Text(e),
-              content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Синхронизация избранного ещё не подключена.' : e == 'Личные данные' ? 'Редактирование личных данных будет доступно после подключения профиля к форме настроек.' : e == 'Уведомления' ? 'Push-уведомления ещё не подключены.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
-              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
-        title: Text(e),
-        subtitle: e == 'Тема оформления' ? ValueListenableBuilder<ThemeMode>(valueListenable: AppearanceController.mode, builder: (_, mode, __) => Text(mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве', style: const TextStyle(color: muted, fontSize: 11))) : null,
-        trailing: const Icon(CupertinoIcons.chevron_right, color: muted),
-      ))),
+      ...['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка'].map((e) => Container(
+        margin: const EdgeInsets.only(bottom: 7),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        ),
+        child: CupertinoButton(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          minimumSize: const Size(0, 54),
+          onPressed: e == 'Тема оформления'
+            ? () => AppearanceController.showChooser(context)
+            : e == 'Конфиденциальность'
+              ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
+              : () => showCupertinoDialog<void>(context: context, builder: (dialogContext) => CupertinoAlertDialog(
+                title: Text(e),
+                content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Синхронизация избранного ещё не подключена.' : e == 'Личные данные' ? 'Редактирование личных данных будет доступно после подключения профиля к форме настроек.' : e == 'Уведомления' ? 'Push-уведомления ещё не подключены.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
+                actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))])),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e, style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+                fontWeight: FontWeight.w600, color: Colors.white)),
+              if (e == 'Тема оформления') ValueListenableBuilder<ThemeMode>(
+                valueListenable: AppearanceController.mode,
+                builder: (_, mode, __) => Text(
+                  mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве',
+                  style: const TextStyle(fontFamily: 'Inter', color: muted, fontSize: 10)),
+              ),
+            ])),
+            const Icon(CupertinoIcons.chevron_right, color: muted, size: 17),
+          ]),
+        ),
+      )),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.usageConsent,
         builder: (context, enabled, _) => SwitchListTile.adaptive(
