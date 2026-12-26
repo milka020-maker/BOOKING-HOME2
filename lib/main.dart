@@ -5225,8 +5225,16 @@ class _BookingListPageState extends State<BookingListPage> {
   }
 
   Future<void> _load() async {
-    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) return;
-    setState(() { _loading = true; _error = null; });
+    if (!BookingBackend.isInitialized) return;
+    if (BookingBackend.currentUser == null) {
+      if (mounted) setState(() {
+        _loading = false;
+        _error = 'Войдите в аккаунт в разделе «Профиль», чтобы загрузить серверные бронирования.';
+      });
+      AppLog.setIntegration('Guest reservations', 'AUTHENTICATION REQUIRED');
+      return;
+    }
+    if (mounted) setState(() { _loading = true; _error = null; });
     try {
       final results = await Future.wait([
         BookingBackend.loadMyReservations(),
