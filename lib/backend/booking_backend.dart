@@ -490,7 +490,7 @@ class BookingBackend {
     required int price,
     required bool enabled,
   }) async {
-    _requireAuthenticated();
+    await requireOwnerAccount();
     if (name.trim().length < 2 || name.trim().length > 100 ||
         description.trim().length > 2000 || price < 0 || price > 1000000000) {
       throw ArgumentError('Проверьте название, описание и цену услуги.');
