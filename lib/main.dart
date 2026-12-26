@@ -4264,11 +4264,6 @@ class _CalendarPageState extends State<CalendarPage> {
                       : blocked
                           ? const Color(0x667D8797)
                           : ownerAppleGreen.withValues(alpha: .12);
-                  final border = booked
-                      ? const Color(0x66F07862)
-                      : blocked
-                          ? Colors.white.withValues(alpha: .18)
-                          : ownerAppleGreen.withValues(alpha: .24);
                   return InkWell(
                     onTap: booked || past || _loading ? null : () => _toggleDate(date),
                     borderRadius: BorderRadius.circular(10),
