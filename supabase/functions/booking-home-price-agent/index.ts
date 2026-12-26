@@ -58,6 +58,7 @@ Deno.serve(async (request: Request) => {
   if (!isScheduledMonitor && (authError || !user)) return json(401, { error: "Invalid or expired session" });
   const admin = createClient(supabaseUrl, serviceKey);
   if (payload.mode === "shopping") {
+    if (!user) return json(401,{error:"Guest session required"});
     if (typeof payload.reservation_id !== "string") return json(400, { error: "reservation_id required" });
     const { data: reservation, error } = await userClient.from("reservations").select("id,guest_id,status,payment_status")
       .eq("id",payload.reservation_id).eq("guest_id",user.id).maybeSingle();
@@ -118,6 +119,7 @@ Deno.serve(async (request: Request) => {
     return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:true});
   }
   if (payload.mode === "monitor") {
+    if (!user) return json(401,{error:"Owner session required"});
     const { data: source, error } = await userClient.from("market_listing_sources").select("id,owner_id,source_name,listing_url,apartment_id")
       .eq("id",payload.source_id).eq("owner_id",user.id).eq("enabled",true).maybeSingle();
     if (error || !source) return json(404,{error:"Market source not found or not owned"});
