@@ -3498,6 +3498,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                               } catch (e) {
                                 setDialogState(() => busy = false);
                                 AppLog.add('Ошибка изменения порядка фото', e.toString());
+                                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Не удалось изменить порядок фото: $e')),
+                                );
                               }
                             },
                             icon: const Icon(CupertinoIcons.arrow_down, size: 13, color: Colors.white),
