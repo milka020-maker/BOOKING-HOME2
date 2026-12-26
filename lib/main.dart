@@ -672,8 +672,10 @@ class _HomePageState extends State<HomePage> {
             filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: owner ? const Color(0x77303A4D) : const Color(0xB8141D2B),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .14))),
+                color: owner ? const Color(0x66303A4D) : const Color(0x55303A4D),
+                border: Border(
+                  top: BorderSide(color: Colors.white.withValues(alpha: .22), width: .7),
+                ),
               ),
               child: CupertinoTabBar(
                 currentIndex: tab,
@@ -684,8 +686,9 @@ class _HomePageState extends State<HomePage> {
                 backgroundColor: Colors.transparent,
                 activeColor: owner ? ownerAppleGreen : guestAccent,
                 inactiveColor: Colors.white.withValues(alpha: .72),
-                iconSize: 22,
+                iconSize: 21,
                 border: const Border(top: BorderSide(color: Colors.transparent)),
+                height: 58,
                 items: owner ? const [
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Главная'),
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
