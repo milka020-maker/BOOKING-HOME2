@@ -3835,6 +3835,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Owner reservation queue', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки очереди бронирований владельца', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -3909,7 +3910,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            Text('Статус: ${row['status'] ?? 'не указан'}\nОплата: ${row['payment_status'] ?? 'не указана'}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
+            Text('Статус: ${ownerReservationStatusLabel(row['status'])}\nОплата: ${ownerPaymentStatusLabel(row['payment_status'])}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
               style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
             if (selectedServices.isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
