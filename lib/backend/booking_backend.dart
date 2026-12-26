@@ -434,6 +434,62 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerServices() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('service_catalog')
+        .select('id, owner_id, name, description, price, currency, enabled, created_at')
+        .eq('owner_id', currentUser!.id)
+        .order('created_at', ascending: false);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  static Future<String> createOwnerService({
+    required String name,
+    required String description,
+    required int price,
+  }) async {
+    _requireAuthenticated();
+    if (name.trim().length < 2 || name.trim().length > 100 ||
+        description.trim().length > 2000 || price < 0 || price > 1000000000) {
+      throw ArgumentError('Проверьте название, описание и цену услуги.');
+    }
+    final row = await client.from('service_catalog').insert({
+      'owner_id': currentUser!.id,
+      'name': name.trim(),
+      'description': description.trim(),
+      'price': price,
+      'currency': 'UZS',
+      'enabled': true,
+    }).select('id').single();
+    return row['id'].toString();
+  }
+
+  static Future<void> updateOwnerService({
+    required String serviceId,
+    required String name,
+    required String description,
+    required int price,
+    required bool enabled,
+  }) async {
+    _requireAuthenticated();
+    if (name.trim().length < 2 || name.trim().length > 100 ||
+        description.trim().length > 2000 || price < 0 || price > 1000000000) {
+      throw ArgumentError('Проверьте название, описание и цену услуги.');
+    }
+    final rows = await client.from('service_catalog').update({
+      'name': name.trim(),
+      'description': description.trim(),
+      'price': price,
+      'enabled': enabled,
+    }).eq('id', serviceId).eq('owner_id', currentUser!.id).select('id');
+    if (rows is! List || rows.isEmpty) {
+      throw StateError('Услуга не найдена или не принадлежит владельцу.');
+    }
+  }
+
   static Future<void> updateOwnerApartment({
     required String apartmentId,
     required String title,
