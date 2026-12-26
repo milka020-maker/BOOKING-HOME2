@@ -2650,6 +2650,12 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
               style: const TextStyle(color: muted, fontSize: 9)),
             const Text('Проверить наличие, упаковку, регион и сумму перед отправкой цены гостю.',
               style: TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+            ...((run['source_summary'] as List? ?? const []).whereType<Map>().expand((item) {
+              final candidates = (item['candidates'] as List? ?? const []).whereType<Map>();
+              return candidates.map((candidate) => Text(
+                '${candidate['source'] ?? 'Источник'} · ${candidate['price'] ?? 'цена не найдена'} UZS · ${candidate['confidence'] ?? 0}%\n${candidate['evidence'] ?? ''}\n${candidate['source_url'] ?? ''}',
+                style: const TextStyle(color: muted, fontSize: 8, height: 1.35)));
+            })),
           ]),
         );
       }),
