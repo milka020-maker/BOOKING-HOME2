@@ -346,3 +346,11 @@ Default/production branch: unchanged.
 - The failed run's log archive is unavailable from GitHub (`BlobNotFound`); no analyzer/test output can be inferred from it.
 - Guest release blockers remain: live Supabase configuration and migration replay, verified payment provider callbacks and merchant credentials, verified Opto Go provider access, driver/guide end-to-end data flow, persistent diagnostics/email provider configuration, complete iPhone/iPad visual acceptance, and runtime/device tests. Refer to `foundation/REQUIREMENTS.md` and the blockers above; none are marked complete by this audit.
 - No IPA build, signing, TestFlight/App Store submission, database migration apply, Edge Function deployment, merge, publication or deletion was performed.
+
+
+### Follow-up changes after the active branch audit
+
+- `supabase/functions/booking-home-price-agent/index.ts`: default grocery sourcing now checks the public Opto Go Telegram channel first. The existing public-internet fallback remains. This is **not** an official Opto Go API integration and does not verify stock or exact store prices; see `foundation/REQUIREMENTS.md`.
+- `.github/workflows/build-apk.yml`: the manual Guest IPA workflow now refuses to proceed when the live Supabase project URL or public client key is absent/invalid. This prevents silently packaging a demo/offline IPA.
+- `foundation/REQUIREMENTS.md`: updated the Opto Go row to distinguish source priority from verified provider integration.
+- These changes are committed on the isolated working branch only. No workflow was dispatched, no IPA was built, and no Supabase migration/function was deployed.
