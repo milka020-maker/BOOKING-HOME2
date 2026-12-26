@@ -25,7 +25,7 @@ void main() {
     expect(find.text('Бухара'), findsOneWidget);
     expect(find.text('☀️'), findsOneWidget);
 
-    await tester.tap(find.byType(InkWell));
+    await tester.tap(find.byType(GestureDetector).first);
     expect(openedForecast, isTrue);
   });
 
