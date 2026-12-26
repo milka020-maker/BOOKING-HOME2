@@ -1555,7 +1555,7 @@ class _BookingPageState extends State<BookingPage> {
                 items: items,
               );
               serviceResult = serviceResult == 'не выбраны'
-                  ? 'список продуктов отправлен владельцу'
+                  ? 'продукты добавлены в заказ'
                   : '$serviceResult; список продуктов отправлен владельцу';
               AppLog.add('Создан запрос продуктов', 'Заказ: $orderId · Бронь: $reservationId');
               try {
@@ -1568,13 +1568,13 @@ class _BookingPageState extends State<BookingPage> {
                 if (estimate is num) {
                   serviceResult = '$serviceResult; агент подготовил ориентировочную корзину: ${_groupThousands(estimate.toInt())} UZS';
                   AppLog.add('Ориентировочная корзина агента',
-                    'Итог с 30%: $estimate UZS · confidence: $confidence% · требуется проверка владельцем');
+                    'Итог с 30%: $estimate UZS · confidence: $confidence% · ориентировочная цена');
                 } else {
-                  serviceIssues.add('Агент не подтвердил цены по всем позициям; владелец должен проверить корзину вручную.');
+                  serviceIssues.add('Агент не подтвердил цены по всем позициям; повторный поиск цены требуется.');
                   AppLog.add('Агент закупок: неполная оценка', 'Бронь: $reservationId · результат: ${agent['status']}');
                 }
               } catch (agentError) {
-                serviceIssues.add('Агент цен пока недоступен; заявка передана владельцу без автоматической оценки.');
+                serviceIssues.add('Агент цен пока недоступен; список сохранён, агентскую цену нужно пересчитать.');
                 AppLog.add('Ошибка агента закупок', agentError.toString());
               }
             } catch (e) {
@@ -2526,91 +2526,24 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
       final results = await Future.wait([
         BookingBackend.loadOwnerGroceryOrders(),
         BookingBackend.loadOwnerShoppingAgentRuns(),
+        BookingBackend.loadOwnerReservations(),
       ]);
-      _orders = results[0];
-      _agentRuns = results[1];
+      // Owner fulfillment records are filtered to fully paid reservations.
+      final paidReservationIds = results[2]
+          .where((reservation) => reservation['payment_status'] == 'paid')
+          .map((reservation) => reservation['id'].toString())
+          .toSet();
+      _orders = results[0]
+          .where((order) => paidReservationIds.contains(order['reservation_id']?.toString()))
+          .toList(growable: false);
+      _agentRuns = results[1]
+          .where((run) => paidReservationIds.contains(run['reservation_id']?.toString()))
+          .toList(growable: false);
     } catch (e) {
       _error = e.toString();
       AppLog.add('Ошибка загрузки заказов продуктов владельца', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _quote(Map<String, dynamic> order) async {
-    Map<String, dynamic>? agentRun;
-    for (final run in _agentRuns) {
-      if (run['reservation_id']?.toString() == order['reservation_id']?.toString() &&
-          run['supplier_subtotal'] is num) {
-        agentRun = run;
-        break;
-      }
-    }
-    final controller = TextEditingController(
-      text: (agentRun?['supplier_subtotal'] ?? order['supplier_subtotal'] ?? '').toString(),
-    );
-    final subtotal = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF1B2437),
-        title: const Text('Рассчитать предложение'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Подтверждённая сумма закупки (UZS)',
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text('Сервер автоматически добавит 30%. Гость увидит только итоговую сумму.',
-            style: TextStyle(color: muted, fontSize: 10)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Отмена')),
-          FilledButton(
-            onPressed: () {
-              final value = int.tryParse(controller.text.trim());
-              if (value == null || value < 0) return;
-              Navigator.pop(dialogContext, value);
-            },
-            child: const Text('Отправить предложение'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (subtotal == null) return;
-    try {
-      final total = await BookingBackend.ownerQuoteGroceryOrder(
-        orderId: order['id'].toString(),
-        supplierSubtotal: subtotal,
-      );
-      AppLog.add('Владелец отправил предложение по продуктам',
-        'Заказ: ${order['id']} · закупка: $subtotal · итог с наценкой 30%: $total');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Предложение отправлено: ${_groupThousands(total)} UZS')),
-      );
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка расчёта предложения по продуктам', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось отправить предложение: $e')),
-      );
-    }
-  }
-
-  Future<void> _decline(String orderId) async {
-    try {
-      await BookingBackend.ownerDeclineGroceryOrder(orderId);
-      AppLog.add('Владелец отклонил заказ продуктов', orderId);
-      await _load();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Не удалось отклонить запрос: $e')),
-      );
     }
   }
 
@@ -2626,39 +2559,8 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         IconButton(onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh)),
       ]),
-      const InfoPanel('Агент закупок',
-        'Агент анализирует публичные страницы Korzinka и OptoGo, собирает совпадения и предварительную корзину. Проверенные остатки и итоговую закупочную сумму владелец подтверждает перед отправкой гостю.'),
-      ..._agentRuns.where((run) => run['status'] == 'estimated' || run['status'] == 'partial').map((run) {
-        final items = (run['request_items'] as List? ?? const [])
-          .whereType<Map>().map((item) => '${item['name']} × ${item['quantity']}').join(' · ');
-        final subtotal = run['supplier_subtotal'] is num
-          ? '${_groupThousands((run['supplier_subtotal'] as num).toInt())} UZS'
-          : 'не удалось найти все цены';
-        final total = run['customer_estimate_total'] is num
-          ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
-          : 'неполная оценка';
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xAA304B78), borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Агент · бронь ${run['reservation_id']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
-            Text(items, style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Оценка закупки: $subtotal · сумма с +30%: $total',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-            Text('Достоверность: ${run['confidence']}% · ${run['status']}',
-              style: const TextStyle(color: muted, fontSize: 9)),
-            const Text('Проверить наличие, упаковку, регион и сумму перед отправкой цены гостю.',
-              style: TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
-            ...((run['source_summary'] as List? ?? const []).whereType<Map>().expand((item) {
-              final candidates = (item['candidates'] as List? ?? const []).whereType<Map>();
-              return candidates.map((candidate) => Text(
-                '${candidate['source'] ?? 'Источник'} · ${candidate['price'] ?? 'цена не найдена'} UZS · ${candidate['confidence'] ?? 0}%\n${candidate['evidence'] ?? ''}\n${candidate['source_url'] ?? ''}',
-                style: const TextStyle(color: muted, fontSize: 8, height: 1.35)));
-            })),
-          ]),
-        );
-      }),
+      const InfoPanel('Заказы после полной оплаты',
+        'Здесь отображаются только полностью оплаченные бронирования. Просмотрите выбранные гостем продукты и услуги и выполните заказ. Агентская цена — ориентир для гостя, согласование цены владельцем не требуется.'),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Заказы недоступны', _error!),
       if (!_loading && _error == null && _orders.isEmpty)
@@ -2668,47 +2570,26 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             .whereType<Map>()
             .map((item) => '${item['name']} × ${item['quantity']}')
             .join(' · ');
-        final status = order['quote_status']?.toString() ?? 'requested';
-        final base = order['supplier_subtotal'] is num
-            ? _groupThousands((order['supplier_subtotal'] as num).toInt())
-            : '—';
-        final total = order['customer_quote_total'] is num
-            ? _groupThousands((order['customer_quote_total'] as num).toInt())
-            : '—';
-        final orderId = order['id'].toString();
+        final run = _agentRuns.firstWhere(
+          (entry) => entry['reservation_id']?.toString() == order['reservation_id']?.toString(),
+          orElse: () => const <String, dynamic>{},
+        );
+        final estimate = run['customer_estimate_total'] is num
+            ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
+            : 'ориентир агента отсутствует';
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
             border: Border.all(color: Colors.white12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Запрос · ${order['reservation_id']}',
+            Text('Оплаченный заказ · бронь ${order['reservation_id']}',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
             const SizedBox(height: 6),
             Text(items, style: const TextStyle(color: muted, fontSize: 11)),
-            if (order['supplier_subtotal'] != null) ...[
-              const SizedBox(height: 8),
-              Text('Закупка: $base UZS · Наценка: ${order['markup_percent']}%',
-                style: const TextStyle(color: muted, fontSize: 10)),
-              Text('Итог для гостя: $total UZS',
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            ],
-            if (status == 'requested' || status == 'quoted')
-              Wrap(spacing: 7, children: [
-                FilledButton(
-                  onPressed: _loading ? null : () => _quote(order),
-                  child: Text(status == 'quoted' ? 'Изменить предложение' : 'Рассчитать цену'),
-                ),
-                OutlinedButton(
-                  onPressed: _loading ? null : () => _decline(orderId),
-                  child: const Text('Отклонить'),
-                ),
-              ]),
-            if (status == 'accepted')
-              const Text('Гость принял предложение', style: TextStyle(color: Color(0xFF70D6A0), fontSize: 10)),
-            if (status == 'declined' || status == 'expired')
-              Text(status == 'declined' ? 'Отклонено' : 'Срок истёк',
-                style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Ориентир агента: $estimate', style: const TextStyle(color: muted, fontSize: 10)),
+            const Text('Статус: к исполнению',
+              style: TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
           ]),
         );
       }),
