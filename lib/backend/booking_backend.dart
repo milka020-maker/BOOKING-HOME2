@@ -454,11 +454,22 @@ class BookingBackend {
     );
   }
 
+  static Future<List<int>> loadOwnerReviewRatings() async {
+    _requireAuthenticated();
+    final rows = await client
+        .from('apartment_reviews')
+        .select('rating, apartments!inner(owner_id)')
+        .eq('apartments.owner_id', currentUser!.id);
+    return (rows as List<dynamic>)
+        .map((row) => (row as Map<String, dynamic>)['rating'] as int)
+        .toList(growable: false);
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerReservations() async {
     _requireAuthenticated();
     final rows = await client
         .from('reservations')
-        .select('id, apartment_id, guest_id, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id)')
+        .select('id, apartment_id, guest_id, created_at, check_in, check_out, guest_count, status, payment_status, total, currency, guest_note, apartments!inner(title, owner_id)')
         .eq('apartments.owner_id', currentUser!.id)
         .order('created_at', ascending: false);
     return (rows as List<dynamic>)
