@@ -45,6 +45,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
 const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF3478F6);
 const guestAccent = Color(0xFF3478F6);
 const ownerAppleGreen = Color(0xFF9BDC4A);
+const ownerOptoYellow = Color(0xFFFFC400);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
@@ -2878,9 +2879,9 @@ class _OwnerPageState extends State<OwnerPage> {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
                   },
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(CupertinoIcons.cart, color: ownerAppleGreen, size: 16),
+                    Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
                     SizedBox(width: 5),
-                    Text('OptoGo', style: TextStyle(color: ownerAppleGreen, fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w800)),
                   ]),
                 ),
               ),
