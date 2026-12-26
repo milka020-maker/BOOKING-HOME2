@@ -1538,7 +1538,7 @@ class _BookingPageState extends State<BookingPage> {
   Future<void> _finishBooking(Set<String> services, String serviceDetails) async {
     final serviceNote = services.isEmpty
         ? ''
-        : 'Запрошенные услуги (ожидают согласования владельцем): ${services.join(', ')}';
+        : 'Выбранные дополнительные услуги: ${services.join(', ')}';
     final note = [wishes.text.trim(), serviceDetails.trim(), serviceNote]
         .where((part) => part.isNotEmpty)
         .join('\n');
@@ -1594,7 +1594,7 @@ class _BookingPageState extends State<BookingPage> {
                 reservationId: reservationId,
                 items: requested,
               );
-              serviceResult = 'услуги переданы владельцу на согласование';
+              serviceResult = 'услуги сохранены в составе заказа';
             }
             if (requested.length != serviceSelections.length) {
               serviceIssues.add('Не все выбранные услуги найдены в серверном каталоге.');
@@ -1621,7 +1621,7 @@ class _BookingPageState extends State<BookingPage> {
               );
               serviceResult = serviceResult == 'не выбраны'
                   ? 'продукты добавлены в заказ'
-                  : '$serviceResult; список продуктов отправлен владельцу';
+                  : '$serviceResult; корзина продуктов добавлена';
               AppLog.add('Создан запрос продуктов', 'Заказ: $orderId · Бронь: $reservationId');
               try {
                 final agent = await BookingBackend.runShoppingPriceAgent(
@@ -2260,7 +2260,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               ]),
             )),
             const SizedBox(height: 5),
-            const Text('Окончательная стоимость дополнительных услуг будет рассчитана по серверному каталогу и, если требуется, согласована владельцем.',
+            const Text('До оплаты ценовой агент рассчитывает итог по выбранным услугам и товарам. После полной оплаты владелец получает заказ для исполнения.',
               style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
           ]),
         ),
@@ -2547,7 +2547,7 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, Icons.calendar_month_outlined, 'Календарь', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
         }),
-        _menu(context, Icons.fact_check_outlined, 'Заявки и согласование', () {
+        _menu(context, Icons.fact_check_outlined, 'Оплаченные бронирования', () {
           _openReservations('полный список');
         }),
         _menu(context, Icons.room_service_outlined, 'Услуги', () {
