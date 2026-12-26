@@ -3445,6 +3445,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                             } catch (e) {
                               setDialogState(() => busy = false);
                               AppLog.add('Ошибка удаления фото квартиры', e.toString());
+                              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Не удалось удалить фото: $e')),
+                              );
                             }
                           },
                           icon: const Icon(CupertinoIcons.xmark, size: 15, color: Colors.white),
@@ -3469,6 +3472,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                               } catch (e) {
                                 setDialogState(() => busy = false);
                                 AppLog.add('Ошибка изменения порядка фото', e.toString());
+                                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Не удалось изменить порядок фото: $e')),
+                                );
                               }
                             },
                             icon: const Icon(CupertinoIcons.arrow_up, size: 13, color: Colors.white),
@@ -3531,6 +3537,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                       } catch (e) {
                         setDialogState(() => busy = false);
                         AppLog.add('Ошибка загрузки фото квартиры', e.toString());
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Не удалось загрузить фото: $e')),
+                        );
                       }
                     },
                     icon: const Icon(CupertinoIcons.photo),
@@ -3569,6 +3578,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                   } catch (e) {
                     setDialogState(() => busy = false);
                     AppLog.add('Ошибка сохранения удобств квартиры', e.toString());
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Не удалось сохранить удобства: $e')),
+                    );
                   }
                 },
                 child: const Text('Сохранить удобства'),
