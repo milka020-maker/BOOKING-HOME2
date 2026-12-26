@@ -1064,8 +1064,14 @@ class GuestPage extends StatelessWidget {
     final compact = width < 390;
     return Frame(
       child: LayoutBuilder(
-        builder: (context, viewport) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 6),
+        builder: (context, viewport) {
+          final horizontalPadding = compact ? 15.0 : 20.0;
+          final contentWidth = (viewport.maxWidth - horizontalPadding * 2).clamp(0.0, double.infinity);
+          final columns = contentWidth < 340 ? 1 : 2;
+          final tileWidth = columns == 1 ? contentWidth : (contentWidth - 10) / 2;
+          final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
+          return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 10, horizontalPadding, 6),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: viewport.maxHeight - 16),
             child: IntrinsicHeight(
@@ -1096,34 +1102,27 @@ class GuestPage extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
-                  LayoutBuilder(builder: (context, constraints) {
-                    final columns = constraints.maxWidth < 340 ? 1 : 2;
-                    final tileWidth = columns == 1
-                        ? constraints.maxWidth
-                        : (constraints.maxWidth - 10) / 2;
-                    final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
-                    return Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: items.map((stay) => SizedBox(
-                        width: tileWidth,
-                        height: tileHeight,
-                        child: StayCard(
-                          stay: stay,
-                          onTap: () {
-                            AppLog.userAction('Нажатие карточки квартиры', stay.title);
-                            onBook(stay);
-                          },
-                        ),
-                      )).toList(growable: false),
-                    );
-                  }),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: items.map((stay) => SizedBox(
+                      width: tileWidth,
+                      height: tileHeight,
+                      child: StayCard(
+                        stay: stay,
+                        onTap: () {
+                          AppLog.userAction('Нажатие карточки квартиры', stay.title);
+                          onBook(stay);
+                        },
+                      ),
+                    )).toList(growable: false),
+                  ),
                   const SizedBox(height: 8),
                 ],
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
