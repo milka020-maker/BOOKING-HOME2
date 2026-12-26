@@ -259,18 +259,17 @@ begin
   if not exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin')) then
     raise exception 'Owner role required';
   end if;
-  if p_status not in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out','cancelled','declined') then
-    raise exception 'Status transition is not allowed';
+  if p_status not in ('preparing','ready_for_arrival','checked_in','checked_out') then
+    raise exception 'Only the paid booking lifecycle can be advanced by the owner';
   end if;
   update public.reservations r set status=p_status,
     owner_note=coalesce(p_owner_note,r.owner_note),updated_at=now()
-  where r.id=p_reservation_id
+  where r.id=p_reservation_id and r.payment_status='paid'
     and exists(select 1 from public.apartments a where a.id=r.apartment_id and a.owner_id=auth.uid())
     and (
-      (r.status='requested' and p_status in ('confirmed','declined','cancelled'))
-      or (r.status='confirmed' and p_status in ('preparing','cancelled'))
-      or (r.status='preparing' and p_status in ('ready_for_arrival','cancelled'))
-      or (r.status='ready_for_arrival' and p_status in ('checked_in','cancelled'))
+      (r.status='confirmed' and p_status='preparing')
+      or (r.status='preparing' and p_status='ready_for_arrival')
+      or (r.status='ready_for_arrival' and p_status='checked_in')
       or (r.status='checked_in' and p_status='checked_out')
     );
   if not found then raise exception 'Reservation not found or access denied'; end if;
