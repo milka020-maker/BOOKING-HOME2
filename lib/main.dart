@@ -2537,9 +2537,14 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   }
 
   Future<void> _quote(Map<String, dynamic> order) async {
-    final agentRun = _agentRuns.where((run) =>
-      run['reservation_id']?.toString() == order['reservation_id']?.toString() &&
-      run['supplier_subtotal'] is num).firstOrNull;
+    Map<String, dynamic>? agentRun;
+    for (final run in _agentRuns) {
+      if (run['reservation_id']?.toString() == order['reservation_id']?.toString() &&
+          run['supplier_subtotal'] is num) {
+        agentRun = run;
+        break;
+      }
+    }
     final controller = TextEditingController(
       text: (agentRun?['supplier_subtotal'] ?? order['supplier_subtotal'] ?? '').toString(),
     );
