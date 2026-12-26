@@ -48,12 +48,15 @@ Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL"), anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = request.headers.get("Authorization");
   if (!supabaseUrl || !anonKey || !serviceKey || !authorization) return json(401, { error: "Authenticated session and server config required" });
-  const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authorization } } });
-  const { data: { user }, error: authError } = await userClient.auth.getUser();
-  if (authError || !user) return json(401, { error: "Invalid or expired session" });
-  const admin = createClient(supabaseUrl, serviceKey);
   let payload: { mode?: unknown; reservation_id?: unknown; run_id?: unknown; source_id?: unknown; items?: unknown };
   try { payload = await request.json(); } catch { return json(400, { error: "Invalid JSON" }); }
+  const scheduledSecret = Deno.env.get("BOOKING_HOME_MARKET_MONITOR_SECRET");
+  const isScheduledMonitor = payload.mode === "scheduled-monitor" &&
+    !!scheduledSecret && request.headers.get("x-market-monitor-secret") === scheduledSecret;
+  const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authorization } } });
+  const { data: { user }, error: authError } = await userClient.auth.getUser();
+  if (!isScheduledMonitor && (authError || !user)) return json(401, { error: "Invalid or expired session" });
+  const admin = createClient(supabaseUrl, serviceKey);
   if (payload.mode === "shopping") {
     if (typeof payload.reservation_id !== "string") return json(400, { error: "reservation_id required" });
     const { data: reservation, error } = await userClient.from("reservations").select("id,guest_id,status,payment_status")
