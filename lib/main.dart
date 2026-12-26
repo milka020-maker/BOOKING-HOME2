@@ -3792,6 +3792,15 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
         final apartment = row['apartments'];
         final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
         final id = row['id'].toString();
+        final selectedServices = (row['reservation_services'] as List? ?? const [])
+            .whereType<Map>()
+            .map((service) {
+              final price = service['unit_price'] is num
+                  ? '${_groupThousands((service['unit_price'] as num).toInt())} UZS'
+                  : 'цена не указана';
+              final details = service['guest_details']?.toString() ?? '';
+              return '${service['service_name'] ?? 'Услуга'} × ${service['quantity'] ?? 1} · $price${details.isEmpty ? '' : ' · $details'}';
+            }).join('\\n');
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
@@ -3802,6 +3811,10 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
             const SizedBox(height: 6),
             Text('Статус: ${row['status'] ?? 'не указан'}\nОплата: ${row['payment_status'] ?? 'не указана'}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
               style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
+            if (selectedServices.isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 7),
+                child: Text('Услуги и детали:\\n$selectedServices',
+                  style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
                 child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
