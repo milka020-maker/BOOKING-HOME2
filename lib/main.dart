@@ -3175,8 +3175,6 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
         final apartment = row['apartments'];
         final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
         final id = row['id'].toString();
-        final status = row['status']?.toString() ?? 'unknown';
-        final canDecide = status == 'requested';
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
@@ -3934,7 +3932,7 @@ class _BookingListPageState extends State<BookingListPage> {
       final estimate = run['customer_estimate_total'] is num
           ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
           : 'Оценка цены ещё не рассчитана';
-      return InfoPanel('Корзина дополнительных товаров', '$items\\nПредварительный ориентир агента: $estimate\\nБронирование: $reservationId');
+      return InfoPanel('Корзина дополнительных товаров', '$items\nПредварительный ориентир агента: $estimate\\nБронирование: $reservationId');
     }),
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
