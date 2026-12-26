@@ -120,3 +120,12 @@ These source additions still require final CI, clean-database migration replay, 
 
 - [x] Owner Profile now omits Guest-only placeholder rows for favorites, language, notifications and support; retains theme/privacy plus account/session and consent controls.
 - [x] Privacy disclosures updated to accurately state that Supabase Auth is present when configured, payment integration/push remain unverified or incomplete, and account deletion is not yet implemented.
+
+
+## Apple visual pass — 2026-12-26
+- [x] Removed all 45 custom `Border.all(...)` card/panel/container outlines from the shared Guest + Owner `lib/main.dart` UI source. Source count after change: 0.
+- [x] Theme-level card outline removed; outlined-button outline disabled; dialog and snackbar outline removed; input fields use borderless `InputBorder.none` / borderless enabled and focused states.
+- [x] Removed remaining report action button outline. Remaining `BorderSide` declarations are subtle separators between navigation/list regions or transparent bar edge, not enclosing card frames.
+- [x] Preserved rounded translucent fills, background image treatment, existing font assets (Manrope / Inter / Plus Jakarta Sans), iOS transition and Cupertino controls. No logo/photo assets replaced.
+- [ ] This is a source styling pass only, not Apple visual acceptance. Actual iPhone screenshot capture, reference overlay/diff, screen-by-screen review, safe-area/scroll/keyboard checks remain for user's runtime test. User previously reported Guest still looked Android-like; source cannot prove that the current rendered app has reached the target Apple aesthetic.
+- [ ] Current push-triggered foundation validation run #457 was cancelled before Flutter setup/tests; no app build/APK/IPA was run. User asked to perform app tests personally.
