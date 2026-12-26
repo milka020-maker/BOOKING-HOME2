@@ -275,7 +275,7 @@ begin
   if not found then raise exception 'Reservation not found or access denied'; end if;
   insert into public.reservation_events(reservation_id,actor_id,event_type,message)
   values(p_reservation_id,auth.uid(),'owner_status_changed','Владелец изменил статус бронирования на '||p_status::text);
-end; $;
+end; $$;
 revoke all on function public.owner_update_reservation_status(uuid,public.reservation_status,text) from public;
 grant execute on function public.owner_update_reservation_status(uuid,public.reservation_status,text) to authenticated;
 
