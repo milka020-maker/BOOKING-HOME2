@@ -120,7 +120,7 @@ class AppearanceController {
       context: context,
       builder: (dialogContext) => ValueListenableBuilder<ThemeMode>(
         valueListenable: mode,
-        builder: (context, selected, _) => CupertinoCupertinoAlertDialog(
+        builder: (context, selected, _) => CupertinoAlertDialog(
           title: const Text('Тема оформления'),
           content: Padding(
             padding: const EdgeInsets.only(top: 12),
