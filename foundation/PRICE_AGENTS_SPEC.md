@@ -58,3 +58,9 @@ The agent does not infer a nightly rate when the listing period is not explicit,
 - Agent computes the final guest-facing total including the agreed 30% product uplift and selected services. Owner is not a pre-booking pricing approver and must not send a quote to the guest.
 - Owner must receive a booking/fulfillment notification only after the reservation is fully confirmed and the full payment is verified. Owner then sees the reservation and all selected/paid extras and fulfills them.
 - IMPLEMENTATION GAP: current source still contains legacy owner price-offer / guest accept-reject negotiation widgets and demo/local booking flow. These are not compliant with the final flow and must be removed/reworked in a subsequent code pass. The current owner grocery UI filters agent runs and grocery orders by paid reservation status, but this alone does not establish an end-to-end paid booking or notification. Payment callbacks, total calculation, reservation confirmation and owner notification remain unimplemented/runtime-unverified.
+
+
+## Client-side legacy negotiation removal (source-only)
+- Latest Flutter client no longer renders owner price offers, guest accept/reject of offers, or guest controls to include a quoted product order before payment.
+- Owner dashboard and reservation queue now display only records whose payment_status is paid; owner-side reservation approve/decline, service-price approval and owner quote controls were removed from that queue.
+- Backend migration/RPC artifacts for legacy offer/approval are not yet removed or rewritten. Server-side paid-only notification and owner access must be enforced in a reviewed backend migration/RPC, not trusted to Flutter filtering. Full payment and atomic confirmation are still missing.
