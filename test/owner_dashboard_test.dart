@@ -13,7 +13,6 @@ void main() {
     expect(find.text('Нет данных сервера'), findsOneWidget);
     expect(find.textContaining('Сервер не настроен'), findsOneWidget);
     expect(find.text('OptoGo'), findsOneWidget);
-    expect(find.text('Последние события'), findsOneWidget);
     expect(find.text('Кабинет владельца'), findsOneWidget);
     expect(find.text('Заезд завтра'), findsNothing);
     expect(find.text('Выезд и уборка завтра'), findsNothing);
@@ -25,6 +24,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Мои апартаменты'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Последние события'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Последние события'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Мониторинг рынка'),
@@ -42,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Каталог услуг недоступен'), findsOneWidget);
-    expect(find.textContaining('Сервер'), findsOneWidget);
+    expect(find.textContaining('сервер'), findsOneWidget);
     expect(find.text('Встреча и трансфер'), findsNothing);
     expect(find.text('Добавить услугу'), findsOneWidget);
   });
