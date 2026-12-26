@@ -1037,7 +1037,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
-                icon: const Icon(CupertinoIcons.star_bubble), label: const Text('Открыть отзывы'),
+                icon: const Icon(CupertinoIcons.star), label: const Text('Открыть отзывы'),
               ),
             ]))),
         ]))),
@@ -1362,7 +1362,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: .08))),
             child: Column(children: [
-              const Icon(CupertinoIcons.star_bubble, size: 32, color: muted),
+              const Icon(CupertinoIcons.star, size: 32, color: muted),
               const SizedBox(height: 9),
               const Text('Отзывы гостей', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -4321,7 +4321,7 @@ class _ProfilePageState extends State<ProfilePage> {
               )
             : OutlinedButton.icon(
                 onPressed: _signOut,
-                icon: const Icon(CupertinoIcons.rectangle_portrait_and_arrow_right),
+                icon: const Icon(CupertinoIcons.arrow_right_square),
                 label: const Text('Выйти из аккаунта'),
               )),
         ]),
