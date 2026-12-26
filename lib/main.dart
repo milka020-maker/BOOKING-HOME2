@@ -657,11 +657,17 @@ class _HomePageState extends State<HomePage> {
                   setState(() => tab = v);
                 },
                 backgroundColor: Colors.transparent,
-                activeColor: guestAccent,
+                activeColor: owner ? ownerAppleGreen : guestAccent,
                 inactiveColor: Colors.white.withValues(alpha: .72),
                 iconSize: 22,
                 border: const Border(top: BorderSide(color: Colors.transparent)),
-                items: const [
+                items: owner ? const [
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Главная'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.cube_box), label: 'Сервисы'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Отчёты'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+                ] : const [
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.cloud_sun), label: 'Погода'),
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
