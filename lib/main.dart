@@ -1098,23 +1098,24 @@ class GuestPage extends StatelessWidget {
                   if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
                   LayoutBuilder(builder: (context, constraints) {
                     final columns = constraints.maxWidth < 340 ? 1 : 2;
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: items.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: columns == 1 ? 1.15 : 1.0,
-                      ),
-                      itemBuilder: (context, index) => StayCard(
-                        stay: items[index],
-                        onTap: () {
-                          AppLog.userAction('Нажатие карточки квартиры', items[index].title);
-                          onBook(items[index]);
-                        },
-                      ),
+                    final tileWidth = columns == 1
+                        ? constraints.maxWidth
+                        : (constraints.maxWidth - 10) / 2;
+                    final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
+                    return Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: items.map((stay) => SizedBox(
+                        width: tileWidth,
+                        height: tileHeight,
+                        child: StayCard(
+                          stay: stay,
+                          onTap: () {
+                            AppLog.userAction('Нажатие карточки квартиры', stay.title);
+                            onBook(stay);
+                          },
+                        ),
+                      )).toList(growable: false),
                     );
                   }),
                   const SizedBox(height: 8),
