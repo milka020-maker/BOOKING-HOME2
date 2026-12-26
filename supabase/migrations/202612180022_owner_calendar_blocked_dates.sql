@@ -155,6 +155,53 @@ end; $;
 revoke all on function public.guest_create_reservation(uuid,timestamptz,timestamptz,integer,text) from public;
 grant execute on function public.guest_create_reservation(uuid,timestamptz,timestamptz,integer,text) to authenticated;
 
+-- Replace legacy guest-note keyword task creation with structured reservation services/orders.
+create or replace function public.create_owner_tasks_for_confirmed_reservation()
+returns trigger language plpgsql security definer set search_path=public as $
+declare v_owner_id uuid;
+begin
+  if new.status='confirmed' and old.status is distinct from 'confirmed' then
+    select a.owner_id into v_owner_id from public.apartments a where a.id=new.apartment_id;
+    if v_owner_id is null then raise exception 'Reservation owner not found'; end if;
+
+    insert into public.reservation_tasks(reservation_id,owner_id,title,details,due_at)
+    values(new.id,v_owner_id,'Подготовить апартаменты',
+      'Проверить уборку, бельё, доступ и готовность квартиры к заезду.',new.check_in-interval '3 hours');
+
+    insert into public.reservation_tasks(reservation_id,owner_id,title,details,due_at)
+    values(new.id,v_owner_id,'Подготовить выезд и уборку',
+      'Согласовать выезд, проверить квартиру и организовать уборку после проживания.',new.check_out);
+
+    if exists(select 1 from public.reservation_services rs where rs.reservation_id=new.id
+      and (lower(rs.service_name) like '%трансфер%' or lower(rs.service_name) like '%водител%'
+        or lower(rs.service_name) like '%transfer%' or lower(rs.service_name) like '%driver%')) then
+      insert into public.reservation_tasks(reservation_id,owner_id,title,details,due_at)
+      values(new.id,v_owner_id,'Подтвердить транспорт',
+        'Проверить структурированные детали поездки, место и время встречи, обратный маршрут.',new.check_in-interval '2 hours');
+    end if;
+
+    if exists(select 1 from public.reservation_services rs where rs.reservation_id=new.id
+      and (lower(rs.service_name) like '%гид%' or lower(rs.service_name) like '%guide%')) then
+      insert into public.reservation_tasks(reservation_id,owner_id,title,details,due_at)
+      values(new.id,v_owner_id,'Согласовать гида',
+        'Проверить пожелания гостя по гиду и доступность выбранной услуги.',new.check_in-interval '1 day');
+    end if;
+
+    if exists(select 1 from public.reservation_grocery_orders g where g.reservation_id=new.id)
+       or exists(select 1 from public.shopping_agent_runs a where a.reservation_id=new.id) then
+      insert into public.reservation_tasks(reservation_id,owner_id,title,details,due_at)
+      values(new.id,v_owner_id,'Подготовить заказ продуктов',
+        'Проверить оплаченный список продуктов и источники цены по каждой позиции.',new.check_in-interval '4 hours');
+    end if;
+  end if;
+  return new;
+end; $;
+revoke all on function public.create_owner_tasks_for_confirmed_reservation() from public,anon,authenticated;
+
+drop trigger if exists reservations_create_owner_tasks on public.reservations;
+create trigger reservations_create_owner_tasks after update of status on public.reservations
+for each row execute function public.create_owner_tasks_for_confirmed_reservation();
+
 -- Guest calendar receives only unavailable date ranges, never owner notes or reservation IDs.
 create or replace function public.guest_list_apartment_unavailable_periods(
   p_apartment_id uuid,p_from date,p_to date
