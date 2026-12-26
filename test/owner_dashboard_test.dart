@@ -12,6 +12,9 @@ void main() {
 
     expect(find.text('Нет данных сервера'), findsOneWidget);
     expect(find.textContaining('Сервер не настроен'), findsOneWidget);
+    expect(find.text('OptoGo'), findsOneWidget);
+    expect(find.text('Последние события'), findsOneWidget);
+    expect(find.text('Кабинет владельца'), findsOneWidget);
     expect(find.text('Заезд завтра'), findsNothing);
     expect(find.text('Выезд и уборка завтра'), findsNothing);
     expect(find.text('Транспортные запросы'), findsNothing);
