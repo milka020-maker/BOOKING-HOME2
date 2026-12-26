@@ -3754,14 +3754,14 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     children: [
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
-        const Expanded(child: Text('Заявки и бронирования', textAlign: TextAlign.center,
+        const Expanded(child: Text('Бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Очередь заявок недоступна', _error!),
       if (!_loading && _error == null && _rows.isEmpty)
-        const InfoPanel('Новых заявок нет', 'Серверная очередь бронирований пуста.'),
+        const InfoPanel('Бронирований пока нет', 'Здесь отображаются только полностью оплаченные и подтверждённые бронирования.'),
       ..._rows.map((row) {
         final apartment = row['apartments'];
         final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
