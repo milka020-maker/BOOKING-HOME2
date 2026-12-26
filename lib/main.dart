@@ -636,7 +636,7 @@ class _HomePageState extends State<HomePage> {
                       image: DecorationImage(
                         image: AssetImage('assets/backgrounds/main-background.JPG'),
                         fit: BoxFit.cover,
-                        colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
+                        colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
                       ),
                     )
                   : tab == 1
@@ -1030,28 +1030,18 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
         child: InkWell(
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(15),
-          child: ClipRRect(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(
-                  color: const Color(0x66303B50),
-                  
-                  boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 18, offset: Offset(0, 6))],
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(emoji, style: const TextStyle(fontSize: 19)),
-                  const SizedBox(width: 8),
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(temperatureLabel, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800)),
-                    const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
-                  ]),
-                  const SizedBox(width: 3),
-                  const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 12),
-                ]),
-              ),
-            ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(emoji, style: const TextStyle(fontSize: 19)),
+              const SizedBox(width: 7),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(temperatureLabel, style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
+                const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
+              ]),
+              const SizedBox(width: 3),
+              const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 12),
+            ]),
           ),
         ),
       ),
@@ -1080,7 +1070,7 @@ class GuestPage extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < 390;
     return Frame(child: ListView(
-      padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 22),
+      padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 6),
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
