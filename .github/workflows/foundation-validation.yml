@@ -11,7 +11,7 @@ on:
       - 'pubspec.lock'
       - 'supabase/**'
       - 'foundation/**'
-      - '.github/workflows/foundation-validation.yml'
+      - '.github/workflows/**'
   pull_request:
     branches:
       - foundation/booking-home-platform
