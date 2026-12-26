@@ -569,7 +569,7 @@ class _HomePageState extends State<HomePage> {
               },
             ),
             const WeatherPage(),
-            BookingListPage(items: reservations),
+            BookingListPage(items: reservations, active: tab == 2),
             const ProfilePage(),
             const ReportsPage(),
           ];
@@ -5206,7 +5206,8 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
 
 class BookingListPage extends StatefulWidget {
   final List<String> items;
-  const BookingListPage({super.key, required this.items});
+  final bool active;
+  const BookingListPage({super.key, required this.items, required this.active});
   @override
   State<BookingListPage> createState() => _BookingListPageState();
 }
@@ -5221,12 +5222,26 @@ class _BookingListPageState extends State<BookingListPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (widget.active) _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant BookingListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.active && widget.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.active) _load();
+      });
+    }
   }
 
   Future<void> _load() async {
+    if (_loading) return;
     if (!BookingBackend.isInitialized) {
       if (mounted) setState(() {
+        _remote = const [];
+        _groceryOrders = const [];
+        _agentRuns = const [];
         _error = 'Сервер бронирований пока не подключён. После настройки backend и входа в аккаунт здесь будут отображаться ваши реальные брони.';
       });
       AppLog.setIntegration('Guest reservations', 'BACKEND NOT CONFIGURED');
@@ -5234,6 +5249,9 @@ class _BookingListPageState extends State<BookingListPage> {
     }
     if (BookingBackend.currentUser == null) {
       if (mounted) setState(() {
+        _remote = const [];
+        _groceryOrders = const [];
+        _agentRuns = const [];
         _error = 'Войдите в аккаунт гостя, чтобы загрузить бронирования и корзины услуг. Сейчас список пуст не из-за ошибки приложения — данные доступны только после авторизации.';
       });
       AppLog.setIntegration('Guest reservations', 'AUTH REQUIRED');
