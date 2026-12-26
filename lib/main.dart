@@ -994,7 +994,7 @@ class _PhotoAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: const Color(0x99131B2A), shape: const CircleBorder(),
-    child: GestureDetector(customBorder: const CircleBorder(), onTap: onTap,
+    child: GestureDetector(onTap: onTap,
       child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 19, color: active ? const Color(0xFFFF5577) : Colors.white))),
   );
 }
@@ -3718,7 +3718,7 @@ class _CalendarPageState extends State<CalendarPage> {
       final busy = reserved.contains(day);
       final closed = blocked.contains(day);
       final color = busy ? const Color(0xFF8D514C) : closed ? const Color(0xFF6A7280) : const Color(0xFF276B57);
-      return GestureDetector(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
+      return GestureDetector(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
     })),
     const SizedBox(height: 16),
     const Wrap(spacing: 14, runSpacing: 8, children: [Text('● Забронировано', style: TextStyle(color: Color(0xFFE58A7E), fontSize: 11)), Text('● Закрыто владельцем', style: TextStyle(color: Color(0xFFADB8C8), fontSize: 11)), Text('● Свободно', style: TextStyle(color: Color(0xFF68C5A4), fontSize: 11))]),
