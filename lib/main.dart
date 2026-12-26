@@ -403,13 +403,16 @@ class BookingApp extends StatelessWidget {
         ),
         child: GlobalDiagnosticsInput(
           child: Stack(fit: StackFit.expand, children: [
-            Image.asset(
-              isOwnerBuild ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG',
-              fit: BoxFit.cover,
-              color: const Color(0x99080D16),
-              colorBlendMode: BlendMode.darken,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xCC0B1020)),
-            ),
+            if (isOwnerBuild)
+              Image.asset(
+                'assets/branding/owner-background/owner-background.PNG',
+                fit: BoxFit.cover,
+                color: const Color(0x55080D16),
+                colorBlendMode: BlendMode.darken,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xCC0B1020)),
+              )
+            else
+              const ColoredBox(color: Color(0xFF252A32)),
             child ?? const SizedBox.shrink(),
           ]),
         ),
@@ -575,11 +578,31 @@ class _HomePageState extends State<HomePage> {
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
         body: Container(
-          decoration: BoxDecoration(image: DecorationImage(
-            image: AssetImage(owner ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(owner ? const Color(0x55080D16) : const Color(0x99080D16), BlendMode.darken),
-          )),
+          decoration: owner
+              ? const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/branding/owner-background/owner-background.PNG'),
+                    fit: BoxFit.cover,
+                    colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
+                  ),
+                )
+              : tab == 0
+                  ? const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/backgrounds/main-background.JPG'),
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
+                      ),
+                    )
+                  : tab == 1
+                      ? const BoxDecoration(
+                          image: DecorationImage(
+                            image: AssetImage('assets/backgrounds/weather-background.jpg'),
+                            fit: BoxFit.cover,
+                            colorFilter: ColorFilter.mode(Color(0x66080D16), BlendMode.darken),
+                          ),
+                        )
+                      : const BoxDecoration(color: Color(0xFF252A32)),
           child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
             if (wide) ClipRRect(
