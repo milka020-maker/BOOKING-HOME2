@@ -1204,7 +1204,9 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               const SizedBox(height: 20),
               const Text('Отзывы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const InfoPanel('Рейтинг из каталога', 'Показатель пока хранится в исходной карточке. Подключение подтверждённых отзывов и автоматический пересчёт рейтинга ещё не выполнены.'),
+              InfoPanel('Рейтинг', widget.stay.backendId != null
+                  ? 'Средняя оценка и количество отзывов загружены из серверного каталога. Подробные отзывы доступны в отдельном разделе.'
+                  : 'Демонстрационный рейтинг для локальной карточки. Реальные отзывы появятся после подключения серверного каталога.'),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
