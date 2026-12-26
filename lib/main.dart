@@ -578,7 +578,7 @@ class _HomePageState extends State<HomePage> {
                     : 'assets/backgrounds/main-background.JPG'),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
-              owner ? const Color(0x55080D16) : const Color(0x99080D16),
+              owner ? const Color(0x55080D16) : const Color(0x66080D16),
               BlendMode.darken,
             ),
           ) : null,
@@ -1022,7 +1022,7 @@ class GuestPage extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Image.asset('assets/branding/IMG_1146.jpeg',
-              width: 34, height: 34, fit: BoxFit.cover,
+              width: 34, height: 34, cacheWidth: 96, fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const SizedBox(
                 width: 34, height: 34,
                 child: Icon(CupertinoIcons.house_fill, color: guestAccent, size: 25),
