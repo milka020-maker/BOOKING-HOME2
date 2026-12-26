@@ -2128,6 +2128,7 @@ class _BookingPageState extends State<BookingPage> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
               stay: widget.stay,
               selectedServices: Set<String>.from(selected),
+              initialProductNotes: wishes.text,
               onDone: (selection) {
                 setState(() {
                   selected
@@ -2154,8 +2155,15 @@ class ServiceSelection {
 class ServiceDetailsPage extends StatefulWidget {
   final Stay stay;
   final Set<String> selectedServices;
+  final String initialProductNotes;
   final ValueChanged<ServiceSelection> onDone;
-  const ServiceDetailsPage({super.key, required this.stay, required this.selectedServices, required this.onDone});
+  const ServiceDetailsPage({
+    super.key,
+    required this.stay,
+    required this.selectedServices,
+    this.initialProductNotes = '',
+    required this.onDone,
+  });
   @override
   State<ServiceDetailsPage> createState() => _ServiceDetailsPageState();
 }
@@ -2179,6 +2187,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   void initState() {
     super.initState();
     selected = Set<String>.from(widget.selectedServices);
+    _productNotes.text = widget.initialProductNotes;
   }
 
   @override
