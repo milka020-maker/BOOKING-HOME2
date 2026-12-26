@@ -2885,8 +2885,11 @@ class _OwnerPageState extends State<OwnerPage> {
 
     return Frame(child: Container(
       color: Colors.transparent,
-      child: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      child: RefreshIndicator.adaptive(
+        onRefresh: _load,
+        child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Row(children: [
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2927,8 +2930,6 @@ class _OwnerPageState extends State<OwnerPage> {
             icon: const Icon(CupertinoIcons.bell, size: 20),
           ),
           if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
-          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
-            icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
         const SizedBox(height: 15),
         Text('Кабинет владельца', style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -.6)),
@@ -2975,27 +2976,47 @@ class _OwnerPageState extends State<OwnerPage> {
           ),
         ),
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0x77303A4D),
-            borderRadius: BorderRadius.circular(17),
-            
-          ),
-          child: Row(children: [
-            Container(width: 43, height: 43,
-              decoration: BoxDecoration(color: ownerAppleGreen.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
-              child: const Icon(CupertinoIcons.calendar, color: ownerAppleGreen, size: 23)),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              Text(_error != null ? '—' : '${newBookings.length}',
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            ])),
-            const Icon(CupertinoIcons.chevron_right, color: Colors.white70),
-          ]),
+        const SizedBox(height: 13),
+        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 9),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 9,
+          mainAxisSpacing: 9,
+          childAspectRatio: 3.85,
+          children: [
+            _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
+            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
+            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
+            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
+          ],
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 13),
+        Row(children: [
+          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 30),
+            onPressed: () => _openReservations('все события'),
+            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+          ),
+        ]),
+        if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
+        if (_error == null && !_loading && _rows.isEmpty)
+          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
+        if (_error == null) ..._rows.take(3).map((row) {
+          final apartment = row['apartments'];
+          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
+          final created = _localDate(row['created_at']);
+          final eventTime = created == null ? 'Дата не указана' :
+            '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+          return _task(context, CupertinoIcons.bell,
+            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
+            '$apartmentName · $eventTime',
+            onTap: () => _openReservations('последние события'));
+        }),
         const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
           style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
@@ -3060,47 +3081,6 @@ class _OwnerPageState extends State<OwnerPage> {
           }),
         ],
         const SizedBox(height: 13),
-        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 9),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 9,
-          mainAxisSpacing: 9,
-          childAspectRatio: 3.15,
-          children: [
-            _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
-            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
-            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
-            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
-          ],
-        ),
-        const SizedBox(height: 13),
-        Row(children: [
-          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 30),
-            onPressed: () => _openReservations('все события'),
-            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
-          ),
-        ]),
-        if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
-        if (_error == null && !_loading && _rows.isEmpty)
-          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
-        if (_error == null) ..._rows.take(3).map((row) {
-          final apartment = row['apartments'];
-          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
-          final created = _localDate(row['created_at']);
-          final eventTime = created == null ? 'Дата не указана' :
-            '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
-          return _task(context, CupertinoIcons.bell,
-            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
-            '$apartmentName · $eventTime',
-            onTap: () => _openReservations('последние события'));
-        }),
-        const SizedBox(height: 13),
         const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
@@ -3128,7 +3108,8 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, CupertinoIcons.gear, 'Настройки', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
         }),
-      ],
+        ],
+        ),
       ),
     ));
   }
