@@ -1308,7 +1308,6 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
         ],
       ),
     ),
-      ),
     ),
   );
 }
@@ -2876,7 +2875,7 @@ class _OwnerPageState extends State<OwnerPage> {
         if (newRequests.isNotEmpty) _task(context, CupertinoIcons.envelope,
           'Новые заявки', '${newRequests.length} бронирований ожидают решения',
           onTap: () => _openReservations('новые заявки')),
-        if (arrivals.isNotEmpty) _task(context, CupertinoIcons.key,
+        if (arrivals.isNotEmpty) _task(context, CupertinoIcons.lock,
           'Заезд завтра', '${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
           onTap: () => _openReservations('заезды завтра')),
         if (departures.isNotEmpty) _task(context, CupertinoIcons.sparkles,
@@ -3119,7 +3118,6 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
-          backgroundColor: const Color(0xCC1B2437),
           title: const Text('Изменить апартаменты'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Название')),
@@ -3892,6 +3890,31 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     };
   }
 
+  Future<void> _showCityChoices() async {
+    final selected = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Выберите город'),
+        actions: cities.keys.map((name) => CupertinoActionSheetAction(
+          isDefaultAction: name == city,
+          onPressed: () => Navigator.of(context).pop(name),
+          child: Text(name),
+        )).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (selected == null || selected == city || !mounted) return;
+    setState(() {
+      city = selected; currentTemp = null; currentCode = null; days = [];
+      feelsLike = null; humidity = null; windSpeed = null; pressure = null;
+      loading = true; error = null;
+    });
+    await _load();
+  }
+
   Future<void> _load({bool silent = false}) async {
     final generation = ++requestGeneration;
     if (!silent && currentTemp == null && mounted) {
@@ -4192,31 +4215,6 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     _name.dispose();
     _url.dispose();
     super.dispose();
-  }
-
-  Future<void> _showCityChoices() async {
-    final selected = await showCupertinoModalPopup<String>(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Выберите город'),
-        actions: cities.keys.map((name) => CupertinoActionSheetAction(
-          isDefaultAction: name == city,
-          onPressed: () => Navigator.of(context).pop(name),
-          child: Text(name),
-        )).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Отмена'),
-        ),
-      ),
-    );
-    if (selected == null || selected == city || !mounted) return;
-    setState(() {
-      city = selected; currentTemp = null; currentCode = null; days = [];
-      feelsLike = null; humidity = null; windSpeed = null; pressure = null;
-      loading = true; error = null;
-    });
-    await _load();
   }
 
   Future<void> _load() async {
