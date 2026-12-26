@@ -3681,10 +3681,13 @@ class OwnerTrendPainter extends CustomPainter {
     final dot = Paint()..color = lime;
     for (final point in points) canvas.drawCircle(point, 3.2, dot);
     final label = TextPainter(textDirection: TextDirection.ltr);
-    for (var i = 0; i < 7; i++) {
-      final x = chart.left + chart.width * i / 6;
-      final d = DateTime.now().subtract(Duration(days: 6 - i));
-      label.text = TextSpan(text: '${d.day}.${d.month}', style: const TextStyle(color: Colors.white70, fontSize: 9));
+    final now = DateTime.now();
+    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    final labelDays = <int>{1, 7, 14, 21, daysInMonth}.toList()..sort();
+    for (final day in labelDays) {
+      final index = (day - 1).clamp(0, values.length - 1);
+      final x = chart.left + chart.width * index / (values.length - 1);
+      label.text = TextSpan(text: '$day.${now.month}', style: const TextStyle(color: Colors.white70, fontSize: 9));
       label.layout();
       label.paint(canvas, Offset(x - label.width / 2, size.height - label.height));
     }
