@@ -660,7 +660,7 @@ class _HomePageState extends State<HomePage> {
             filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: owner ? const Color(0x77303A4D) : const Color(0xB8141D2B),
+                color: owner ? const Color(0x77303A4D) : const Color(0x66303A4D),
                 border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .14))),
               ),
               child: CupertinoTabBar(
