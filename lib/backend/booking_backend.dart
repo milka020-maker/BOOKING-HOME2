@@ -136,9 +136,6 @@ class BookingBackend {
       'p_from': dateOnly(from),
       'p_to': dateOnly(to),
     });
-    if (rows is! List) {
-      throw StateError('The availability service returned an invalid result.');
-    }
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
@@ -254,14 +251,12 @@ class BookingBackend {
   static Future<List<Map<String, dynamic>>> loadGuestGroceryOrders() async {
     _requireAuthenticated();
     final rows = await client.rpc('guest_list_grocery_orders');
-    if (rows is! List) throw StateError('Product order list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerGroceryOrders() async {
     _requireAuthenticated();
     final rows = await client.rpc('owner_list_grocery_orders');
-    if (rows is! List) throw StateError('Owner product order list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
@@ -285,14 +280,12 @@ class BookingBackend {
   static Future<List<Map<String, dynamic>>> loadGuestShoppingAgentRuns() async {
     _requireAuthenticated();
     final rows = await client.rpc('guest_list_shopping_agent_runs');
-    if (rows is! List) throw StateError('Shopping agent history is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerShoppingAgentRuns() async {
     _requireAuthenticated();
     final rows = await client.rpc('owner_list_shopping_agent_runs');
-    if (rows is! List) throw StateError('Owner shopping agent history is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
@@ -326,14 +319,12 @@ class BookingBackend {
   static Future<List<Map<String, dynamic>>> loadOwnerMarketSources() async {
     _requireAuthenticated();
     final rows = await client.rpc('owner_list_market_sources');
-    if (rows is! List) throw StateError('Market source list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
   static Future<List<Map<String, dynamic>>> loadOwnerMarketObservations() async {
     _requireAuthenticated();
     final rows = await client.rpc('owner_list_market_observations');
-    if (rows is! List) throw StateError('Market observation list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
@@ -520,7 +511,6 @@ class BookingBackend {
     final rows = await client.rpc('owner_list_apartment_unavailable_periods', params: {
       'p_apartment_id': apartmentId,
     });
-    if (rows is! List) throw StateError('Owner unavailable date list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
@@ -529,7 +519,6 @@ class BookingBackend {
     final rows = await client.rpc('owner_list_apartment_blocked_dates', params: {
       'p_apartment_id': apartmentId,
     });
-    if (rows is! List) throw StateError('Owner blocked date list is invalid.');
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
