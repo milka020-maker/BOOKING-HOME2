@@ -3919,6 +3919,196 @@ class _CalendarPageState extends State<CalendarPage> {
     const Text('Изменения календаря сохраняются локально в этой демо-сессии. Для синхронизации между устройствами нужен сервер бронирований.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
   ]));
 }
+class OwnerServicesPage extends StatefulWidget {
+  const OwnerServicesPage({super.key});
+  @override
+  State<OwnerServicesPage> createState() => _OwnerServicesPageState();
+}
+
+class _OwnerServicesPageState extends State<OwnerServicesPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _services = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца и подключите сервер. Каталог не подменяется демо-данными.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      _services = await BookingBackend.loadOwnerServices();
+      AppLog.setIntegration('Owner service catalog', 'LIVE · ${_services.length} SERVICES');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner service catalog', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки услуг владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _edit([Map<String, dynamic>? service]) async {
+    final name = TextEditingController(text: service?['name']?.toString() ?? '');
+    final description = TextEditingController(text: service?['description']?.toString() ?? '');
+    final price = TextEditingController(text: service?['price']?.toString() ?? '');
+    var enabled = service?['enabled'] == true;
+    String? validationError;
+    final result = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
+          title: Text(service == null ? 'Добавить услугу' : 'Редактировать услугу'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: name, maxLength: 100,
+              decoration: const InputDecoration(labelText: 'Название услуги')),
+            TextField(controller: description, minLines: 2, maxLines: 4, maxLength: 2000,
+              decoration: const InputDecoration(labelText: 'Описание')),
+            TextField(controller: price, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Цена · UZS')),
+            if (service != null) Row(children: [
+              const Expanded(child: Text('Доступна гостям', style: TextStyle(fontSize: 12))),
+              CupertinoSwitch(value: enabled, onChanged: (value) => setDialogState(() => enabled = value)),
+            ]),
+            if (validationError != null)
+              Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
+          ])),
+          actions: [
+            CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () {
+                final parsedPrice = int.tryParse(price.text.trim());
+                if (name.text.trim().length < 2 || parsedPrice == null || parsedPrice < 0 ||
+                    parsedPrice > 1000000000 || description.text.trim().length > 2000) {
+                  setDialogState(() => validationError = 'Проверьте название, описание и цену услуги.');
+                  return;
+                }
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Сохранить'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == true) {
+      try {
+        if (service == null) {
+          await BookingBackend.createOwnerService(
+            name: name.text,
+            description: description.text,
+            price: int.parse(price.text.trim()),
+          );
+          AppLog.add('Владелец добавил услугу', name.text.trim());
+        } else {
+          await BookingBackend.updateOwnerService(
+            serviceId: service['id'].toString(),
+            name: name.text,
+            description: description.text,
+            price: int.parse(price.text.trim()),
+            enabled: enabled,
+          );
+          AppLog.add('Владелец изменил услугу', service['id'].toString());
+        }
+        await _load();
+      } catch (e) {
+        AppLog.add('Ошибка сохранения услуги владельца', e.toString());
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Не удалось сохранить услугу: $e')),
+        );
+      }
+    }
+    name.dispose();
+    description.dispose();
+    price.dispose();
+  }
+
+  Future<void> _toggle(Map<String, dynamic> service, bool enabled) async {
+    try {
+      await BookingBackend.updateOwnerService(
+        serviceId: service['id'].toString(),
+        name: service['name']?.toString() ?? '',
+        description: service['description']?.toString() ?? '',
+        price: (service['price'] as num?)?.toInt() ?? 0,
+        enabled: enabled,
+      );
+      AppLog.userAction('Услуги владельца', '${service['name']}: ${enabled ? 'включена' : 'выключена'}');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения доступности услуги', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось изменить услугу: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Frame(child: ListView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+    children: [
+      Row(children: [
+        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+        const Expanded(child: Text('Услуги владельца', textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800))),
+        IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
+          icon: const Icon(CupertinoIcons.refresh)),
+      ]),
+      const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 11)),
+      const SizedBox(height: 12),
+      if (_loading) const Center(child: CupertinoActivityIndicator()),
+      if (_error != null) InfoPanel('Каталог услуг недоступен', _error!),
+      if (!_loading && _error == null && _services.isEmpty)
+        const InfoPanel('Ваших услуг пока нет', 'Добавьте услуги, трансфер, водителя, гида или другие предложения. Они будут сохранены на сервере и появятся у гостей после включения.'),
+      ..._services.map((service) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0x77303A4D),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: .16)),
+        ),
+        child: Row(children: [
+          Container(width: 39, height: 39,
+            decoration: BoxDecoration(color: ownerAppleGreen.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(CupertinoIcons.sparkles, color: ownerAppleGreen, size: 19)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(service['name']?.toString() ?? 'Услуга', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            if ((service['description']?.toString() ?? '').isNotEmpty)
+              Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 10)),
+            Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
+              style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
+          ])),
+          CupertinoSwitch(
+            value: service['enabled'] == true,
+            onChanged: _loading ? null : (value) => _toggle(service, value),
+          ),
+          IconButton(onPressed: () => _edit(service), tooltip: 'Редактировать',
+            icon: const Icon(CupertinoIcons.pencil, size: 18)),
+        ]),
+      )),
+      const SizedBox(height: 8),
+      CupertinoButton.filled(
+        onPressed: _loading || _error != null ? null : () => _edit(),
+        child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(CupertinoIcons.plus, size: 17),
+          SizedBox(width: 7),
+          Text('Добавить услугу'),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      const InfoPanel('Источник данных', 'Этот список загружается из service_catalog для текущего владельца. Если сервер не настроен, приложение показывает состояние подключения и не придумывает услуги.'),
+    ],
+  ));
+}
+
 class ServicesPage extends StatefulWidget {
   const ServicesPage({super.key});
   @override
