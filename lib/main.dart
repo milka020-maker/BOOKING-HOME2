@@ -254,15 +254,30 @@ class BookingApp extends StatelessWidget {
       ),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
         backgroundColor: accent, foregroundColor: Colors.white, elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800),
+        shadowColor: Colors.transparent, splashFactory: NoSplash.splashFactory,
+        padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 14),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, fontSize: 13),
       )),
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
-        side: BorderSide(color: dark ? Colors.white.withValues(alpha: .22) : const Color(0xFFDCE2EA)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+        backgroundColor: dark ? Colors.white.withValues(alpha: .055) : Colors.white.withValues(alpha: .72),
+        side: BorderSide(color: dark ? Colors.white.withValues(alpha: .20) : const Color(0xFFDCE2EA)),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600),
+      )),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(
+        foregroundColor: accent, splashFactory: NoSplash.splashFactory,
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600),
+      )),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+        foregroundColor: dark ? Colors.white : const Color(0xFF182230),
+        backgroundColor: Colors.transparent,
+        splashFactory: NoSplash.splashFactory,
+        shape: const CircleBorder(),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       )),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: dark ? const Color(0xF21A2435) : Colors.white,
@@ -273,8 +288,11 @@ class BookingApp extends StatelessWidget {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: dark ? const Color(0xF2263042) : const Color(0xFF202A3A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 0,
+        backgroundColor: dark ? const Color(0xE82A3548) : const Color(0xF2202A3A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .14) : Colors.white24)),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
         contentTextStyle: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 12),
       ),
       appBarTheme: AppBarTheme(
@@ -867,18 +885,15 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
       label: 'Открыть погоду в Бухаре. Температура: $temperatureLabel',
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: GestureDetector(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(15),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
             child: BackdropFilter(
               filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
                   color: const Color(0x66303B50),
-                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: Colors.white.withValues(alpha: .22)),
                   boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 18, offset: Offset(0, 6))],
                 ),
@@ -979,7 +994,7 @@ class _PhotoAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: const Color(0x99131B2A), shape: const CircleBorder(),
-    child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
+    child: GestureDetector(customBorder: const CircleBorder(), onTap: onTap,
       child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 19, color: active ? const Color(0xFFFF5577) : Colors.white))),
   );
 }
@@ -1554,7 +1569,7 @@ class StayCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(22),
     child: Material(
       color: const Color(0xAA1A2232),
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
         child: Stack(fit: StackFit.expand, children: [
           Image(image: _apartmentImageProvider(
@@ -1586,14 +1601,12 @@ class StayCard extends StatelessWidget {
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white70, fontSize: 10))),
                 Flexible(child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
                   child: BackdropFilter(
                     filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                       decoration: BoxDecoration(
                         color: const Color(0x66313D54),
-                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white.withValues(alpha: .20)),
                       ),
                       child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -1606,7 +1619,6 @@ class StayCard extends StatelessWidget {
           )),
           Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
             border: Border.all(color: Colors.white.withValues(alpha: .28), width: 1),
-            borderRadius: BorderRadius.circular(22),
           )))),
         ]),
       ),
@@ -1952,8 +1964,7 @@ class _BookingPageState extends State<BookingPage> {
             return Center(child: Material(
               color: start || end ? lime : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
               shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
+              child: GestureDetector(
                 onTap: disabled ? null : () => _selectDate(date),
                 child: SizedBox(width: 31, height: 31, child: Center(child: Text('$day',
                   style: TextStyle(
@@ -2122,14 +2133,42 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
 
   Future<void> _chooseDate({required bool returning}) async {
     final now = DateTime.now();
-    final initial = returning
+    final initialValue = returning
         ? (_returnDate ?? _pickupDate ?? now.add(const Duration(days: 1)))
         : (_pickupDate ?? now.add(const Duration(days: 1)));
-    final value = await showDatePicker(
+    final minimum = DateTime(now.year, now.month, now.day);
+    final initial = initialValue.isBefore(minimum) ? minimum : initialValue;
+    final maximum = DateTime(now.year + 2, now.month, now.day);
+    final value = await showCupertinoModalPopup<DateTime>(
       context: context,
-      initialDate: initial.isBefore(DateTime(now.year, now.month, now.day)) ? now : initial,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 2, now.month, now.day),
+      builder: (pickerContext) {
+        var selected = initial;
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xF21A2435),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
+                  child: const Text('Отмена')),
+                const Text('Выберите дату', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)),
+                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
+                  child: const Text('Готово')),
+              ]),
+            ),
+            SizedBox(height: 216, child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.date,
+              initialDateTime: initial,
+              minimumDate: minimum,
+              maximumDate: maximum,
+              onDateTimeChanged: (date) => selected = DateTime(date.year, date.month, date.day),
+            )),
+          ])),
+        );
+      },
     );
     if (value == null || !mounted) return;
     setState(() {
@@ -2145,9 +2184,38 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   }
 
   Future<void> _chooseTime({required bool returning}) async {
-    final value = await showTimePicker(
+    final current = returning ? (_returnTime ?? TimeOfDay.now()) : (_pickupTime ?? TimeOfDay.now());
+    final now = DateTime.now();
+    final initial = DateTime(now.year, now.month, now.day, current.hour, current.minute);
+    final value = await showCupertinoModalPopup<TimeOfDay>(
       context: context,
-      initialTime: returning ? (_returnTime ?? TimeOfDay.now()) : (_pickupTime ?? TimeOfDay.now()),
+      builder: (pickerContext) {
+        var selected = current;
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xF21A2435),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
+                  child: const Text('Отмена')),
+                const Text('Выберите время', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700)),
+                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
+                  child: const Text('Готово')),
+              ]),
+            ),
+            SizedBox(height: 216, child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.time,
+              initialDateTime: initial,
+              use24hFormat: false,
+              onDateTimeChanged: (date) => selected = TimeOfDay(hour: date.hour, minute: date.minute),
+            )),
+          ])),
+        );
+      },
     );
     if (value == null || !mounted) return;
     setState(() {
@@ -2584,14 +2652,12 @@ class _OwnerPageState extends State<OwnerPage> {
     ),
     child: Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(30),
               child: Container(
                 width: 38,
                 height: 38,
@@ -2646,12 +2712,11 @@ class _OwnerPageState extends State<OwnerPage> {
       filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
       child: Material(
         color: const Color(0x77303A4D),
-        child: InkWell(
+        child: GestureDetector(
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: .17)),
             ),
             child: Row(children: [
@@ -3653,7 +3718,7 @@ class _CalendarPageState extends State<CalendarPage> {
       final busy = reserved.contains(day);
       final closed = blocked.contains(day);
       final color = busy ? const Color(0xFF8D514C) : closed ? const Color(0xFF6A7280) : const Color(0xFF276B57);
-      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
+      return GestureDetector(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
     })),
     const SizedBox(height: 16),
     const Wrap(spacing: 14, runSpacing: 8, children: [Text('● Забронировано', style: TextStyle(color: Color(0xFFE58A7E), fontSize: 11)), Text('● Закрыто владельцем', style: TextStyle(color: Color(0xFFADB8C8), fontSize: 11)), Text('● Свободно', style: TextStyle(color: Color(0xFF68C5A4), fontSize: 11))]),
