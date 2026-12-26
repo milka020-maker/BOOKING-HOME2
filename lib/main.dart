@@ -1378,7 +1378,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
                 Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
             ])),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
+              CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
               FilledButton(
                 onPressed: () {
                   final comment = controller.text.trim();
@@ -3062,7 +3062,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
               Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
           ])),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
+            CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
             FilledButton(
               onPressed: () {
                 final parsedPrice = int.tryParse(price.text.trim());
@@ -3222,7 +3222,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
               )),
             ),
             actions: [
-              TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext, false),
+              CupertinoDialogAction(onPressed: busy ? null : () => Navigator.pop(dialogContext, false),
                 child: const Text('Закрыть')),
               FilledButton(
                 onPressed: busy ? null : () async {
@@ -4577,7 +4577,7 @@ class _AuthDialogState extends State<AuthDialog> {
       ),
     ])),
     actions: [
-      TextButton(
+      CupertinoDialogAction(
         onPressed: _busy ? null : () => setState(() { _createAccount = !_createAccount; _error = null; }),
         child: Text(_createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт'),
       ),
