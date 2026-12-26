@@ -151,3 +151,9 @@ These source additions still require final CI, clean-database migration replay, 
 - [x] Failed updates log the affected service ID and continue to show user-visible error feedback.
 - Evidence: source commit `6528ee508c31a889012e80d5f559d7368135463f`; fetched current `lib/main.dart` SHA `22cbb5a6c02a7a7f851c935474958bd0d48c92f2` confirms guard and disabled switch.
 - [ ] Flutter analyze/widget tests and CI result pending. No APK/IPA build or live backend operation test performed.
+
+
+### Owner calendar blocked-range UX fix — 2026-12-26
+- [x] When reopening an owner-blocked date range fails, the error is now logged with the range ID and displayed to the owner in a snackbar instead of failing silently.
+- Evidence: source commit `7b37bcaabbbd1fbf6af485365366f755d2afa2c5`; fetched `lib/main.dart` around the blocked-range removal handler confirms the ID-context log and visible failure message.
+- [ ] Flutter analyze/widget tests and CI validation pending. No live Supabase calendar operation or app build performed.
