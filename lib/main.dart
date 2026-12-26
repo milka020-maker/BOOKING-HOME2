@@ -3946,12 +3946,20 @@ class OwnerTrendPainter extends CustomPainter {
     final grid = Paint()..color = Colors.white.withValues(alpha: .12)..strokeWidth = 1;
     final line = Paint()..color = ownerAppleGreen..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
     final fill = Paint()..color = ownerAppleGreen.withValues(alpha: .12)..style = PaintingStyle.fill;
-    final chart = Rect.fromLTWH(4, 5, size.width - 8, size.height - 22);
-    for (var i = 0; i < 3; i++) {
-      final y = chart.top + chart.height * i / 2;
-      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), grid);
-    }
+    final chart = Rect.fromLTWH(28, 5, size.width - 32, size.height - 22);
     final maxValue = values.fold<int>(1, (a, b) => b > a ? b : a).toDouble();
+    final yAxis = TextPainter(textDirection: TextDirection.ltr);
+    for (var i = 0; i < 4; i++) {
+      final y = chart.top + chart.height * i / 3;
+      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), grid);
+      final value = i == 0 ? maxValue.round()
+          : i == 1 ? (maxValue * 2 / 3).round()
+          : i == 2 ? (maxValue / 3).round()
+          : 0;
+      yAxis.text = TextSpan(text: '$value', style: const TextStyle(color: Colors.white70, fontSize: 9));
+      yAxis.layout();
+      yAxis.paint(canvas, Offset(0, y - yAxis.height / 2));
+    }
     final points = <Offset>[];
     for (var i = 0; i < values.length; i++) {
       final x = chart.left + chart.width * i / (values.length - 1);
