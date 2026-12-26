@@ -2442,7 +2442,16 @@ class _OwnerPageState extends State<OwnerPage> {
     final productRequests = activeReservations.where((row) =>
       (row['guest_note'] ?? '').toString().toLowerCase().contains('продукт')).toList();
 
-    return Frame(child: ListView(
+    return Frame(child: Container(
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage('assets/branding/owner-background.PNG'),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Container(
+        color: const Color(0x990B1220),
+        child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Row(children: [
@@ -2566,6 +2575,8 @@ class _OwnerPageState extends State<OwnerPage> {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
         }),
       ],
+        ),
+      ),
     ));
   }
 }
