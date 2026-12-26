@@ -1066,7 +1066,7 @@ class GuestPage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, viewport) {
           final horizontalPadding = compact ? 15.0 : 20.0;
-          final contentWidth = (viewport.maxWidth - horizontalPadding * 2).clamp(0.0, double.infinity);
+          final contentWidth = (viewport.maxWidth - horizontalPadding * 2).clamp(0.0, double.infinity).toDouble();
           final columns = contentWidth < 340 ? 1 : 2;
           final tileWidth = columns == 1 ? contentWidth : (contentWidth - 10) / 2;
           final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
