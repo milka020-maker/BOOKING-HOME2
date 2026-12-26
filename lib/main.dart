@@ -204,7 +204,7 @@ class _CupertinoChoiceField extends StatelessWidget {
     onPressed: () => _showChoices(context),
     child: Row(children: [
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        Text(title, style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 10,
           color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         const SizedBox(height: 3),
         Text(value, style: TextStyle(fontFamily: 'Inter', fontSize: 13,
@@ -494,6 +494,51 @@ const stays = [
   Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
+BottomNavigationBarItem _appleGuestNavItem(IconData icon, IconData activeIcon, String label) =>
+    BottomNavigationBarItem(
+      icon: _AppleNavGlyph(icon: icon, selected: false),
+      activeIcon: _AppleNavGlyph(icon: activeIcon, selected: true),
+      label: label,
+    );
+
+class _AppleNavGlyph extends StatelessWidget {
+  final IconData icon;
+  final bool selected;
+  const _AppleNavGlyph({required this.icon, required this.selected});
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 220),
+    width: 42,
+    height: 32,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(12),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: selected
+            ? [const Color(0xAA789BCB), const Color(0x66506F9A)]
+            : [const Color(0x553F4C60), const Color(0x33232D3D)],
+      ),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: selected ? .34 : .14),
+        width: .8,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: selected ? .32 : .18),
+          blurRadius: selected ? 12 : 7,
+          offset: const Offset(0, 4),
+        ),
+        if (selected)
+          const BoxShadow(color: Color(0x443478F6), blurRadius: 10, spreadRadius: 1),
+      ],
+    ),
+    child: Icon(icon, size: 19, color: Colors.white.withValues(alpha: selected ? 1 : .82)),
+  );
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override
@@ -703,12 +748,12 @@ class _HomePageState extends State<HomePage> {
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.cube_box), label: 'Сервисы'),
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Отчёты'),
                   BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-                ] : const [
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.cloud_sun), label: 'Погода'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
+                ] : [
+                  _appleGuestNavItem(CupertinoIcons.search, CupertinoIcons.search, 'Поиск'),
+                  _appleGuestNavItem(CupertinoIcons.cloud_sun, CupertinoIcons.cloud_sun_fill, 'Погода'),
+                  _appleGuestNavItem(CupertinoIcons.calendar, CupertinoIcons.calendar, 'Брони'),
+                  _appleGuestNavItem(CupertinoIcons.person, CupertinoIcons.person_crop_circle_fill, 'Профиль'),
+                  _appleGuestNavItem(CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, 'Отчёты'),
                 ],
               ),
             ),
@@ -1048,7 +1093,7 @@ class GuestPage extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 48),
+        SizedBox(height: (MediaQuery.sizeOf(context).height * .095).clamp(64.0, 92.0)),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
@@ -4930,16 +4975,20 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
           Text(weatherEmojiForCode(currentCode ?? 0, isDay: isDay),
-            style: const TextStyle(fontSize: 76, height: 1)),
+            style: const TextStyle(fontSize: 76, height: 1,
+              shadows: [Shadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 6))])), 
           const SizedBox(width: 16),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${currentTemp! > 0 ? '+' : ''}${currentTemp!}°C',
-              style: const TextStyle(fontSize: 42, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 42, height: 1, fontWeight: FontWeight.w800, color: Colors.white,
+                shadows: [Shadow(color: Color(0xCC000000), blurRadius: 16, offset: Offset(0, 5))])), 
             const SizedBox(height: 7),
             Text(_description(currentCode ?? 0),
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700,
+                shadows: [Shadow(color: Color(0xCC000000), blurRadius: 10, offset: Offset(0, 3))])), 
             Text('Ощущается как ${feelsLike ?? currentTemp}°',
-              style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600,
+                shadows: [Shadow(color: Color(0xCC000000), blurRadius: 9, offset: Offset(0, 2))])), 
           ]),
         ]),
         const SizedBox(height: 34),
@@ -4963,7 +5012,8 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
           decoration: const BoxDecoration(),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
-            Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
+            Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1,
+              shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))])), 
             Text('+ ${(d['high'] as num).round()}°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           ]),
         );
@@ -4981,11 +5031,18 @@ class _WeatherMetric extends StatelessWidget {
   const _WeatherMetric(this.label, this.value, this.icon);
   @override
   Widget build(BuildContext context) => Column(children: [
-    Icon(icon, size: 18, color: muted),
+    Container(width: 34, height: 34, alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: .13),
+        border: Border.all(color: Colors.white.withValues(alpha: .22)),
+        boxShadow: const [BoxShadow(color: Color(0x77000000), blurRadius: 12, offset: Offset(0, 4))]),
+      child: Icon(icon, size: 18, color: Colors.white)), 
     const SizedBox(height: 5),
-    Text(label, style: const TextStyle(color: muted, fontSize: 10)),
+    Text(label, style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600,
+      shadows: [Shadow(color: Color(0xAA000000), blurRadius: 7, offset: Offset(0, 2))])), 
     const SizedBox(height: 3),
-    Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+    Text(value, style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800,
+      shadows: [Shadow(color: Color(0xCC000000), blurRadius: 9, offset: Offset(0, 3))])), 
   ]);
 }
 
