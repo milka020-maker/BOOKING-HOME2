@@ -1028,7 +1028,7 @@ class GuestPage extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 48),
+        const SizedBox(height: 20),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
@@ -4893,13 +4893,9 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     else if (error != null && currentTemp == null)
       InfoPanel('Нет соединения', error!)
     else if (currentTemp != null) Stack(children: [
-      SizedBox(height: 320, width: double.infinity, child: Image.asset(
-        'assets/backgrounds/weather-background.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
-        cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 1800).toInt(),
-      )),
       Container(height: 320, decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xAA111A2A), Color(0x33111A2A), Color(0xDD111A2A)],
+        colors: [Color(0x66111A2A), Color(0x22111A2A), Color(0xAA111A2A)],
       ))),
       SizedBox(height: 320, child: Padding(padding: const EdgeInsets.fromLTRB(17, 18, 17, 14), child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
