@@ -169,16 +169,11 @@ Deno.serve(async (request: Request) => {
       if (["paid","refunded"].includes(currentReservation.payment_status) ||
           ["cancelled","declined","checked_out"].includes(currentReservation.status))
         return json(409,{error:"Reservation is no longer editable; price estimate saved but booking total not changed"});
-      const finalTotal = Number(currentReservation.accommodation_total) +
-        Number(currentReservation.services_total) + total;
-      const {error: reservationUpdateError} = await admin.from("reservations").update({
-        product_total:total,total:finalTotal,updated_at:new Date().toISOString()
-      }).eq("id",reservation.id).eq("guest_id",user.id).not("payment_status","in","(paid,refunded)");
-      if (reservationUpdateError) return json(500,{error:"Could not apply agent estimate to reservation total"});
-      await admin.from("reservation_events").insert({
-        reservation_id:reservation.id,actor_id:user.id,event_type:"shopping_estimate_applied",
-        message:"Автоматическая оценка продуктов добавлена к итоговой сумме бронирования"
+      const {data: finalTotal, error: reservationUpdateError} = await admin.rpc("apply_shopping_estimate_to_booking",{
+        p_reservation_id:reservation.id,p_guest_id:user.id,p_product_total:total
       });
+      if (reservationUpdateError || typeof finalTotal !== "number")
+        return json(409,{error:"Could not atomically apply agent estimate to reservation total"});
       await admin.from("reservation_grocery_orders").update({
         supplier_subtotal:subtotal,markup_percent:30.00,customer_quote_total:total,
         quote_status:"estimated",status:"estimated",updated_at:new Date().toISOString()
