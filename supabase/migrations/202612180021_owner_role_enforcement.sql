@@ -191,4 +191,125 @@ end; $$;
 revoke all on function public.owner_replace_apartment_amenities(uuid,jsonb) from public;
 grant execute on function public.owner_replace_apartment_amenities(uuid,jsonb) to authenticated;
 
-comment on migration 202612180021 is 'Owner/admin role is required for all owner inventory, services, task, market and paid fulfillment access.';
+
+
+-- Owner apartment photos and Storage objects are role-gated as well as apartment-scoped.
+drop policy if exists "owner manages apartment photos" on public.apartment_photos;
+create policy "owner role manages apartment photos" on public.apartment_photos
+  for all to authenticated using (
+    exists(select 1 from public.apartments a where a.id=apartment_id and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  ) with check (
+    exists(select 1 from public.apartments a where a.id=apartment_id and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  );
+
+drop policy if exists "owners upload their apartment images" on storage.objects;
+create policy "owner role uploads apartment images" on storage.objects
+  for insert to authenticated with check (
+    bucket_id='booking-home-apartments'
+    and split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    and exists(select 1 from public.apartments a where a.id::text=split_part(name,'/',1) and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  );
+drop policy if exists "owners update their apartment images" on storage.objects;
+create policy "owner role updates apartment images" on storage.objects
+  for update to authenticated using (
+    bucket_id='booking-home-apartments'
+    and split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    and exists(select 1 from public.apartments a where a.id::text=split_part(name,'/',1) and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  ) with check (
+    bucket_id='booking-home-apartments'
+    and split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    and exists(select 1 from public.apartments a where a.id::text=split_part(name,'/',1) and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  );
+drop policy if exists "owners delete their apartment images" on storage.objects;
+create policy "owner role deletes apartment images" on storage.objects
+  for delete to authenticated using (
+    bucket_id='booking-home-apartments'
+    and split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    and exists(select 1 from public.apartments a where a.id::text=split_part(name,'/',1) and a.owner_id=auth.uid())
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  );
+
+-- Server-side owner task completion must check role as well as record ownership.
+create or replace function public.owner_complete_reservation_task(p_task_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin')) then
+    raise exception 'Owner role required';
+  end if;
+  update public.reservation_tasks t set status='done',completed_at=now()
+  where t.id=p_task_id and t.owner_id=auth.uid() and t.status in ('pending','in_progress')
+    and exists(select 1 from public.reservations r join public.apartments a on a.id=r.apartment_id
+      where r.id=t.reservation_id and a.owner_id=auth.uid());
+  if not found then raise exception 'Task not found, already completed, or access denied'; end if;
+end; $$;
+revoke all on function public.owner_complete_reservation_task(uuid) from public;
+grant execute on function public.owner_complete_reservation_task(uuid) to authenticated;
+
+-- Owner-only market read RPCs verify the role even though they are SECURITY DEFINER.
+create or replace function public.owner_list_market_sources()
+returns table(id uuid,source_name text,listing_url text,apartment_id uuid,enabled boolean,created_at timestamptz)
+language sql stable security definer set search_path=public as $$
+  select s.id,s.source_name,s.listing_url,s.apartment_id,s.enabled,s.created_at
+  from public.market_listing_sources s
+  where s.owner_id=auth.uid()
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  order by s.created_at desc;
+$$;
+revoke all on function public.owner_list_market_sources() from public;
+grant execute on function public.owner_list_market_sources() to authenticated;
+
+create or replace function public.owner_list_market_observations()
+returns table(id uuid,source_id uuid,source_name text,listing_title text,observed_price bigint,
+ currency text,price_period text,location_text text,guest_capacity integer,source_url text,
+ evidence_text text,confidence numeric,observation_status text,observed_at timestamptz)
+language sql stable security definer set search_path=public as $$
+  select o.id,o.source_id,s.source_name,o.listing_title,o.observed_price,o.currency,o.price_period,
+         o.location_text,o.guest_capacity,o.source_url,o.evidence_text,o.confidence,o.observation_status,o.observed_at
+  from public.market_price_observations o join public.market_listing_sources s on s.id=o.source_id
+  where o.owner_id=auth.uid() and s.owner_id=auth.uid()
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  order by o.observed_at desc limit 500;
+$$;
+revoke all on function public.owner_list_market_observations() from public;
+grant execute on function public.owner_list_market_observations() to authenticated;
+
+create or replace function public.owner_list_grocery_orders()
+returns table(id uuid,reservation_id uuid,guest_id uuid,items jsonb,supplier_subtotal bigint,
+ markup_percent numeric,customer_quote_total bigint,quote_status text,status text,deadline timestamptz,created_at timestamptz)
+language sql stable security definer set search_path=public as $$
+  select g.id,g.reservation_id,g.guest_id,g.items,g.supplier_subtotal,g.markup_percent,
+         g.customer_quote_total,g.quote_status,g.status,g.deadline,g.created_at
+  from public.reservation_grocery_orders g join public.reservations r on r.id=g.reservation_id
+  join public.apartments a on a.id=r.apartment_id
+  where a.owner_id=auth.uid() and r.payment_status='paid'
+    and r.status in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out')
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  order by g.created_at desc;
+$$;
+revoke all on function public.owner_list_grocery_orders() from public;
+grant execute on function public.owner_list_grocery_orders() to authenticated;
+
+create or replace function public.owner_list_shopping_agent_runs()
+returns table(id uuid,reservation_id uuid,guest_id uuid,request_items jsonb,status text,supplier_subtotal bigint,
+ customer_estimate_total bigint,currency text,confidence numeric,source_summary jsonb,agent_notes text,created_at timestamptz,completed_at timestamptz)
+language sql stable security definer set search_path=public as $$
+  select g.id,g.reservation_id,g.guest_id,g.request_items,g.status,g.supplier_subtotal,
+         g.customer_estimate_total,g.currency,g.confidence,g.source_summary,g.agent_notes,g.created_at,g.completed_at
+  from public.shopping_agent_runs g join public.reservations r on r.id=g.reservation_id
+  join public.apartments a on a.id=r.apartment_id
+  where a.owner_id=auth.uid() and r.payment_status='paid'
+    and r.status in ('confirmed','preparing','ready_for_arrival','checked_in','checked_out')
+    and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
+  order by g.created_at desc limit 200;
+$$;
+revoke all on function public.owner_list_shopping_agent_runs() from public;
+grant execute on function public.owner_list_shopping_agent_runs() to authenticated;
+
+-- Legacy owner listing update API is no longer used by the client; block it in favor of the role-checked details RPC.
+revoke execute on function public.owner_update_apartment_listing(uuid,text,bigint,integer) from authenticated;
