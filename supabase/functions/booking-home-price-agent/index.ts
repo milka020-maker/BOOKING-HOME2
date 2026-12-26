@@ -176,7 +176,7 @@ Deno.serve(async (request: Request) => {
         return json(409,{error:"Could not atomically apply agent estimate to reservation total"});
       await admin.from("reservation_grocery_orders").update({
         supplier_subtotal:subtotal,markup_percent:30.00,customer_quote_total:total,
-        quote_status:"estimated",status:"estimated",updated_at:new Date().toISOString()
+        quote_status:"requested",status:"requested",updated_at:new Date().toISOString()
       }).eq("reservation_id",reservation.id).eq("guest_id",user.id);
     }
     return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, final_booking_total:total===null?null:"server-calculated accommodation + selected services + products", price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
