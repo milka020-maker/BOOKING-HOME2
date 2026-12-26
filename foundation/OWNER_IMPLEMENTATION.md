@@ -92,3 +92,28 @@ This section records source work only. It is not a release-readiness or visual-a
 - Additional widget tests cover offline owner services and calendar states without fixed demo data.
 
 These source additions still require final CI, clean-database migration replay, Supabase RLS/runtime checks and iPhone visual comparison.
+
+
+## Follow-up source fixes after Owner full audit — 2026-12-26
+
+### Verified in repository source
+- [x] Owner app starts at index 0 (Главная / Owner dashboard) instead of opening Reports at index 3.
+- [x] Primary Owner navigation item «Сервисы» now opens the actual Owner service catalog, not grocery/product fulfillment. Grocery fulfillment remains reachable through dashboard actions and menu links.
+- [x] Owner «Отчёты» navigation and «Посмотреть отчёт» action open DiagnosticsPage, the actual event/technical journal. Report send/export remains available within that journal and the existing report screen.
+- [x] Fixed malformed PostgreSQL dollar quote delimiters in migration 202612180021_owner_role_enforcement.sql for owner_update_reservation_status.
+
+### Evidence / validation status
+- Repository branch: foundation/booking-home-platform.
+- Source commits: dcabd10 (Owner home/services routing), d05f0f1 (SQL function delimiter repair), 733472e (Owner report journal routing).
+- The malformed function now opens with `as $$` and closes with `end; $$;` in the fetched file.
+- No Flutter tests, static analysis, migration replay, app build, iOS runtime test, live Supabase operation, deployment or publication were run in this follow-up. User will perform device testing; CI/source validation remains a separate outstanding check.
+
+### Remaining Owner blockers — not marked complete
+- Payment provider integration/callbacks/idempotency and 15-minute booking expiration are not proven end-to-end.
+- Real chat delivery/read state, guest/owner messaging, review submission/moderation, and push notifications are not runtime-verified.
+- Product price sourcing/inventory and official OptoGo connectivity are not proven; public-web results are not verified supplier stock.
+- Diagnostic server persistence, automatic email provider delivery and retry behavior are not verified end-to-end.
+- Supabase RLS/storage role isolation and all migrations require isolated database replay and runtime security tests.
+- Exact visual match/accessibility/performance on iPhone/iPad requires user device testing and reference comparison.
+- Owner profile/settings placeholders and every remaining TODO/unimplemented route require a continued screen-by-screen code audit.
+- No IPA build, production migration apply, deploy, merge or release was performed.
