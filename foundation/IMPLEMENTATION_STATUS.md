@@ -274,3 +274,12 @@ Default/production branch: unchanged.
 - Validation is pending the GitHub Actions run for the latest commit. Migration 017 has not been replayed in PostgreSQL or applied to Supabase. Edge Function has not been deployed or runtime-tested against live sources. Recurring competitor checks are not scheduled; the owner screen currently supports manual checks.
 - No IPA/APK build, migration apply, Edge Function deploy, merge, or publication was run.
 - Workstream status: source implementation added; **not accepted as live/production-complete** until CI, isolated migration replay, Supabase runtime authorization, and live-source parsing tests pass.
+
+
+## Price-agent follow-up hardening (2026-12-26)
+
+- Guest Edge Function response now contains only requested item names/quantities, whether a price match was found, the customer-facing estimate, confidence and owner-confirmation requirement. Supplier subtotal, candidate supplier prices and raw source evidence remain in the private run record and owner-only RPC projection.
+- Owner product order screen now loads agent runs, shows supplier subtotal/markup estimate and source candidate evidence, and pre-fills the supplier subtotal field for owner verification. Owner still explicitly confirms and submits the final quote.
+- Added secret-protected `scheduled-monitor` mode to the Edge Function and a twice-daily GitHub Actions workflow. It checks enabled public listing URLs and records owner-scoped observations. Schedule requires the three repository secrets plus the Edge Function monitor secret; GitHub scheduled runs activate only from the default branch, so this isolated branch is not currently running it.
+- Latest source commits: Edge Function hardening `d8eb85416d98a723f4cc4897d3b7a9565f030c9c`; scheduled workflow `39218475d7b641ddec99fbb0f16f279df60e506b`; status/spec updates continue on the same isolated branch.
+- GitHub workflow-run lookup for the latest docs commit returned no run. Therefore **Flutter analyze/tests, Deno type-check, migration syntax and migration replay are not verified for this agent pass**. No green check is claimed.
