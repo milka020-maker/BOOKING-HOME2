@@ -1074,8 +1074,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               child: Stack(fit: StackFit.expand, children: [
                 PageView.builder(
                   itemCount: gallery.length,
-                  itemBuilder: (context, index) => GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  itemBuilder: (context, index) => InkWell(
                     onTap: () => _openPhotoGallery(gallery, index),
                     child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: panel,
@@ -1146,8 +1145,9 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 scrollDirection: Axis.horizontal,
                 itemCount: gallery.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => GestureDetector(
+                itemBuilder: (context, index) => InkWell(
                   onTap: () => _openPhotoGallery(gallery, index),
+                  borderRadius: BorderRadius.circular(13),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
                     child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
@@ -2439,8 +2439,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               const SizedBox(height: 10),
               Row(children: [
             Expanded(
-              child: GestureDetector(
+              child: InkWell(
                 onTap: () => setState(() => _guideGender = 'Мужчина'),
+                borderRadius: BorderRadius.circular(12),
                 child: Container(
                   height: 115,
                   clipBehavior: Clip.antiAlias,
@@ -2483,8 +2484,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: GestureDetector(
+              child: InkWell(
                 onTap: () => setState(() => _guideGender = 'Женщина'),
+                borderRadius: BorderRadius.circular(12),
                 child: Container(
                   height: 115,
                   clipBehavior: Clip.antiAlias,
