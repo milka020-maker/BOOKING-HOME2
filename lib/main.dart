@@ -3036,8 +3036,9 @@ class _OwnerPageState extends State<OwnerPage> {
                   const SizedBox(height: 3),
                   Text(dueLabel, style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
                 ])),
-                Checkbox(
+                CupertinoCheckbox(
                   value: false,
+                  activeColor: ownerAppleGreen,
                   onChanged: _loading ? null : (value) {
                     if (value == true) _completeTask(task['id'].toString());
                   },
