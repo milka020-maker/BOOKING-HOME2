@@ -1,0 +1,109 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+}
+const UZS = "UZS";
+const allowedSupplierHosts = new Set(["korzinka.uz", "www.korzinka.uz", "optogo.uz", "www.optogo.uz"]);
+function cleanText(value: string) {
+  return value.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ").trim().slice(0, 250000);
+}
+function parsePrice(text: string): number | null {
+  const matches = [...text.matchAll(/(?:цена|price|сум|UZS|so['’]?m)?\s*([0-9][0-9\s.,]{2,})\s*(?:сум|UZS|so['’]?m)?/gi)];
+  const values = matches.map(m => Number(m[1].replace(/[\s,.]/g, ""))).filter(n => Number.isSafeInteger(n) && n >= 100 && n <= 100000000);
+  return values.length ? values.sort((a,b)=>a-b)[Math.floor(values.length/2)] : null;
+}
+function titleFromPage(text: string, url: string) {
+  const title = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
+  const normalized = cleanText(title);
+  return normalized || new URL(url).hostname;
+}
+function safeHttpsUrl(raw: string, hosts: Set<string>) {
+  const url = new URL(raw);
+  if (url.protocol !== "https:" || !hosts.has(url.hostname.toLowerCase())) throw new Error("Source host is not allowlisted");
+  return url;
+}
+async function fetchPublicPage(url: URL) {
+  const response = await fetch(url, { headers: { "User-Agent": "BookingHomePriceAgent/1.0 (public catalog price observation)", "Accept": "text/html,application/json" }, signal: AbortSignal.timeout(9000) });
+  if (!response.ok) throw new Error("Public source returned HTTP " + response.status);
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html") && !contentType.includes("application/json")) throw new Error("Source is not public HTML/JSON");
+  return await response.text();
+}
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+  const supabaseUrl = Deno.env.get("SUPABASE_URL"), anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = request.headers.get("Authorization");
+  if (!supabaseUrl || !anonKey || !serviceKey || !authorization) return json(401, { error: "Authenticated session and server config required" });
+  const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authorization } } });
+  const { data: { user }, error: authError } = await userClient.auth.getUser();
+  if (authError || !user) return json(401, { error: "Invalid or expired session" });
+  const admin = createClient(supabaseUrl, serviceKey);
+  let payload: { mode?: unknown; reservation_id?: unknown; run_id?: unknown; source_id?: unknown };
+  try { payload = await request.json(); } catch { return json(400, { error: "Invalid JSON" }); }
+  if (payload.mode === "shopping") {
+    if (typeof payload.reservation_id !== "string") return json(400, { error: "reservation_id required" });
+    const { data: reservation, error } = await userClient.from("reservations").select("id,guest_id,status,payment_status")
+      .eq("id",payload.reservation_id).eq("guest_id",user.id).maybeSingle();
+    if (error || !reservation || ["cancelled","declined","checked_out"].includes(reservation.status) || ["paid","refunded"].includes(reservation.payment_status))
+      return json(403, { error: "Reservation is not eligible for product sourcing" });
+    const { data: run, error: runError } = await admin.from("shopping_agent_runs").select("*").eq("id",payload.run_id).eq("reservation_id",reservation.id).eq("guest_id",user.id).maybeSingle();
+    if (runError || !run) return json(404, { error: "Shopping agent request not found" });
+    const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://korzinka.uz,https://optogo.uz")
+      .split(",").map(s=>s.trim()).filter(Boolean);
+    const findings: Array<Record<string, unknown>> = [];
+    for (const item of run.request_items as Array<{name:string;quantity:number}>) {
+      const candidates: Array<Record<string, unknown>> = [];
+      for (const base of sources.slice(0,4)) {
+        try {
+          const baseUrl = safeHttpsUrl(base, allowedSupplierHosts);
+          const searchUrl = new URL(baseUrl.toString());
+          searchUrl.searchParams.set("q", item.name);
+          const page = await fetchPublicPage(searchUrl);
+          const text = cleanText(page);
+          const price = parsePrice(text);
+          candidates.push({ source: baseUrl.hostname, source_url: searchUrl.toString(), match: titleFromPage(page,searchUrl.toString()), price, currency: UZS,
+            availability: /нет в наличии|out of stock|sold out/i.test(text) ? "unavailable" : "unknown",
+            confidence: price === null ? 0 : 35, evidence: text.slice(0,450) });
+        } catch (e) { candidates.push({ source: base, error: String(e).slice(0,180), confidence: 0 }); }
+      }
+      const priced = candidates.filter(c=>typeof c.price==="number" && c.availability!=="unavailable") as Array<{price:number;confidence:number}>;
+      const best = priced.sort((a,b)=>a.price-b.price)[0] ?? null;
+      findings.push({ requested_name:item.name, quantity:item.quantity, candidates, selected:best ? {unit_price:best.price, line_total:best.price*item.quantity, confidence:best.confidence} : null });
+    }
+    const pricedLines = findings.map(f=>f.selected as {line_total:number;confidence:number}|null);
+    const subtotal = pricedLines.every(Boolean) ? pricedLines.reduce((sum,line)=>sum+(line?.line_total ?? 0),0) : null;
+    const confidence = pricedLines.length ? pricedLines.reduce((sum,line)=>sum+(line?.confidence ?? 0),0)/pricedLines.length : 0;
+    const total = subtotal === null ? null : Math.ceil(subtotal*1.30);
+    const status = subtotal === null ? "partial" : "estimated";
+    const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public-page price extraction is an estimate; source pages may show location/offer-specific pricing. Owner must verify stock and final supplier subtotal.", completed_at:new Date().toISOString() }).eq("id",run.id);
+    if (updateError) return json(500,{error:"Could not save agent result"});
+    return json(200,{run_id:run.id,status,items:findings,estimated_supplier_subtotal:subtotal,estimated_customer_total:total,confidence,requires_owner_confirmation:true});
+  }
+  if (payload.mode === "monitor") {
+    const { data: source, error } = await userClient.from("market_listing_sources").select("id,owner_id,source_name,listing_url,apartment_id")
+      .eq("id",payload.source_id).eq("owner_id",user.id).eq("enabled",true).maybeSingle();
+    if (error || !source) return json(404,{error:"Market source not found or not owned"});
+    let url: URL;
+    try { url = safeHttpsUrl(source.listing_url,new Set([new URL(source.listing_url).hostname.toLowerCase()])); }
+    catch { return json(400,{error:"Only HTTPS listing URLs are allowed"}); }
+    try {
+      const page=await fetchPublicPage(url), text=cleanText(page);
+      const price=parsePrice(text), title=titleFromPage(page,url.toString());
+      const evidence=text.match(/.{0,80}(?:цена|price|сум|UZS).{0,120}/i)?.[0] ?? text.slice(0,250);
+      const row={source_id:source.id,owner_id:user.id,listing_title:title,observed_price:price,currency:UZS,price_period:"unknown",source_url:url.toString(),evidence_text:evidence,confidence:price===null?0:25,observation_status:price===null?"price_missing":"observed"};
+      const {data:observation,error:saveError}=await admin.from("market_price_observations").insert(row).select("id,listing_title,observed_price,currency,source_url,confidence,observation_status,observed_at").single();
+      if(saveError) return json(500,{error:"Could not store market observation"});
+      return json(200,{observation,notice:"Raw public listing extraction. Confirm rental period, availability, location and guest capacity manually; price may not be nightly."});
+    } catch(e) { return json(502,{error:"Listing fetch/parse failed",detail:String(e).slice(0,220)}); }
+  }
+  return json(400,{error:"mode must be shopping or monitor"});
+});
