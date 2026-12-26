@@ -3922,28 +3922,318 @@ class CalendarPage extends StatefulWidget {
   @override
   State<CalendarPage> createState() => _CalendarPageState();
 }
+
 class _CalendarPageState extends State<CalendarPage> {
-  final Set<int> blocked = {8, 9, 10};
-  final Set<int> reserved = {3, 4, 5, 12, 13, 20, 21, 22};
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _apartments = const [];
+  List<Map<String, dynamic>> _blockedRanges = const [];
+  List<Map<String, dynamic>> _reservations = const [];
+  String? _selectedApartmentId;
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Календарь объектов', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-    const Text('Декабрь 2026 · DEMO · нажмите на свободную дату, чтобы закрыть или открыть её', style: TextStyle(color: muted)),
-    const SizedBox(height: 18),
-    Wrap(spacing: 8, runSpacing: 8, children: List.generate(31, (i) {
-      final day = i + 1;
-      final busy = reserved.contains(day);
-      final closed = blocked.contains(day);
-      final color = busy ? const Color(0xFF8D514C) : closed ? const Color(0xFF6A7280) : const Color(0xFF276B57);
-      return InkWell(onTap: busy ? null : () { setState(() => closed ? blocked.remove(day) : blocked.add(day)); AppLog.userAction('Календарь', 'Дата $day декабря ${closed ? 'открыта' : 'закрыта'}'); }, borderRadius: BorderRadius.circular(12), child: Container(width: 48, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: .78), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('$day', style: const TextStyle(fontWeight: FontWeight.bold)), Icon(busy ? CupertinoIcons.calendar : closed ? CupertinoIcons.lock : CupertinoIcons.check_mark, size: 12, color: Colors.white70)])));
-    })),
-    const SizedBox(height: 16),
-    const Wrap(spacing: 14, runSpacing: 8, children: [Text('● Забронировано', style: TextStyle(color: Color(0xFFE58A7E), fontSize: 11)), Text('● Закрыто владельцем', style: TextStyle(color: Color(0xFFADB8C8), fontSize: 11)), Text('● Свободно', style: TextStyle(color: Color(0xFF68C5A4), fontSize: 11))]),
-    const SizedBox(height: 16),
-    const Text('Изменения календаря сохраняются локально в этой демо-сессии. Для синхронизации между устройствами нужен сервер бронирований.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
-  ]));
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца и подключите сервер. Календарь не подменяется демо-датами.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      await BookingBackend.requireOwnerAccount();
+      _apartments = await BookingBackend.loadOwnerApartments();
+      _selectedApartmentId ??= _apartments.isEmpty ? null : _apartments.first['id'].toString();
+      await _loadCalendarData();
+      AppLog.setIntegration('Owner availability calendar', 'LIVE · ${_apartments.length} LISTINGS · ${_blockedRanges.length} BLOCKED RANGES');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner availability calendar', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки календаря владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadCalendarData() async {
+    final apartmentId = _selectedApartmentId;
+    if (apartmentId == null) {
+      _blockedRanges = const [];
+      _reservations = const [];
+      return;
+    }
+    final results = await Future.wait([
+      BookingBackend.loadOwnerBlockedDates(apartmentId),
+      BookingBackend.loadOwnerReservations(),
+    ]);
+    _blockedRanges = results[0];
+    _reservations = results[1]
+        .where((row) => row['apartment_id']?.toString() == apartmentId)
+        .toList(growable: false);
+  }
+
+  Future<void> _selectApartment() async {
+    if (_apartments.isEmpty) return;
+    final selected = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (popupContext) => CupertinoActionSheet(
+        title: const Text('Выберите апартаменты'),
+        actions: _apartments.map((apartment) => CupertinoActionSheetAction(
+          isDefaultAction: apartment['id']?.toString() == _selectedApartmentId,
+          onPressed: () => Navigator.pop(popupContext, apartment['id'].toString()),
+          child: Text(apartment['title']?.toString() ?? 'Апартаменты'),
+        )).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (selected == null || selected == _selectedApartmentId) return;
+    setState(() { _selectedApartmentId = selected; _loading = true; _error = null; });
+    try {
+      await _loadCalendarData();
+      AppLog.userAction('Календарь владельца', 'Выбран объект $selected');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.add('Ошибка переключения календаря', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  DateTime? _date(Object? value) {
+    if (value is! String) return null;
+    return DateTime.tryParse(value)?.toLocal();
+  }
+
+  DateTime? _blockedStart(Map<String, dynamic> range) {
+    final value = range['start_date']?.toString();
+    return value == null ? null : DateTime.tryParse(value);
+  }
+
+  DateTime? _blockedEnd(Map<String, dynamic> range) {
+    final value = range['end_date']?.toString();
+    return value == null ? null : DateTime.tryParse(value);
+  }
+
+  bool _isBlocked(DateTime day) => _blockedRanges.any((range) {
+    final start = _blockedStart(range), end = _blockedEnd(range);
+    return start != null && end != null && !day.isBefore(start) && day.isBefore(end);
+  });
+
+  bool _isBooked(DateTime day) => _reservations.any((reservation) {
+    final start = _date(reservation['check_in']), end = _date(reservation['check_out']);
+    if (start == null || end == null) return false;
+    final startDay = DateTime(start.year, start.month, start.day);
+    final endDay = DateTime(end.year, end.month, end.day);
+    return !day.isBefore(startDay) && day.isBefore(endDay);
+  });
+
+  bool _isPast(DateTime day) {
+    final now = DateTime.now();
+    return day.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
+  Future<void> _toggleDate(DateTime day) async {
+    if (_loading || _selectedApartmentId == null || _isBooked(day) || _isPast(day)) return;
+    final existing = _blockedRanges.firstWhere(
+      (range) {
+        final start = _blockedStart(range), end = _blockedEnd(range);
+        return start != null && end != null && !day.isBefore(start) && day.isBefore(end);
+      },
+      orElse: () => const <String, dynamic>{},
+    );
+    setState(() => _loading = true);
+    try {
+      if (existing.isNotEmpty) {
+        await BookingBackend.removeOwnerBlockedDateRange(existing['id'].toString());
+        AppLog.userAction('Календарь владельца', 'Открыт диапазон ${existing['start_date']} — ${existing['end_date']}');
+      } else {
+        await BookingBackend.addOwnerBlockedDateRange(
+          apartmentId: _selectedApartmentId!,
+          startDate: day,
+          endDate: day.add(const Duration(days: 1)),
+        );
+        AppLog.userAction('Календарь владельца', 'Закрыта дата ${day.year}-${day.month}-${day.day}');
+      }
+      await _loadCalendarData();
+    } catch (e) {
+      AppLog.add('Ошибка изменения доступности даты', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось изменить дату: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
+    final firstWeekday = DateTime(_month.year, _month.month, 1).weekday - 1;
+    final apartment = _apartments.firstWhere(
+      (item) => item['id']?.toString() == _selectedApartmentId,
+      orElse: () => const <String, dynamic>{},
+    );
+    final monthLabel = '${_month.month.toString().padLeft(2, '0')}.${_month.year}';
+
+    return Frame(child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      children: [
+        Row(children: [
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+          const Expanded(child: Text('Календарь доступности', textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w800))),
+          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
+            icon: const Icon(CupertinoIcons.refresh)),
+        ]),
+        if (_loading) const Center(child: CupertinoActivityIndicator()),
+        if (_error != null) InfoPanel('Календарь недоступен', _error!),
+        if (_error == null && _apartments.isEmpty)
+          const InfoPanel('Апартаменты не найдены', 'Добавьте апартаменты в кабинете владельца. Календарь не создаёт тестовые объекты.'),
+        if (_error == null && _apartments.isNotEmpty) ...[
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            minimumSize: const Size(0, 44),
+            onPressed: _loading ? null : _selectApartment,
+            child: Row(children: [
+              const Icon(CupertinoIcons.house, color: ownerAppleGreen, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(apartment['title']?.toString() ?? 'Выбрать апартаменты',
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 12, fontWeight: FontWeight.w700))),
+              const Icon(CupertinoIcons.chevron_down, color: muted, size: 15),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0x77303A4D),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: .16)),
+            ),
+            child: Column(children: [
+              Row(children: [
+                IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+                  icon: const Icon(CupertinoIcons.chevron_left, size: 18)),
+                Expanded(child: Text(monthLabel, textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))),
+                IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+                  icon: const Icon(CupertinoIcons.chevron_right, size: 18)),
+              ]),
+              const SizedBox(height: 6),
+              const Row(children: [
+                Expanded(child: Center(child: Text('Пн', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Вт', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Ср', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Чт', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Пт', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Сб', style: TextStyle(color: muted, fontSize: 10)))),
+                Expanded(child: Center(child: Text('Вс', style: TextStyle(color: muted, fontSize: 10)))),
+              ]),
+              const SizedBox(height: 8),
+              GridView.count(
+                crossAxisCount: 7,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 4,
+                mainAxisSpacing: 5,
+                childAspectRatio: .9,
+                children: List.generate(firstWeekday + daysInMonth, (index) {
+                  if (index < firstWeekday) return const SizedBox.shrink();
+                  final dayNumber = index - firstWeekday + 1;
+                  final date = DateTime(_month.year, _month.month, dayNumber);
+                  final booked = _isBooked(date);
+                  final blocked = _isBlocked(date);
+                  final past = _isPast(date);
+                  final surface = booked
+                      ? const Color(0x66F07862)
+                      : blocked
+                          ? const Color(0x667D8797)
+                          : ownerAppleGreen.withValues(alpha: .12);
+                  final border = booked
+                      ? const Color(0x66F07862)
+                      : blocked
+                          ? Colors.white.withValues(alpha: .18)
+                          : ownerAppleGreen.withValues(alpha: .24);
+                  return InkWell(
+                    onTap: booked || past || _loading ? null : () => _toggleDate(date),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: border),
+                      ),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text('$dayNumber', style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: past ? Colors.white38 : Colors.white,
+                        )),
+                        const SizedBox(height: 3),
+                        Icon(
+                          booked ? CupertinoIcons.calendar : blocked ? CupertinoIcons.lock : CupertinoIcons.check_mark,
+                          size: 10,
+                          color: booked ? terracotta : blocked ? muted : ownerAppleGreen,
+                        ),
+                      ]),
+                    ),
+                  );
+                }),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          const Wrap(spacing: 12, runSpacing: 7, children: [
+            Text('● Забронировано', style: TextStyle(color: terracotta, fontSize: 10)),
+            Text('● Закрыто владельцем', style: TextStyle(color: muted, fontSize: 10)),
+            Text('● Свободно', style: TextStyle(color: ownerAppleGreen, fontSize: 10)),
+          ]),
+          const SizedBox(height: 10),
+          const InfoPanel('Управление доступностью', 'Нажмите на свободную будущую дату, чтобы закрыть её. Нажмите на закрытую дату, чтобы открыть. Подтверждённые бронирования менять нельзя. Изменения сохраняются на сервере и учитываются в гостевом календаре.'),
+          if (_blockedRanges.isNotEmpty) ...[
+            const Text('Закрытые диапазоны', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 7),
+            ..._blockedRanges.map((range) => _task(
+              context,
+              CupertinoIcons.lock,
+              '${range['start_date']} — ${range['end_date']}',
+              range['reason']?.toString() ?? 'Закрыто владельцем',
+              onTap: () async {
+                final confirmed = await showCupertinoDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => CupertinoAlertDialog(
+                    title: const Text('Открыть даты?'),
+                    content: Text('${range['start_date']} — ${range['end_date']}'),
+                    actions: [
+                      CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
+                      CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Открыть')),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  try {
+                    await BookingBackend.removeOwnerBlockedDateRange(range['id'].toString());
+                    await _loadCalendarData();
+                    if (mounted) setState(() {});
+                  } catch (e) {
+                    AppLog.add('Ошибка открытия диапазона', e.toString());
+                  }
+                }
+              },
+            )),
+          ],
+        ],
+      ],
+    ));
+  }
 }
+
 class OwnerServicesPage extends StatefulWidget {
   const OwnerServicesPage({super.key});
   @override
