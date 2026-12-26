@@ -252,49 +252,6 @@ class BookingBackend {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
-  static Future<int> ownerQuoteGroceryOrder({
-    required String orderId,
-    required int supplierSubtotal,
-    int validMinutes = 30,
-  }) async {
-    _requireAuthenticated();
-    final result = await client.rpc('owner_quote_grocery_order', params: {
-      'p_order_id': orderId,
-      'p_supplier_subtotal': supplierSubtotal,
-      'p_valid_minutes': validMinutes,
-    });
-    if (result is! num) throw StateError('Product quote total is invalid.');
-    return result.toInt();
-  }
-
-  static Future<void> ownerDeclineGroceryOrder(String orderId) async {
-    _requireAuthenticated();
-    await client.rpc('owner_decline_grocery_order', params: {'p_order_id': orderId});
-  }
-
-  static Future<void> guestRespondGroceryQuote({
-    required String orderId,
-    required bool accept,
-  }) async {
-    _requireAuthenticated();
-    await client.rpc('guest_respond_grocery_quote', params: {
-      'p_order_id': orderId,
-      'p_accept': accept,
-    });
-  }
-
-  static Future<void> guestSelectGroceryQuote({
-    required String orderId,
-    required bool selected,
-  }) async {
-    _requireAuthenticated();
-    await client.rpc('guest_select_grocery_quote', params: {
-      'p_order_id': orderId,
-      'p_selected': selected,
-    });
-  }
-
-  /// Runs server-side public supplier catalog analysis. Source prices are estimates until owner confirms stock and subtotal.
   static Future<Map<String, dynamic>> runShoppingPriceAgent({
     required String reservationId,
     required List<Map<String, Object?>> items,
@@ -371,7 +328,7 @@ class BookingBackend {
     _requireInitialized();
     final rows = await client
         .from('service_catalog')
-        .select('id, name, price, requires_owner_approval')
+        .select('id, name, price')
         .eq('enabled', true)
         .or('owner_id.is.null,owner_id.eq.$ownerId');
     return (rows as List<dynamic>)
@@ -455,18 +412,6 @@ class BookingBackend {
         .toList(growable: false);
   }
 
-  static Future<List<Map<String, dynamic>>> loadGuestPriceOffers() async {
-    _requireAuthenticated();
-    final rows = await client
-        .from('reservation_price_offers')
-        .select('id, reservation_id, proposed_total, currency, note, status, expires_at, created_at')
-        .eq('guest_id', currentUser!.id)
-        .order('created_at', ascending: false);
-    return (rows as List<dynamic>)
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList(growable: false);
-  }
-
   static Future<BookingProfile?> loadCurrentProfile() async {
     _requireAuthenticated();
     final row = await client
@@ -541,40 +486,6 @@ class BookingBackend {
     });
   }
 
-  static Future<List<Map<String, dynamic>>> loadPendingServiceLines(
-    String reservationId,
-  ) async {
-    _requireAuthenticated();
-    final rows = await client
-        .from('reservation_services')
-        .select('id, service_name, quantity, unit_price, guest_details')
-        .eq('reservation_id', reservationId)
-        .eq('approval_status', 'requested');
-    return (rows as List<dynamic>)
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList(growable: false);
-  }
-
-  static Future<int> reviewReservationServices({
-    required String reservationId,
-    required List<String> serviceLineIds,
-    required bool approve,
-  }) async {
-    _requireAuthenticated();
-    final result = await client.rpc(
-      'owner_review_reservation_services',
-      params: {
-        'p_reservation_id': reservationId,
-        'p_service_line_ids': serviceLineIds,
-        'p_approve': approve,
-      },
-    );
-    if (result is! num) {
-      throw StateError('The owner service-review operation returned an invalid total.');
-    }
-    return result.toInt();
-  }
-
   static Future<String> createReservation({
     required String apartmentId,
     required DateTime checkIn,
@@ -627,39 +538,6 @@ class BookingBackend {
         'p_status': status,
         'p_owner_note': ownerNote,
       },
-    );
-  }
-
-  static Future<String> createPriceOffer({
-    required String reservationId,
-    required int proposedTotal,
-    String note = '',
-    int validMinutes = 30,
-  }) async {
-    _requireAuthenticated();
-    final result = await client.rpc(
-      'owner_create_price_offer',
-      params: {
-        'p_reservation_id': reservationId,
-        'p_proposed_total': proposedTotal,
-        'p_note': note,
-        'p_valid_minutes': validMinutes,
-      },
-    );
-    if (result is! String || result.isEmpty) {
-      throw StateError('The price-offer service returned no offer ID.');
-    }
-    return result;
-  }
-
-  static Future<void> respondToPriceOffer({
-    required String offerId,
-    required bool accept,
-  }) async {
-    _requireAuthenticated();
-    await client.rpc(
-      'guest_respond_price_offer',
-      params: {'p_offer_id': offerId, 'p_accept': accept},
     );
   }
 
@@ -732,20 +610,17 @@ class BookingService {
   final String id;
   final String name;
   final int price;
-  final bool requiresOwnerApproval;
 
   const BookingService({
     required this.id,
     required this.name,
     required this.price,
-    required this.requiresOwnerApproval,
   });
 
   factory BookingService.fromMap(Map<String, dynamic> row) => BookingService(
         id: row['id'] as String,
         name: row['name'] as String? ?? '',
         price: (row['price'] as num?)?.round() ?? 0,
-        requiresOwnerApproval: row['requires_owner_approval'] as bool? ?? true,
       );
 }
 
