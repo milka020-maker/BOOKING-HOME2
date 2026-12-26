@@ -54,7 +54,7 @@ language sql stable security definer set search_path=public as $$
     and (r.status<>'requested' or r.payment_deadline_at is null or r.payment_deadline_at>now())
     and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('owner','admin'))
   order by r.check_in;
-$;
+$$;
 revoke all on function public.owner_list_apartment_unavailable_periods(uuid) from public;
 grant execute on function public.owner_list_apartment_unavailable_periods(uuid) to authenticated;
 
