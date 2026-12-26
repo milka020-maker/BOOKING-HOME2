@@ -278,7 +278,7 @@ class BookingApp extends StatelessWidget {
         color: dark ? const Color(0x80232D40) : Colors.white.withValues(alpha: .94),
         elevation: 0, margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .17) : const Color(0xFFDCE2EA))),
+          side: BorderSide.none),
       ),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
         backgroundColor: accent, foregroundColor: Colors.white, elevation: 0,
@@ -290,7 +290,7 @@ class BookingApp extends StatelessWidget {
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
         backgroundColor: dark ? Colors.white.withValues(alpha: .055) : Colors.white.withValues(alpha: .72),
-        side: BorderSide(color: dark ? Colors.white.withValues(alpha: .20) : const Color(0xFFDCE2EA)),
+        side: BorderSide.none,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
         textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600),
@@ -318,8 +318,7 @@ class BookingApp extends StatelessWidget {
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         backgroundColor: dark ? const Color(0xE82A3548) : const Color(0xF2202A3A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .14) : Colors.white24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
         contentTextStyle: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 12),
       ),
@@ -334,8 +333,7 @@ class BookingApp extends StatelessWidget {
       dialogTheme: DialogThemeData(
         backgroundColor: dark ? const Color(0xF21C2638) : Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .18) : const Color(0xFFDCE2EA))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 19,
           fontWeight: FontWeight.w800, color: dark ? Colors.white : const Color(0xFF182230)),
         contentTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.4,
@@ -356,12 +354,9 @@ class BookingApp extends StatelessWidget {
           fontWeight: FontWeight.w600, color: accent),
         hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 12,
           color: dark ? Colors.white54 : const Color(0xFF98A2B3)),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFDCE2EA))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFDCE2EA))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: accent.withValues(alpha: .85), width: 1.4)),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: dark ? bg : const Color(0xFFF3F5F8),
@@ -635,9 +630,7 @@ class _HomePageState extends State<HomePage> {
                               decoration: BoxDecoration(
                                 color: selected ? (owner ? const Color(0x339BDC4A) : const Color(0x553478F6)) : Colors.transparent,
                                 borderRadius: BorderRadius.circular(17),
-                                border: Border.all(
-                                  color: selected ? (owner ? const Color(0x669BDC4A) : const Color(0x663478F6)) : Colors.transparent,
-                                ),
+                                
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -769,7 +762,7 @@ class DemoTag extends StatelessWidget {
   const DemoTag({super.key});
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: const Color(0xFF34475D), border: Border.all(color: Colors.white24), borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: const Color(0xFF34475D),  borderRadius: BorderRadius.circular(20)),
     child: const Text('DEMO', style: TextStyle(color: lime, fontSize: 10, fontWeight: FontWeight.bold)));
 }
 
@@ -958,7 +951,7 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
                   color: const Color(0x66303B50),
-                  border: Border.all(color: Colors.white.withValues(alpha: .22)),
+                  
                   boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 18, offset: Offset(0, 6))],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1070,7 +1063,7 @@ class _AmenityIcon extends StatelessWidget {
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
     Container(width: 42, height: 42, decoration: BoxDecoration(
       color: const Color(0x66313D54), borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.white.withValues(alpha: .12))),
+      ),
       child: Icon(icon, size: 20, color: Colors.white)),
     const SizedBox(height: 4),
     Text(label, style: const TextStyle(fontSize: 8, color: Colors.white70)),
@@ -1519,7 +1512,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
             decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: .09))),
+              ),
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(CupertinoIcons.star_fill, color: Color(0xFFFFC84A), size: 27),
@@ -1539,7 +1532,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: .08))),
+              ),
             child: Column(children: [
               const Icon(CupertinoIcons.star, size: 32, color: muted),
               const SizedBox(height: 9),
@@ -1554,7 +1547,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.white.withValues(alpha: .08))),
+              ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(review['guest_display_name']?.toString() ?? 'Гость',
@@ -1592,7 +1585,7 @@ class SearchPanel extends StatelessWidget {
   const SearchPanel({super.key});
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white10)),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
       const SizedBox(height: 14),
@@ -1670,7 +1663,7 @@ class StayCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                       decoration: BoxDecoration(
                         color: const Color(0x66313D54),
-                        border: Border.all(color: Colors.white.withValues(alpha: .20)),
+                        
                       ),
                       child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
@@ -1681,7 +1674,7 @@ class StayCard extends StatelessWidget {
             ],
           )),
           Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
-            border: Border.all(color: Colors.white.withValues(alpha: .28), width: 1),
+            
           )))),
         ]),
       ),
@@ -1970,7 +1963,7 @@ class _BookingPageState extends State<BookingPage> {
       decoration: BoxDecoration(
         color: const Color(0xB820293B),
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: Colors.white.withValues(alpha: .10)),
+        
       ),
       child: Column(children: [
         Row(children: [
@@ -2050,7 +2043,7 @@ class _BookingPageState extends State<BookingPage> {
       decoration: BoxDecoration(
         color: const Color(0x99242F43),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: .09)),
+        
       ),
       child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(
         value: value,
@@ -2084,7 +2077,7 @@ class _BookingPageState extends State<BookingPage> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(color: const Color(0xB820293B), borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white.withValues(alpha: .10))),
+            ),
           child: Row(children: [
             const Text('Гости', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const Spacer(),
@@ -2350,7 +2343,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white.withValues(alpha: .08))),
+        ),
       child: Row(children: [
         Container(width: 38, height: 38,
           decoration: BoxDecoration(color: const Color(0x553B67B8), borderRadius: BorderRadius.circular(11)),
@@ -2412,7 +2405,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             borderRadius: BorderRadius.circular(17),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: [Color(0xFF34465F), Color(0xFF182233)]),
-            border: Border.all(color: Colors.white.withValues(alpha: .10)),
+            
           ),
           child: Stack(children: [
             Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.cover, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
@@ -2433,7 +2426,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           margin: const EdgeInsets.only(top: 3, bottom: 10),
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12)),
+            ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Данные для водителя', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
@@ -2476,7 +2469,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12)),
+            ),
           child: Column(
             children: [
               _CupertinoChoiceField(
@@ -2496,10 +2489,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _guideGender == 'Мужчина' ? lime : Colors.white24,
-                      width: _guideGender == 'Мужчина' ? 2 : 1,
-                    ),
+                    
                   ),
                   child: Stack(
                     fit: StackFit.expand,
@@ -2541,10 +2531,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _guideGender == 'Женщина' ? lime : Colors.white24,
-                      width: _guideGender == 'Женщина' ? 2 : 1,
-                    ),
+                    
                   ),
                   child: Stack(
                     fit: StackFit.expand,
@@ -2596,7 +2583,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         Container(
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white.withValues(alpha: .08))),
+            ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Выбранные услуги', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 9),
@@ -2732,7 +2719,7 @@ class _OwnerPageState extends State<OwnerPage> {
     decoration: BoxDecoration(
       color: const Color(0x77303A4D),
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: Colors.white.withValues(alpha: .09)),
+      
     ),
     child: Material(
       color: Colors.transparent,
@@ -2773,7 +2760,7 @@ class _OwnerPageState extends State<OwnerPage> {
           decoration: BoxDecoration(
             color: const Color(0x77303A4D),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: Colors.white.withValues(alpha: .16)),
+            
           ),
           child: CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -2803,7 +2790,7 @@ class _OwnerPageState extends State<OwnerPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.white.withValues(alpha: .17)),
+              
             ),
             child: Row(children: [
               Icon(icon, color: Colors.white, size: 19),
@@ -2902,7 +2889,7 @@ class _OwnerPageState extends State<OwnerPage> {
                 decoration: BoxDecoration(
                   color: const Color(0x55303A4D),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: .18)),
+                  
                 ),
                 child: CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
@@ -2945,7 +2932,7 @@ class _OwnerPageState extends State<OwnerPage> {
               decoration: BoxDecoration(
                 color: const Color(0x88303A4D),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: .22)),
+                
               ),
               child: Row(children: [
                 Expanded(child: _ownerStat('Апартаменты', '${_apartments.length}', CupertinoIcons.house_fill)),
@@ -2965,7 +2952,7 @@ class _OwnerPageState extends State<OwnerPage> {
             filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
               padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
-              decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withValues(alpha: .20))),
+              decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
                 const SizedBox(height: 12),
@@ -2980,7 +2967,7 @@ class _OwnerPageState extends State<OwnerPage> {
           decoration: BoxDecoration(
             color: const Color(0x77303A4D),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: Colors.white.withValues(alpha: .17)),
+            
           ),
           child: Row(children: [
             Container(width: 43, height: 43,
@@ -3037,7 +3024,7 @@ class _OwnerPageState extends State<OwnerPage> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(color: const Color(0x99242F43),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Colors.white.withValues(alpha: .08))),
+                ),
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(task['title']?.toString() ?? 'Задача',
@@ -3226,7 +3213,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white12)),
+            ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Оплаченный заказ · бронь ${order['reservation_id']}',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
@@ -3266,7 +3253,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                 decoration: BoxDecoration(
                   color: const Color(0x55303A4D),
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: Colors.white.withValues(alpha: .10)),
+                  
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${finding['requested_name'] ?? 'Товар'} × ${finding['quantity'] ?? '—'}',
@@ -3620,7 +3607,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.white12)),
+          ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(apartment['title']?.toString() ?? 'Апартаменты',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
@@ -3903,7 +3890,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12)),
+            ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
@@ -4019,7 +4006,7 @@ class InfoPanel extends StatelessWidget {
           colors: [Color(0xB8293B50), Color(0x88202C3B)],
         ),
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+        
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .14),
@@ -4236,7 +4223,7 @@ class _CalendarPageState extends State<CalendarPage> {
             decoration: BoxDecoration(
               color: const Color(0x77303A4D),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: .16)),
+              
             ),
             child: Column(children: [
               Row(children: [
@@ -4289,7 +4276,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       decoration: BoxDecoration(
                         color: surface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: border),
+                        
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text('$dayNumber', style: TextStyle(
@@ -4326,7 +4313,7 @@ class _CalendarPageState extends State<CalendarPage> {
               decoration: BoxDecoration(
                 color: const Color(0x77303A4D),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: .12)),
+                
               ),
               child: CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -4524,7 +4511,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
         decoration: BoxDecoration(
           color: const Color(0x77303A4D),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: .16)),
+          
         ),
         child: Row(children: [
           Container(width: 39, height: 39,
@@ -4573,7 +4560,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(CupertinoIcons.tray, color: lime)))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel,  borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(CupertinoIcons.tray, color: lime)))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
@@ -4947,12 +4934,12 @@ class ReportsPage extends StatelessWidget {
           gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0xAA29374D), Color(0xAA182233)]),
           borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+          
         ),
         child: Column(children: [
           Container(width: 76, height: 76,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFB9C7DC), width: 2)),
+              ),
             child: const Stack(alignment: Alignment.center, children: [
               Icon(CupertinoIcons.doc_text, size: 51, color: Color(0xFFB9C7DC)),
               Positioned(bottom: 1, right: 0, child: Icon(CupertinoIcons.check_mark_circled, size: 27, color: Color(0xFF4DBB83))),
@@ -5138,7 +5125,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       'Добавь ссылку на публичное объявление квартиры/отеля. Автоматический поиск по всем сайтам без источников не запускается.'),
     ..._sources.map((source) => Container(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
@@ -5154,7 +5141,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       'После проверки источника здесь появится зафиксированная цена, время, статус парсинга и доказательный фрагмент страницы.'),
     ..._observations.map((row) => Container(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(row['listing_title']?.toString() ?? 'Объявление',
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -5247,7 +5234,7 @@ class _BookingListPageState extends State<BookingListPage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white12)),
+          ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Бронирование · ${row['status'] ?? 'статус не указан'}',
             style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -5318,7 +5305,7 @@ class _ProfilePageState extends State<ProfilePage> {
       Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white12)),
+          ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(user?.email ?? 'Гость DEMO',
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -5349,7 +5336,7 @@ class _ProfilePageState extends State<ProfilePage> {
         decoration: BoxDecoration(
           color: panel,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+          
         ),
         child: CupertinoButton(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
