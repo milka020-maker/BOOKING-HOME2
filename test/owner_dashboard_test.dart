@@ -33,4 +33,17 @@ void main() {
     );
     expect(find.text('Мониторинг рынка'), findsOneWidget);
   });
+
+  testWidgets('owner service catalog never substitutes demo services for server data',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: OwnerServicesPage()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Каталог услуг недоступен'), findsOneWidget);
+    expect(find.textContaining('Сервер'), findsOneWidget);
+    expect(find.text('Встреча и трансфер'), findsNothing);
+    expect(find.text('Добавить услугу'), findsNothing);
+  });
 }
