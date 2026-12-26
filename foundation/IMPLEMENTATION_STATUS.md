@@ -1,7 +1,7 @@
 # BOOKING HOME PREMIUM — implementation status
 
 Updated: 2026-12-25  
-Working branch: `foundation/booking-home-platform`  
+Working branch: `fix/guest-ui-safe-pass-2026-12-26` (current isolated guest-source repair branch)  
 Default/production branch: unchanged.
 
 ## Release target and change controls
@@ -333,3 +333,16 @@ Default/production branch: unchanged.
 - Apple HIG audit is started but not passed. Existing widget tests cover a few viewport sizes, not all screens or iOS accessibility behavior. Actual iPhone/iPad screenshots, VoiceOver, Dynamic Type, Reduce Motion, safe-area/gesture and performance evidence remain pending.
 - The eight-screen visual master composite is not in the repository snapshot, so exact layout/crop acceptance remains blocked.
 - No IPA build, merge, live migration apply, deployment, TestFlight or App Store publication has been performed or authorized.
+
+
+## Active branch audit — 2026-12-26
+
+- Active work is confined to `fix/guest-ui-safe-pass-2026-12-26`. The foundation/production branch has not been changed, merged or deployed.
+- Current branch head after the validation-workflow correction: `3ad73ecf6fa34fbb828dca59dd47ddf60db4037b`.
+- `.github/workflows/build-apk.yml` is the active manual IPA-only workflow on this branch. It defaults to Guest IPA only, keeps Owner IPA disabled by default, generates the Flutter iOS Runner during the workflow, and packages an **unsigned** IPA. It does not sign, upload to TestFlight, publish a release or deploy.
+- The checked-in source tree does not contain an `ios/` directory. The IPA workflow creates that native project during its run; no Xcode archive or IPA has yet been produced.
+- The source-validation workflow was adjusted in commit `3ad73ecf6fa34fbb828dca59dd47ddf60db4037b` to use `ubuntu-latest` for platform-independent Dart analysis/tests and `flutter analyze --no-pub --no-fatal-infos`. This does not build an IPA.
+- Validation run `51976485150` failed before any workflow step ran: GitHub reports `runner_id: 0`, empty runner name and an empty steps list. The failure is therefore an Actions runner/service-level blocker, not a recorded Flutter analyzer/test failure. No green validation result is claimed.
+- The failed run's log archive is unavailable from GitHub (`BlobNotFound`); no analyzer/test output can be inferred from it.
+- Guest release blockers remain: live Supabase configuration and migration replay, verified payment provider callbacks and merchant credentials, verified Opto Go provider access, driver/guide end-to-end data flow, persistent diagnostics/email provider configuration, complete iPhone/iPad visual acceptance, and runtime/device tests. Refer to `foundation/REQUIREMENTS.md` and the blockers above; none are marked complete by this audit.
+- No IPA build, signing, TestFlight/App Store submission, database migration apply, Edge Function deployment, merge, publication or deletion was performed.
