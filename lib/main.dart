@@ -3434,34 +3434,86 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                   const SizedBox(height: 8),
                   if (photos.isEmpty)
                     const Text('Фотографии ещё не загружены.', style: TextStyle(color: muted, fontSize: 11)),
-                  Wrap(spacing: 8, runSpacing: 8, children: photos.map((photo) => SizedBox(
-                    width: 92, height: 92,
-                    child: Stack(fit: StackFit.expand, children: [
-                      ClipRRect(borderRadius: BorderRadius.circular(10),
-                        child: Image.network(photo['url'].toString(), fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: panel, child: Icon(CupertinoIcons.photo, color: muted)))),
-                      Positioned(right: 2, top: 2, child: IconButton(
-                        visualDensity: VisualDensity.compact,
-                        style: IconButton.styleFrom(backgroundColor: Colors.black87),
-                        onPressed: busy ? null : () async {
-                          setDialogState(() => busy = true);
-                          try {
-                            await BookingBackend.deleteOwnerApartmentPhoto(
-                              photoId: photo['id'].toString(),
-                              storagePath: photo['storage_path'].toString(),
-                            );
-                            photos = await BookingBackend.loadApartmentPhotos(apartmentId);
-                            setDialogState(() => busy = false);
-                          } catch (e) {
-                            setDialogState(() => busy = false);
-                            AppLog.add('Ошибка удаления фото квартиры', e.toString());
-                          }
-                        },
-                        icon: const Icon(CupertinoIcons.xmark, size: 15, color: Colors.white),
-                      )),
-                    ]),
-                  )).toList()),
+                  Wrap(spacing: 8, runSpacing: 8, children: photos.asMap().entries.map((entry) {
+                    final photo = entry.value;
+                    final photoIndex = entry.key;
+                    return SizedBox(
+                      width: 92, height: 92,
+                      child: Stack(fit: StackFit.expand, children: [
+                        ClipRRect(borderRadius: BorderRadius.circular(10),
+                          child: Image.network(photo['url'].toString(), fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const ColoredBox(
+                              color: panel, child: Icon(CupertinoIcons.photo, color: muted)))),
+                        Positioned(right: 2, top: 2, child: IconButton(
+                          visualDensity: VisualDensity.compact,
+                          style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                          onPressed: busy ? null : () async {
+                            setDialogState(() => busy = true);
+                            try {
+                              await BookingBackend.deleteOwnerApartmentPhoto(
+                                photoId: photo['id'].toString(),
+                                storagePath: photo['storage_path'].toString(),
+                              );
+                              photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+                              setDialogState(() => busy = false);
+                            } catch (e) {
+                              setDialogState(() => busy = false);
+                              AppLog.add('Ошибка удаления фото квартиры', e.toString());
+                            }
+                          },
+                          icon: const Icon(CupertinoIcons.xmark, size: 15, color: Colors.white),
+                        )),
+                        Positioned(left: 1, bottom: 1, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                            onPressed: busy || photoIndex == 0 ? null : () async {
+                              setDialogState(() => busy = true);
+                              try {
+                                final reordered = List<Map<String, dynamic>>.from(photos);
+                                final moved = reordered.removeAt(photoIndex);
+                                reordered.insert(photoIndex - 1, moved);
+                                await BookingBackend.reorderOwnerApartmentPhotos(
+                                  apartmentId: apartmentId,
+                                  photoIds: reordered.map((item) => item['id'].toString()).toList(),
+                                );
+                                photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+                                setDialogState(() => busy = false);
+                                AppLog.add('Владелец изменил порядок фото', apartmentId);
+                              } catch (e) {
+                                setDialogState(() => busy = false);
+                                AppLog.add('Ошибка изменения порядка фото', e.toString());
+                              }
+                            },
+                            icon: const Icon(CupertinoIcons.arrow_up, size: 13, color: Colors.white),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                            onPressed: busy || photoIndex == photos.length - 1 ? null : () async {
+                              setDialogState(() => busy = true);
+                              try {
+                                final reordered = List<Map<String, dynamic>>.from(photos);
+                                final moved = reordered.removeAt(photoIndex);
+                                reordered.insert(photoIndex + 1, moved);
+                                await BookingBackend.reorderOwnerApartmentPhotos(
+                                  apartmentId: apartmentId,
+                                  photoIds: reordered.map((item) => item['id'].toString()).toList(),
+                                );
+                                photos = await BookingBackend.loadApartmentPhotos(apartmentId);
+                                setDialogState(() => busy = false);
+                                AppLog.add('Владелец изменил порядок фото', apartmentId);
+                              } catch (e) {
+                                setDialogState(() => busy = false);
+                                AppLog.add('Ошибка изменения порядка фото', e.toString());
+                              }
+                            },
+                            icon: const Icon(CupertinoIcons.arrow_down, size: 13, color: Colors.white),
+                          ),
+                        ])),
+                      ]),
+                    );
+                  }).toList()),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: busy ? null : () async {
