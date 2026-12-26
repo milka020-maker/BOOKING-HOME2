@@ -720,14 +720,31 @@ class WelcomeStartPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
-    body: Stack(
+    body: LayoutBuilder(builder: (context, constraints) {
+      final landscape = constraints.maxWidth > constraints.maxHeight;
+      return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/backgrounds/Welcom_gost.JPG',
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
-        ),
+        if (landscape) ...[
+          Image.asset('assets/backgrounds/Welcom_gost.JPG',
+            fit: BoxFit.cover,
+            color: const Color(0x99000000),
+            colorBlendMode: BlendMode.darken,
+            errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
+          ),
+          BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: const ColoredBox(color: Color(0x33000000)),
+          ),
+          Center(child: Image.asset('assets/backgrounds/Welcom_gost.JPG',
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          )),
+        ] else
+          Image.asset('assets/backgrounds/Welcom_gost.JPG',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
+          ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -758,7 +775,8 @@ class WelcomeStartPage extends StatelessWidget {
           ),
         ),
       ],
-    ),
+      );
+    }),
   );
 }
 
