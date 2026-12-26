@@ -1558,6 +1558,25 @@ class _BookingPageState extends State<BookingPage> {
                   ? 'список продуктов отправлен владельцу'
                   : '$serviceResult; список продуктов отправлен владельцу';
               AppLog.add('Создан запрос продуктов', 'Заказ: $orderId · Бронь: $reservationId');
+              try {
+                final agent = await BookingBackend.runShoppingPriceAgent(
+                  reservationId: reservationId,
+                  items: items,
+                );
+                final estimate = agent['estimated_customer_total'];
+                final confidence = agent['confidence'];
+                if (estimate is num) {
+                  serviceResult = '$serviceResult; агент подготовил ориентировочную корзину: ${_groupThousands(estimate.toInt())} UZS';
+                  AppLog.add('Ориентировочная корзина агента',
+                    'Итог с 30%: $estimate UZS · confidence: $confidence% · требуется проверка владельцем');
+                } else {
+                  serviceIssues.add('Агент не подтвердил цены по всем позициям; владелец должен проверить корзину вручную.');
+                  AppLog.add('Агент закупок: неполная оценка', 'Бронь: $reservationId · результат: ${agent['status']}');
+                }
+              } catch (agentError) {
+                serviceIssues.add('Агент цен пока недоступен; заявка передана владельцу без автоматической оценки.');
+                AppLog.add('Ошибка агента закупок', agentError.toString());
+              }
             } catch (e) {
               serviceIssues.add('Продукты: $e');
               AppLog.add('Ошибка создания запроса продуктов', e.toString());
