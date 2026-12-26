@@ -2810,13 +2810,18 @@ class _OwnerPageState extends State<OwnerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final newRequests = _rows.where((row) => row['status'] == 'requested').toList();
+    final newBookings = _rows.where((row) {
+      final created = _localDate(row['created_at']);
+      return created != null && created.year == today.year &&
+          created.month == today.month && created.day == today.day;
+    }).toList();
     final arrivals = _rows.where((row) =>
       row['status'] == 'confirmed' && _isTomorrow(row['check_in'])).toList();
     final departures = _rows.where((row) =>
       row['status'] == 'confirmed' && _isTomorrow(row['check_out'])).toList();
     final activeReservations = _rows.where((row) =>
-      row['status'] == 'requested' || row['status'] == 'confirmed').toList();
+      row['status'] == 'confirmed' || row['status'] == 'preparing' ||
+      row['status'] == 'ready_for_arrival' || row['status'] == 'checked_in').toList();
     final transport = activeReservations.where((row) {
       final note = (row['guest_note'] ?? '').toString().toLowerCase();
       return note.contains('водитель') || note.contains('трансфер');
@@ -2950,7 +2955,7 @@ class _OwnerPageState extends State<OwnerPage> {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              Text(_error != null ? '—' : '${newRequests.length}',
+              Text(_error != null ? '—' : '${newBookings.length}',
                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             ])),
             const Icon(CupertinoIcons.chevron_right, color: Colors.white70),
@@ -2961,13 +2966,13 @@ class _OwnerPageState extends State<OwnerPage> {
           style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (_error != null) InfoPanel('Нет данных сервера', _error!),
-        if (_error == null && !_loading && newRequests.isEmpty && arrivals.isEmpty &&
+        if (_error == null && !_loading && newBookings.isEmpty && arrivals.isEmpty &&
             departures.isEmpty && transport.isEmpty && guideRequests.isEmpty &&
             productRequests.isEmpty)
           const InfoPanel('Предстоящих задач нет',
             'Когда появятся серверные бронирования, здесь отобразятся новые заявки, заезды, выезды и запросы на транспорт.'),
-        if (newRequests.isNotEmpty) _task(context, CupertinoIcons.envelope,
-          'Новые заявки', '${newRequests.length} бронирований ожидают решения',
+        if (newBookings.isNotEmpty) _task(context, CupertinoIcons.envelope,
+          'Новые бронирования сегодня', '${newBookings.length} оплаченных и подтверждённых бронирований',
           onTap: () => _openReservations('новые заявки')),
         if (arrivals.isNotEmpty) _task(context, CupertinoIcons.lock,
           'Заезд завтра', '${arrivals.length} подтверждённых заездов · проверьте готовность квартир',
