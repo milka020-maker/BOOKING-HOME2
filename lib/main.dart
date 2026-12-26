@@ -42,8 +42,8 @@ Future<bool> deliverDiagnosticReport(String report) async {
   return false;
 }
 
-const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF9BE34A);
-const guestAccent = Color(0xFF9BE34A);
+const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF3478F6);
+const guestAccent = Color(0xFF3478F6);
 const terracotta = Color(0xFFF07862);
 
 Future<void> main() async {
@@ -498,7 +498,7 @@ class _HomePageState extends State<HomePage> {
               destinations: const [
                 NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
                 NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-                NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+                NavigationDestination(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
                 NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
                 NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
               ],
@@ -530,7 +530,7 @@ class _HomePageState extends State<HomePage> {
                 destinations: const [
                   NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
                   NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-                  NavigationDestination(icon: Icon(CupertinoIcons.ticket), label: 'Брони'),
+                  NavigationDestination(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
                   NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
                   NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
                 ],
@@ -545,7 +545,7 @@ class _HomePageState extends State<HomePage> {
   List<NavigationRailDestination> destinations(bool host) => const [
     NavigationRailDestination(icon: Icon(CupertinoIcons.search), label: Text('Поиск')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.cloud), label: Text('Погода')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.ticket), label: Text('Брони')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.calendar), label: Text('Брони')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.person), label: Text('Профиль')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.doc_text), label: Text('Отчёты')),
   ];
@@ -574,9 +574,7 @@ class WelcomeStartPage extends StatelessWidget {
       children: [
         Image.asset(
           'assets/backgrounds/welcome-screen.JPG',
-          fit: BoxFit.cover,
-          cacheWidth: (MediaQuery.sizeOf(context).width *
-            MediaQuery.devicePixelRatioOf(context)).round().clamp(900, 2200).toInt(),
+          fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
         ),
         const DecoratedBox(
@@ -875,7 +873,7 @@ class GuestPage extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 21),
+        const SizedBox(height: 48),
         if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth < 340 ? 1 : 2;
@@ -887,7 +885,7 @@ class GuestPage extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.42 : 1.02,
+              childAspectRatio: columns == 1 ? 1.55 : 1.28,
             ),
             itemBuilder: (context, index) => StayCard(
               stay: items[index],
@@ -984,7 +982,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   stops: [0, .42, 1],
                 )))),
                 Positioned(left: 8, right: 8, top: 4, child: Row(children: [
-                  _PhotoAction(icon: Icons.arrow_back, onTap: () => Navigator.maybePop(context)),
+                  _PhotoAction(icon: CupertinoIcons.back, onTap: () => Navigator.maybePop(context)),
                   const Spacer(),
                   _PhotoAction(icon: favorite ? Icons.favorite : Icons.favorite_border,
                     onTap: () => setState(() => favorite = !favorite), active: favorite),
@@ -1014,30 +1012,26 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
           )),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
             sliver: SliverList(delegate: SliverChildListDelegate([
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: widget.stay.amenities.isNotEmpty
-                  ? widget.stay.amenities.map((item) => Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: _AmenityIcon(
-                        _amenityIconFor(item['key'] ?? ''),
-                        item['label'] ?? 'Удобства',
-                      ),
+              Center(child: Wrap(
+                alignment: WrapAlignment.center,
+                runAlignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: widget.stay.amenities.isNotEmpty
+                  ? widget.stay.amenities.map((item) => _AmenityIcon(
+                      _amenityIconFor(item['key'] ?? ''),
+                      item['label'] ?? 'Удобства',
                     )).toList(growable: false)
                   : widget.stay.backendId == null
                     ? const [
-                        _AmenityIcon(Icons.wifi, 'Wi-Fi'),
-                        SizedBox(width: 12),
-                        _AmenityIcon(Icons.directions_car_filled_outlined, 'Парковка'),
-                        SizedBox(width: 12),
-                        _AmenityIcon(Icons.ac_unit, 'Кондиционер'),
-                        SizedBox(width: 12),
-                        _AmenityIcon(Icons.tv, 'ТВ'),
-                        SizedBox(width: 12),
-                        _AmenityIcon(Icons.pets_outlined, 'Удобства'),
+                        _AmenityIcon(CupertinoIcons.wifi, 'Wi-Fi'),
+                        _AmenityIcon(CupertinoIcons.car, 'Парковка'),
+                        _AmenityIcon(CupertinoIcons.snow, 'Кондиционер'),
+                        _AmenityIcon(CupertinoIcons.tv, 'ТВ'),
+                        _AmenityIcon(CupertinoIcons.paw, 'Удобства'),
                       ]
-                    : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))]),
-              ),
+                    : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))],
+              )),
               const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
@@ -1113,6 +1107,7 @@ class ApartmentPhotoViewer extends StatefulWidget {
 class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
   late final PageController _controller;
   late int _index;
+  double _dismissDrag = 0;
 
   @override
   void initState() {
@@ -1130,7 +1125,17 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
-    body: SafeArea(
+    body: GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragUpdate: (details) {
+        _dismissDrag += details.delta.dy;
+      },
+      onVerticalDragEnd: (details) {
+        final shouldDismiss = _dismissDrag > 90 || (details.primaryVelocity ?? 0) > 650;
+        _dismissDrag = 0;
+        if (shouldDismiss && mounted) Navigator.of(context).maybePop();
+      },
+      child: SafeArea(
       child: Stack(
         children: [
           PageView.builder(
@@ -1158,7 +1163,7 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
                 CupertinoButton(
                   padding: const EdgeInsets.all(8),
                   onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Icon(CupertinoIcons.xmark, color: Colors.white, size: 23),
+                  child: const Icon(CupertinoIcons.back, color: Colors.white, size: 23),
                 ),
                 const Spacer(),
                 Container(
@@ -1194,6 +1199,8 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
             ),
           ),
         ],
+      ),
+    ),
       ),
     ),
   );
@@ -1337,7 +1344,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
       body: SafeArea(child: Column(children: [
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
           Row(children: [
-            IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+            IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
               style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
             IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
@@ -1906,7 +1913,7 @@ class _BookingPageState extends State<BookingPage> {
     body: SafeArea(child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 18), children: [
         Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Бронирование', textAlign: TextAlign.center,
             style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
@@ -2170,7 +2177,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     body: SafeArea(child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(15, 6, 15, 16), children: [
         Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, size: 20)),
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Детали сервиса', textAlign: TextAlign.center,
             style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
@@ -2793,7 +2800,7 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, CupertinoIcons.calendar, 'Календарь', () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
         }),
-        _menu(context, CupertinoIcons.ticket, 'Оплаченные бронирования', () {
+        _menu(context, CupertinoIcons.calendar, 'Оплаченные бронирования', () {
           _openReservations('полный список');
         }),
         _menu(context, CupertinoIcons.cube_box, 'Услуги', () {
@@ -2871,7 +2878,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
     children: [
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back)),
+          icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _loading ? null : _load,
@@ -3174,7 +3181,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
     padding: const EdgeInsets.all(18),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
@@ -3409,7 +3416,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     padding: const EdgeInsets.all(18),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Оплаченные бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
@@ -3854,7 +3861,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
     else if (error != null && currentTemp == null)
       InfoPanel('Нет соединения', error!)
-    else if (currentTemp != null) ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
+    else if (currentTemp != null) Stack(children: [
       SizedBox(height: 320, width: double.infinity, child: Image.asset(
         'assets/backgrounds/weather-background.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
         cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 1800).toInt(),
@@ -3881,7 +3888,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
           Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', Icons.speed)),
         ]),
       ]))),
-    ])),
+    ]),
     const SizedBox(height: 17),
     const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
     const SizedBox(height: 8),
@@ -3892,8 +3899,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       itemBuilder: (context, index) {
         final d = days[index];
         return Container(width: 62, padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-          decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Colors.white.withValues(alpha: .08))),
+          decoration: const BoxDecoration(),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
             Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
@@ -4107,7 +4113,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(18), children: [
     Row(children: [
-      IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+      IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
       const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
         style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
       IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
