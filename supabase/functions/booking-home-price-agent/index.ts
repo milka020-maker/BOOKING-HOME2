@@ -118,7 +118,7 @@ Deno.serve(async (request: Request) => {
       run=data;
     }
     if (!run) return json(500, { error: "Shopping agent run could not be initialized" });
-    const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://www.korzinka.uz/ru/catalog/,https://t.me/s/OptoGo")
+    const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://t.me/s/OptoGo")
       .split(",").map(s=>s.trim()).filter(Boolean);
     const findings: Array<Record<string, unknown>> = [];
     for (const item of run.request_items as Array<{name:string;quantity:number}>) {
