@@ -14,6 +14,12 @@ create table if not exists public.apartment_blocked_dates (
 create index if not exists apartment_blocked_dates_owner_idx
   on public.apartment_blocked_dates(owner_id, apartment_id, start_date);
 alter table public.apartment_blocked_dates enable row level security;
+alter table public.apartment_blocked_dates
+  add constraint apartment_blocked_dates_no_overlap
+  exclude using gist (
+    apartment_id with =,
+    daterange(start_date,end_date,'[)') with &&
+  );
 revoke all on public.apartment_blocked_dates from anon, authenticated;
 grant select on public.apartment_blocked_dates to authenticated;
 create policy "owner role reads own blocked dates" on public.apartment_blocked_dates
@@ -62,9 +68,6 @@ begin
   insert into public.apartment_blocked_dates(apartment_id,owner_id,start_date,end_date,reason)
   values(p_apartment_id,v_uid,p_start_date,p_end_date,left(coalesce(nullif(trim(p_reason),''),'Закрыто владельцем'),200))
   returning id into v_id;
-  insert into public.reservation_events(reservation_id,actor_id,event_type,message)
-  select r.id,v_uid,'availability_blocked','Владелец закрыл даты '||p_start_date::text||' — '||p_end_date::text
-  from public.reservations r where r.apartment_id=p_apartment_id limit 1;
   return v_id;
 end; $$;
 revoke all on function public.owner_add_apartment_blocked_dates(uuid,date,date,text) from public;
