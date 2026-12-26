@@ -2314,8 +2314,14 @@ class _OwnerPageState extends State<OwnerPage> {
         BookingBackend.loadOwnerReservations(),
         BookingBackend.loadOwnerTasks(),
       ]);
-      _rows = results[0];
-      _tasks = results[1];
+      final paidReservations = results[0]
+          .where((reservation) => reservation['payment_status'] == 'paid')
+          .toList(growable: false);
+      final paidIds = paidReservations.map((reservation) => reservation['id'].toString()).toSet();
+      _rows = paidReservations;
+      _tasks = results[1]
+          .where((task) => paidIds.contains(task['reservation_id']?.toString()))
+          .toList(growable: false);
       AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
     } catch (e) {
       _error = e.toString();
@@ -3139,106 +3145,15 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     }
     setState(() { _loading = true; _error = null; });
     try {
-      _rows = await BookingBackend.loadOwnerReservations();
-      AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} RECORDS');
+      _rows = (await BookingBackend.loadOwnerReservations())
+          .where((reservation) => reservation['payment_status'] == 'paid')
+          .toList(growable: false);
+      AppLog.setIntegration('Owner reservation queue', 'LIVE · ${_rows.length} PAID BOOKINGS');
     } catch (e) {
       _error = e.toString();
       AppLog.setIntegration('Owner reservation queue', 'LOAD ERROR', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _changeStatus(String id, String status) async {
-    try {
-      await BookingBackend.updateReservationStatus(reservationId: id, status: status);
-      AppLog.add('Изменён статус заявки владельцем', '$id → $status');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка изменения статуса заявки', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось изменить статус: $e')));
-    }
-  }
-
-  Future<void> _reviewServices(String reservationId) async {
-    try {
-      final lines = await BookingBackend.loadPendingServiceLines(reservationId);
-      if (!mounted) return;
-      if (lines.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Нет услуг, ожидающих согласования.')));
-        return;
-      }
-      final approve = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: panel,
-          title: const Text('Услуги на согласовании'),
-          content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ...lines.map((line) => ListTile(
-              dense: true,
-              title: Text(line['service_name']?.toString() ?? 'Услуга'),
-              subtitle: Text('Количество: ${line['quantity']} · Цена: ${line['unit_price']}'),
-            )),
-            const Text('Подтверждение добавит стоимость одобренных услуг в сумму бронирования.', style: TextStyle(color: muted, fontSize: 11)),
-          ])),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отклонить')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Одобрить')),
-          ],
-        ),
-      );
-      if (approve == null) return;
-      final total = await BookingBackend.reviewReservationServices(
-        reservationId: reservationId,
-        serviceLineIds: lines.map((line) => line['id'].toString()).toList(),
-        approve: approve,
-      );
-      AppLog.add('Решение владельца по услугам', '$reservationId · approve=$approve · total=$total');
-      await _load();
-    } catch (e) {
-      AppLog.add('Ошибка согласования услуг', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось обработать услуги: $e')));
-    }
-  }
-
-  Future<void> _offerPrice(String reservationId) async {
-    final controller = TextEditingController();
-    try {
-      final total = await showDialog<int>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: panel,
-          title: const Text('Предложить цену'),
-          content: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Новая итоговая сумма, UZS'),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
-            FilledButton(
-              onPressed: () {
-                final value = int.tryParse(controller.text.trim());
-                if (value != null && value > 0) Navigator.pop(dialogContext, value);
-              },
-              child: const Text('Отправить'),
-            ),
-          ],
-        ),
-      );
-      if (total == null) return;
-      final offerId = await BookingBackend.createPriceOffer(
-        reservationId: reservationId,
-        proposedTotal: total,
-        note: 'Предложение владельца Booking Home',
-      );
-      AppLog.add('Предложение цены создано', '$reservationId · offer=$offerId · $total UZS');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Предложение отправлено гостю.')));
-    } catch (e) {
-      AppLog.add('Ошибка предложения цены', e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось отправить предложение: $e')));
-    } finally {
-      controller.dispose();
     }
   }
 
@@ -3248,7 +3163,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     children: [
       Row(children: [
         IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
-        const Expanded(child: Text('Заявки и согласование', textAlign: TextAlign.center,
+        const Expanded(child: Text('Оплаченные бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700))),
         IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(Icons.refresh)),
       ]),
@@ -3270,28 +3185,12 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            Text('Статус: $status\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
+            Text('Оплата: полностью получена\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
               style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
                 child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
             Wrap(spacing: 7, runSpacing: 4, children: [
-              if (canDecide) FilledButton(
-                onPressed: () => _changeStatus(id, 'confirmed'),
-                child: const Text('Подтвердить'),
-              ),
-              if (canDecide) OutlinedButton(
-                onPressed: () => _changeStatus(id, 'declined'),
-                child: const Text('Отклонить'),
-              ),
-              OutlinedButton(
-                onPressed: () => _reviewServices(id),
-                child: const Text('Услуги'),
-              ),
-              OutlinedButton(
-                onPressed: () => _offerPrice(id),
-                child: const Text('Предложить цену'),
-              ),
               OutlinedButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ReservationChatPage(reservationId: id, title: apartmentName))),
