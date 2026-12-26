@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booking_home/main.dart';
 
@@ -19,7 +20,12 @@ void main() {
 
     await openCatalog(tester);
 
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(CupertinoTabBar), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.cloud_sun), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.calendar), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.person), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.doc_text), findsOneWidget);
     expect(find.text('Поиск'), findsOneWidget);
     expect(find.text('Погода'), findsOneWidget);
     expect(find.text('Брони'), findsOneWidget);
