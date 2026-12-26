@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Каталог услуг недоступен'), findsOneWidget);
     expect(find.textContaining('Сервер'), findsOneWidget);
     expect(find.text('Встреча и трансфер'), findsNothing);
-    expect(find.text('Добавить услугу'), findsNothing);
+    expect(find.text('Добавить услугу'), findsOneWidget);
   });
 
   testWidgets('owner calendar does not display fixed demo dates without backend',
