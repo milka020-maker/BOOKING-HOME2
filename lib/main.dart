@@ -2939,17 +2939,14 @@ class _OwnerPageState extends State<OwnerPage> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xCC304B78), Color(0xAA202B40)],
-            ),
+            color: const Color(0x77303A4D),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: Colors.white.withValues(alpha: .13)),
+            border: Border.all(color: Colors.white.withValues(alpha: .17)),
           ),
           child: Row(children: [
             Container(width: 43, height: 43,
-              decoration: BoxDecoration(color: const Color(0x553F83FF), borderRadius: BorderRadius.circular(12)),
-              child: const Icon(CupertinoIcons.calendar, color: Colors.white, size: 23)),
+              decoration: BoxDecoration(color: ownerAppleGreen.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
+              child: const Icon(CupertinoIcons.calendar, color: ownerAppleGreen, size: 23)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
