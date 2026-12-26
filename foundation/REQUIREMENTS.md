@@ -23,7 +23,7 @@ Status vocabulary:
 | Driver/transfer | Requirement only / demo labels | Transport service request | Pickup/return date/time, location, passenger/contact details |
 | Guide woman/man preference | Requirement only / demo labels | Guide request fields | Preference stored and visible only to authorized owner/provider |
 | Products / groceries | Migration fragment references a missing table | Product order and quote module | Catalog, stock, price freshness, quote, accept/reject, cancellation |
-| Opto Go sourcing and 30% markup | No official API verified | ProductProvider adapter; server pricing policy | Official partner API/permission, SKU mapping, availability, exact rounding rules |
+| Opto Go sourcing and 30% markup | **PARTIAL / NOT VERIFIED**. The price-agent default now checks the public Opto Go Telegram channel first, then falls back to public internet search; this is not an official API integration and does not verify stock or exact store prices. The 30% markup is applied server-side to estimates. | ProductProvider adapter; server pricing policy | Official partner API/permission, SKU mapping, live stock/price verification, source-per-item audit and exact rounding rules |
 | Guest sees only final product total | Requirement; not proven end-to-end | Guest-safe product quote projection | API/RLS tests prove base cost and markup are not exposed |
 | Payment | Demo only | Click/Payme adapters + callback state machine | Merchant test accounts, callback verification, reconciliation, refunds |
 | Reviews and apartment rating | Not verified as persistent backend feature | Reviews repository + aggregate | One review policy, moderation, average/count tests |
