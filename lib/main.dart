@@ -5225,7 +5225,20 @@ class _BookingListPageState extends State<BookingListPage> {
   }
 
   Future<void> _load() async {
-    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) return;
+    if (!BookingBackend.isInitialized) {
+      if (mounted) setState(() {
+        _error = 'Сервер бронирований пока не подключён. После настройки backend и входа в аккаунт здесь будут отображаться ваши реальные брони.';
+      });
+      AppLog.setIntegration('Guest reservations', 'BACKEND NOT CONFIGURED');
+      return;
+    }
+    if (BookingBackend.currentUser == null) {
+      if (mounted) setState(() {
+        _error = 'Войдите в аккаунт гостя, чтобы загрузить бронирования и корзины услуг. Сейчас список пуст не из-за ошибки приложения — данные доступны только после авторизации.';
+      });
+      AppLog.setIntegration('Guest reservations', 'AUTH REQUIRED');
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
       final results = await Future.wait([
@@ -5300,8 +5313,8 @@ class _BookingListPageState extends State<BookingListPage> {
     }),
     if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
       e.startsWith('ЗАЯВКА') ? 'Серверная заявка' : 'Бронирование DEMO', e)),
-    if (_remote.isEmpty && widget.items.isEmpty && !_loading && _error == null)
-      const Text('Бронирований пока нет.', style: TextStyle(color: muted)),
+    if (_remote.isEmpty && _groceryOrders.isEmpty && widget.items.isEmpty && !_loading && _error == null)
+      const InfoPanel('Бронирований пока нет', 'Когда вы оформите и подтвердите бронь, она появится здесь. Потяните обновить или нажмите кнопку обновления, чтобы проверить актуальные данные.'),
   ]));
 }
 class ProfilePage extends StatefulWidget {
