@@ -55,8 +55,24 @@ Deno.serve(async (request: Request) => {
       .eq("id",payload.reservation_id).eq("guest_id",user.id).maybeSingle();
     if (error || !reservation || ["cancelled","declined","checked_out"].includes(reservation.status) || ["paid","refunded"].includes(reservation.payment_status))
       return json(403, { error: "Reservation is not eligible for product sourcing" });
-    const { data: run, error: runError } = await admin.from("shopping_agent_runs").select("*").eq("id",payload.run_id).eq("reservation_id",reservation.id).eq("guest_id",user.id).maybeSingle();
-    if (runError || !run) return json(404, { error: "Shopping agent request not found" });
+    let run: Record<string, any> | null = null;
+    if (typeof payload.run_id === "string") {
+      const { data, error: runError } = await admin.from("shopping_agent_runs").select("*")
+        .eq("id",payload.run_id).eq("reservation_id",reservation.id).eq("guest_id",user.id).maybeSingle();
+      if (runError || !data) return json(404, { error: "Shopping agent request not found" });
+      run = data;
+    } else {
+      if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 30)
+        return json(400,{error:"items must contain 1 to 30 product requests"});
+      const valid = payload.items.every((item:any)=>item && typeof item.name==="string" && item.name.trim().length>0
+        && item.name.length<=120 && Number.isInteger(item.quantity) && item.quantity>=1 && item.quantity<=99);
+      if (!valid) return json(400,{error:"Invalid product item names or quantities"});
+      const {data,error:insertError}=await admin.from("shopping_agent_runs").insert({
+        reservation_id:reservation.id,guest_id:user.id,request_items:payload.items,status:"running"
+      }).select("*").single();
+      if(insertError || !data) return json(500,{error:"Could not create shopping-agent run"});
+      run=data;
+    }
     const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://korzinka.uz,https://optogo.uz")
       .split(",").map(s=>s.trim()).filter(Boolean);
     const findings: Array<Record<string, unknown>> = [];
