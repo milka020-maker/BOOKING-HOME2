@@ -1063,7 +1063,7 @@ class GuestPage extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.62 : 1.42,
+              childAspectRatio: columns == 1 ? 1.55 : 1.28,
             ),
             itemBuilder: (context, index) => StayCard(
               stay: items[index],
@@ -1231,7 +1231,12 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               const SizedBox(height: 20),
               const Text('Отзывы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const InfoPanel('Рейтинг из каталога', 'Показатель пока хранится в исходной карточке. Подключение подтверждённых отзывов и автоматический пересчёт рейтинга ещё не выполнены.'),
+              Text(
+                widget.stay.details.isNotEmpty
+                    ? 'Оценка гостей: ${widget.stay.details}'
+                    : 'Отзывы гостей об этом объекте.',
+                style: const TextStyle(color: muted, fontSize: 11, height: 1.4),
+              ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
@@ -1647,7 +1652,7 @@ class StayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(19),
+    borderRadius: BorderRadius.circular(14),
     child: Material(
       color: const Color(0xAA1A2232),
       child: InkWell(
@@ -1668,7 +1673,7 @@ class StayCard extends StatelessWidget {
             children: [
               Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
+                style: const TextStyle(fontFamily: 'Manrope', color: Colors.white, fontSize: 12, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
               const SizedBox(height: 8),
               Row(children: [
                 if (stay.details.isNotEmpty) ...[
@@ -4898,39 +4903,47 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
           Text(weatherEmojiForCode(currentCode ?? 0, isDay: isDay), style: const TextStyle(fontSize: 68, height: 1)),
           const SizedBox(width: 13),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('+${currentTemp}°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+            Text('${currentTemp! >= 0 ? '+' : ''}$currentTemp°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 5),
             Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white, fontSize: 12)),
-            Text('Ощущается как +${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text('Ощущается как ${(feelsLike ?? currentTemp!) >= 0 ? '+' : ''}${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 10)),
           ]),
         ]),
         const Spacer(),
         Row(children: [
           Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', CupertinoIcons.drop)),
           Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', CupertinoIcons.wind)),
-          Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', CupertinoIcons.speedometer)),
+          Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} гПа', CupertinoIcons.speedometer)),
         ]),
       ]))),
     ]),
     const SizedBox(height: 17),
     const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
     const SizedBox(height: 8),
-    SizedBox(height: 108, child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      itemCount: days.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 7),
-      itemBuilder: (context, index) {
-        final d = days[index];
-        return Container(width: 62, padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-          decoration: const BoxDecoration(),
-          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+    Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0x88303A4D),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: Colors.white.withValues(alpha: .10)),
+      ),
+      child: SizedBox(height: 100, child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: days.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 7),
+        itemBuilder: (context, index) {
+          final d = days[index];
+          final high = (d['high'] as num).round();
+          final low = (d['low'] as num).round();
+          return SizedBox(width: 62, child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
             Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1)),
-            Text('+ ${(d['high'] as num).round()}°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          ]),
-        );
-      },
-    )),
+            Text('${high >= 0 ? '+' : ''}$high°', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            Text('${low >= 0 ? '+' : ''}$low°', style: const TextStyle(color: muted, fontSize: 10)),
+          ]));
+        },
+      )),
+    ),
     const SizedBox(height: 10),
     const Text('Прогноз обновляется автоматически. При отсутствии сети показываются последние сохранённые данные.',
       style: TextStyle(color: muted, fontSize: 9, height: 1.4)),
