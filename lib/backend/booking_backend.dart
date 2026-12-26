@@ -501,7 +501,7 @@ class BookingBackend {
       'price': price,
       'enabled': enabled,
     }).eq('id', serviceId).eq('owner_id', currentUser!.id).select('id');
-    if (rows is! List || rows.isEmpty) {
+    if (rows.isEmpty) {
       throw StateError('Услуга не найдена или не принадлежит владельцу.');
     }
   }
