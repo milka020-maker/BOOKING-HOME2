@@ -42,7 +42,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
   return false;
 }
 
-const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF9BE34A);
+const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF9BE34A);
 const guestAccent = Color(0xFF9BE34A);
 const terracotta = Color(0xFFF07862);
 
@@ -189,7 +189,7 @@ class BookingApp extends StatelessWidget {
           TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
         },
       ),
-      scaffoldBackgroundColor: dark ? bg : const Color(0xFFF3F5F8),
+      scaffoldBackgroundColor: dark ? Colors.transparent : const Color(0xFFF3F5F8),
       cardColor: dark ? const Color(0x8C202A3B) : Colors.white.withValues(alpha: .94),
       dividerColor: dark ? Colors.white.withValues(alpha: .16) : const Color(0xFFDCE2EA),
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
@@ -299,7 +299,18 @@ class BookingApp extends StatelessWidget {
               fontSize: 17, fontWeight: FontWeight.w700),
           ),
         ),
-        child: GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
+        child: GlobalDiagnosticsInput(
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset(
+              isOwnerBuild ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG',
+              fit: BoxFit.cover,
+              color: const Color(0x99080D16),
+              colorBlendMode: BlendMode.darken,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF0B1020)),
+            ),
+            child ?? const SizedBox.shrink(),
+          ]),
+        ),
       ),
       home: const HomePage(),
     ),
