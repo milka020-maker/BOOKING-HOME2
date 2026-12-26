@@ -1037,7 +1037,7 @@ class GuestPage extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.55 : 1.28,
+              childAspectRatio: columns == 1 ? 1.15 : 1.0,
             ),
             itemBuilder: (context, index) => StayCard(
               stay: items[index],
@@ -4900,34 +4900,33 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       const Center(child: Padding(padding: EdgeInsets.all(24), child: CupertinoActivityIndicator(radius: 14)))
     else if (error != null && currentTemp == null)
       InfoPanel('Нет соединения', error!)
-    else if (currentTemp != null) Stack(children: [
-      SizedBox(height: 320, width: double.infinity, child: Image.asset(
-        'assets/backgrounds/weather-background.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter,
-        cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round().clamp(800, 1800).toInt(),
-      )),
-      Container(height: 320, decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xAA111A2A), Color(0x33111A2A), Color(0xDD111A2A)],
-      ))),
-      SizedBox(height: 320, child: Padding(padding: const EdgeInsets.fromLTRB(17, 18, 17, 14), child: Column(children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Text(weatherEmojiForCode(currentCode ?? 0, isDay: isDay), style: const TextStyle(fontSize: 68, height: 1)),
-          const SizedBox(width: 13),
+    else if (currentTemp != null) Padding(
+      // Weather is rendered directly over the app's single shared background.
+      // There is deliberately no second image-backed card or panel here.
+      padding: const EdgeInsets.fromLTRB(8, 24, 8, 16),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Text(weatherEmojiForCode(currentCode ?? 0, isDay: isDay),
+            style: const TextStyle(fontSize: 76, height: 1)),
+          const SizedBox(width: 16),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('+${currentTemp}°C', style: const TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 5),
-            Text(_description(currentCode ?? 0), style: const TextStyle(color: Colors.white, fontSize: 12)),
-            Text('Ощущается как +${feelsLike ?? currentTemp}°', style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            Text('${currentTemp! > 0 ? '+' : ''}${currentTemp!}°C',
+              style: const TextStyle(fontSize: 42, height: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(height: 7),
+            Text(_description(currentCode ?? 0),
+              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+            Text('Ощущается как ${feelsLike ?? currentTemp}°',
+              style: const TextStyle(color: Colors.white70, fontSize: 11)),
           ]),
         ]),
-        const Spacer(),
+        const SizedBox(height: 34),
         Row(children: [
           Expanded(child: _WeatherMetric('Влажность', '${humidity ?? '—'}%', CupertinoIcons.drop)),
           Expanded(child: _WeatherMetric('Ветер', '${windSpeed?.toStringAsFixed(0) ?? '—'} м/с', CupertinoIcons.wind)),
           Expanded(child: _WeatherMetric('Давление', '${pressure?.toStringAsFixed(0) ?? '—'} мм', CupertinoIcons.speedometer)),
         ]),
-      ]))),
-    ]),
+      ]),
+    ),
     const SizedBox(height: 17),
     const Text('ПРОГНОЗ НА 7 ДНЕЙ', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
     const SizedBox(height: 8),
