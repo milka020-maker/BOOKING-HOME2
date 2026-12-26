@@ -113,7 +113,7 @@ begin
   select jsonb_agg(jsonb_build_object('name',trim(e.item->>'name'),'quantity',(e.item->>'quantity')::integer))
     into v_items from jsonb_array_elements(p_items) e(item);
   insert into public.reservation_grocery_orders(reservation_id,guest_id,items,status,quote_status)
-    values(p_reservation_id,v_uid,v_items,'requested','estimated') returning id into v_id;
+    values(p_reservation_id,v_uid,v_items,'requested','requested') returning id into v_id;
   insert into public.reservation_events(reservation_id,actor_id,event_type,message)
     values(p_reservation_id,v_uid,'grocery_order_requested','Гость отправил корзину для автоматического расчёта');
   return v_id;
@@ -244,3 +244,44 @@ grant execute on function public.confirm_booking_payment(uuid,text,text,bigint) 
 
 comment on function public.confirm_booking_payment(uuid,text,text,bigint) is
   'Trusted server-only callback handler. Gateway signature verification must occur in the payment Edge Function before calling this RPC.';
+
+-- Owner/guest chat for a reservation is opened only after verified payment.
+drop policy if exists "participants read conversations" on public.reservation_conversations;
+create policy "participants read paid booking conversations" on public.reservation_conversations
+  for select to authenticated using (
+    exists(select 1 from public.reservations r join public.apartments a on a.id=r.apartment_id
+      where r.id=reservation_id and r.payment_status='paid'
+        and (r.guest_id=auth.uid() or a.owner_id=auth.uid()))
+  );
+drop policy if exists "participants read messages" on public.reservation_messages;
+create policy "participants read paid booking messages" on public.reservation_messages
+  for select to authenticated using (
+    exists(select 1 from public.reservation_conversations c
+      join public.reservations r on r.id=c.reservation_id
+      join public.apartments a on a.id=r.apartment_id
+      where c.id=conversation_id and r.payment_status='paid'
+        and (r.guest_id=auth.uid() or a.owner_id=auth.uid()))
+  );
+
+create or replace function public.reservation_send_message(p_reservation_id uuid,p_body text)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_guest uuid; v_owner uuid; v_paid boolean; v_conversation uuid; v_message uuid;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  if char_length(trim(coalesce(p_body,''))) not between 1 and 5000 then raise exception 'Invalid message'; end if;
+  select r.guest_id,a.owner_id,(r.payment_status='paid') into v_guest,v_owner,v_paid
+    from public.reservations r join public.apartments a on a.id=r.apartment_id
+    where r.id=p_reservation_id;
+  if not found or v_uid not in (v_guest,v_owner) then raise exception 'Reservation not found or access denied'; end if;
+  if not v_paid then raise exception 'Chat is available after full payment confirmation'; end if;
+  insert into public.reservation_conversations(reservation_id,guest_id,owner_id)
+    values(p_reservation_id,v_guest,v_owner) on conflict(reservation_id) do update set reservation_id=excluded.reservation_id
+    returning id into v_conversation;
+  insert into public.reservation_messages(conversation_id,sender_id,body)
+    values(v_conversation,v_uid,trim(p_body)) returning id into v_message;
+  update public.reservation_conversations set last_message_at=now() where id=v_conversation;
+  return v_message;
+end;
+$$;
+revoke all on function public.reservation_send_message(uuid,text) from public;
+grant execute on function public.reservation_send_message(uuid,text) to authenticated;
