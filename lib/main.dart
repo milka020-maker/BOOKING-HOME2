@@ -559,7 +559,7 @@ class _HomePageState extends State<HomePage> {
             const OwnerPage(),
             const OwnerReservationsPage(),
             const OwnerServicesPage(),
-            const ReportsPage(),
+            const DiagnosticsPage(),
             const ProfilePage(),
           ]
         : <Widget>[
@@ -3072,7 +3072,7 @@ class _OwnerPageState extends State<OwnerPage> {
           children: [
             _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
             _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
-            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()))),
+            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
             _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
           ],
         ),
