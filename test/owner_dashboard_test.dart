@@ -46,4 +46,16 @@ void main() {
     expect(find.text('Встреча и трансфер'), findsNothing);
     expect(find.text('Добавить услугу'), findsNothing);
   });
+
+  testWidgets('owner calendar does not display fixed demo dates without backend',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: CalendarPage()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Календарь недоступен'), findsOneWidget);
+    expect(find.textContaining('Календарь не подменяется демо-датами'), findsOneWidget);
+    expect(find.text('Декабрь 2026 · DEMO'), findsNothing);
+  });
 }
