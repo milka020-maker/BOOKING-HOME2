@@ -479,60 +479,32 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : owner ? ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+        bottomNavigationBar: wide ? null : ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
           child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: NavigationBar(
-              height: 72,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-              selectedIndex: tab,
-              onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
-              backgroundColor: const Color(0xB8141D2B),
-              indicatorColor: guestAccent.withValues(alpha: .16),
-              labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-                fontFamily: 'Inter', fontSize: 10,
-                fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-                color: states.contains(WidgetState.selected) ? guestAccent : Colors.white.withValues(alpha: .72),
-              )),
-              destinations: const [
-                NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
-                NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-                NavigationDestination(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
-                NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-                NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
-              ],
-            ),
-          )
-        ) : ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
                 color: const Color(0xB8141D2B),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
-                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, -5))],
+                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .14))),
               ),
-              child: NavigationBar(
-                height: 72,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: tab,
-                onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
+              child: CupertinoTabBar(
+                currentIndex: tab,
+                onTap: (v) {
+                  AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}');
+                  setState(() => tab = v);
+                },
                 backgroundColor: Colors.transparent,
-                indicatorColor: guestAccent.withValues(alpha: .16),
-                    labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 10,
-                  fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-                  color: states.contains(WidgetState.selected) ? guestAccent : Colors.white.withValues(alpha: .72),
-                )),
-                destinations: const [
-                  NavigationDestination(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
-                  NavigationDestination(icon: Icon(CupertinoIcons.cloud), label: 'Погода'),
-                  NavigationDestination(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
-                  NavigationDestination(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-                  NavigationDestination(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
+                activeColor: guestAccent,
+                inactiveColor: Colors.white.withValues(alpha: .72),
+                iconSize: 22,
+                border: const Border(top: BorderSide(color: Colors.transparent)),
+                items: const [
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.search), label: 'Поиск'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.cloud_sun), label: 'Погода'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.doc_text), label: 'Отчёты'),
                 ],
               ),
             ),
@@ -544,7 +516,7 @@ class _HomePageState extends State<HomePage> {
 
   List<NavigationRailDestination> destinations(bool host) => const [
     NavigationRailDestination(icon: Icon(CupertinoIcons.search), label: Text('Поиск')),
-    NavigationRailDestination(icon: Icon(CupertinoIcons.cloud), label: Text('Погода')),
+    NavigationRailDestination(icon: Icon(CupertinoIcons.cloud_sun), label: Text('Погода')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.calendar), label: Text('Брони')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.person), label: Text('Профиль')),
     NavigationRailDestination(icon: Icon(CupertinoIcons.doc_text), label: Text('Отчёты')),
