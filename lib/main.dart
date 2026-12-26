@@ -115,33 +115,51 @@ class AppearanceController {
   }
 
   static Future<void> showChooser(BuildContext context) async {
-    await showDialog<void>(
+    await showCupertinoDialog<void>(
       context: context,
       builder: (dialogContext) => ValueListenableBuilder<ThemeMode>(
         valueListenable: mode,
-        builder: (context, selected, _) => AlertDialog(
+        builder: (context, selected, _) => CupertinoAlertDialog(
           title: const Text('Тема оформления'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            RadioListTile<ThemeMode>(
-              value: ThemeMode.dark, groupValue: selected,
-              title: const Text('Тёмная'),
-              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
-            ),
-            RadioListTile<ThemeMode>(
-              value: ThemeMode.light, groupValue: selected,
-              title: const Text('Светлая'),
-              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
-            ),
-            RadioListTile<ThemeMode>(
-              value: ThemeMode.system, groupValue: selected,
-              title: const Text('Как на устройстве'),
-              onChanged: (v) { if (v != null) { set(v); Navigator.pop(dialogContext); } },
-            ),
-          ]),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              _AppearanceOption(label: 'Тёмная', value: ThemeMode.dark, selected: selected,
+                onSelect: () async { await set(ThemeMode.dark); if (dialogContext.mounted) Navigator.pop(dialogContext); }),
+              _AppearanceOption(label: 'Светлая', value: ThemeMode.light, selected: selected,
+                onSelect: () async { await set(ThemeMode.light); if (dialogContext.mounted) Navigator.pop(dialogContext); }),
+              _AppearanceOption(label: 'Как на устройстве', value: ThemeMode.system, selected: selected,
+                onSelect: () async { await set(ThemeMode.system); if (dialogContext.mounted) Navigator.pop(dialogContext); }),
+            ]),
+          ),
+          actions: [CupertinoDialogAction(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Готово'),
+          )],
         ),
       ),
     );
   }
+}
+
+class _AppearanceOption extends StatelessWidget {
+  final String label;
+  final ThemeMode value;
+  final ThemeMode selected;
+  final VoidCallback onSelect;
+  const _AppearanceOption({required this.label, required this.value, required this.selected, required this.onSelect});
+  @override
+  Widget build(BuildContext context) => CupertinoButton(
+    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+    minimumSize: const Size(0, 44),
+    onPressed: onSelect,
+    child: Row(children: [
+      Expanded(child: Text(label, textAlign: TextAlign.left,
+        style: TextStyle(color: CupertinoColors.label.resolveFrom(context), fontSize: 15))),
+      Icon(value == selected ? CupertinoIcons.check_mark_circled_solid : CupertinoIcons.circle,
+        size: 20, color: value == selected ? lime : CupertinoColors.secondaryLabel.resolveFrom(context)),
+    ]),
+  );
 }
 
 class BookingApp extends StatelessWidget {
@@ -170,6 +188,30 @@ class BookingApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
       focusColor: accent.withValues(alpha: .18),
       useMaterial3: true,
+      appBarTheme: AppBarTheme(
+        backgroundColor: dark ? bg.withValues(alpha: .94) : const Color(0xFFF8FAFC),
+        foregroundColor: dark ? Colors.white : const Color(0xFF182230),
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 17,
+          fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: dark ? const Color(0xFF202A3A) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 18,
+          fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: dark ? const Color(0x442A3547) : const Color(0xFFF1F4F8),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFDCE2EA))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFDCE2EA))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: lime, width: 1.5)),
+      ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: dark ? bg : const Color(0xFFF3F5F8),
         indicatorColor: dark ? const Color(0xFF29374A) : const Color(0xFFDCE8F8),
@@ -197,6 +239,23 @@ class BookingApp extends StatelessWidget {
       title: isOwnerBuild ? 'BOOKING HOME PREMIUM — Owner' : 'BOOKING HOME PREMIUM',
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
+      cupertinoTheme: CupertinoThemeData(
+        primaryColor: lime,
+        brightness: mode == ThemeMode.light ? Brightness.light : Brightness.dark,
+        scaffoldBackgroundColor: mode == ThemeMode.light
+            ? const Color(0xFFF3F5F8) : bg,
+        barBackgroundColor: mode == ThemeMode.light
+            ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
+        textTheme: CupertinoTextThemeData(
+          primaryColor: lime,
+          textStyle: TextStyle(fontFamily: 'Inter',
+            color: mode == ThemeMode.light ? const Color(0xFF182230) : Colors.white),
+          navTitleTextStyle: const TextStyle(fontFamily: 'Manrope',
+            fontSize: 17, fontWeight: FontWeight.w700),
+          largeTitleTextStyle: const TextStyle(fontFamily: 'PlusJakartaSans',
+            fontSize: 32, fontWeight: FontWeight.w800),
+        ),
+      ),
       themeMode: mode,
       scrollBehavior: const CupertinoScrollBehavior(),
       builder: (context, child) => GlobalDiagnosticsInput(child: child ?? const SizedBox.shrink()),
