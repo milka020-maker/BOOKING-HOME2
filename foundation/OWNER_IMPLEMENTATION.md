@@ -117,3 +117,6 @@ These source additions still require final CI, clean-database migration replay, 
 - Exact visual match/accessibility/performance on iPhone/iPad requires user device testing and reference comparison.
 - Owner profile/settings placeholders and every remaining TODO/unimplemented route require a continued screen-by-screen code audit.
 - No IPA build, production migration apply, deploy, merge or release was performed.
+
+- [x] Owner Profile now omits Guest-only placeholder rows for favorites, language, notifications and support; retains theme/privacy plus account/session and consent controls.
+- [x] Privacy disclosures updated to accurately state that Supabase Auth is present when configured, payment integration/push remain unverified or incomplete, and account deletion is not yet implemented.
