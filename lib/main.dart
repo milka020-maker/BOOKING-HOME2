@@ -404,16 +404,7 @@ class BookingApp extends StatelessWidget {
           ),
         ),
         child: GlobalDiagnosticsInput(
-          child: Stack(fit: StackFit.expand, children: [
-            Image.asset(
-              isOwnerBuild ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG',
-              fit: BoxFit.cover,
-              color: const Color(0x99080D16),
-              colorBlendMode: BlendMode.darken,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xCC0B1020)),
-            ),
-            child ?? const SizedBox.shrink(),
-          ]),
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
       home: const HomePage(),
@@ -1010,9 +1001,20 @@ class GuestPage extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(compact ? 15 : 20, 10, compact ? 15 : 20, 22),
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset('assets/branding/IMG_1146.jpeg',
+              width: 34, height: 34, fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox(
+                width: 34, height: 34,
+                child: Icon(CupertinoIcons.house_fill, color: guestAccent, size: 25),
+              ),
+            ),
+          ),
+          const SizedBox(width: 9),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
-            Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
+            const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+            Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .75, fontWeight: FontWeight.w600)),
           ])),
           HomeWeatherChip(onTap: onWeatherTap),
         ]),
@@ -1043,7 +1045,7 @@ class GuestPage extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: columns == 1 ? 1.55 : 1.28,
+              childAspectRatio: columns == 1 ? 1.62 : 1.42,
             ),
             itemBuilder: (context, index) => StayCard(
               stay: items[index],
@@ -1179,15 +1181,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                       _amenityIconFor(item['key'] ?? ''),
                       item['label'] ?? 'Удобства',
                     )).toList(growable: false)
-                  : widget.stay.backendId == null
-                    ? const [
-                        _AmenityIcon(CupertinoIcons.wifi, 'Wi-Fi'),
-                        _AmenityIcon(CupertinoIcons.car, 'Парковка'),
-                        _AmenityIcon(CupertinoIcons.snow, 'Кондиционер'),
-                        _AmenityIcon(CupertinoIcons.tv, 'ТВ'),
-                        _AmenityIcon(CupertinoIcons.paw, 'Удобства'),
-                      ]
-                    : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))],
+                  : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))],
               )),
               const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -1635,7 +1629,7 @@ class StayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(22),
+    borderRadius: BorderRadius.circular(19),
     child: Material(
       color: const Color(0xAA1A2232),
       child: InkWell(
@@ -4965,11 +4959,10 @@ class ReportsPage extends StatelessWidget {
               ),
             child: const Stack(alignment: Alignment.center, children: [
               Icon(CupertinoIcons.doc_text, size: 51, color: Color(0xFFB9C7DC)),
-              Positioned(bottom: 1, right: 0, child: Icon(CupertinoIcons.check_mark_circled, size: 27, color: Color(0xFF4DBB83))),
             ]),
           ),
           const SizedBox(height: 13),
-          const Text('Отчёт подготовлен', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const Text('Отчёт готов к просмотру', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
           const Text('Отчёт Booking Home готов. При подключённом сервере он отправляется автоматически; без сервера откроется системное меню отправки.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.45)),
@@ -5258,9 +5251,13 @@ class _BookingListPageState extends State<BookingListPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
+  Widget build(BuildContext context) => Frame(child: RefreshIndicator.adaptive(
+    onRefresh: _load,
+    child: ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 22), children: [
     Row(children: [
-      const Expanded(child: Text('Мои бронирования', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold))),
+      const Expanded(child: Text('Мои бронирования', style: TextStyle(fontFamily: 'Manrope', fontSize: 21, fontWeight: FontWeight.w800))),
       IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     if (_loading) const LinearProgressIndicator(),
@@ -5313,8 +5310,8 @@ class _BookingListPageState extends State<BookingListPage> {
     if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
       e.startsWith('ЗАЯВКА') ? 'Серверная заявка' : 'Бронирование DEMO', e)),
     if (_remote.isEmpty && _groceryOrders.isEmpty && widget.items.isEmpty && !_loading && _error == null)
-      const InfoPanel('Бронирований пока нет', 'Когда вы оформите и подтвердите бронь, она появится здесь. Потяните обновить или нажмите кнопку обновления, чтобы проверить актуальные данные.'),
-  ]));
+      const InfoPanel('Бронирований пока нет', 'Когда вы оформите и подтвердите бронь, она появится здесь. Потяните экран вниз, чтобы обновить данные.'),
+  ])));
 }
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -5353,8 +5350,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final user = BookingBackend.currentUser;
-    return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-      const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+    return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 22), children: [
+      const Text('Профиль', style: TextStyle(fontFamily: 'Manrope', fontSize: 21, fontWeight: FontWeight.w800)),
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.all(15),
