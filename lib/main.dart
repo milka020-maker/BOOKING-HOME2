@@ -2855,8 +2855,46 @@ class _OwnerPageState extends State<OwnerPage> {
             SizedBox(height: 3),
             Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
           ])),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0x55303A4D),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withValues(alpha: .18)),
+                ),
+                child: CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                  minimumSize: const Size(0, 35),
+                  onPressed: () {
+                    AppLog.userAction('Кабинет владельца', 'Открыт OptoGo и заказы товаров');
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
+                  },
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(CupertinoIcons.cart, color: ownerAppleGreen, size: 16),
+                    SizedBox(width: 5),
+                    Text('OptoGo', style: TextStyle(color: ownerAppleGreen, fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w800)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Stack(alignment: Alignment.topRight, children: [
+            IconButton(
+              onPressed: () => _openReservations('уведомления'),
+              tooltip: 'Уведомления',
+              icon: const Icon(CupertinoIcons.bell, size: 20),
+            ),
+            Positioned(right: 10, top: 10, child: Container(
+              width: 7, height: 7,
+              decoration: const BoxDecoration(color: Color(0xFFFF5B65), shape: BoxShape.circle),
+            )),
+          ]),
           if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
-          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить задачи',
+          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
         const SizedBox(height: 15),
