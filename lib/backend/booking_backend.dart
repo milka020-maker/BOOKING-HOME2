@@ -502,6 +502,41 @@ class BookingBackend {
     }
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerBlockedDates(String apartmentId) async {
+    await requireOwnerAccount();
+    final rows = await client.rpc('owner_list_apartment_blocked_dates', params: {
+      'p_apartment_id': apartmentId,
+    });
+    if (rows is! List) throw StateError('Owner blocked date list is invalid.');
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
+  }
+
+  static Future<String> addOwnerBlockedDateRange({
+    required String apartmentId,
+    required DateTime startDate,
+    required DateTime endDate,
+    String reason = 'Закрыто владельцем',
+  }) async {
+    await requireOwnerAccount();
+    String dateOnly(DateTime value) =>
+        '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+    final result = await client.rpc('owner_add_apartment_blocked_dates', params: {
+      'p_apartment_id': apartmentId,
+      'p_start_date': dateOnly(startDate),
+      'p_end_date': dateOnly(endDate),
+      'p_reason': reason,
+    });
+    if (result is! String || result.isEmpty) throw StateError('Blocked date range was not saved.');
+    return result;
+  }
+
+  static Future<void> removeOwnerBlockedDateRange(String blockId) async {
+    await requireOwnerAccount();
+    await client.rpc('owner_remove_apartment_blocked_dates', params: {
+      'p_block_id': blockId,
+    });
+  }
+
   static Future<void> updateOwnerApartment({
     required String apartmentId,
     required String title,
