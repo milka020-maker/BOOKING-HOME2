@@ -581,12 +581,21 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(5, (index) {
-                        const icons = [
+                        const guestIcons = [
                           CupertinoIcons.search, CupertinoIcons.cloud_sun,
                           CupertinoIcons.calendar, CupertinoIcons.person,
                           CupertinoIcons.doc_text,
                         ];
-                        const labels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                        const ownerIcons = [
+                          CupertinoIcons.house, CupertinoIcons.calendar,
+                          CupertinoIcons.cube_box, CupertinoIcons.chart_bar,
+                          CupertinoIcons.person,
+                        ];
+                        const guestLabels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                        const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
+                        final icons = owner ? ownerIcons : guestIcons;
+                        final labels = owner ? ownerLabels : guestLabels;
+                        final ownerSelectedColor = owner ? ownerAppleGreen : guestAccent;
                         final selected = tab == index;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -602,17 +611,17 @@ class _HomePageState extends State<HomePage> {
                               width: 76,
                               height: 64,
                               decoration: BoxDecoration(
-                                color: selected ? const Color(0x553478F6) : Colors.transparent,
+                                color: selected ? (owner ? const Color(0x339BDC4A) : const Color(0x553478F6)) : Colors.transparent,
                                 borderRadius: BorderRadius.circular(17),
                                 border: Border.all(
-                                  color: selected ? const Color(0x663478F6) : Colors.transparent,
+                                  color: selected ? (owner ? const Color(0x669BDC4A) : const Color(0x663478F6)) : Colors.transparent,
                                 ),
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(icons[index], size: 21,
-                                    color: selected ? guestAccent : Colors.white.withValues(alpha: .72)),
+                                    color: selected ? ownerSelectedColor : Colors.white.withValues(alpha: .72)),
                                   const SizedBox(height: 5),
                                   Text(labels[index], maxLines: 1,
                                     style: TextStyle(fontFamily: 'Inter', fontSize: 9,
