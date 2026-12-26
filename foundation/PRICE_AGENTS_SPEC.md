@@ -51,3 +51,10 @@ The agent does not infer a nightly rate when the listing period is not explicit,
 - It calls the secret-protected `scheduled-monitor` mode and records observations for all enabled owner listing sources (up to 100 per run).
 - Required GitHub Actions secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `BOOKING_HOME_MARKET_MONITOR_SECRET`. The same monitor secret must be configured in Supabase Edge Function secrets.
 - GitHub scheduled workflows execute from the repository default branch; because this work is isolated on `foundation/booking-home-platform`, the schedule will not become active until an authorized merge/promotion to the default branch. No merge or deployment was performed.
+
+
+## 2026-12-26 final guest/owner flow clarification
+- Guest selects apartment, dates, guest count, optional services and product basket. The price agent searches supplier/public sources and falls back to approximate public market pricing when exact pricing is unavailable; estimate status/confidence must be explicit and no stock/availability guarantee may be invented.
+- Agent computes the final guest-facing total including the agreed 30% product uplift and selected services. Owner is not a pre-booking pricing approver and must not send a quote to the guest.
+- Owner must receive a booking/fulfillment notification only after the reservation is fully confirmed and the full payment is verified. Owner then sees the reservation and all selected/paid extras and fulfills them.
+- IMPLEMENTATION GAP: current source still contains legacy owner price-offer / guest accept-reject negotiation widgets and demo/local booking flow. These are not compliant with the final flow and must be removed/reworked in a subsequent code pass. The current owner grocery UI filters agent runs and grocery orders by paid reservation status, but this alone does not establish an end-to-end paid booking or notification. Payment callbacks, total calculation, reservation confirmation and owner notification remain unimplemented/runtime-unverified.
