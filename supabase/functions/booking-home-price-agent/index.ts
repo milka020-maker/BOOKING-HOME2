@@ -112,7 +112,7 @@ Deno.serve(async (request: Request) => {
     const status = subtotal === null ? "partial" : "estimated";
     const { error: updateError } = await admin.from("shopping_agent_runs").update({ status, supplier_subtotal:subtotal, customer_estimate_total:total, confidence, source_summary:findings, agent_notes:"Public-page price extraction is an estimate; source pages may show location/offer-specific pricing. Owner must verify stock and final supplier subtotal.", completed_at:new Date().toISOString() }).eq("id",run.id);
     if (updateError) return json(500,{error:"Could not save agent result"});
-    return json(200,{run_id:run.id,status,items:findings,estimated_supplier_subtotal:subtotal,estimated_customer_total:total,confidence,requires_owner_confirmation:true});
+    return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:true});
   }
   if (payload.mode === "monitor") {
     const { data: source, error } = await userClient.from("market_listing_sources").select("id,owner_id,source_name,listing_url,apartment_id")
