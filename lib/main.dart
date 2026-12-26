@@ -42,7 +42,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
   return false;
 }
 
-const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF2878F0);
+const bg = Color(0xFF0B1020), panel = Color(0xB81B2437), muted = Color(0xFFB8C4D4), lime = Color(0xFF9BE34A);
 const guestAccent = Color(0xFF9BE34A);
 const terracotta = Color(0xFFF07862);
 
@@ -190,11 +190,42 @@ class BookingApp extends StatelessWidget {
         },
       ),
       scaffoldBackgroundColor: dark ? bg : const Color(0xFFF3F5F8),
-      cardColor: dark ? panel : Colors.white.withValues(alpha: .94),
-      dividerColor: dark ? Colors.white12 : const Color(0xFFDCE2EA),
+      cardColor: dark ? const Color(0x8C202A3B) : Colors.white.withValues(alpha: .94),
+      dividerColor: dark ? Colors.white.withValues(alpha: .16) : const Color(0xFFDCE2EA),
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
       focusColor: accent.withValues(alpha: .18),
       useMaterial3: true,
+      cardTheme: CardThemeData(
+        color: dark ? const Color(0x80232D40) : Colors.white.withValues(alpha: .94),
+        elevation: 0, margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .17) : const Color(0xFFDCE2EA))),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        backgroundColor: accent, foregroundColor: const Color(0xFF14200C), elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800),
+      )),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+        foregroundColor: dark ? Colors.white : const Color(0xFF182230),
+        side: BorderSide(color: dark ? Colors.white.withValues(alpha: .22) : const Color(0xFFDCE2EA)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+      )),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: dark ? const Color(0xF21A2435) : Colors.white,
+        modalBackgroundColor: dark ? const Color(0xF21A2435) : Colors.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        showDragHandle: true,
+        dragHandleColor: dark ? Colors.white38 : Colors.black26,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: dark ? const Color(0xF2263042) : const Color(0xFF202A3A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentTextStyle: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontSize: 12),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: dark ? bg.withValues(alpha: .94) : const Color(0xFFF8FAFC),
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
@@ -204,10 +235,14 @@ class BookingApp extends StatelessWidget {
           fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: dark ? const Color(0xFF202A3A) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 18,
-          fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
+        backgroundColor: dark ? const Color(0xF21C2638) : Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .18) : const Color(0xFFDCE2EA))),
+        titleTextStyle: TextStyle(fontFamily: 'Manrope', fontSize: 19,
+          fontWeight: FontWeight.w800, color: dark ? Colors.white : const Color(0xFF182230)),
+        contentTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.4,
+          color: dark ? const Color(0xFFD5DCE8) : const Color(0xFF475467)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -418,7 +453,13 @@ class _HomePageState extends State<HomePage> {
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
-        body: Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/backgrounds/main-background.JPG'), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Color(0x99080D16), BlendMode.darken))), child: SafeArea(child: Column(children: [
+        body: Container(
+          decoration: BoxDecoration(image: DecorationImage(
+            image: AssetImage(owner ? 'assets/branding/owner-background/owner-background.PNG' : 'assets/backgrounds/main-background.JPG'),
+            fit: BoxFit.cover,
+            colorFilter: const ColorFilter.mode(Color(0x99080D16), BlendMode.darken),
+          )),
+          child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
             if (wide) NavigationRail(
               selectedIndex: tab, onDestinationSelected: (v) { AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}'); setState(() => tab = v); },
