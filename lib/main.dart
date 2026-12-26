@@ -2841,13 +2841,12 @@ class _OwnerPageState extends State<OwnerPage> {
       return created != null && created.year == today.year &&
           created.month == today.month && created.day == today.day;
     }).toList();
-    final arrivals = _rows.where((row) =>
-      row['status'] == 'confirmed' && _isTomorrow(row['check_in'])).toList();
-    final departures = _rows.where((row) =>
-      row['status'] == 'confirmed' && _isTomorrow(row['check_out'])).toList();
-    final activeReservations = _rows.where((row) =>
+    bool isActiveReservation(Map<String, dynamic> row) =>
       row['status'] == 'confirmed' || row['status'] == 'preparing' ||
-      row['status'] == 'ready_for_arrival' || row['status'] == 'checked_in').toList();
+      row['status'] == 'ready_for_arrival' || row['status'] == 'checked_in';
+    final activeReservations = _rows.where(isActiveReservation).toList();
+    final arrivals = activeReservations.where((row) => _isTomorrow(row['check_in'])).toList();
+    final departures = activeReservations.where((row) => _isTomorrow(row['check_out'])).toList();
     bool reservationHasService(Map<String, dynamic> reservation, List<String> tokens) {
       final services = (reservation['reservation_services'] as List? ?? const [])
           .whereType<Map>();
