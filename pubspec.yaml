@@ -26,6 +26,7 @@ flutter:
     - assets/backgrounds/welcome-screen.JPG
     - assets/apartments/
     - assets/branding/
+    - assets/branding/owner-background/owner-background.PNG
     - assets/fonts/OFL-Manrope.txt
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-PlusJakartaSans.txt
