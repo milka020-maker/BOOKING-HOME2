@@ -5457,23 +5457,27 @@ class _ProfilePageState extends State<ProfilePage> {
       )),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.usageConsent,
-        builder: (context, enabled, _) => SwitchListTile.adaptive(
+        builder: (context, enabled, _) => Material(
+          color: Colors.transparent,
+          child: SwitchListTile.adaptive(
           value: enabled,
           onChanged: (value) => AppLog.setUsageConsent(value),
           secondary: const Icon(CupertinoIcons.lock_shield),
           title: const Text('Журнал действий'),
           subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
-        ),
+        )),
       ),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.automaticEmailConsent,
-        builder: (context, enabled, _) => SwitchListTile.adaptive(
+        builder: (context, enabled, _) => Material(
+          color: Colors.transparent,
+          child: SwitchListTile.adaptive(
           value: enabled,
           onChanged: (value) => AppLog.setAutomaticEmailConsent(value),
           secondary: const Icon(CupertinoIcons.envelope_badge),
           title: const Text('Автоматически отправлять отчёты'),
           subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 11)),
-        ),
+        )),
       ),
       const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 10)),
     ]));
