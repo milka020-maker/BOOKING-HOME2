@@ -758,56 +758,149 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: owner
-                      ? [const Color(0xAA71809A), const Color(0xCC273247), const Color(0xEE121A28)]
-                      : [const Color(0x664A5B72), const Color(0x88232F42), const Color(0xCC101722)],
-                  stops: const [0, .22, 1],
+        bottomNavigationBar: wide ? null : owner
+            ? ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xAA71809A), Color(0xCC273247), Color(0xEE121A28)],
+                        stops: [0, .22, 1],
+                      ),
+                      border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .38), width: 1)),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 16, offset: const Offset(0, -4)),
+                        BoxShadow(color: Colors.white.withValues(alpha: .06), blurRadius: 1, offset: const Offset(0, 1)),
+                      ],
+                    ),
+                    child: CupertinoTabBar(
+                      currentIndex: tab,
+                      onTap: (v) {
+                        AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}');
+                        setState(() => tab = v);
+                      },
+                      backgroundColor: Colors.transparent,
+                      activeColor: ownerAppleGreen,
+                      inactiveColor: Colors.white.withValues(alpha: .72),
+                      iconSize: 22,
+                      border: const Border(top: BorderSide(color: Colors.transparent)),
+                      items: const [
+                        BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Главная'),
+                        BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
+                        BottomNavigationBarItem(icon: Icon(CupertinoIcons.cube_box), label: 'Сервисы'),
+                        BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Отчёты'),
+                        BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
+                      ],
+                    ),
+                  ),
                 ),
-                border: Border(
-                  top: BorderSide(color: Colors.white.withValues(alpha: .38), width: 1),
+              )
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 7, 20, 7),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(42),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                      child: Container(
+                        height: 78,
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xAA52627A), Color(0xCC29364A), Color(0xEE151E2C)],
+                            stops: [0, .48, 1],
+                          ),
+                          borderRadius: BorderRadius.circular(42),
+                          border: Border.all(color: Colors.white.withValues(alpha: .25), width: 1),
+                          boxShadow: [
+                            BoxShadow(color: Colors.black.withValues(alpha: .30), blurRadius: 22, offset: const Offset(0, 7)),
+                            BoxShadow(color: Colors.white.withValues(alpha: .10), blurRadius: 2, offset: const Offset(0, -1)),
+                          ],
+                        ),
+                        child: Row(
+                          children: List.generate(5, (index) {
+                            const icons = [
+                              CupertinoIcons.search,
+                              CupertinoIcons.cloud_sun,
+                              CupertinoIcons.calendar,
+                              CupertinoIcons.person,
+                              CupertinoIcons.doc_text,
+                            ];
+                            const activeIcons = [
+                              CupertinoIcons.search,
+                              CupertinoIcons.cloud_sun_fill,
+                              CupertinoIcons.calendar,
+                              CupertinoIcons.person_crop_circle_fill,
+                              CupertinoIcons.doc_text_fill,
+                            ];
+                            const labels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                            final selected = tab == index;
+                            return Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
+                                  setState(() => tab = index);
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 240),
+                                  curve: Curves.easeOutCubic,
+                                  margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(34),
+                                    gradient: selected
+                                        ? const LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [Color(0x664B5D78), Color(0xCC111B2B)],
+                                          )
+                                        : null,
+                                    boxShadow: selected
+                                        ? [
+                                            BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 9, offset: const Offset(0, 3)),
+                                            BoxShadow(color: Colors.white.withValues(alpha: .07), blurRadius: 1, offset: const Offset(0, -1)),
+                                          ]
+                                        : const [],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        selected ? activeIcons[index] : icons[index],
+                                        size: 23,
+                                        color: selected ? guestAccent : Colors.white.withValues(alpha: .82),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        labels[index],
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontFamily: isOwnerBuild ? 'Inter' : null,
+                                          fontSize: 9,
+                                          height: 1,
+                                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                          color: selected ? guestAccent : Colors.white.withValues(alpha: .82),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 16, offset: const Offset(0, -4)),
-                  BoxShadow(color: Colors.white.withValues(alpha: .06), blurRadius: 1, offset: const Offset(0, 1)),
-                ],
               ),
-              child: CupertinoTabBar(
-                currentIndex: tab,
-                onTap: (v) {
-                  AppLog.userAction('Навигация', 'Открыт раздел: ${v + 1}');
-                  setState(() => tab = v);
-                },
-                backgroundColor: Colors.transparent,
-                activeColor: owner ? ownerAppleGreen : guestAccent,
-                inactiveColor: Colors.white.withValues(alpha: .72),
-                iconSize: 22,
-                border: const Border(top: BorderSide(color: Colors.transparent)),
-                items: owner ? const [
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Главная'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.calendar), label: 'Брони'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.cube_box), label: 'Сервисы'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Отчёты'),
-                  BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Профиль'),
-                ] : [
-                  _appleGuestNavItem(CupertinoIcons.search, CupertinoIcons.search, 'Поиск'),
-                  _appleGuestNavItem(CupertinoIcons.cloud_sun, CupertinoIcons.cloud_sun_fill, 'Погода'),
-                  _appleGuestNavItem(CupertinoIcons.calendar, CupertinoIcons.calendar, 'Брони'),
-                  _appleGuestNavItem(CupertinoIcons.person, CupertinoIcons.person_crop_circle_fill, 'Профиль'),
-                  _appleGuestNavItem(CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, 'Отчёты'),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
