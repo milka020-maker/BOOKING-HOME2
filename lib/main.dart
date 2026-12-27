@@ -3516,10 +3516,22 @@ class _OwnerPageState extends State<OwnerPage> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Row(children: [
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
-            SizedBox(height: 3),
-            Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
+          Expanded(child: Row(children: [
+            Container(
+              width: 40, height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0x55303A4D),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: .14)),
+              ),
+              child: const Icon(CupertinoIcons.house, color: Colors.white, size: 23),
+            ),
+            const SizedBox(width: 10),
+            const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
+              SizedBox(height: 3),
+              Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
+            ]),
           ])),
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
@@ -3562,26 +3574,32 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 6),
         const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 17),
-        if (_error == null)
         LiquidGlassSurface(
           padding: const EdgeInsets.all(14), radius: 22, blur: 19,
           child: Row(children: [
-            Expanded(child: _ownerStat('Апартаменты', '${_apartments.length}', CupertinoIcons.house_fill)),
+            Expanded(child: _ownerStat('Апартаменты', _error == null ? '${_apartments.length}' : '—', CupertinoIcons.house_fill)),
             Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Брони в этом месяце', '$monthBookings', CupertinoIcons.calendar)),
+            Expanded(child: _ownerStat('Брони в этом месяце', _error == null ? '$monthBookings' : '—', CupertinoIcons.calendar)),
             Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Рейтинг гостей', '$averageRating', CupertinoIcons.star)),
+            Expanded(child: _ownerStat('Рейтинг гостей', _error == null ? '$averageRating' : '—', CupertinoIcons.star)),
           ]),
         ),
         const SizedBox(height: 16),
-        if (_error == null)
         LiquidGlassSurface(
           padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
           radius: 22, blur: 18,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
             const SizedBox(height: 12),
-            SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(monthlyBookings))),
+            SizedBox(
+              height: 108, width: double.infinity,
+              child: Stack(fit: StackFit.expand, children: [
+                CustomPaint(painter: OwnerTrendPainter(_error == null ? monthlyBookings : const [])),
+                if (_error != null)
+                  const Center(child: Text('Нет данных сервера',
+                    style: TextStyle(color: Colors.white54, fontSize: 10))),
+              ]),
+            ),
           ]),
         ),
         const SizedBox(height: 16),
@@ -3600,6 +3618,47 @@ class _OwnerPageState extends State<OwnerPage> {
             const Icon(CupertinoIcons.chevron_right, color: Colors.white70),
           ]),
         ),
+        const SizedBox(height: 13),
+        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 9),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 9,
+          mainAxisSpacing: 9,
+          childAspectRatio: 3.15,
+          children: [
+            _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
+            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
+            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
+            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
+          ],
+        ),
+        const SizedBox(height: 13),
+        Row(children: [
+          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 30),
+            onPressed: () => _openReservations('все события'),
+            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+          ),
+        ]),
+        if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
+        if (_error == null && !_loading && _rows.isEmpty)
+          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
+        if (_error == null) ..._rows.take(3).map((row) {
+          final apartment = row['apartments'];
+          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
+          final created = _localDate(row['created_at']);
+          final eventTime = created == null ? 'Дата не указана' :
+            '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+          return _task(context, CupertinoIcons.bell,
+            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
+            '$apartmentName · $eventTime',
+            onTap: () => _openReservations('последние события'));
+        }),
         const SizedBox(height: 17),
         const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
           style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
@@ -3664,47 +3723,6 @@ class _OwnerPageState extends State<OwnerPage> {
             );
           }),
         ],
-        const SizedBox(height: 13),
-        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 9),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 9,
-          mainAxisSpacing: 9,
-          childAspectRatio: 3.15,
-          children: [
-            _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
-            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
-            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
-            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
-          ],
-        ),
-        const SizedBox(height: 13),
-        Row(children: [
-          const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 30),
-            onPressed: () => _openReservations('все события'),
-            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
-          ),
-        ]),
-        if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
-        if (_error == null && !_loading && _rows.isEmpty)
-          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
-        if (_error == null) ..._rows.take(3).map((row) {
-          final apartment = row['apartments'];
-          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
-          final created = _localDate(row['created_at']);
-          final eventTime = created == null ? 'Дата не указана' :
-            '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
-          return _task(context, CupertinoIcons.bell,
-            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
-            '$apartmentName · $eventTime',
-            onTap: () => _openReservations('последние события'));
-        }),
         const SizedBox(height: 13),
         const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
@@ -4572,7 +4590,7 @@ class OwnerTrendPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.isEmpty || size.isEmpty) return;
+    if (size.isEmpty) return;
     final grid = Paint()..color = Colors.white.withValues(alpha: .12)..strokeWidth = 1;
     final line = Paint()..color = ownerAppleGreen..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
     final fill = Paint()..color = ownerAppleGreen.withValues(alpha: .12)..style = PaintingStyle.fill;
@@ -4582,14 +4600,15 @@ class OwnerTrendPainter extends CustomPainter {
     for (var i = 0; i < 4; i++) {
       final y = chart.top + chart.height * i / 3;
       canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), grid);
-      final value = i == 0 ? maxValue.round()
+      final value = values.isEmpty ? '' : (i == 0 ? maxValue.round()
           : i == 1 ? (maxValue * 2 / 3).round()
           : i == 2 ? (maxValue / 3).round()
-          : 0;
-      yAxis.text = TextSpan(text: '$value', style: const TextStyle(color: Colors.white70, fontSize: 9));
+          : 0).toString();
+      yAxis.text = TextSpan(text: value, style: const TextStyle(color: Colors.white70, fontSize: 9));
       yAxis.layout();
       yAxis.paint(canvas, Offset(0, y - yAxis.height / 2));
     }
+    if (values.isEmpty) return;
     final points = <Offset>[];
     for (var i = 0; i < values.length; i++) {
       final x = chart.left + chart.width * i / (values.length - 1);
