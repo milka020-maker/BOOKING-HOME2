@@ -1001,29 +1001,17 @@ class _HomePageState extends State<HomePage> {
                                   AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
                                   setState(() => tab = index);
                                 },
-                                onLongPress: () {
-                                  showCupertinoModalPopup<void>(
-                                    context: context,
-                                    builder: (menuContext) => CupertinoActionSheet(
-                                      title: Text(labels[index]),
-                                      message: const Text('Быстрый переход по разделам BOOKING HOME'),
-                                      actions: [
-                                        CupertinoActionSheetAction(
-                                          onPressed: () {
-                                            Navigator.of(menuContext).pop();
-                                            setState(() => tab = index);
-                                          },
-                                          child: Text('Открыть раздел «${labels[index]}»'),
-                                        ),
-                                      ],
-                                      cancelButton: CupertinoActionSheetAction(
-                                        onPressed: () => Navigator.of(menuContext).pop(),
-                                        child: const Text('Отмена'),
-                                      ),
+                                child: CupertinoContextMenu(
+                                  actions: [
+                                    CupertinoContextMenuAction(
+                                      child: Text('Открыть раздел «${labels[index]}»'),
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                        setState(() => tab = index);
+                                      },
                                     ),
-                                  );
-                                },
-                                child: AnimatedContainer(
+                                  ],
+                                  child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 240),
                                   curve: Curves.easeOutCubic,
                                   margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
