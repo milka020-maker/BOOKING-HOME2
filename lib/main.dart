@@ -494,9 +494,6 @@ const stays = [
   Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
-BottomNavigationBarItem _appleGuestNavItem(IconData icon, IconData activeIcon, String label) =>
-    BottomNavigationBarItem(icon: Icon(icon), activeIcon: Icon(activeIcon), label: label);
-
 class _AppleNavGlyph extends StatelessWidget {
   final IconData icon;
   final bool selected;
