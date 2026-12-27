@@ -26,7 +26,7 @@ String ownerReservationStatusLabel(Object? status) => switch (status?.toString()
   'checked_out' => 'Гость выехал',
   'cancelled' => 'Отменено',
   'declined' => 'Отклонено',
-  _ => 'Статус не указан',
+  _ => status?.toString() ?? 'Статус не указан',
 };
 
 String ownerPaymentStatusLabel(Object? status) => switch (status?.toString()) {
@@ -5673,6 +5673,10 @@ class _BookingListPageState extends State<BookingListPage> {
           const SizedBox(height: 5),
           Text('Статус: ${ownerReservationStatusLabel(row['status'])}\nОплата: ${ownerPaymentStatusLabel(row['payment_status'])}\nЗаезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency',
             style: const TextStyle(color: muted, fontSize: 11, height: 1.45)),
+          if ((row['guest_note']?.toString() ?? '').trim().isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 7),
+              child: Text('Пожелания: ${row['guest_note']}',
+                style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
           if (services.isNotEmpty)
             Padding(padding: const EdgeInsets.only(top: 8),
               child: Text('Дополнительные услуги:\n${services.join('\n')}',
