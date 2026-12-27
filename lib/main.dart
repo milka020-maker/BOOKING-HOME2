@@ -263,7 +263,7 @@ class BookingApp extends StatelessWidget {
         },
       ),
       scaffoldBackgroundColor: dark ? Colors.transparent : const Color(0xFFF3F5F8),
-      cardColor: dark ? const Color(0x8C202A3B) : Colors.white.withValues(alpha: .94),
+      cardColor: dark ? const Color(0x70202D40) : Colors.white.withValues(alpha: .78),
       dividerColor: dark ? Colors.white.withValues(alpha: .16) : const Color(0xFFDCE2EA),
       colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: brightness),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -275,10 +275,10 @@ class BookingApp extends StatelessWidget {
       focusColor: accent.withValues(alpha: .18),
       useMaterial3: true,
       cardTheme: CardThemeData(
-        color: dark ? const Color(0x80232D40) : Colors.white.withValues(alpha: .94),
+        color: dark ? const Color(0x70232D40) : Colors.white.withValues(alpha: .82),
         elevation: 0, margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22),
-          side: BorderSide.none),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .10) : Colors.white.withValues(alpha: .82))),
       ),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
         backgroundColor: accent, foregroundColor: Colors.white, elevation: 0,
@@ -289,8 +289,8 @@ class BookingApp extends StatelessWidget {
       )),
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
-        backgroundColor: dark ? Colors.white.withValues(alpha: .055) : Colors.white.withValues(alpha: .72),
-        side: BorderSide.none,
+        backgroundColor: dark ? const Color(0x443D5069) : Colors.white.withValues(alpha: .58),
+        side: BorderSide(color: dark ? Colors.white.withValues(alpha: .16) : Colors.white.withValues(alpha: .72)),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
         textStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12, fontWeight: FontWeight.w600),
@@ -308,8 +308,9 @@ class BookingApp extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       )),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: dark ? const Color(0xF21A2435) : Colors.white,
-        modalBackgroundColor: dark ? const Color(0xF21A2435) : Colors.white,
+        backgroundColor: Colors.transparent,
+        modalBackgroundColor: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
         showDragHandle: true,
         dragHandleColor: dark ? Colors.white38 : Colors.black26,
@@ -317,13 +318,13 @@ class BookingApp extends StatelessWidget {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        backgroundColor: dark ? const Color(0xE82A3548) : const Color(0xF2202A3A),
+        backgroundColor: dark ? const Color(0xD92A3A50) : const Color(0xE8202A3A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
         contentTextStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: Colors.white, fontSize: 12),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: dark ? bg.withValues(alpha: .94) : const Color(0xFFF8FAFC),
+        backgroundColor: dark ? bg.withValues(alpha: .62) : const Color(0xBFF8FAFC),
         foregroundColor: dark ? Colors.white : const Color(0xFF182230),
         elevation: 0,
         centerTitle: true,
@@ -331,9 +332,10 @@ class BookingApp extends StatelessWidget {
           fontWeight: FontWeight.w700, color: dark ? Colors.white : const Color(0xFF182230)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: dark ? const Color(0xF21C2638) : Colors.white,
+        backgroundColor: dark ? const Color(0xE82A394E) : const Color(0xF2FFFFFF),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: dark ? Colors.white.withValues(alpha: .16) : Colors.white.withValues(alpha: .88))),
         titleTextStyle: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 19,
           fontWeight: FontWeight.w800, color: dark ? Colors.white : const Color(0xFF182230)),
         contentTextStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 13, height: 1.4,
@@ -346,7 +348,7 @@ class BookingApp extends StatelessWidget {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? const Color(0x442A3547) : const Color(0xFFF1F4F8),
+        fillColor: dark ? const Color(0x5533445B) : const Color(0xBFE8EDF4),
         contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         labelStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12,
           color: dark ? muted : const Color(0xFF667085)),
@@ -354,9 +356,9 @@ class BookingApp extends StatelessWidget {
           fontWeight: FontWeight.w600, color: accent),
         hintStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 12,
           color: dark ? Colors.white54 : const Color(0xFF98A2B3)),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: dark ? Colors.white.withValues(alpha: .12) : const Color(0xFFD8E0EA))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: dark ? Colors.white.withValues(alpha: .10) : const Color(0xFFD8E0EA))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: accent.withValues(alpha: .82), width: 1.2)),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: dark ? bg : const Color(0xFFF3F5F8),
@@ -420,6 +422,99 @@ class BookingApp extends StatelessWidget {
       home: const HomePage(),
     ),
   );
+}
+
+
+/// Shared translucent surface for interactive and information layers.
+/// Keeps the content readable while allowing the page artwork to show through.
+class LiquidGlassSurface extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
+  final double radius;
+  final double blur;
+  final Color? tint;
+  final bool highlight;
+
+  const LiquidGlassSurface({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.margin = EdgeInsets.zero,
+    this.radius = 20,
+    this.blur = 18,
+    this.tint,
+    this.highlight = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final baseTint = tint ?? (dark ? const Color(0xA6223044) : const Color(0xBFFFFFFF));
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? .16 : .07),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  baseTint.withValues(alpha: dark ? .78 : .72),
+                  baseTint.withValues(alpha: dark ? .58 : .64),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: dark ? .17 : .64),
+                width: 1,
+              ),
+            ),
+            child: Stack(
+              children: [
+                if (highlight)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 22,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withValues(alpha: dark ? .10 : .34),
+                              Colors.white.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                child,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class Stay {
@@ -1955,8 +2050,10 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
 class SearchPanel extends StatelessWidget {
   const SearchPanel({super.key});
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), ),
+  Widget build(BuildContext context) => LiquidGlassSurface(
+    padding: const EdgeInsets.all(17),
+    radius: 22,
+    blur: 18,
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
       const SizedBox(height: 14),
@@ -1971,7 +2068,8 @@ class SearchPanel extends StatelessWidget {
       FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
         icon: const Icon(CupertinoIcons.search), label: const Text('Найти квартиру'),
         style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
-    ]));
+    ]),
+  );
 }
 
 class SearchInfo extends StatelessWidget {
@@ -4440,46 +4538,37 @@ class MetricCard extends StatelessWidget {
   final String title, value; final IconData icon;
   const MetricCard(this.title, this.value, this.icon, {super.key});
   @override
-  Widget build(BuildContext context) => Container(width: 145, padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: lime), const SizedBox(height: 9), Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: muted, fontSize: 11))]));
+  Widget build(BuildContext context) => SizedBox(
+    width: 145,
+    child: LiquidGlassSurface(
+      padding: const EdgeInsets.all(15),
+      radius: 18,
+      blur: 14,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: lime),
+        const SizedBox(height: 9),
+        Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
+        Text(title, style: const TextStyle(color: muted, fontSize: 11)),
+      ]),
+    ),
+  );
 }
 class InfoPanel extends StatelessWidget {
   final String title, body;
   const InfoPanel(this.title, this.body, {super.key});
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(21),
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-      child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        // Translucent matte surface: avoids a per-card BackdropFilter during scrolling.
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xB8293B50), Color(0x88202C3B)],
-        ),
-        borderRadius: BorderRadius.circular(19),
-        
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .14),
-            blurRadius: 9,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 7),
-          Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
-        ],
-      ),
-      ),
+  Widget build(BuildContext context) => LiquidGlassSurface(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.all(16),
+    radius: 21,
+    blur: 16,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 7),
+        Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
+      ],
     ),
   );
 }
