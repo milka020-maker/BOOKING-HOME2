@@ -2711,17 +2711,30 @@ class _BookingPageState extends State<BookingPage> {
     LiquidGlassSurface(
       margin: const EdgeInsets.only(bottom: 7), padding: EdgeInsets.zero,
       radius: 16, blur: 15,
-      child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(
-        value: value, onChanged: onChanged, activeThumbColor: appAccent,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
-        secondary: Container(
-          width: 38, height: 38,
-          decoration: BoxDecoration(color: const Color(0x553D67B8), borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: Colors.white, size: 20),
-        ),
-        title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
-      )),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        child: Row(children: [
+          Container(
+            width: 38, height: 38,
+            decoration: BoxDecoration(color: const Color(0x553D67B8), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 11),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text(subtitle, style: const TextStyle(color: muted, fontSize: 9)),
+            ],
+          )),
+          CupertinoSwitch(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: appAccent,
+          ),
+        ]),
+      ),
     );
 
   @override
