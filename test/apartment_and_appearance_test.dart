@@ -95,7 +95,7 @@ void main() {
     expect(find.text('Бронирование'), findsOneWidget);
     expect(find.text('Выберите даты'), findsOneWidget);
     expect(find.text('Дополнительные услуги'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsNWidgets(3));
+    expect(find.byType(CupertinoSwitch), findsNWidgets(3));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Продолжить'));
