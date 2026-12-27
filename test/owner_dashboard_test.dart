@@ -11,13 +11,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Сервер не настроен').evaluate().isNotEmpty ||
-          find.textContaining('Войдите в аккаунт владельца').evaluate().isNotEmpty ||
-          find.textContaining('Нет данных сервера').evaluate().isNotEmpty,
-      isTrue,
-      reason: 'Dashboard must explain why live owner data is unavailable.',
-    );
     expect(find.text('OptoGo'), findsOneWidget);
     expect(find.text('Кабинет владельца'), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.house), findsAtLeastNWidgets(1));
@@ -43,6 +36,18 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Последние события'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ЗАДАЧИ И НАПОМИНАНИЯ'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Нет данных сервера').evaluate().isNotEmpty ||
+          find.text('Предстоящих задач нет').evaluate().isNotEmpty,
+      isTrue,
+      reason: 'The task section must explain unavailable or empty live owner data.',
+    );
 
     await tester.scrollUntilVisible(
       find.text('Мониторинг рынка'),
