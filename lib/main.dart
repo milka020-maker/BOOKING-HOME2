@@ -3577,11 +3577,11 @@ class _OwnerPageState extends State<OwnerPage> {
         LiquidGlassSurface(
           padding: const EdgeInsets.all(14), radius: 22, blur: 19,
           child: Row(children: [
-            Expanded(child: _ownerStat('Апартаменты', _error == null ? '${_apartments.length}' : '—', CupertinoIcons.house_fill)),
+            Expanded(child: _ownerStat('Апартаменты', _error == null && !_loading ? '${_apartments.length}' : '—', CupertinoIcons.house_fill)),
             Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Брони в этом месяце', _error == null ? '$monthBookings' : '—', CupertinoIcons.calendar)),
+            Expanded(child: _ownerStat('Брони в этом месяце', _error == null && !_loading ? '$monthBookings' : '—', CupertinoIcons.calendar)),
             Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Рейтинг гостей', _error == null ? '$averageRating' : '—', CupertinoIcons.star)),
+            Expanded(child: _ownerStat('Рейтинг гостей', _error == null && !_loading ? '$averageRating' : '—', CupertinoIcons.star)),
           ]),
         ),
         const SizedBox(height: 16),
@@ -3594,8 +3594,11 @@ class _OwnerPageState extends State<OwnerPage> {
             SizedBox(
               height: 108, width: double.infinity,
               child: Stack(fit: StackFit.expand, children: [
-                CustomPaint(painter: OwnerTrendPainter(_error == null ? monthlyBookings : const [])),
-                if (_error != null)
+                CustomPaint(painter: OwnerTrendPainter(_error == null && !_loading ? monthlyBookings : const [])),
+                if (_loading)
+                  const Center(child: Text('Загрузка…',
+                    style: TextStyle(color: Colors.white54, fontSize: 10)))
+                else if (_error != null)
                   const Center(child: Text('Нет данных',
                     style: TextStyle(color: Colors.white54, fontSize: 10))),
               ]),
@@ -3612,7 +3615,7 @@ class _OwnerPageState extends State<OwnerPage> {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Новые брони', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              Text(_error != null ? '—' : '${newBookings.length}',
+              Text(_error != null || _loading ? '—' : '${newBookings.length}',
                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             ])),
             const Icon(CupertinoIcons.chevron_right, color: Colors.white70),
