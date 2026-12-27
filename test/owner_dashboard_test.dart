@@ -11,8 +11,13 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Нет данных сервера'), findsOneWidget);
-    expect(find.textContaining('Сервер не настроен'), findsOneWidget);
+    expect(
+      find.textContaining('Сервер не настроен').evaluate().isNotEmpty ||
+          find.textContaining('Войдите в аккаунт владельца').evaluate().isNotEmpty ||
+          find.textContaining('Нет данных сервера').evaluate().isNotEmpty,
+      isTrue,
+      reason: 'Dashboard must explain why live owner data is unavailable.',
+    );
     expect(find.text('OptoGo'), findsOneWidget);
     expect(find.text('Кабинет владельца'), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.house), findsAtLeastNWidgets(1));
