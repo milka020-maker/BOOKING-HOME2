@@ -1216,7 +1216,7 @@ class _HomePageState extends State<HomePage> {
 
   void quickBook(Stay stay) {
     AppLog.userAction('Быстрое бронирование из карточки', stay.title);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
+    Navigator.push(context, CupertinoPageRoute(builder: (_) => BookingPage(
       stay: stay,
       returnToDetails: false,
       onSave: _addLocalReservation,
@@ -1225,9 +1225,9 @@ class _HomePageState extends State<HomePage> {
 
   void book(Stay stay) {
     AppLog.userAction('Открытие карточки квартиры', stay.title);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => ApartmentDetailsPage(
+    Navigator.push(context, CupertinoPageRoute(builder: (_) => ApartmentDetailsPage(
       stay: stay,
-      onBook: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
+      onBook: () => Navigator.push(context, CupertinoPageRoute(builder: (_) => BookingPage(
         stay: stay,
         onSave: _addLocalReservation,
       ))),
@@ -1654,7 +1654,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
   bool favorite = false;
   void _openPhotoGallery(List<String> photos, int initialIndex) {
     AppLog.userAction('Галерея квартиры', 'Открыт просмотр фото ${initialIndex + 1} из ${photos.length} · ${widget.stay.title}');
-    Navigator.of(context).push(MaterialPageRoute<void>(
+    Navigator.of(context).push(CupertinoPageRoute<void>(
       fullscreenDialog: true,
       builder: (_) => ApartmentPhotoViewer(
         photos: photos,
@@ -1786,7 +1786,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   ? 'Средняя оценка и количество отзывов загружены из серверного каталога. Подробные отзывы доступны в отдельном разделе.'
                   : 'Демонстрационный рейтинг для локальной карточки. Реальные отзывы появятся после подключения серверного каталога.'),
               OutlinedButton.icon(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                onPressed: () => Navigator.push(context, CupertinoPageRoute(
                   builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
                 icon: const Icon(CupertinoIcons.star), label: const Text('Открыть отзывы'),
               ),
@@ -2746,7 +2746,7 @@ class _BookingPageState extends State<BookingPage> {
           onPressed: () {
             AppLog.userAction('Переход к деталям сервиса',
               'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests');
-            Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailsPage(
+            Navigator.push(context, CupertinoPageRoute(builder: (_) => ServiceDetailsPage(
               stay: widget.stay,
               selectedServices: Set<String>.from(selected),
               initialProductNotes: wishes.text,
@@ -3457,7 +3457,7 @@ class _OwnerPageState extends State<OwnerPage> {
 
   void _openReservations(String source) {
     AppLog.userAction('Кабинет владельца', 'Открыта очередь заявок: $source');
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerReservationsPage()));
+    Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerReservationsPage()));
   }
 
   @override
@@ -3552,7 +3552,7 @@ class _OwnerPageState extends State<OwnerPage> {
                   minimumSize: const Size(0, 35),
                   onPressed: () {
                     AppLog.userAction('Кабинет владельца', 'Открыт OptoGo и заказы товаров');
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
+                    Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
                   },
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
@@ -3637,9 +3637,9 @@ class _OwnerPageState extends State<OwnerPage> {
           childAspectRatio: 3.15,
           children: [
             _quickAction(CupertinoIcons.calendar, 'Управление бронированиями', () => _openReservations('все оплаченные бронирования')),
-            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
-            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsPage()))),
-            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()))),
+            _quickAction(CupertinoIcons.cube_box, 'Услуги и товары', () => Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerGroceryOrdersPage()))),
+            _quickAction(CupertinoIcons.chart_bar, 'Посмотреть отчёт', () => Navigator.push(context, CupertinoPageRoute(builder: (_) => const DiagnosticsPage()))),
+            _quickAction(CupertinoIcons.gear, 'Настройки', () => Navigator.push(context, CupertinoPageRoute(builder: (_) => const ProfilePage()))),
           ],
         ),
         const SizedBox(height: 13),
@@ -3735,28 +3735,28 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 8),
         _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerApartmentsPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerApartmentsPage()));
         }),
         _menu(context, CupertinoIcons.calendar, 'Календарь', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const CalendarPage()));
         }),
         _menu(context, CupertinoIcons.calendar, 'Оплаченные бронирования', () {
           _openReservations('полный список');
         }),
         _menu(context, CupertinoIcons.cube_box, 'Услуги', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerServicesPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerServicesPage()));
         }),
         _menu(context, CupertinoIcons.bag, 'Заказы продуктов', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
         }),
         _menu(context, CupertinoIcons.tag, 'Мониторинг рынка', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketMonitorPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const MarketMonitorPage()));
         }),
         _menu(context, CupertinoIcons.chart_bar, 'Отчёты', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsPage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const ReportsPage()));
         }),
         _menu(context, CupertinoIcons.gear, 'Настройки', () {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfilePage()));
+          Navigator.push(context, CupertinoPageRoute(builder: (_) => const ProfilePage()));
         }),
       ],
       ),
@@ -4579,7 +4579,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
                       : Text(_nextStatusLabel(row['status'])!),
                 ),
               OutlinedButton(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                onPressed: () => Navigator.push(context, CupertinoPageRoute(
                   builder: (_) => ReservationChatPage(reservationId: id, title: apartmentName))),
                 child: const Text('Чат с гостем'),
               ),
@@ -5622,7 +5622,7 @@ class ReportsPage extends StatelessWidget {
           SizedBox(width: double.infinity, height: 42, child: OutlinedButton(
             onPressed: () {
               AppLog.userAction('Открыт отчёт', 'Открыт журнал диагностики');
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsPage()));
+              Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const DiagnosticsPage()));
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
@@ -5947,7 +5947,7 @@ class _BookingListPageState extends State<BookingListPage> {
             ),
           if (row['payment_status'] == 'paid')
             Align(alignment: Alignment.centerRight, child: TextButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(
+              onPressed: () => Navigator.push(context, CupertinoPageRoute(
                 builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
               icon: const Icon(CupertinoIcons.chat_bubble, size: 16),
               label: const Text('Чат с владельцем'),
@@ -6054,7 +6054,7 @@ class _ProfilePageState extends State<ProfilePage> {
           onPressed: e == 'Тема оформления'
             ? () => AppearanceController.showChooser(context)
             : e == 'Конфиденциальность'
-              ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()))
+              ? () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const PrivacyPolicyPage()))
               : () => showCupertinoDialog<void>(context: context, builder: (dialogContext) => CupertinoAlertDialog(
                 title: Text(e),
                 content: Text(e == 'Язык приложения' ? 'Русский язык выбран. Дополнительные языки будут добавлены отдельно.' : e == 'Избранные квартиры' ? 'Синхронизация избранного ещё не подключена.' : e == 'Личные данные' ? 'Редактирование личных данных будет доступно после подключения профиля к форме настроек.' : e == 'Уведомления' ? 'Push-уведомления ещё не подключены.' : 'Связь с поддержкой будет доступна после настройки сервиса.'),
