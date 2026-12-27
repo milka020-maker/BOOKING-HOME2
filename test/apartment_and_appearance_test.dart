@@ -109,9 +109,11 @@ void main() {
     await tester.pumpAndSettle();
     final pickupDateButton = find.widgetWithText(OutlinedButton, 'Выбрать дату').first;
     // The service form is taller than the test viewport; scroll its content into view.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(pickupDateButton);
+    await tester.scrollUntilVisible(
+      pickupDateButton,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(pickupDateButton);
     await tester.pumpAndSettle();
