@@ -666,7 +666,12 @@ const stays = [
 class _AppleNavGlyph extends StatelessWidget {
   final IconData icon;
   final bool selected;
-  const _AppleNavGlyph({required this.icon, required this.selected});
+  final Color accentColor;
+  const _AppleNavGlyph({
+    required this.icon,
+    required this.selected,
+    this.accentColor = guestAccent,
+  });
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
@@ -681,7 +686,9 @@ class _AppleNavGlyph extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: selected
-            ? [const Color(0xFFE4EEFF), const Color(0xFF8FAEDB), const Color(0xFF506F9D)]
+            ? (accentColor == ownerAppleGreen
+                ? [const Color(0xFFEAF8DA), const Color(0xFFA9D978), const Color(0xFF5D8C36)]
+                : [const Color(0xFFE4EEFF), const Color(0xFF8FAEDB), const Color(0xFF506F9D)])
             : [const Color(0x99D9E6F7), const Color(0x556F829C), const Color(0x44313D50)],
         stops: const [0, .42, 1],
       ),
@@ -697,7 +704,7 @@ class _AppleNavGlyph extends StatelessWidget {
           offset: const Offset(0, -1),
         ),
         if (selected)
-          const BoxShadow(color: Color(0x554B8EF7), blurRadius: 12, spreadRadius: 1),
+          BoxShadow(color: accentColor.withValues(alpha: .34), blurRadius: 12, spreadRadius: 1),
       ],
     ),
     child: Stack(
@@ -719,7 +726,9 @@ class _AppleNavGlyph extends StatelessWidget {
             ),
           ),
         ),
-        Icon(icon, size: 20, color: selected ? const Color(0xFF14243D) : Colors.white.withValues(alpha: .94),
+        Icon(icon, size: 20, color: selected
+            ? (accentColor == ownerAppleGreen ? const Color(0xFF23351A) : const Color(0xFF14243D))
+            : Colors.white.withValues(alpha: .94),
           shadows: [Shadow(color: Colors.black.withValues(alpha: .24), blurRadius: 2, offset: const Offset(0, 1))]),
       ],
     ),
@@ -921,8 +930,11 @@ class _HomePageState extends State<HomePage> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (owner)
-                                    Icon(icons[index], size: 21,
-                                      color: selected ? ownerSelectedColor : Colors.white.withValues(alpha: .72))
+                                    _AppleNavGlyph(
+                                      icon: icons[index],
+                                      selected: selected,
+                                      accentColor: ownerAppleGreen,
+                                    )
                                   else
                                     _AppleNavGlyph(
                                       icon: selected ? guestActiveIcons[index] : icons[index],
@@ -1047,6 +1059,7 @@ class _HomePageState extends State<HomePage> {
                                         child: _AppleNavGlyph(
                                           icon: icons[index],
                                           selected: selected,
+                                          accentColor: ownerAppleGreen,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
