@@ -1255,28 +1255,32 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Expanded(child: Row(children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(CupertinoIcons.house, size: 25, color: Colors.white),
                       const SizedBox(width: 7),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.15)),
                         Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(fontFamily: 'Inter', color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w600)),
-                      ])),
-                    ])),
-                    HomeWeatherChip(onTap: onWeatherTap),
-                  ]),
-                  const SizedBox(height: 20),
+                      ]),
+                    ]),
+                  ),
+                  const SizedBox(height: 18),
+                  Center(child: HomeWeatherChip(onTap: onWeatherTap)),
+                  const SizedBox(height: 22),
                   const Padding(
-                    padding: EdgeInsets.only(left: 2, right: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 2),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text('Добро пожаловать\nв Бухару!',
+                        Text('Добро пожаловать\\nв город Бухара',
+                          textAlign: TextAlign.center,
                           style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
                             height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
                         SizedBox(height: 9),
                         Text('Комфортные апартаменты для вашего отдыха',
+                          textAlign: TextAlign.center,
                           style: TextStyle(fontFamily: 'Inter', color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
                       ],
                     ),
