@@ -1743,16 +1743,27 @@ class StayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(0.8),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0x667FA8D8), width: 0.8),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0x668FB9E8),
+          Color(0x228FB9E8),
+          Color(0x116B8FBF),
+          Color(0x448FB9E8),
+        ],
+        stops: [0, 0.32, 0.72, 1],
+      ),
       boxShadow: [
-        BoxShadow(color: const Color(0x337FA8D8), blurRadius: 13, spreadRadius: 0.5),
+        BoxShadow(color: const Color(0x227FA8D8), blurRadius: 18, spreadRadius: 0.3),
         BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 9, offset: const Offset(0, 4)),
       ],
     ),
     child: ClipRRect(
-    borderRadius: BorderRadius.circular(22),
+    borderRadius: BorderRadius.circular(21.2),
     child: Material(
       color: const Color(0xAA1A2232),
       child: InkWell(
