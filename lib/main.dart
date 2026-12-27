@@ -495,11 +495,7 @@ const stays = [
 ];
 
 BottomNavigationBarItem _appleGuestNavItem(IconData icon, IconData activeIcon, String label) =>
-    BottomNavigationBarItem(
-      icon: _AppleNavGlyph(icon: icon, selected: false),
-      activeIcon: _AppleNavGlyph(icon: activeIcon, selected: true),
-      label: label,
-    );
+    BottomNavigationBarItem(icon: Icon(icon), activeIcon: Icon(activeIcon), label: label);
 
 class _AppleNavGlyph extends StatelessWidget {
   final IconData icon;
@@ -773,15 +769,15 @@ class _HomePageState extends State<HomePage> {
                   end: Alignment.bottomCenter,
                   colors: owner
                       ? [const Color(0xAA71809A), const Color(0xCC273247), const Color(0xEE121A28)]
-                      : [const Color(0xAA9AAEC8), const Color(0xBB3A4B64), const Color(0xDD101927)],
+                      : [const Color(0x664A5B72), const Color(0x88232F42), const Color(0xCC101722)],
                   stops: const [0, .22, 1],
                 ),
                 border: Border(
                   top: BorderSide(color: Colors.white.withValues(alpha: .38), width: 1),
                 ),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: .42), blurRadius: 24, offset: const Offset(0, -7)),
-                  BoxShadow(color: Colors.white.withValues(alpha: .10), blurRadius: 2, offset: const Offset(0, 1)),
+                  BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 16, offset: const Offset(0, -4)),
+                  BoxShadow(color: Colors.white.withValues(alpha: .06), blurRadius: 1, offset: const Offset(0, 1)),
                 ],
               ),
               child: CupertinoTabBar(
@@ -1066,11 +1062,11 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(emoji, style: const TextStyle(fontSize: 19)),
+          Text(emoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(width: 7),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(temperatureLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
-            const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w600)),
+            Text(temperatureLabel, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+            const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: .8, fontWeight: FontWeight.w600)),
           ]),
         ]),
       ),
@@ -1115,24 +1111,28 @@ class GuestPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
-                      Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .85, fontWeight: FontWeight.w600)),
+                    Expanded(child: Row(children: [
+                      const Icon(CupertinoIcons.house, size: 25, color: Colors.white),
+                      const SizedBox(width: 7),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.15)),
+                        Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(fontFamily: 'Inter', color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w600)),
+                      ])),
                     ])),
                     HomeWeatherChip(onTap: onWeatherTap),
                   ]),
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 20),
                   const Padding(
                     padding: EdgeInsets.only(left: 2, right: 8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Добро пожаловать\nв Бухару',
-                          style: TextStyle(fontFamily: isOwnerBuild ? 'PlusJakartaSans' : null, fontSize: 29,
+                        Text('Добро пожаловать\nв Бухару!',
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
                             height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
                         SizedBox(height: 9),
-                        Text('Найдите апартаменты для вашего отдыха',
-                          style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
+                        Text('Комфортные апартаменты для вашего отдыха',
+                          style: TextStyle(fontFamily: 'Inter', color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
                       ],
                     ),
                   ),
