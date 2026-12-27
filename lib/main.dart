@@ -1742,7 +1742,16 @@ class StayCard extends StatelessWidget {
   const StayCard({super.key, required this.stay, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0x667FA8D8), width: 0.8),
+      boxShadow: [
+        BoxShadow(color: const Color(0x337FA8D8), blurRadius: 13, spreadRadius: 0.5),
+        BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 9, offset: const Offset(0, 4)),
+      ],
+    ),
+    child: ClipRRect(
     borderRadius: BorderRadius.circular(22),
     child: Material(
       color: const Color(0xAA1A2232),
@@ -1799,6 +1808,7 @@ class StayCard extends StatelessWidget {
           )))),
         ]),
       ),
+    ),
     ),
   );
 }
