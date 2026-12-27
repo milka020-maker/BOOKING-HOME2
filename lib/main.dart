@@ -3527,11 +3527,15 @@ class _OwnerPageState extends State<OwnerPage> {
               child: const Icon(CupertinoIcons.house, color: Colors.white, size: 23),
             ),
             const SizedBox(width: 10),
-            const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('BOOKING HOME', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
-              SizedBox(height: 3),
-              Text('КАБИНЕТ ВЛАДЕЛЬЦА', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
-            ]),
+            const Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('BOOKING HOME', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
+                SizedBox(height: 3),
+                Text('КАБИНЕТ ВЛАДЕЛЬЦА', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
+              ]),
+            ),
           ])),
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
