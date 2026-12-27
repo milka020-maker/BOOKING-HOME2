@@ -87,7 +87,9 @@ class BookingPageRoute<T> extends CupertinoPageRoute<T> {
   ) {
     if (fullscreenDialog) {
       return CupertinoFullscreenDialogTransition(
-        animation: animation,
+        primaryRouteAnimation: animation,
+        secondaryRouteAnimation: secondaryAnimation,
+        linearTransition: popGestureInProgress,
         child: child,
       );
     }
