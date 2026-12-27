@@ -48,6 +48,9 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Generate original iOS launcher icon
+        run: dart run flutter_launcher_icons
+
       - name: Report backend configuration state
         env:
           SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
