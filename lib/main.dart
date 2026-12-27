@@ -906,7 +906,6 @@ class _HomePageState extends State<HomePage> {
                         const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
                         final icons = owner ? ownerIcons : guestIcons;
                         final labels = owner ? ownerLabels : guestLabels;
-                        final ownerSelectedColor = owner ? ownerAppleGreen : guestAccent;
                         final selected = tab == index;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
