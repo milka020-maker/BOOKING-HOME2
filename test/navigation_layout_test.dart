@@ -77,7 +77,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final edgeSwipe = await tester.startGesture(const Offset(1, 420));
-    await edgeSwipe.moveBy(const Offset(72, 0));
+    await edgeSwipe.moveBy(
+      const Offset(30, 0),
+      timeStamp: const Duration(milliseconds: 500),
+    );
     await tester.pump();
 
     expect(
