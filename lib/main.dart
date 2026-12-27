@@ -522,7 +522,9 @@ class LiquidGlassCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final BoxDecoration decoration;
-  const LiquidGlassCard({super.key, this.padding, this.margin, required this.decoration, required this.child});
+  final double? width;
+  final double? height;
+  const LiquidGlassCard({super.key, this.padding, this.margin, this.width, this.height, required this.decoration, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -542,6 +544,8 @@ class LiquidGlassCard extends StatelessWidget {
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
+            width: width,
+            height: height,
             padding: padding,
             decoration: decoration.copyWith(
               color: (decoration.color ?? panel).withValues(alpha: dark ? .58 : .62),
@@ -2012,7 +2016,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           if (_loading) const LinearProgressIndicator(),
           if (_error != null) InfoPanel('Не удалось загрузить отзывы', _error!),
           const SizedBox(height: 10),
-          Container(
+          LiquidGlassCard(
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
             decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(18),
@@ -2032,7 +2036,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             ]),
           ),
           const SizedBox(height: 14),
-          if (_reviews.isEmpty) Container(
+          if (_reviews.isEmpty) LiquidGlassCard(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: const Color(0x77242F43),
               borderRadius: BorderRadius.circular(16),
@@ -5490,8 +5494,9 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       separatorBuilder: (_, __) => const SizedBox(width: 7),
       itemBuilder: (context, index) {
         final d = days[index];
-        return Container(width: 62, padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-          decoration: const BoxDecoration(),
+        return LiquidGlassCard(width: 62, height: 108,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
+          decoration: BoxDecoration(color: const Color(0x55233042), borderRadius: BorderRadius.circular(15)),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(_weekday(d['date'] as String), style: const TextStyle(color: muted, fontSize: 9)),
             Text(weatherEmojiForCode((d['code'] as num).toInt()), style: const TextStyle(fontSize: 22, height: 1,
@@ -6022,7 +6027,10 @@ class _ProfilePageState extends State<ProfilePage> {
       )),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.usageConsent,
-        builder: (context, enabled, _) => Material(
+        builder: (context, enabled, _) => LiquidGlassSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          radius: 16,
+          child: Material(
           color: Colors.transparent,
           child: SwitchListTile.adaptive(
           value: enabled,
@@ -6031,10 +6039,14 @@ class _ProfilePageState extends State<ProfilePage> {
           title: const Text('Журнал действий'),
           subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
         )),
+        ),
       ),
       ValueListenableBuilder<bool>(
         valueListenable: AppLog.automaticEmailConsent,
-        builder: (context, enabled, _) => Material(
+        builder: (context, enabled, _) => LiquidGlassSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          radius: 16,
+          child: Material(
           color: Colors.transparent,
           child: SwitchListTile.adaptive(
           value: enabled,
@@ -6043,6 +6055,7 @@ class _ProfilePageState extends State<ProfilePage> {
           title: const Text('Автоматически отправлять отчёты'),
           subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 11)),
         )),
+        ),
       ),
       const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 10)),
     ]));
