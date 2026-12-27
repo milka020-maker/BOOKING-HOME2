@@ -3066,7 +3066,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ]),
         const SizedBox(height: 7),
         Container(
-          height: 250,
+          height: 300,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -3074,7 +3074,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             
           ),
           child: Stack(children: [
-            Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.cover, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
+            Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.contain, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
             const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x22000000), Color(0xCC080D16)])))),
             Positioned(left: 15, bottom: 15, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
               Text('Водитель', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
