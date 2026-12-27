@@ -634,7 +634,7 @@ class _HomePageState extends State<HomePage> {
               : tab == 0
                   ? const BoxDecoration(
                       image: DecorationImage(
-                        image: AssetImage('assets/backgrounds/main-background-new.jpg'),
+                        image: AssetImage('assets/backgrounds/weather-background.jpg'),
                         fit: BoxFit.cover,
                         colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
                       ),
