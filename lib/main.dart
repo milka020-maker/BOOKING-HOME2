@@ -456,31 +456,28 @@ class LiquidGlassSurface extends StatelessWidget {
       padding: isOwnerBuild ? EdgeInsets.zero : const EdgeInsets.all(.85),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: isOwnerBuild
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  guestAccent.withValues(alpha: .46),
-                  Colors.white.withValues(alpha: .12),
-                  guestAccent.withValues(alpha: .07),
-                  Colors.white.withValues(alpha: .28),
-                ],
-                stops: const [0, .28, .68, 1],
-              ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .46),
+            Colors.white.withValues(alpha: .12),
+            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .07),
+            Colors.white.withValues(alpha: .28),
+          ],
+          stops: const [0, .28, .68, 1],
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: dark ? .16 : .07),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
-          if (!isOwnerBuild)
-            BoxShadow(
-              color: guestAccent.withValues(alpha: .10),
-              blurRadius: 18,
-              spreadRadius: .2,
-            ),
+          BoxShadow(
+            color: (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .10),
+            blurRadius: 18,
+            spreadRadius: .2,
+          ),
         ],
       ),
       child: ClipRRect(
@@ -499,12 +496,7 @@ class LiquidGlassSurface extends StatelessWidget {
                 ],
               ),
               borderRadius: BorderRadius.circular(radius),
-              border: isOwnerBuild
-                  ? Border.all(
-                      color: Colors.white.withValues(alpha: dark ? .17 : .64),
-                      width: 1,
-                    )
-                  : null,
+              border: null, // Soft gradient refraction; no hard outline.
             ),
             child: Stack(
               children: [
@@ -556,27 +548,27 @@ class LiquidGlassCard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: margin,
-      padding: isOwnerBuild ? EdgeInsets.zero : const EdgeInsets.all(.85),
+      padding: const EdgeInsets.all(.85),
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: isOwnerBuild
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  guestAccent.withValues(alpha: .44),
-                  Colors.white.withValues(alpha: .10),
-                  guestAccent.withValues(alpha: .06),
-                  Colors.white.withValues(alpha: .24),
-                ],
-                stops: const [0, .3, .7, 1],
-              ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .44),
+            Colors.white.withValues(alpha: .10),
+            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .06),
+            Colors.white.withValues(alpha: .24),
+          ],
+          stops: const [0, .3, .7, 1],
+        ),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: dark ? .15 : .06),
             blurRadius: 16, offset: const Offset(0, 6)),
-          if (!isOwnerBuild)
-            BoxShadow(color: guestAccent.withValues(alpha: .09), blurRadius: 16),
+          BoxShadow(
+            color: (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .09),
+            blurRadius: 16,
+          ),
         ],
       ),
       child: ClipRRect(
@@ -589,9 +581,7 @@ class LiquidGlassCard extends StatelessWidget {
             padding: padding,
             decoration: decoration.copyWith(
               color: (decoration.color ?? panel).withValues(alpha: dark ? .58 : .62),
-              border: isOwnerBuild
-                  ? Border.all(color: Colors.white.withValues(alpha: dark ? .17 : .58))
-                  : null,
+              border: null,
             ),
             child: child,
           ),
@@ -1075,6 +1065,7 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 ),
                               ),
+                                ),
                             );
                           }),
                         ),
