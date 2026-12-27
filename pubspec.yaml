@@ -20,7 +20,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/backgrounds/booking-home-background.jpg
+    - Fon-Foto-test/Fon-Foto-test.PNG
     - assets/backgrounds/weather-background.jpg
     - assets/services/
     - assets/backgrounds/Welcom_gost.JPG
