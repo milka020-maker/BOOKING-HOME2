@@ -82,7 +82,7 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is ColoredBox && widget.color == bg,
+        (widget) => widget is ColoredBox && widget.color == const Color(0xFF252A32),
       ),
       findsOneWidget,
       reason: 'A pushed page must keep its opaque surface while the iOS back gesture is in progress.',
