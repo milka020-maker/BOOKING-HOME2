@@ -967,7 +967,7 @@ class _HomePageState extends State<HomePage> {
                             stops: [0, .48, 1],
                           ),
                           borderRadius: BorderRadius.circular(42),
-                          border: Border.all(color: Colors.white.withValues(alpha: .20), width: 1),
+                          // Liquid-glass edge is rendered by refraction and highlights, not a hard outline.
                           boxShadow: [
                             BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 26, offset: const Offset(0, 8)),
                             BoxShadow(color: Colors.white.withValues(alpha: .13), blurRadius: 4, offset: const Offset(0, -1)),
