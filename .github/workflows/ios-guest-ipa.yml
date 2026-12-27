@@ -1,0 +1,93 @@
+name: BOOKING HOME iOS Guest IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [foundation/booking-home-platform]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: booking-home-ios-guest-ipa
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'issues' &&
+           github.event.issue.title == '[BOOKING HOME] Build Guest iOS IPA') }}
+    name: Build Guest iOS IPA (unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout approved foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/booking-home-platform
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS Flutter project
+        run: |
+          flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Report backend configuration state
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Supabase secrets are not configured; app will use its labelled demo/offline mode."
+          else
+            echo "Supabase client configuration is present."
+          fi
+
+      - name: Run automated tests
+        run: flutter test
+
+      - name: Analyze Dart source
+        run: flutter analyze lib --no-fatal-infos
+
+      - name: Build unsigned Guest iOS app
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+
+      - name: Package Guest IPA
+        run: |
+          mkdir -p guest/Payload
+          cp -R build/ios/iphoneos/Runner.app guest/Payload/BookingHomeGuest.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.guest" guest/Payload/BookingHomeGuest.app/Info.plist
+          cd guest && zip -qry ../Booking-Home-Guest-iOS-unsigned.ipa Payload
+
+      - name: Upload Guest IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-home-guest-ios-ipa
+          if-no-files-found: error
+          path: Booking-Home-Guest-iOS-unsigned.ipa
+
+      - name: Close build-request issue
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
