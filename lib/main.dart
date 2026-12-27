@@ -508,34 +508,63 @@ class _AppleNavGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 220),
-    width: 42,
-    height: 32,
+    duration: const Duration(milliseconds: 260),
+    curve: Curves.easeOutCubic,
+    width: 44,
+    height: 34,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(13),
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: selected
-            ? [const Color(0xAA789BCB), const Color(0x66506F9A)]
-            : [const Color(0x553F4C60), const Color(0x33232D3D)],
+            ? [const Color(0xFFE4EEFF), const Color(0xFF8FAEDB), const Color(0xFF506F9D)]
+            : [const Color(0x99D9E6F7), const Color(0x556F829C), const Color(0x44313D50)],
+        stops: const [0, .42, 1],
       ),
       border: Border.all(
-        color: Colors.white.withValues(alpha: selected ? .34 : .14),
-        width: .8,
+        color: Colors.white.withValues(alpha: selected ? .72 : .28),
+        width: selected ? 1.1 : .8,
       ),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: selected ? .32 : .18),
-          blurRadius: selected ? 12 : 7,
-          offset: const Offset(0, 4),
+          color: Colors.black.withValues(alpha: selected ? .38 : .24),
+          blurRadius: selected ? 13 : 8,
+          offset: Offset(0, selected ? 5 : 3),
+        ),
+        BoxShadow(
+          color: Colors.white.withValues(alpha: selected ? .22 : .08),
+          blurRadius: 2,
+          offset: const Offset(0, -1),
         ),
         if (selected)
-          const BoxShadow(color: Color(0x443478F6), blurRadius: 10, spreadRadius: 1),
+          const BoxShadow(color: Color(0x554B8EF7), blurRadius: 12, spreadRadius: 1),
       ],
     ),
-    child: Icon(icon, size: 19, color: Colors.white.withValues(alpha: selected ? 1 : .82)),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned(
+          top: 1.5,
+          left: 5,
+          right: 5,
+          height: 10,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              gradient: LinearGradient(
+                colors: [Colors.white.withValues(alpha: selected ? .62 : .26), Colors.white.withValues(alpha: 0)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+        ),
+        Icon(icon, size: 20, color: selected ? const Color(0xFF14243D) : Colors.white.withValues(alpha: .94),
+          shadows: [Shadow(color: Colors.black.withValues(alpha: .24), blurRadius: 2, offset: const Offset(0, 1))]),
+      ],
+    ),
   );
 }
 
@@ -739,8 +768,21 @@ class _HomePageState extends State<HomePage> {
             filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: owner ? const Color(0x77303A4D) : const Color(0x66303A4D),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .14))),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: owner
+                      ? [const Color(0xAA71809A), const Color(0xCC273247), const Color(0xEE121A28)]
+                      : [const Color(0xAA9AAEC8), const Color(0xBB3A4B64), const Color(0xDD101927)],
+                  stops: const [0, .22, 1],
+                ),
+                border: Border(
+                  top: BorderSide(color: Colors.white.withValues(alpha: .38), width: 1),
+                ),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: .42), blurRadius: 24, offset: const Offset(0, -7)),
+                  BoxShadow(color: Colors.white.withValues(alpha: .10), blurRadius: 2, offset: const Offset(0, 1)),
+                ],
               ),
               child: CupertinoTabBar(
                 currentIndex: tab,
