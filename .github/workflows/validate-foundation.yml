@@ -44,3 +44,5 @@ jobs:
 
       - name: Widget and unit tests
         run: flutter test
+      - name: Verify owner visual role configuration
+        run: flutter test --dart-define=APP_ROLE=owner test/role_accent_test.dart
