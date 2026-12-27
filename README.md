@@ -9,17 +9,19 @@ The current Flutter client still contains demo/local flows. Real accounts, serve
 
 ## Build policy
 
-GitHub Actions validation runs Flutter analysis and tests without packaging an app. The IPA packaging workflow is manual and must not be started until all approved requirements, security checks and visual acceptance gates are complete and the user explicitly authorizes the build stage. No APK is generated or published.
+GitHub Actions validation runs Flutter analysis and tests without packaging an app. IPA packaging is manual-only and requires explicit user authorization. No Android APK is generated or published. The IPA workflow does not create a GitHub Release, deploy a server or delete existing artifacts.
 
 ## iOS IPA packaging and backend configuration
 
-The manual workflow `.github/workflows/build-apk.yml` produces an **unsigned Guest iOS IPA by default**. The Owner IPA is an optional input and remains disabled by default because the currently requested deliverable is Guest only. It generates the Flutter iOS Runner project during the workflow run; the generated `ios/` directory is not committed to the source branch. The workflow is manual-only and has not been triggered during source validation.
+The manual workflow `.github/workflows/build-apk.yml` is retained under its legacy filename but now builds **both Guest and Owner iOS IPA artifacts by default**. Either variant can be disabled through the workflow inputs. The workflow generates the Flutter iOS Runner project during the run; the generated `ios/` directory is not committed to the source branch.
 
-To enable the Supabase client in a future authorized IPA build, configure these GitHub Actions repository secrets:
+The workflow packages **unsigned** IPA files (`Booking-Home-Guest-iOS-unsigned.ipa` and `Booking-Home-Owner-iOS-unsigned.ipa`). Unsigned artifacts are build outputs, not App Store-ready or directly installable releases; distribution requires valid Apple signing credentials, provisioning profiles and a separate signing step. No signing credentials are embedded in the repository or workflow.
+
+To enable the Supabase client in an authorized IPA build, configure these GitHub Actions repository secrets:
 
 - `BOOKING_HOME_SUPABASE_URL`
 - `BOOKING_HOME_SUPABASE_ANON_KEY`
 
-The workflow passes these values as Dart compile-time defines to both app variants. If either value is absent, the app remains in its clearly labelled demo/offline mode. **Never add a Supabase service-role key, payment secret or Resend API key to the mobile app or these client secrets.** Those belong only in server-side secret storage.
+The workflow passes these values as Dart compile-time defines to both app variants. If either value is absent, the app uses its existing demo/offline behavior. **Never add a Supabase service-role key, payment secret or Resend API key to the mobile app or these client secrets.** Those belong only in server-side secret storage.
 
-No IPA build, signing, publication or deployment is performed by the foundation validation workflow.
+The workflow runs Flutter tests and static analysis before packaging. It does not publish or deploy the app.
