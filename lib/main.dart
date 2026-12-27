@@ -1118,22 +1118,22 @@ class _HomePageState extends State<HomePage> {
                             const labels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
                             final selected = tab == index;
                             return Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
-                                  setState(() => tab = index);
-                                },
-                                child: CupertinoContextMenu(
-                                  actions: [
-                                    CupertinoContextMenuAction(
-                                      child: Text('Открыть раздел «${labels[index]}»'),
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                        setState(() => tab = index);
-                                      },
-                                    ),
-                                  ],
+                              child: CupertinoContextMenu(
+                                actions: [
+                                  CupertinoContextMenuAction(
+                                    child: Text('Открыть раздел «${labels[index]}»'),
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      setState(() => tab = index);
+                                    },
+                                  ),
+                                ],
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
+                                    setState(() => tab = index);
+                                  },
                                   child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 240),
                                   curve: Curves.easeOutCubic,
@@ -1184,8 +1184,8 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                     ],
                                   ),
+                                  ),
                                 ),
-                              ),
                               ),
                             );
                           }),
