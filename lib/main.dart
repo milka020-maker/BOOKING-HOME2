@@ -2761,7 +2761,10 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     final maximum = DateTime(now.year + 2, now.month, now.day);
     final initial = initialValue.isBefore(minimum)
         ? minimum
-        : initialValue.isAfter(maximum) ? maximum : initialValue;
+        : initialValue.isAfter(maximum)
+            ? maximum
+            : initialValue;
+
     final value = await showCupertinoModalPopup<DateTime>(
       context: context,
       builder: (pickerContext) {
@@ -2774,33 +2777,66 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               width: MediaQuery.sizeOf(pickerContext).width,
               decoration: BoxDecoration(
                 color: const Color(0xB8223044),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
+                border: Border(
+                  top: BorderSide(color: Colors.white.withValues(alpha: .20)),
+                ),
               ),
-              child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(children: [
-                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
-                  child: const Text('Отмена')),
-                const Expanded(child: Text('Выберите дату', textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontWeight: FontWeight.w700))),
-                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
-                  child: const Text('Готово')),
-              ]),
-            ),
-            SizedBox(height: 216, child: CupertinoDatePicker(
-              mode: CupertinoDatePickerMode.date,
-              initialDateTime: initial,
-              minimumDate: minimum,
-              maximumDate: maximum,
-              onDateTimeChanged: (date) => selected = DateTime(date.year, date.month, date.day),
-            )),
-          ])),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => Navigator.pop(pickerContext),
+                            child: const Text('Отмена'),
+                          ),
+                          const Expanded(
+                            child: Text(
+                              'Выберите дату',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: isOwnerBuild ? 'Manrope' : null,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => Navigator.pop(pickerContext, selected),
+                            child: const Text('Готово'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 216,
+                      child: CupertinoDatePicker(
+                        mode: CupertinoDatePickerMode.date,
+                        initialDateTime: initial,
+                        minimumDate: minimum,
+                        maximumDate: maximum,
+                        onDateTimeChanged: (date) {
+                          selected = DateTime(date.year, date.month, date.day);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
       },
     );
+
     if (value == null || !mounted) return;
     setState(() {
       if (returning) {
