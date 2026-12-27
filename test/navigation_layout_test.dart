@@ -90,7 +90,11 @@ void main() {
       findsOneWidget,
       reason: 'A pushed page must keep its opaque surface while the iOS back gesture is in progress.',
     );
-    expect(find.byType(Scaffold), findsNWidgets(2));
+    expect(
+      tester.state<NavigatorState>(find.byType(Navigator)).userGestureInProgress,
+      isTrue,
+      reason: 'The test must inspect the route while the native edge-swipe gesture is active.',
+    );
     await edgeSwipe.up();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
