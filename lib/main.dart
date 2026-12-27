@@ -2488,7 +2488,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ]),
         const SizedBox(height: 7),
         Container(
-          height: 142,
+          height: 250,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
