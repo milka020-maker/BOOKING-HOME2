@@ -65,7 +65,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: const Scaffold(body: ColoredBox(color: Colors.red)),
     ));
-    await tester.state<NavigatorState>(find.byType(Navigator)).push(
+    tester.state<NavigatorState>(find.byType(Navigator)).push(
       BookingPageRoute<void>(
         builder: (_) => const Scaffold(
           backgroundColor: Colors.transparent,
