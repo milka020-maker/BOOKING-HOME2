@@ -2730,13 +2730,17 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       context: context,
       builder: (pickerContext) {
         var selected = initial;
-        return Container(
-          width: MediaQuery.sizeOf(pickerContext).width,
-          decoration: const BoxDecoration(
-            color: Color(0xF21A2435),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(
+              width: MediaQuery.sizeOf(pickerContext).width,
+              decoration: BoxDecoration(
+                color: const Color(0xB8223044),
+                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
+              ),
+              child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(children: [
@@ -2756,6 +2760,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               onDateTimeChanged: (date) => selected = DateTime(date.year, date.month, date.day),
             )),
           ])),
+            ),
+          ),
         );
       },
     );
@@ -2780,13 +2786,17 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       context: context,
       builder: (pickerContext) {
         var selected = current;
-        return Container(
-          width: MediaQuery.sizeOf(pickerContext).width,
-          decoration: const BoxDecoration(
-            color: Color(0xF21A2435),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(
+              width: MediaQuery.sizeOf(pickerContext).width,
+              decoration: BoxDecoration(
+                color: const Color(0xB8223044),
+                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
+              ),
+              child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(children: [
@@ -2805,6 +2815,8 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
               onDateTimeChanged: (date) => selected = TimeOfDay(hour: date.hour, minute: date.minute),
             )),
           ])),
+            ),
+          ),
         );
       },
     );
