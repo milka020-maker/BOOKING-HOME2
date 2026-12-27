@@ -1,27 +1,19 @@
-name: BOOKING HOME iOS Guest IPA
+name: BOOKING HOME PREMIUM — Guest iOS IPA
+run-name: BOOKING HOME PREMIUM Guest IPA #${{ github.run_number }}
 
 on:
   workflow_dispatch:
-  push:
-    branches: [foundation/booking-home-platform]
-  issues:
-    types: [opened]
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
-  group: booking-home-ios-guest-ipa
-  cancel-in-progress: true
+  group: booking-home-premium-guest-ipa
+  cancel-in-progress: false
 
 jobs:
   ios:
-    if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
-          (github.event_name == 'issues' &&
-           github.event.issue.title == '[BOOKING HOME] Build Guest iOS IPA') }}
-    name: Build Guest iOS IPA (unsigned)
+    name: Build BOOKING HOME PREMIUM — Guest iOS IPA (unsigned)
     runs-on: macos-latest
     steps:
       - name: Checkout approved foundation branch
@@ -32,16 +24,26 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: 3.50.4
           cache: true
 
       - name: Generate iOS Flutter project
         run: |
           flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
-          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'" ios/Runner/Info.plist
+          set_plist_value() {
+            local key="$1" value="$2"
+            /usr/libexec/PlistBuddy -c "Set :$key $value" ios/Runner/Info.plist 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :$key string $value" ios/Runner/Info.plist
+          }
+          set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM'
+          set_plist_value CFBundleName 'BOOKING HOME PREMIUM'
+          set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Generate iOS app icons
+        run: dart run flutter_launcher_icons
 
       - name: Report backend configuration state
         env:
@@ -64,30 +66,19 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
-        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=guest --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" --build-number "$GITHUB_RUN_NUMBER"
 
       - name: Package Guest IPA
         run: |
           mkdir -p guest/Payload
-          cp -R build/ios/iphoneos/Runner.app guest/Payload/BookingHomeGuest.app
-          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.guest" guest/Payload/BookingHomeGuest.app/Info.plist
-          cd guest && zip -qry ../Booking-Home-Guest-iOS-unsigned.ipa Payload
+          cp -R build/ios/iphoneos/Runner.app guest/Payload/Runner.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.guest" guest/Payload/Runner.app/Info.plist
+          cd guest && ditto -c -k --sequesterRsrc --keepParent Payload ../Booking-Home-Premium-Guest-iOS-unsigned.ipa
 
       - name: Upload Guest IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: booking-home-guest-ios-ipa
+          name: booking-home-premium-guest-ios-ipa
           if-no-files-found: error
-          path: Booking-Home-Guest-iOS-unsigned.ipa
+          path: Booking-Home-Premium-Guest-iOS-unsigned.ipa
 
-      - name: Close build-request issue
-        if: github.event_name == 'issues'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              state: 'closed'
-            });
