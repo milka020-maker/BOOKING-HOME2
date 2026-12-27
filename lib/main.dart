@@ -62,9 +62,10 @@ Future<bool> deliverDiagnosticReport(String report) async {
   return false;
 }
 
-const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4), lime = Color(0xFF3478F6);
+const bg = Color(0xCC0B1020), panel = Color(0x99232D40), muted = Color(0xFFB8C4D4);
 const guestAccent = Color(0xFF3478F6);
 const ownerAppleGreen = Color(0xFF9BDC4A);
+const appAccent = isOwnerBuild ? ownerAppleGreen : guestAccent;
 const ownerOptoYellow = Color(0xFFFFC400);
 const terracotta = Color(0xFFF07862);
 
@@ -231,7 +232,7 @@ class _AppearanceOption extends StatelessWidget {
       Expanded(child: Text(label, textAlign: TextAlign.left,
         style: TextStyle(color: CupertinoColors.label.resolveFrom(context), fontSize: 15))),
       Icon(value == selected ? CupertinoIcons.check_mark_circled_solid : CupertinoIcons.circle,
-        size: 20, color: value == selected ? lime : CupertinoColors.secondaryLabel.resolveFrom(context)),
+        size: 20, color: value == selected ? appAccent : CupertinoColors.secondaryLabel.resolveFrom(context)),
     ]),
   );
 }
@@ -246,7 +247,7 @@ class BookingApp extends StatelessWidget {
   };
   ThemeData _theme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final accent = lime;
+    final accent = appAccent;
     final base = ThemeData(
       brightness: brightness,
       platform: TargetPlatform.iOS,
@@ -389,14 +390,14 @@ class BookingApp extends StatelessWidget {
       scrollBehavior: const CupertinoScrollBehavior(),
       builder: (context, child) => CupertinoTheme(
         data: CupertinoThemeData(
-          primaryColor: lime,
+          primaryColor: appAccent,
           brightness: _resolvedBrightness(mode),
           scaffoldBackgroundColor: _resolvedBrightness(mode) == Brightness.light
               ? const Color(0xFFF3F5F8) : bg,
           barBackgroundColor: _resolvedBrightness(mode) == Brightness.light
               ? const Color(0xF8FFFFFF) : const Color(0xE6162232),
           textTheme: CupertinoTextThemeData(
-            primaryColor: lime,
+            primaryColor: appAccent,
             textStyle: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null,
               color: _resolvedBrightness(mode) == Brightness.light ? const Color(0xFF182230) : Colors.white),
             navTitleTextStyle: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null,
@@ -943,7 +944,7 @@ class _HomePageState extends State<HomePage> {
                                   Text(labels[index], maxLines: 1,
                                     style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 9,
                                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                                      color: selected ? Colors.white : Colors.white70)),
+                                      color: selected ? (owner ? ownerAppleGreen : guestAccent) : Colors.white70)),
                                 ],
                               ),
                             ),
@@ -1291,7 +1292,7 @@ class DemoTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(color: const Color(0xFF34475D),  borderRadius: BorderRadius.circular(20)),
-    child: const Text('DEMO', style: TextStyle(color: lime, fontSize: 10, fontWeight: FontWeight.bold)));
+    child: const Text('DEMO', style: TextStyle(color: appAccent, fontSize: 10, fontWeight: FontWeight.bold)));
 }
 
 class Frame extends StatelessWidget {
@@ -1800,7 +1801,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               const Text('за ночь', style: TextStyle(color: muted, fontSize: 11)),
             ])),
             FilledButton(onPressed: widget.onBook,
-              style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+              style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
               child: const Text('Забронировать')),
           ]),
@@ -2147,7 +2148,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
           child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
             onPressed: _canReview ? _openReviewForm : () => ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Отзыв доступен после завершённого проживания и входа в аккаунт.'))),
-            style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+            style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
             child: const Text('Оставить отзыв'),
           )),
@@ -2165,7 +2166,7 @@ class SearchPanel extends StatelessWidget {
     radius: 22,
     blur: 18,
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: lime, fontSize: 10, letterSpacing: 1.6)),
+      const Text('НАЙТИ ЖИЛЬЁ', style: TextStyle(color: appAccent, fontSize: 10, letterSpacing: 1.6)),
       const SizedBox(height: 14),
       const SearchInfo(CupertinoIcons.location, 'Город', 'Бухара, Узбекистан'),
       const Divider(color: Colors.white12, height: 24),
@@ -2177,7 +2178,7 @@ class SearchPanel extends StatelessWidget {
       const SizedBox(height: 15),
       FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
         icon: const Icon(CupertinoIcons.search), label: const Text('Найти квартиру'),
-        style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
+        style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
     ]),
   );
 }
@@ -2187,7 +2188,7 @@ class SearchInfo extends StatelessWidget {
   const SearchInfo(this.icon, this.title, this.value, {super.key});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(icon, color: lime, size: 19), const SizedBox(width: 9),
+    Icon(icon, color: appAccent, size: 19), const SizedBox(width: 9),
     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(color: muted, fontSize: 10)),
       Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -2645,7 +2646,7 @@ class _BookingPageState extends State<BookingPage> {
                 !_rangeContainsUnavailable(selectedDates.start, date);
             final disabled = !date.isAfter(DateTime.now()) || (unavailable && !canCheckout);
             return Center(child: Material(
-              color: start || end ? lime : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
+              color: start || end ? appAccent : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -2669,7 +2670,7 @@ class _BookingPageState extends State<BookingPage> {
       margin: const EdgeInsets.only(bottom: 7), padding: EdgeInsets.zero,
       radius: 16, blur: 15,
       child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(
-        value: value, onChanged: onChanged, activeThumbColor: lime,
+        value: value, onChanged: onChanged, activeThumbColor: appAccent,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
         secondary: Container(
           width: 38, height: 38,
@@ -3036,7 +3037,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         const SizedBox(width: 7),
         Switch(value: active, onChanged: (v) => setState(() {
           if (v) { selected.add(keyName); } else { selected.remove(keyName); }
-        }), activeThumbColor: lime),
+        }), activeThumbColor: appAccent),
       ]),
     );
   }
@@ -3287,7 +3288,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
         child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
           onPressed: _submit,
-          style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: Colors.white,
+          style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
           child: const Text('Готово', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         )),
@@ -4414,7 +4415,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
               onPressed: _sending || _error != null ? null : _send,
               icon: _sending
                 ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
-                : const Icon(CupertinoIcons.paperplane, color: lime),
+                : const Icon(CupertinoIcons.paperplane, color: appAccent),
             ),
           ]),
         ),
@@ -4634,7 +4635,7 @@ class MetricCard extends StatelessWidget {
       radius: 18,
       blur: 14,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, color: lime),
+        Icon(icon, color: appAccent),
         const SizedBox(height: 9),
         Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
         Text(title, style: const TextStyle(color: muted, fontSize: 11)),
@@ -5192,7 +5193,7 @@ class _ServicesPageState extends State<ServicesPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     const Text('Услуги и подготовка', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
     const Text('Управляйте дополнительными услугами для гостей', style: TextStyle(color: muted)), const SizedBox(height: 14),
-    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel,  borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: lime, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(CupertinoIcons.tray, color: lime)))))),
+    ...enabled.keys.map((name) => ClipRRect(borderRadius: BorderRadius.circular(17), child: Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel,  borderRadius: BorderRadius.circular(17)), child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(value: enabled[name]!, onChanged: (v) { setState(() => enabled[name] = v); AppLog.userAction('Услуги владельца', '$name: ${v ? 'включена' : 'выключена'}'); }, activeThumbColor: appAccent, title: Text(name), subtitle: Text(prices[name]!, style: const TextStyle(color: muted)), secondary: const Icon(CupertinoIcons.tray, color: appAccent)))))),
     const SizedBox(height: 12), const Text('Стандартные запасы', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
     const InfoPanel('Вода, чай, кофе и сахар', 'Базовый набор включён в проживание. Отмечайте наличие перед каждым заселением.'),
     const Text('Настройки услуг пока локальные на устройстве. После подключения серверной части изменения будут доступны всем сотрудникам.', style: TextStyle(color: muted, fontSize: 11, height: 1.5)),
@@ -6478,7 +6479,7 @@ class DiagnosticsPage extends StatelessWidget {
       FilledButton.icon(
         onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
         icon: const Icon(CupertinoIcons.doc_on_doc), label: const Text('Скопировать отчёт'),
-        style: FilledButton.styleFrom(backgroundColor: lime, foregroundColor: bg, padding: const EdgeInsets.all(15)),
+        style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.all(15)),
       ),
       const SizedBox(height: 9),
       OutlinedButton.icon(
