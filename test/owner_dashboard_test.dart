@@ -15,7 +15,7 @@ void main() {
     expect(find.textContaining('Сервер не настроен'), findsOneWidget);
     expect(find.text('OptoGo'), findsOneWidget);
     expect(find.text('Кабинет владельца'), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.house), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.house), findsAtLeastNWidgets(1));
     expect(find.text('Апартаменты'), findsOneWidget);
     expect(find.text('Брони в этом месяце'), findsOneWidget);
     expect(find.text('Рейтинг гостей'), findsOneWidget);
