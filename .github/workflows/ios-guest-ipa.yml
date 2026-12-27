@@ -32,8 +32,8 @@ jobs:
           flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
           set_plist_value() {
             local key="$1" value="$2"
-            /usr/libexec/PlistBuddy -c "Set :$key $value" ios/Runner/Info.plist 2>/dev/null || \
-              /usr/libexec/PlistBuddy -c "Add :$key string $value" ios/Runner/Info.plist
+            /usr/libexec/PlistBuddy -c "Set :$key '$value'" ios/Runner/Info.plist 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :$key string '$value'" ios/Runner/Info.plist
           }
           set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM'
           set_plist_value CFBundleName 'BOOKING HOME PREMIUM'
