@@ -57,6 +57,11 @@ void main() {
   });
 
   testWidgets('pushed iOS pages keep an opaque surface during interactive back navigation', (tester) async {
+    // GitHub Actions runs widget tests on Linux. CupertinoPageRoute only
+    // enables its native edge-pop recognizer when the test platform is iOS;
+    // ThemeData.platform alone does not change defaultTargetPlatform.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
