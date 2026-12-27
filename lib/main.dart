@@ -634,7 +634,7 @@ class _HomePageState extends State<HomePage> {
               : tab == 0
                   ? const BoxDecoration(
                       image: DecorationImage(
-                        image: AssetImage('assets/backgrounds/main-background.JPG'),
+                        image: AssetImage('assets/backgrounds/main-background-new.jpg'),
                         fit: BoxFit.cover,
                         colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
                       ),
@@ -798,13 +798,7 @@ class WelcomeStartPage extends StatelessWidget {
       children: [
         // Keep the full Welcome artwork visible on iPhone screens.
         // The existing main background fills the unused space instead of black bars.
-        Image.asset(
-          'assets/backgrounds/main-background.JPG',
-          fit: BoxFit.cover,
-          color: const Color(0x99080D16),
-          colorBlendMode: BlendMode.darken,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: bg),
-        ),
+        const ColoredBox(color: bg),
         Image.asset(
           'assets/backgrounds/Welcom_gost.JPG',
           fit: BoxFit.contain,
