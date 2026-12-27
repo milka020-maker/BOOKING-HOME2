@@ -12,7 +12,7 @@ Future<void> openCatalog(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('guest primary navigation contains the five approved destinations', (tester) async {
+  testWidgets('guest primary navigation contains the five approved destinations in the glass capsule', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -20,17 +20,21 @@ void main() {
 
     await openCatalog(tester);
 
-    expect(find.byType(CupertinoTabBar), findsOneWidget);
+    // The approved guest navigation is now a custom glass capsule, not
+    // Flutter's legacy CupertinoTabBar. Verify the actual rendered capsule.
+    for (final label in ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты']) {
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+        reason: '$label must be rendered inside the glass navigation capsule',
+      );
+    }
+
     expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.cloud_sun), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.calendar), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.person), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.doc_text), findsOneWidget);
-    expect(find.text('Поиск'), findsOneWidget);
-    expect(find.text('Погода'), findsOneWidget);
-    expect(find.text('Брони'), findsOneWidget);
-    expect(find.text('Профиль'), findsOneWidget);
-    expect(find.text('Отчёты'), findsOneWidget);
     expect(find.text('Диагностика'), findsNothing);
   });
 
