@@ -85,19 +85,27 @@ class BookingPageRoute<T> extends CupertinoPageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    // Every pushed page must paint an opaque surface. The app shell uses
+    // transparent scaffolds to show its approved photographic backgrounds;
+    // without this route-level surface, the previous page bleeds through the
+    // incoming page during an interactive iOS back swipe.
+    final routeSurface = ColoredBox(
+      color: fullscreenDialog ? Colors.black : bg,
+      child: child,
+    );
     if (fullscreenDialog) {
       return CupertinoFullscreenDialogTransition(
         primaryRouteAnimation: animation,
         secondaryRouteAnimation: secondaryAnimation,
         linearTransition: popGestureInProgress,
-        child: child,
+        child: routeSurface,
       );
     }
     return CupertinoPageTransition(
       primaryRouteAnimation: animation,
       secondaryRouteAnimation: kAlwaysDismissedAnimation,
       linearTransition: popGestureInProgress,
-      child: child,
+      child: routeSurface,
     );
   }
 }
