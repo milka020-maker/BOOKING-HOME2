@@ -1662,26 +1662,27 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
           )),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
             sliver: SliverList(delegate: SliverChildListDelegate([
-              Center(child: Wrap(
-                alignment: WrapAlignment.center,
-                runAlignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: widget.stay.amenities.isNotEmpty
-                  ? widget.stay.amenities.map((item) => _AmenityIcon(
-                      _amenityIconFor(item['key'] ?? ''),
-                      item['label'] ?? 'Удобства',
-                    )).toList(growable: false)
-                  : widget.stay.backendId == null
-                    ? const [
-                        _AmenityIcon(CupertinoIcons.wifi, 'Wi-Fi'),
-                        _AmenityIcon(CupertinoIcons.car, 'Парковка'),
-                        _AmenityIcon(CupertinoIcons.snow, 'Кондиционер'),
-                        _AmenityIcon(CupertinoIcons.tv, 'ТВ'),
-                        _AmenityIcon(CupertinoIcons.paw, 'Удобства'),
-                      ]
-                    : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))],
-              )),
+              LiquidGlassSurface(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                radius: 19, blur: 15,
+                child: Center(child: Wrap(
+                  alignment: WrapAlignment.center, runAlignment: WrapAlignment.center,
+                  spacing: 12, runSpacing: 12,
+                  children: widget.stay.amenities.isNotEmpty
+                    ? widget.stay.amenities.map((item) => _AmenityIcon(
+                        _amenityIconFor(item['key'] ?? ''), item['label'] ?? 'Удобства',
+                      )).toList(growable: false)
+                    : widget.stay.backendId == null
+                      ? const [
+                          _AmenityIcon(CupertinoIcons.wifi, 'Wi-Fi'),
+                          _AmenityIcon(CupertinoIcons.car, 'Парковка'),
+                          _AmenityIcon(CupertinoIcons.snow, 'Кондиционер'),
+                          _AmenityIcon(CupertinoIcons.tv, 'ТВ'),
+                          _AmenityIcon(CupertinoIcons.paw, 'Удобства'),
+                        ]
+                      : const [Text('Удобства пока не указаны', style: TextStyle(color: muted, fontSize: 11))],
+                )),
+              ),
               const SizedBox(height: 18),
               const Text('Галерея', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
@@ -1703,12 +1704,15 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               const SizedBox(height: 22),
               const Text('Описание', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Text(widget.stay.description.isNotEmpty
-                  ? widget.stay.description
-                  : widget.stay.backendId == null
-                    ? 'Частные апартаменты в Бухаре. Подробные сведения об объекте уточняются.'
-                    : 'Описание квартиры пока не добавлено владельцем.',
-                style: const TextStyle(color: muted, height: 1.55)),
+              LiquidGlassSurface(
+                padding: const EdgeInsets.all(15), radius: 18, blur: 15,
+                child: Text(widget.stay.description.isNotEmpty
+                    ? widget.stay.description
+                    : widget.stay.backendId == null
+                      ? 'Частные апартаменты в Бухаре. Подробные сведения об объекте уточняются.'
+                      : 'Описание квартиры пока не добавлено владельцем.',
+                  style: const TextStyle(color: muted, height: 1.55)),
+              ),
               const SizedBox(height: 20),
               const Text('Отзывы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -1722,10 +1726,9 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               ),
             ]))),
         ]))),
-        Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 13, 20, 13),
-          decoration: BoxDecoration(color: const Color(0xAA141D2B),
-            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .12)))),
+        Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: LiquidGlassSurface(
+          padding: const EdgeInsets.fromLTRB(20, 13, 20, 13), radius: 0, blur: 22,
+          tint: const Color(0xCC141D2B),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text('от ' + widget.stay.displayPrice, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
@@ -2597,17 +2600,11 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   Widget _serviceTile(String title, String subtitle, IconData icon, bool value, ValueChanged<bool> onChanged) =>
-    Container(
-      margin: const EdgeInsets.only(bottom: 7),
-      decoration: BoxDecoration(
-        color: const Color(0x99242F43),
-        borderRadius: BorderRadius.circular(14),
-        
-      ),
+    LiquidGlassSurface(
+      margin: const EdgeInsets.only(bottom: 7), padding: EdgeInsets.zero,
+      radius: 16, blur: 15,
       child: Material(color: Colors.transparent, child: SwitchListTile.adaptive(
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: lime,
+        value: value, onChanged: onChanged, activeThumbColor: lime,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
         secondary: Container(
           width: 38, height: 38,
@@ -2676,10 +2673,9 @@ class _BookingPageState extends State<BookingPage> {
             ),
           )),
       ])),
-      Container(
+      LiquidGlassSurface(
         padding: const EdgeInsets.fromLTRB(17, 10, 17, 10),
-        decoration: BoxDecoration(color: const Color(0xBB151E2D),
-          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+        radius: 0, blur: 22, tint: const Color(0xCC151E2D),
         child: SizedBox(width: double.infinity, height: 48, child: FilledButton(
           onPressed: () {
             AppLog.userAction('Переход к деталям сервиса',
@@ -3290,100 +3286,61 @@ class _OwnerPageState extends State<OwnerPage> {
   }
 
   Widget _task(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle, {
+    BuildContext context, IconData icon, String title, String subtitle, {
     required VoidCallback onTap,
-  }) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    decoration: BoxDecoration(
-      color: const Color(0x77303A4D),
-      borderRadius: BorderRadius.circular(15),
-      
-    ),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(children: [
-            ClipRRect(
-              child: Container(
-                width: 38,
-                height: 38,
-                color: ownerAppleGreen.withValues(alpha: .16),
-                child: Icon(icon, color: ownerAppleGreen, size: 19),
-              ),
-            ),
-            const SizedBox(width: 11),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 3),
-              Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
-            ])),
-            const Icon(CupertinoIcons.chevron_right, color: muted, size: 19),
-          ]),
-        ),
+  }) => LiquidGlassSurface(
+    margin: const EdgeInsets.only(bottom: 8), padding: EdgeInsets.zero,
+    radius: 15, blur: 15,
+    child: Material(color: Colors.transparent, child: InkWell(
+      onTap: onTap, borderRadius: BorderRadius.circular(15),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(children: [
+          Container(width: 38, height: 38,
+            decoration: BoxDecoration(color: ownerAppleGreen.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: ownerAppleGreen, size: 19)),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 3),
+            Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+          ])),
+          const Icon(CupertinoIcons.chevron_right, color: muted, size: 19),
+        ]),
       ),
-    ),
+    )),
   );
 
   Widget _menu(BuildContext context, IconData icon, String title, VoidCallback onTap) =>
-    ClipRRect(
-      borderRadius: BorderRadius.circular(17),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 7),
-          decoration: BoxDecoration(
-            color: const Color(0x77303A4D),
-            borderRadius: BorderRadius.circular(17),
-            
-          ),
-          child: CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            minimumSize: const Size(0, 50),
-            onPressed: onTap,
-            child: Row(children: [
-              Icon(icon, size: 18, color: Colors.white70),
-              const SizedBox(width: 10),
-              Expanded(child: Text(title, style: const TextStyle(
-                fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
-              const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
-            ]),
-          ),
-        ),
+    LiquidGlassSurface(
+      margin: const EdgeInsets.only(bottom: 7), padding: EdgeInsets.zero,
+      radius: 17, blur: 16,
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        minimumSize: const Size(0, 50), onPressed: onTap,
+        child: Row(children: [
+          Icon(icon, size: 18, color: Colors.white70), const SizedBox(width: 10),
+          Expanded(child: Text(title, style: const TextStyle(
+            fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
+          const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
+        ]),
       ),
     );
 
-  Widget _quickAction(IconData icon, String title, VoidCallback onTap) => ClipRRect(
-    borderRadius: BorderRadius.circular(18),
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-      child: Material(
-        color: const Color(0x77303A4D),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-            decoration: BoxDecoration(
-              
-            ),
-            child: Row(children: [
-              Icon(icon, color: Colors.white, size: 19),
-              const SizedBox(width: 9),
-              Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
-              const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
-            ]),
-          ),
-        ),
+  Widget _quickAction(IconData icon, String title, VoidCallback onTap) => LiquidGlassSurface(
+    padding: EdgeInsets.zero, radius: 18, blur: 17,
+    child: Material(color: Colors.transparent, child: InkWell(
+      onTap: onTap, borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+        child: Row(children: [
+          Icon(icon, color: Colors.white, size: 19), const SizedBox(width: 9),
+          Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
+          const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
+        ]),
       ),
-    ),
+    )),
   );
 
   Widget _ownerStat(String label, String value, IconData icon) => Column(
@@ -4338,30 +4295,30 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
                     final mine = message['sender_id'] == userId;
                     return Align(
                       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+                      child: LiquidGlassSurface(
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: mine ? const Color(0xFF245EAD) : const Color(0xAA29374D),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        radius: 16, blur: 14,
+                        tint: mine ? const Color(0xAA245EAD) : const Color(0xAA29374D),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Align(alignment: Alignment.centerLeft,
                             child: Text(message['body']?.toString() ?? '', style: const TextStyle(color: Colors.white, fontSize: 13))),
                           const SizedBox(height: 4),
                           Text(message['created_at']?.toString() ?? '',
                             style: const TextStyle(color: Colors.white70, fontSize: 8)),
                         ]),
+                        ),
                       ),
                     );
                   },
                 );
               },
             )),
-        Container(
+        LiquidGlassSurface(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          decoration: const BoxDecoration(color: Color(0xBB151E2D)),
+          radius: 0, blur: 22, tint: const Color(0xCC151E2D),
           child: Row(children: [
             Expanded(child: TextField(
               controller: _message,
@@ -4816,13 +4773,8 @@ class _CalendarPageState extends State<CalendarPage> {
               const Icon(CupertinoIcons.chevron_down, color: muted, size: 15),
             ]),
           ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x77303A4D),
-              borderRadius: BorderRadius.circular(20),
-              
-            ),
+          LiquidGlassSurface(
+            padding: const EdgeInsets.all(12), radius: 20, blur: 17,
             child: Column(children: [
               Row(children: [
                 IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
@@ -5545,14 +5497,9 @@ class ReportsPage extends StatelessWidget {
       const Center(child: Text('Посмотреть отчёт',
         style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
       const SizedBox(height: 18),
-      Container(
+      LiquidGlassSurface(
         padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xAA29374D), Color(0xAA182233)]),
-          borderRadius: BorderRadius.circular(19),
-          
-        ),
+        radius: 20, blur: 20, tint: const Color(0xAA29374D),
         child: Column(children: [
           Container(width: 76, height: 76,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
@@ -6117,7 +6064,12 @@ class _AuthDialogState extends State<AuthDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoAlertDialog(
+  Widget build(BuildContext context) => CupertinoPopupSurface(
+    isSurfacePainted: false,
+    child: LiquidGlassSurface(
+      padding: const EdgeInsets.all(1), radius: 28, blur: 24,
+      tint: const Color(0xDD253247),
+      child: CupertinoAlertDialog(
     title: Text(_createAccount ? 'Создать аккаунт' : 'Вход в Booking Home'),
     content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       if (_createAccount) ...[
@@ -6148,6 +6100,8 @@ class _AuthDialogState extends State<AuthDialog> {
           : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
       ),
     ],
+      ),
+    ),
   );
 }
 
@@ -6421,7 +6375,12 @@ class DiagnosticsPage extends StatelessWidget {
       const Text('Последние действия', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       const SizedBox(height: 8),
       if (AppLog.events.isEmpty) const Text('Событий пока нет.', style: TextStyle(color: muted))
-      else ...AppLog.events.take(40).map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text(e, style: const TextStyle(color: muted, fontSize: 10)))),
+      else ...AppLog.events.take(40).map((e) => LiquidGlassSurface(
+        margin: const EdgeInsets.only(bottom: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+        radius: 13, blur: 12,
+        child: Text(e, style: const TextStyle(color: muted, fontSize: 10, height: 1.35)),
+      )),
     ]));
   }
 }
