@@ -107,12 +107,16 @@ void main() {
 
     await tester.tap(find.descendant(of: servicePage, matching: find.byType(Switch)).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать дату').first);
+    final pickupDateButton = find.widgetWithText(OutlinedButton, 'Выбрать дату').first;
+    await tester.ensureVisible(pickupDateButton);
+    await tester.tap(pickupDateButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
     await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать время').first);
+    final pickupTimeButton = find.widgetWithText(OutlinedButton, 'Выбрать время').first;
+    await tester.ensureVisible(pickupTimeButton);
+    await tester.tap(pickupTimeButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
     await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
