@@ -20,7 +20,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/backgrounds/main-background-new.jpg
     - assets/backgrounds/booking-home-background.jpg
     - assets/backgrounds/weather-background.jpg
     - assets/services/
