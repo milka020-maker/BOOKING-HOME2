@@ -93,19 +93,14 @@ class BookingPageRoute<T> extends CupertinoPageRoute<T> {
       color: fullscreenDialog ? Colors.black : const Color(0xFF252A32),
       child: child,
     );
-    if (fullscreenDialog) {
-      return CupertinoFullscreenDialogTransition(
-        primaryRouteAnimation: animation,
-        secondaryRouteAnimation: secondaryAnimation,
-        linearTransition: popGestureInProgress,
-        child: routeSurface,
-      );
-    }
-    return CupertinoPageTransition(
-      primaryRouteAnimation: animation,
-      secondaryRouteAnimation: kAlwaysDismissedAnimation,
-      linearTransition: popGestureInProgress,
-      child: routeSurface,
+    // Keep Flutter's standard Cupertino transition implementation: it owns
+    // the private edge-swipe gesture detector. A custom transition bypasses
+    // that detector and breaks interactive back navigation.
+    return super.buildTransitions(
+      context,
+      animation,
+      kAlwaysDismissedAnimation,
+      routeSurface,
     );
   }
 }
