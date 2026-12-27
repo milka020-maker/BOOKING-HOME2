@@ -5,10 +5,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const requiredAssets = <String>[
-    'assets/backgrounds/booking-home-background.jpg',
+    'Fon-Foto-test/Fon-Foto-test.PNG',
     'assets/backgrounds/weather-background.jpg',
     'assets/backgrounds/Welcom_gost.JPG',
-    'assets/backgrounds/booking-home-background.jpg',
     'assets/services/transfer-car.jpg',
     'assets/services/guide-man.JPG',
     'assets/services/guide-woman.JPG',
