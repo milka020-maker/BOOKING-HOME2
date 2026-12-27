@@ -1,0 +1,46 @@
+name: BOOKING HOME PREMIUM — Foundation validation
+
+on:
+  push:
+    branches:
+      - foundation/booking-home-platform
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/validate-foundation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: booking-home-foundation-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Flutter analysis and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/booking-home-platform
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze lib test --no-fatal-infos
+
+      - name: Widget and unit tests
+        run: flutter test
