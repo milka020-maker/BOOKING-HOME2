@@ -1980,7 +1980,7 @@ class StayCard extends StatelessWidget {
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(CupertinoIcons.calendar_badge_plus, size: 13, color: Colors.white),
+                    Icon(CupertinoIcons.calendar, size: 13, color: Colors.white),
                     SizedBox(width: 5),
                     Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
                   ]),
