@@ -108,7 +108,11 @@ void main() {
     await tester.tap(find.descendant(of: servicePage, matching: find.byType(Switch)).first);
     await tester.pumpAndSettle();
     final pickupDateButton = find.widgetWithText(OutlinedButton, 'Выбрать дату').first;
+    // The service form is taller than the test viewport; scroll its content into view.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(pickupDateButton);
+    await tester.pumpAndSettle();
     await tester.tap(pickupDateButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
@@ -116,6 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     final pickupTimeButton = find.widgetWithText(OutlinedButton, 'Выбрать время').first;
     await tester.ensureVisible(pickupTimeButton);
+    await tester.pumpAndSettle();
     await tester.tap(pickupTimeButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
