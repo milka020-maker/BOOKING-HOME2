@@ -90,7 +90,7 @@ class BookingPageRoute<T> extends CupertinoPageRoute<T> {
     // without this route-level surface, the previous page bleeds through the
     // incoming page during an interactive iOS back swipe.
     final routeSurface = ColoredBox(
-      color: fullscreenDialog ? Colors.black : bg,
+      color: fullscreenDialog ? Colors.black : const Color(0xFF252A32),
       child: child,
     );
     if (fullscreenDialog) {
