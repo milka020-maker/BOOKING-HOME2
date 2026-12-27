@@ -63,6 +63,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.iOS),
       home: const Scaffold(body: ColoredBox(color: Colors.red)),
     ));
     tester.state<NavigatorState>(find.byType(Navigator)).push(
@@ -75,13 +76,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final edgeSwipe = await tester.startGesture(const Offset(1, 420));
+    await edgeSwipe.moveBy(const Offset(72, 0));
+    await tester.pump();
+
     expect(
       find.byWidgetPredicate(
         (widget) => widget is ColoredBox && widget.color == bg,
       ),
       findsOneWidget,
-      reason: 'A pushed page must cover the previous page instead of allowing it to bleed through.',
+      reason: 'A pushed page must keep its opaque surface while the iOS back gesture is in progress.',
     );
+    expect(find.byType(Scaffold), findsNWidgets(2));
+    await edgeSwipe.up();
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
