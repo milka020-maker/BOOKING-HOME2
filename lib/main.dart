@@ -798,14 +798,14 @@ class _HomePageState extends State<HomePage> {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xAA52627A), Color(0xCC29364A), Color(0xEE151E2C)],
+                            colors: [Color(0x557E91AA), Color(0x663C4E65), Color(0x99202B3B)],
                             stops: [0, .48, 1],
                           ),
                           borderRadius: BorderRadius.circular(42),
-                          border: Border.all(color: Colors.white.withValues(alpha: .25), width: 1),
+                          border: Border.all(color: Colors.white.withValues(alpha: .20), width: 1),
                           boxShadow: [
-                            BoxShadow(color: Colors.black.withValues(alpha: .30), blurRadius: 22, offset: const Offset(0, 7)),
-                            BoxShadow(color: Colors.white.withValues(alpha: .10), blurRadius: 2, offset: const Offset(0, -1)),
+                            BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 26, offset: const Offset(0, 8)),
+                            BoxShadow(color: Colors.white.withValues(alpha: .13), blurRadius: 4, offset: const Offset(0, -1)),
                           ],
                         ),
                         child: Row(
@@ -826,6 +826,28 @@ class _HomePageState extends State<HomePage> {
                                   AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
                                   setState(() => tab = index);
                                 },
+                                onLongPress: () {
+                                  showCupertinoModalPopup<void>(
+                                    context: context,
+                                    builder: (menuContext) => CupertinoActionSheet(
+                                      title: Text(labels[index]),
+                                      message: const Text('Быстрый переход по разделам BOOKING HOME'),
+                                      actions: [
+                                        CupertinoActionSheetAction(
+                                          onPressed: () {
+                                            Navigator.of(menuContext).pop();
+                                            setState(() => tab = index);
+                                          },
+                                          child: Text('Открыть раздел «${labels[index]}»'),
+                                        ),
+                                      ],
+                                      cancelButton: CupertinoActionSheetAction(
+                                        onPressed: () => Navigator.of(menuContext).pop(),
+                                        child: const Text('Отмена'),
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 240),
                                   curve: Curves.easeOutCubic,
@@ -836,7 +858,7 @@ class _HomePageState extends State<HomePage> {
                                         ? const LinearGradient(
                                             begin: Alignment.topCenter,
                                             end: Alignment.bottomCenter,
-                                            colors: [Color(0x664B5D78), Color(0xCC111B2B)],
+                                            colors: [Color(0x667D91AA), Color(0x99202E40)],
                                           )
                                         : null,
                                     boxShadow: selected
@@ -849,10 +871,19 @@ class _HomePageState extends State<HomePage> {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        icons[index],
-                                        size: 23,
-                                        color: selected ? ownerAppleGreen : Colors.white.withValues(alpha: .82),
+                                      TweenAnimationBuilder<double>(
+                                        tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
+                                        duration: const Duration(milliseconds: 260),
+                                        curve: Curves.easeOutBack,
+                                        builder: (context, scale, child) => Transform.scale(
+                                          scale: scale,
+                                          child: child,
+                                        ),
+                                        child: Icon(
+                                          icons[index],
+                                          size: 23,
+                                          color: selected ? ownerAppleGreen : Colors.white.withValues(alpha: .82),
+                                        ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
@@ -893,14 +924,14 @@ class _HomePageState extends State<HomePage> {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xAA52627A), Color(0xCC29364A), Color(0xEE151E2C)],
+                            colors: [Color(0x557E91AA), Color(0x663C4E65), Color(0x99202B3B)],
                             stops: [0, .48, 1],
                           ),
                           borderRadius: BorderRadius.circular(42),
-                          border: Border.all(color: Colors.white.withValues(alpha: .25), width: 1),
+                          border: Border.all(color: Colors.white.withValues(alpha: .20), width: 1),
                           boxShadow: [
-                            BoxShadow(color: Colors.black.withValues(alpha: .30), blurRadius: 22, offset: const Offset(0, 7)),
-                            BoxShadow(color: Colors.white.withValues(alpha: .10), blurRadius: 2, offset: const Offset(0, -1)),
+                            BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 26, offset: const Offset(0, 8)),
+                            BoxShadow(color: Colors.white.withValues(alpha: .13), blurRadius: 4, offset: const Offset(0, -1)),
                           ],
                         ),
                         child: Row(
@@ -928,6 +959,28 @@ class _HomePageState extends State<HomePage> {
                                   AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
                                   setState(() => tab = index);
                                 },
+                                onLongPress: () {
+                                  showCupertinoModalPopup<void>(
+                                    context: context,
+                                    builder: (menuContext) => CupertinoActionSheet(
+                                      title: Text(labels[index]),
+                                      message: const Text('Быстрый переход по разделам BOOKING HOME'),
+                                      actions: [
+                                        CupertinoActionSheetAction(
+                                          onPressed: () {
+                                            Navigator.of(menuContext).pop();
+                                            setState(() => tab = index);
+                                          },
+                                          child: Text('Открыть раздел «${labels[index]}»'),
+                                        ),
+                                      ],
+                                      cancelButton: CupertinoActionSheetAction(
+                                        onPressed: () => Navigator.of(menuContext).pop(),
+                                        child: const Text('Отмена'),
+                                      ),
+                                    ),
+                                  );
+                                },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 240),
                                   curve: Curves.easeOutCubic,
@@ -938,7 +991,7 @@ class _HomePageState extends State<HomePage> {
                                         ? const LinearGradient(
                                             begin: Alignment.topCenter,
                                             end: Alignment.bottomCenter,
-                                            colors: [Color(0x664B5D78), Color(0xCC111B2B)],
+                                            colors: [Color(0x667D91AA), Color(0x99202E40)],
                                           )
                                         : null,
                                     boxShadow: selected
@@ -951,10 +1004,19 @@ class _HomePageState extends State<HomePage> {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        selected ? activeIcons[index] : icons[index],
-                                        size: 23,
-                                        color: selected ? guestAccent : Colors.white.withValues(alpha: .82),
+                                      TweenAnimationBuilder<double>(
+                                        tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
+                                        duration: const Duration(milliseconds: 260),
+                                        curve: Curves.easeOutBack,
+                                        builder: (context, scale, child) => Transform.scale(
+                                          scale: scale,
+                                          child: child,
+                                        ),
+                                        child: Icon(
+                                          selected ? activeIcons[index] : icons[index],
+                                          size: 23,
+                                          color: selected ? guestAccent : Colors.white.withValues(alpha: .82),
+                                        ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
