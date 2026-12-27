@@ -28,6 +28,11 @@ void main() {
         findsOneWidget,
         reason: '$label must be rendered inside the glass navigation capsule',
       );
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(CupertinoContextMenu)),
+        findsOneWidget,
+        reason: '$label must expose the native iOS long-press glass menu',
+      );
     }
 
     final capsule = find.ancestor(
