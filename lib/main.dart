@@ -2477,13 +2477,11 @@ class _BookingPageState extends State<BookingPage> {
   Widget _calendar() {
     final firstWeekday = DateTime(visibleMonth.year, visibleMonth.month, 1).weekday - 1;
     final daysInMonth = DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
-    return Container(
+    return LiquidGlassSurface(
       padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
-      decoration: BoxDecoration(
-        color: const Color(0xB820293B),
-        borderRadius: BorderRadius.circular(19),
-        
-      ),
+      radius: 19,
+      blur: 16,
+      tint: const Color(0xAA202D40),
       child: Column(children: [
         Row(children: [
           const Expanded(child: Text('Выберите даты',
@@ -2593,10 +2591,10 @@ class _BookingPageState extends State<BookingPage> {
         const SizedBox(height: 8),
         _calendar(),
         const SizedBox(height: 9),
-        Container(
+        LiquidGlassSurface(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          decoration: BoxDecoration(color: const Color(0xB820293B), borderRadius: BorderRadius.circular(15),
-            ),
+          radius: 15,
+          blur: 14,
           child: Row(children: [
             const Text('Гости', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const Spacer(),
@@ -2879,11 +2877,12 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
 
   Widget _service(IconData icon, String title, String subtitle, String keyName) {
     final active = selected.contains(keyName);
-    return Container(
+    return LiquidGlassSurface(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: const Color(0x77242F43), borderRadius: BorderRadius.circular(15),
-        ),
+      radius: 15,
+      blur: 14,
+      tint: active ? const Color(0xAA2F5687) : const Color(0x99242F43),
       child: Row(children: [
         Container(width: 38, height: 38,
           decoration: BoxDecoration(color: const Color(0x553B67B8), borderRadius: BorderRadius.circular(11)),
