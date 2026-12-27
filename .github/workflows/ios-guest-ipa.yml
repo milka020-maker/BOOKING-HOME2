@@ -1,5 +1,5 @@
 name: BOOKING HOME PREMIUM — Guest iOS IPA
-run-name: BOOKING HOME PREMIUM Guest IPA #${{ github.run_number }}
+run-name: "BOOKING HOME PREMIUM Guest IPA #${{ github.run_number }}"
 
 on:
   workflow_dispatch:
