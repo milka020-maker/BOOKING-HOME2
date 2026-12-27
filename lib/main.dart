@@ -695,10 +695,6 @@ class _AppleNavGlyph extends StatelessWidget {
             : [const Color(0x99D9E6F7), const Color(0x556F829C), const Color(0x44313D50)],
         stops: const [0, .42, 1],
       ),
-      border: Border.all(
-        color: Colors.white.withValues(alpha: selected ? .72 : .28),
-        width: selected ? 1.1 : .8,
-      ),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: selected ? .38 : .24),
@@ -1107,7 +1103,8 @@ class _HomePageState extends State<HomePage> {
                             stops: [0, .48, 1],
                           ),
                           borderRadius: BorderRadius.circular(42),
-                          border: Border.all(color: Colors.white.withValues(alpha: .20), width: 1),
+                          // Soft gradient and refraction provide the glass edge; no hard outline.
+
                           boxShadow: [
                             BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 26, offset: const Offset(0, 8)),
                             BoxShadow(color: Colors.white.withValues(alpha: .13), blurRadius: 4, offset: const Offset(0, -1)),
@@ -1191,10 +1188,9 @@ class _HomePageState extends State<HomePage> {
                                           scale: scale,
                                           child: child,
                                         ),
-                                        child: Icon(
-                                          selected ? activeIcons[index] : icons[index],
-                                          size: 23,
-                                          color: selected ? guestAccent : Colors.white.withValues(alpha: .82),
+                                        child: _AppleNavGlyph(
+                                          icon: selected ? activeIcons[index] : icons[index],
+                                          selected: selected,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
