@@ -1054,10 +1054,9 @@ class _HomePageState extends State<HomePage> {
                                           scale: scale,
                                           child: child,
                                         ),
-                                        child: Icon(
-                                          icons[index],
-                                          size: 23,
-                                          color: selected ? ownerAppleGreen : Colors.white.withValues(alpha: .82),
+                                        child: _AppleNavGlyph(
+                                          icon: icons[index],
+                                          selected: selected,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -1074,7 +1073,9 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                     ],
                                   ),
+                                ),
                               ),
+                                ),
                             );
                           }),
                         ),
