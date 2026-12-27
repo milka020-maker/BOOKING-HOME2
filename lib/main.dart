@@ -3461,52 +3461,30 @@ class _OwnerPageState extends State<OwnerPage> {
         const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 17),
         if (_error == null)
-        ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 17, sigmaY: 17),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0x88303A4D),
-                borderRadius: BorderRadius.circular(22),
-                
-              ),
-              child: Row(children: [
-                Expanded(child: _ownerStat('Апартаменты', '${_apartments.length}', CupertinoIcons.house_fill)),
-                Container(width: 1, height: 55, color: Colors.white24),
-                Expanded(child: _ownerStat('Брони в этом месяце', '$monthBookings', CupertinoIcons.calendar)),
-                Container(width: 1, height: 55, color: Colors.white24),
-                Expanded(child: _ownerStat('Рейтинг гостей', '$averageRating', CupertinoIcons.star)),
-              ]),
-            ),
-          ),
+        LiquidGlassSurface(
+          padding: const EdgeInsets.all(14), radius: 22, blur: 19,
+          child: Row(children: [
+            Expanded(child: _ownerStat('Апартаменты', '${_apartments.length}', CupertinoIcons.house_fill)),
+            Container(width: 1, height: 55, color: Colors.white24),
+            Expanded(child: _ownerStat('Брони в этом месяце', '$monthBookings', CupertinoIcons.calendar)),
+            Container(width: 1, height: 55, color: Colors.white24),
+            Expanded(child: _ownerStat('Рейтинг гостей', '$averageRating', CupertinoIcons.star)),
+          ]),
         ),
         const SizedBox(height: 16),
         if (_error == null)
-        ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
-              decoration: BoxDecoration(color: const Color(0x88303A4D), borderRadius: BorderRadius.circular(22), ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
-                const SizedBox(height: 12),
-                SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(monthlyBookings))),
-              ]),
-            ),
-          ),
+        LiquidGlassSurface(
+          padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
+          radius: 22, blur: 18,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
+            const SizedBox(height: 12),
+            SizedBox(height: 108, width: double.infinity, child: CustomPaint(painter: OwnerTrendPainter(monthlyBookings))),
+          ]),
         ),
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0x77303A4D),
-            borderRadius: BorderRadius.circular(17),
-            
-          ),
+        LiquidGlassSurface(
+          padding: const EdgeInsets.all(14), radius: 17, blur: 15,
           child: Row(children: [
             Container(width: 43, height: 43,
               decoration: BoxDecoration(color: ownerAppleGreen.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
@@ -4853,13 +4831,9 @@ class _CalendarPageState extends State<CalendarPage> {
           if (_blockedRanges.isNotEmpty) ...[
             const Text('Закрытые диапазоны', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 14, fontWeight: FontWeight.w800)),
             const SizedBox(height: 7),
-            ..._blockedRanges.map((range) => Container(
+            ..._blockedRanges.map((range) => LiquidGlassSurface(
               margin: const EdgeInsets.only(bottom: 7),
-              decoration: BoxDecoration(
-                color: const Color(0x77303A4D),
-                borderRadius: BorderRadius.circular(14),
-                
-              ),
+              padding: EdgeInsets.zero, radius: 14, blur: 15,
               child: CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 onPressed: () async {
@@ -5555,10 +5529,10 @@ class ReportsPage extends StatelessWidget {
       const SizedBox(height: 8),
       if (AppLog.events.isEmpty)
         const Text('Событий пока нет.', style: TextStyle(color: muted, fontSize: 10))
-      else ...AppLog.events.take(3).map((event) => Container(
+      else ...AppLog.events.take(3).map((event) => LiquidGlassSurface(
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(color: const Color(0x99242F43), borderRadius: BorderRadius.circular(12)),
+        radius: 13, blur: 13,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(CupertinoIcons.check_mark_circled, color: Color(0xFF4DBB83), size: 15),
           const SizedBox(width: 8),
