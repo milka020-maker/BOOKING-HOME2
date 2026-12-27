@@ -56,6 +56,35 @@ void main() {
     expect(find.text('Диагностика'), findsNothing);
   });
 
+  testWidgets('pushed iOS pages keep an opaque surface during interactive back navigation', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: const Scaffold(body: ColoredBox(color: Colors.red)),
+    ));
+    await tester.state<NavigatorState>(find.byType(Navigator)).push(
+      BookingPageRoute<void>(
+        builder: (_) => const Scaffold(
+          backgroundColor: Colors.transparent,
+          body: ColoredBox(color: Colors.transparent),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == bg,
+      ),
+      findsOneWidget,
+      reason: 'A pushed page must cover the previous page instead of allowing it to bleed through.',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('profile opens the in-app privacy disclosure', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
