@@ -1467,11 +1467,20 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
+          Text(emoji, style: const TextStyle(
+            fontSize: 26,
+            shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))],
+          )),
           const SizedBox(width: 7),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(temperatureLabel, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
-            const Text('Бухара', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: .8, fontWeight: FontWeight.w600)),
+            Text(temperatureLabel, style: const TextStyle(
+              fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white,
+              shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))],
+            )),
+            const Text('Бухара', style: TextStyle(
+              color: Colors.white, fontSize: 10, letterSpacing: .8, fontWeight: FontWeight.w600,
+              shadows: [Shadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 1))],
+            )),
           ]),
         ]),
       ),
@@ -1517,31 +1526,57 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(CupertinoIcons.house, size: 25, color: Colors.white),
-                      const SizedBox(width: 7),
-                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('BOOKING HOME', style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.15)),
-                        Text('PRIVATE APARTMENTS · UZBEKISTAN', style: TextStyle(fontFamily: 'Inter', color: Colors.white.withValues(alpha: .72), fontSize: 8, letterSpacing: .7, fontWeight: FontWeight.w600)),
-                      ]),
-                    ]),
+                  Center(
+                    child: Image.asset(
+                      'assets/branding/IMG_1190.PNG',
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      errorBuilder: (_, __, ___) => const Text(
+                        'BOOKING HOME',
+                        style: TextStyle(fontFamily: 'Manrope', fontSize: 16,
+                          fontWeight: FontWeight.w800, letterSpacing: 1.15, color: Colors.white),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 7),
                   Center(child: HomeWeatherChip(onTap: onWeatherTap)),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 13),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 2),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text('Добро пожаловать\\nв город Бухара',
+                        Text('Добро пожаловать\nв город Бухара',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
                             height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
                         SizedBox(height: 9),
+                        SizedBox(
+                          width: 220,
+                          height: 2,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0x001F7AFF),
+                                  Color(0xCC8CBFFF),
+                                  Color(0xFF3478F6),
+                                  Color(0xCC8CBFFF),
+                                  Color(0x001F7AFF),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(color: Color(0x553478F6), blurRadius: 10, spreadRadius: 1),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 8),
                         Text('Комфортные апартаменты для вашего отдыха',
+                          maxLines: 1,
+                          softWrap: false,
                           textAlign: TextAlign.center,
                           style: TextStyle(fontFamily: 'Inter', color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
                       ],
