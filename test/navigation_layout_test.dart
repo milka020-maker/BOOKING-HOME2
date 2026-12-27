@@ -30,11 +30,24 @@ void main() {
       );
     }
 
-    expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.cloud_sun), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.calendar), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.person), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.doc_text), findsOneWidget);
+    final capsule = find.ancestor(
+      of: find.text('Поиск'),
+      matching: find.byType(BackdropFilter),
+    );
+    expect(capsule, findsOneWidget);
+    for (final icon in [
+      CupertinoIcons.search,
+      CupertinoIcons.cloud_sun,
+      CupertinoIcons.calendar,
+      CupertinoIcons.person,
+      CupertinoIcons.doc_text,
+    ]) {
+      expect(
+        find.descendant(of: capsule, matching: find.byIcon(icon)),
+        findsOneWidget,
+        reason: '$icon must be the navigation icon, not an action icon elsewhere on the page',
+      );
+    }
     expect(find.text('Диагностика'), findsNothing);
   });
 
