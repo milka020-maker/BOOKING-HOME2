@@ -6038,42 +6038,96 @@ class _AuthDialogState extends State<AuthDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPopupSurface(
-    isSurfacePainted: false,
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
     child: LiquidGlassSurface(
-      padding: const EdgeInsets.all(1), radius: 28, blur: 24,
-      tint: const Color(0xDD253247),
-      child: CupertinoAlertDialog(
-    title: Text(_createAccount ? 'Создать аккаунт' : 'Вход в Booking Home'),
-    content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      if (_createAccount) ...[
-        TextField(controller: _name, textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Имя')),
-        const SizedBox(height: 8),
-      ],
-      TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-        autofillHints: const [AutofillHints.email],
-        decoration: const InputDecoration(labelText: 'Электронная почта')),
-      const SizedBox(height: 8),
-      TextField(controller: _password, obscureText: true,
-        autofillHints: [_createAccount ? AutofillHints.newPassword : AutofillHints.password],
-        decoration: const InputDecoration(labelText: 'Пароль')),
-      if (_error != null) Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12)),
-      ),
-    ])),
-    actions: [
-      CupertinoDialogAction(
-        onPressed: _busy ? null : () => setState(() { _createAccount = !_createAccount; _error = null; }),
-        child: Text(_createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт'),
-      ),
-      FilledButton(
-        onPressed: _busy ? null : _submit,
-        child: _busy ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
-          : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
-      ),
-    ],
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      radius: 28,
+      blur: 24,
+      tint: const Color(0xE6253247),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 440,
+          maxHeight: MediaQuery.sizeOf(context).height * .78,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              _createAccount ? 'Создать аккаунт' : 'Вход в Booking Home',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: isOwnerBuild ? 'Manrope' : null,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_createAccount) ...[
+                      TextField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Имя'),
+                      ),
+                      const SizedBox(height: 9),
+                    ],
+                    TextField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      decoration: const InputDecoration(labelText: 'Электронная почта'),
+                    ),
+                    const SizedBox(height: 9),
+                    TextField(
+                      controller: _password,
+                      obscureText: true,
+                      autofillHints: [_createAccount ? AutofillHints.newPassword : AutofillHints.password],
+                      decoration: const InputDecoration(labelText: 'Пароль'),
+                    ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  onPressed: _busy ? null : () => setState(() {
+                    _createAccount = !_createAccount;
+                    _error = null;
+                  }),
+                  child: Text(
+                    _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: _busy
+                    ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
+                    : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
