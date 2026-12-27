@@ -3596,7 +3596,7 @@ class _OwnerPageState extends State<OwnerPage> {
               child: Stack(fit: StackFit.expand, children: [
                 CustomPaint(painter: OwnerTrendPainter(_error == null ? monthlyBookings : const [])),
                 if (_error != null)
-                  const Center(child: Text('Нет данных сервера',
+                  const Center(child: Text('Нет данных',
                     style: TextStyle(color: Colors.white54, fontSize: 10))),
               ]),
             ),
