@@ -578,6 +578,32 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _loadLiveCatalogue();
+    _loadLocalReservations();
+  }
+
+  Future<void> _loadLocalReservations() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList('booking_home_guest_reservations_v1') ?? const <String>[];
+      if (!mounted) return;
+      setState(() {
+        reservations
+          ..clear()
+          ..addAll(saved);
+      });
+    } catch (e) {
+      AppLog.add('Ошибка загрузки локальных бронирований', e.toString());
+    }
+  }
+
+  Future<void> _addLocalReservation(String value) async {
+    setState(() => reservations.insert(0, value));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('booking_home_guest_reservations_v1', reservations.take(100).toList());
+    } catch (e) {
+      AppLog.add('Ошибка сохранения локального бронирования', e.toString());
+    }
   }
 
   Future<void> _loadLiveCatalogue() async {
@@ -631,13 +657,14 @@ class _HomePageState extends State<HomePage> {
               items: _stays,
               loading: _catalogLoading,
               onBook: book,
+              onQuickBook: quickBook,
               onWeatherTap: () {
                 AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
-                setState(() => tab = 1);
+                setState(() => tab = 2);
               },
             ),
-            const WeatherPage(),
             BookingListPage(items: reservations),
+            const WeatherPage(),
             const ProfilePage(),
             const ReportsPage(),
           ];
@@ -661,7 +688,7 @@ class _HomePageState extends State<HomePage> {
                         colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
                       ),
                     )
-                  : tab == 1
+                  : tab == 2
                       ? const BoxDecoration(
                           image: DecorationImage(
                             image: AssetImage('assets/backgrounds/weather-background.jpg'),
@@ -687,13 +714,13 @@ class _HomePageState extends State<HomePage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(5, (index) {
                         const guestIcons = [
-                          CupertinoIcons.search, CupertinoIcons.cloud_sun,
-                          CupertinoIcons.calendar, CupertinoIcons.person,
+                          CupertinoIcons.search, CupertinoIcons.calendar,
+                          CupertinoIcons.cloud_sun, CupertinoIcons.person,
                           CupertinoIcons.doc_text,
                         ];
                         const guestActiveIcons = [
-                          CupertinoIcons.search, CupertinoIcons.cloud_sun_fill,
-                          CupertinoIcons.calendar, CupertinoIcons.person_crop_circle_fill,
+                          CupertinoIcons.search, CupertinoIcons.calendar,
+                          CupertinoIcons.cloud_sun_fill, CupertinoIcons.person_crop_circle_fill,
                           CupertinoIcons.doc_text_fill,
                         ];
                         const ownerIcons = [
@@ -701,7 +728,7 @@ class _HomePageState extends State<HomePage> {
                           CupertinoIcons.cube_box, CupertinoIcons.chart_bar,
                           CupertinoIcons.person,
                         ];
-                        const guestLabels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                        const guestLabels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
                         const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
                         final icons = owner ? ownerIcons : guestIcons;
                         final labels = owner ? ownerLabels : guestLabels;
@@ -880,19 +907,19 @@ class _HomePageState extends State<HomePage> {
                           children: List.generate(5, (index) {
                             const icons = [
                               CupertinoIcons.search,
-                              CupertinoIcons.cloud_sun,
                               CupertinoIcons.calendar,
+                              CupertinoIcons.cloud_sun,
                               CupertinoIcons.person,
                               CupertinoIcons.doc_text,
                             ];
                             const activeIcons = [
                               CupertinoIcons.search,
-                              CupertinoIcons.cloud_sun_fill,
                               CupertinoIcons.calendar,
+                              CupertinoIcons.cloud_sun_fill,
                               CupertinoIcons.person_crop_circle_fill,
                               CupertinoIcons.doc_text_fill,
                             ];
-                            const labels = ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты'];
+                            const labels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
                             final selected = tab == index;
                             return Expanded(
                               child: GestureDetector(
@@ -957,13 +984,22 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void quickBook(Stay stay) {
+    AppLog.userAction('Быстрое бронирование из карточки', stay.title);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
+      stay: stay,
+      returnToDetails: false,
+      onSave: _addLocalReservation,
+    )));
+  }
+
   void book(Stay stay) {
     AppLog.userAction('Открытие карточки квартиры', stay.title);
     Navigator.push(context, MaterialPageRoute(builder: (_) => ApartmentDetailsPage(
       stay: stay,
       onBook: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookingPage(
         stay: stay,
-        onSave: (v) => setState(() => reservations.add(v)),
+        onSave: _addLocalReservation,
       ))),
     )));
   }
@@ -1222,6 +1258,7 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
 class GuestPage extends StatelessWidget {
   final bool wide;
   final ValueChanged<Stay> onBook;
+  final ValueChanged<Stay> onQuickBook;
   final List<Stay> items;
   final bool loading;
   final VoidCallback onWeatherTap;
@@ -1232,6 +1269,7 @@ class GuestPage extends StatelessWidget {
     required this.items,
     required this.loading,
     required this.onBook,
+    required this.onQuickBook,
     required this.onWeatherTap,
   });
 
@@ -1299,6 +1337,7 @@ class GuestPage extends StatelessWidget {
                           AppLog.userAction('Нажатие карточки квартиры', stay.title);
                           onBook(stay);
                         },
+                        onBook: () => onQuickBook(stay),
                       ),
                     )).toList(growable: false),
                   ),
@@ -1887,8 +1926,10 @@ class SearchInfo extends StatelessWidget {
 }
 
 class StayCard extends StatelessWidget {
-  final Stay stay; final VoidCallback onTap;
-  const StayCard({super.key, required this.stay, required this.onTap});
+  final Stay stay;
+  final VoidCallback onTap;
+  final VoidCallback onBook;
+  const StayCard({super.key, required this.stay, required this.onTap, required this.onBook});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1927,6 +1968,26 @@ class StayCard extends StatelessWidget {
               colors: [Color(0x08000000), Color(0x30000000), Color(0xF0000000)],
               stops: [0, .40, 1]),
           )),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: Material(
+              color: const Color(0xCC172235),
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: onBook,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(CupertinoIcons.calendar_badge_plus, size: 13, color: Colors.white),
+                    SizedBox(width: 5),
+                    Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
           Positioned(left: 13, right: 13, bottom: 13, child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -1973,8 +2034,15 @@ class StayCard extends StatelessWidget {
   );
 }
 class BookingPage extends StatefulWidget {
-  final Stay stay; final ValueChanged<String> onSave;
-  const BookingPage({super.key, required this.stay, required this.onSave});
+  final Stay stay;
+  final ValueChanged<String> onSave;
+  final bool returnToDetails;
+  const BookingPage({
+    super.key,
+    required this.stay,
+    required this.onSave,
+    this.returnToDetails = true,
+  });
   @override
   State<BookingPage> createState() => _BookingPageState();
 }
@@ -2237,7 +2305,7 @@ class _BookingPageState extends State<BookingPage> {
       }
       if (!mounted) return;
       Navigator.pop(context);
-      Navigator.pop(context);
+      if (widget.returnToDetails) Navigator.pop(context);
     } catch (e) {
       AppLog.add('Ошибка оформления бронирования', e.toString());
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -5563,36 +5631,56 @@ class _BookingListPageState extends State<BookingListPage> {
     ]),
     if (_loading) const LinearProgressIndicator(),
     if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
-    ..._groceryOrders.map((order) {
-      final reservationId = order['reservation_id']?.toString();
-      final items = (order['items'] as List? ?? const [])
-          .whereType<Map>()
-          .map((item) => '${item['name']} × ${item['quantity']}')
-          .join(' · ');
-      final run = _agentRuns.firstWhere(
-        (entry) => entry['reservation_id']?.toString() == reservationId,
-        orElse: () => const <String, dynamic>{},
-      );
-      final estimate = run['customer_estimate_total'] is num
-          ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
-          : 'Оценка цены ещё не рассчитана';
-      return InfoPanel('Корзина дополнительных товаров', '$items\nПредварительный ориентир агента: $estimate\nБронирование: $reservationId');
-    }),
     if (_remote.isNotEmpty) ..._remote.map((row) {
       final total = row['total'] ?? '—';
       final currency = row['currency'] ?? '';
       final id = row['id'].toString();
+      final apartment = row['apartments'];
+      final apartmentName = apartment is Map
+          ? apartment['title']?.toString() ?? 'Апартаменты'
+          : 'Апартаменты';
+      final services = (row['reservation_services'] as List? ?? const [])
+          .whereType<Map>()
+          .map((service) {
+            final price = service['unit_price'] is num
+                ? ' · ${_groupThousands((service['unit_price'] as num).toInt())} UZS'
+                : '';
+            final details = service['guest_details']?.toString() ?? '';
+            return '${service['service_name'] ?? 'Услуга'} × ${service['quantity'] ?? 1}$price${details.isEmpty ? '' : '\n$details'}';
+          }).toList(growable: false);
+      final order = _groceryOrders.firstWhere(
+        (entry) => entry['reservation_id']?.toString() == id,
+        orElse: () => const <String, dynamic>{},
+      );
+      final productItems = (order['items'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => '${item['name']} × ${item['quantity']}')
+          .join(' · ');
+      final run = _agentRuns.firstWhere(
+        (entry) => entry['reservation_id']?.toString() == id,
+        orElse: () => const <String, dynamic>{},
+      );
+      final estimate = run['customer_estimate_total'] is num
+          ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
+          : null;
       return Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
           ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Бронирование · ${row['status'] ?? 'статус не указан'}',
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(apartmentName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: 5),
-          Text('Заезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency',
+          Text('Статус: ${ownerReservationStatusLabel(row['status'])}\nОплата: ${ownerPaymentStatusLabel(row['payment_status'])}\nЗаезд: ${row['check_in'] ?? '—'}\nВыезд: ${row['check_out'] ?? '—'}\nГостей: ${row['guest_count'] ?? '—'}\nИтого: $total $currency',
             style: const TextStyle(color: muted, fontSize: 11, height: 1.45)),
+          if (services.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text('Дополнительные услуги:\n${services.join('\n')}',
+                style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
+          if (productItems.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text('Магазин: $productItems${estimate == null ? '' : '\nОриентир по корзине: $estimate'}',
+                style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
           if (row['payment_deadline_at'] != null && row['payment_status'] != 'paid')
             Padding(
               padding: const EdgeInsets.only(top: 5),
@@ -5618,10 +5706,12 @@ class _BookingListPageState extends State<BookingListPage> {
         ]),
       );
     }),
-    if (widget.items.isNotEmpty) ...widget.items.map((e) => InfoPanel(
-      e.startsWith('ЗАЯВКА') ? 'Серверная заявка' : 'Бронирование DEMO', e)),
     if (_remote.isEmpty && widget.items.isEmpty && !_loading && _error == null)
-      const Text('Бронирований пока нет.', style: TextStyle(color: muted)),
+      const InfoPanel('Бронирований пока нет', 'Выберите квартиру в разделе «Поиск». После оформления все бронирования и дополнительные услуги появятся здесь.'),
+    if (widget.items.isNotEmpty) ...widget.items.map((entry) => InfoPanel(
+      'Локальное бронирование · DEMO',
+      entry,
+    )),
   ]));
 }
 class ProfilePage extends StatefulWidget {
