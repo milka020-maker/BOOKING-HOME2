@@ -517,6 +517,44 @@ class LiquidGlassSurface extends StatelessWidget {
   }
 }
 
+class LiquidGlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxDecoration decoration;
+  const LiquidGlassCard({super.key, this.padding, this.margin, required this.decoration, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = decoration.borderRadius is BorderRadius
+        ? decoration.borderRadius as BorderRadius
+        : BorderRadius.circular(16);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? .15 : .06),
+          blurRadius: 16, offset: const Offset(0, 6))],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: padding,
+            decoration: decoration.copyWith(
+              color: (decoration.color ?? panel).withValues(alpha: dark ? .58 : .62),
+              border: Border.all(color: Colors.white.withValues(alpha: dark ? .17 : .58)),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class Stay {
   final String title, place, displayPrice, details;
   final String description;
@@ -2008,7 +2046,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: muted, fontSize: 10, height: 1.45)),
             ]),
-          ) else ..._reviews.map((review) => Container(
+          ) else ..._reviews.map((review) => LiquidGlassCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: const Color(0x77242F43),
@@ -3558,7 +3596,7 @@ class _OwnerPageState extends State<OwnerPage> {
             final due = _localDate(task['due_at']);
             final dueLabel = due == null ? 'Срок не указан' :
               '${due.day.toString().padLeft(2, '0')}.${due.month.toString().padLeft(2, '0')} · ${due.hour.toString().padLeft(2, '0')}:${due.minute.toString().padLeft(2, '0')}';
-            return Container(
+            return LiquidGlassCard(
               margin: const EdgeInsets.only(bottom: 7),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(color: const Color(0x99242F43),
@@ -3748,7 +3786,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final findings = (run['source_summary'] as List? ?? const [])
             .whereType<Map>()
             .toList(growable: false);
-        return Container(
+        return LiquidGlassCard(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
@@ -3786,7 +3824,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
               final totalLabel = lineTotal is num
                   ? '${_groupThousands(lineTotal.toInt())} UZS за позицию'
                   : 'Сумма позиции не рассчитана';
-              return Container(
+              return LiquidGlassCard(
                 margin: const EdgeInsets.only(bottom: 7),
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
@@ -4157,7 +4195,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
       if (_error != null) InfoPanel('Каталог владельца недоступен', _error!),
       if (!_loading && _error == null && _apartments.isEmpty)
         const InfoPanel('Апартаменты не найдены', 'У этого аккаунта пока нет квартир, доступных для управления.'),
-      ..._apartments.map((apartment) => Container(
+      ..._apartments.map((apartment) => LiquidGlassCard(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
@@ -4447,7 +4485,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
               final details = service['guest_details']?.toString() ?? '';
               return '${service['service_name'] ?? 'Услуга'} × ${service['quantity'] ?? 1} · $price${details.isEmpty ? '' : ' · $details'}';
             }).join('\n');
-        return Container(
+        return LiquidGlassCard(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
@@ -5066,7 +5104,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
       if (_error != null) InfoPanel('Каталог услуг недоступен', _error!),
       if (!_loading && _error == null && _services.isEmpty)
         const InfoPanel('Ваших услуг пока нет', 'Добавьте услуги, трансфер, водителя, гида или другие предложения. Они будут сохранены на сервере и появятся у гостей после включения.'),
-      ..._services.map((service) => Container(
+      ..._services.map((service) => LiquidGlassCard(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -5697,7 +5735,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     if (_error != null) InfoPanel('Мониторинг недоступен', _error!),
     if (_sources.isEmpty && !_loading) const InfoPanel('Источники пока не добавлены',
       'Добавь ссылку на публичное объявление квартиры/отеля. Автоматический поиск по всем сайтам без источников не запускается.'),
-    ..._sources.map((source) => Container(
+    ..._sources.map((source) => LiquidGlassCard(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -5713,7 +5751,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     const Text('ИСТОРИЯ НАБЛЮДЕНИЙ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
     if (_observations.isEmpty) const InfoPanel('Наблюдений нет',
       'После проверки источника здесь появится зафиксированная цена, время, статус парсинга и доказательный фрагмент страницы.'),
-    ..._observations.map((row) => Container(
+    ..._observations.map((row) => LiquidGlassCard(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -5825,7 +5863,7 @@ class _BookingListPageState extends State<BookingListPage> {
       final estimate = run['customer_estimate_total'] is num
           ? '${_groupThousands((run['customer_estimate_total'] as num).toInt())} UZS'
           : null;
-      return Container(
+      return LiquidGlassCard(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
@@ -5920,7 +5958,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
       const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
       const SizedBox(height: 16),
-      Container(
+      LiquidGlassCard(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
           ),
@@ -5949,7 +5987,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ]),
       ),
       const SizedBox(height: 12),
-      ...(isOwnerBuild ? ['Тема оформления', 'Конфиденциальность'] : ['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка']).map((e) => Container(
+      ...(isOwnerBuild ? ['Тема оформления', 'Конфиденциальность'] : ['Личные данные', 'Избранные квартиры', 'Уведомления', 'Язык приложения', 'Тема оформления', 'Конфиденциальность', 'Поддержка']).map((e) => LiquidGlassCard(
         margin: const EdgeInsets.only(bottom: 7),
         decoration: BoxDecoration(
           color: panel,
