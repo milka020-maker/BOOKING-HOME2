@@ -5444,21 +5444,22 @@ class ReportsPage extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(diagnosticsEmail, style: TextStyle(color: Colors.white, fontSize: 10)),
           const SizedBox(height: 15),
-          SizedBox(width: double.infinity, height: 42, child: OutlinedButton(
-            onPressed: () {
-              AppLog.userAction('Открыт отчёт', 'Открыт журнал диагностики');
-              Navigator.of(context).push(BookingPageRoute(builder: (_) => const DiagnosticsPage()));
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: const Color(0xAA59677F),
-              side: BorderSide.none,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          SizedBox(width: double.infinity, height: 42, child: LiquidGlassSurface(
+            radius: 21, blur: 16, tint: const Color(0xAA59677F),
+            child: CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              minimumSize: const Size(0, 42),
+              onPressed: () {
+                AppLog.userAction('Открыт отчёт', 'Открыт журнал диагностики');
+                Navigator.of(context).push(BookingPageRoute(builder: (_) => const DiagnosticsPage()));
+              },
+              child: const Text('Открыть отчёт', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
             ),
-            child: const Text('Открыть отчёт', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
           )),
           const SizedBox(height: 7),
-          SizedBox(width: double.infinity, height: 40, child: TextButton.icon(
+          SizedBox(width: double.infinity, height: 40, child: CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            minimumSize: const Size(0, 40),
             onPressed: () async {
               try {
                 final sent = await deliverDiagnosticReport(report);
@@ -5472,8 +5473,11 @@ class ReportsPage extends StatelessWidget {
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
               }
             },
-            icon: const Icon(CupertinoIcons.mail, size: 16),
-            label: const Text('Отправить отчёт', style: TextStyle(fontSize: 10)),
+            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(CupertinoIcons.mail, size: 16, color: Colors.white),
+              SizedBox(width: 7),
+              Text('Отправить отчёт', style: TextStyle(color: Colors.white, fontSize: 10)),
+            ]),
           )),
         ]),
       ),
