@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('owner grocery order status reflects the persisted backend state', () {
+    expect(ownerGroceryOrderStatusLabel('requested'), 'К исполнению');
+    expect(ownerGroceryOrderStatusLabel('cancelled'), 'Отменено');
+    expect(ownerGroceryOrderStatusLabel('expired'), 'Истёк срок');
+    expect(ownerGroceryOrderStatusLabel('unknown'), 'Статус не указан');
+  });
+
   testWidgets('owner dashboard does not invent operational tasks without backend data',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
