@@ -14,7 +14,7 @@ Future<void> openCatalog(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('guest primary navigation uses native CNTabBar with four approved destinations', (tester) async {
+  testWidgets('guest primary navigation matches the reference glass capsule with four destinations', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -22,9 +22,9 @@ void main() {
 
     await openCatalog(tester);
 
-    expect(find.byType(CNTabBar), findsOneWidget);
+    expect(find.byType(CNTabBar), findsNothing, reason: 'The reference uses a custom Liquid Glass capsule, not the stock native tab bar.');
     for (final label in ['Поиск', 'Брони', 'Погода', 'Профиль']) {
-      expect(find.text(label), findsOneWidget, reason: '$label must be a native tab destination');
+      expect(find.text(label), findsOneWidget, reason: '$label must appear in the custom glass navigation capsule');
     }
     expect(find.text('Отчёты'), findsNothing,
       reason: 'The guest bottom menu must contain exactly four destinations.');
