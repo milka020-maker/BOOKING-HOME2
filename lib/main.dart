@@ -2831,9 +2831,9 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ])),
         const Text('по запросу', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: muted)),
         const SizedBox(width: 7),
-        Switch(value: active, onChanged: (v) => setState(() {
+        CupertinoSwitch(value: active, onChanged: (v) => setState(() {
           if (v) { selected.add(keyName); } else { selected.remove(keyName); }
-        }), activeThumbColor: appAccent),
+        }), activeTrackColor: appAccent),
       ]),
     );
   }
