@@ -165,7 +165,8 @@ Deno.serve(async (request: Request) => {
       if (!Number.isSafeInteger(amount) || !payable(reservation, amount)) {
         return response(200, paymeError(payload.id, -31001, "Неверная сумма или бронирование недоступно"));
       }
-      if (!transactionId || !Number.isSafeInteger(providerTime) || providerTime <= 0) {
+      if (!transactionId || !Number.isSafeInteger(providerTime) || providerTime <= 0 ||
+          providerTime > now + 300_000 || now - providerTime > 43_200_000) {
         return response(200, paymeError(payload.id, -31008, "Невозможно выполнить операцию"));
       }
       const existing = await loadPaymeAttempt();
@@ -174,7 +175,7 @@ Deno.serve(async (request: Request) => {
           return response(200, paymeError(payload.id, -31008, "Идентификатор транзакции уже используется"));
         }
         if (Number(existing.state) < 0) return response(200, paymeError(payload.id, -31008, "Транзакция отменена"));
-        return response(200, paymeOk(payload.id, { create_time: Number(existing.provider_created_at), transaction: String(existing.id), state: Number(existing.state) }));
+        return response(200, paymeOk(payload.id, { create_time: Number(existing.merchant_created_at), transaction: String(existing.id), state: Number(existing.state) }));
       }
       const { data: activeAttempt } = await admin.from("booking_payment_attempts").select("id")
         .eq("reservation_id", reservation.id).eq("state", 1).maybeSingle();
@@ -185,17 +186,18 @@ Deno.serve(async (request: Request) => {
         reservation_id: reservation.id,
         amount_minor: amount,
         provider_created_at: providerTime,
+        merchant_created_at: now,
         state: 1,
         provider_payload: { account: { reservation_id: reservation.id } },
-      }).select("id,provider_created_at,state").single();
+      }).select("id,merchant_created_at,state").single();
       if (insertError || !attempt) {
         const duplicate = await loadPaymeAttempt();
         if (duplicate && duplicate.reservation_id === reservation.id && Number(duplicate.amount_minor) === amount && Number(duplicate.state) > 0) {
-          return response(200, paymeOk(payload.id, { create_time: Number(duplicate.provider_created_at), transaction: String(duplicate.id), state: Number(duplicate.state) }));
+          return response(200, paymeOk(payload.id, { create_time: Number(duplicate.merchant_created_at), transaction: String(duplicate.id), state: Number(duplicate.state) }));
         }
         return response(200, paymeError(payload.id, -31008, "Не удалось сохранить транзакцию"));
       }
-      return response(200, paymeOk(payload.id, { create_time: Number(attempt.provider_created_at), transaction: String(attempt.id), state: 1 }));
+      return response(200, paymeOk(payload.id, { create_time: Number(attempt.merchant_created_at), transaction: String(attempt.id), state: 1 }));
     }
     if (method === "PerformTransaction") {
       const attempt = await loadPaymeAttempt();
@@ -248,7 +250,7 @@ Deno.serve(async (request: Request) => {
       const attempt = await loadPaymeAttempt();
       if (!attempt) return response(200, paymeError(payload.id, -31003, "Транзакция не найдена"));
       return response(200, paymeOk(payload.id, {
-        create_time: Number(attempt.provider_created_at),
+        create_time: Number(attempt.merchant_created_at),
         perform_time: Number(attempt.perform_time ?? 0),
         cancel_time: Number(attempt.cancel_time ?? 0),
         transaction: String(attempt.id),
@@ -262,7 +264,7 @@ Deno.serve(async (request: Request) => {
         return response(200, paymeError(payload.id, -31008, "Неверный период"));
       }
       const { data: attempts, error: statementError } = await admin.from("booking_payment_attempts")
-        .select("id,provider_transaction_id,reservation_id,amount_minor,provider_created_at,state,perform_time,cancel_time,reason")
+        .select("id,provider_transaction_id,reservation_id,amount_minor,provider_created_at,merchant_created_at,state,perform_time,cancel_time,reason")
         .eq("provider", "payme").gte("provider_created_at", from).lte("provider_created_at", to)
         .order("provider_created_at", { ascending: true }).limit(1000);
       if (statementError) return response(200, paymeError(payload.id, -32400, "Системная ошибка"));
@@ -272,7 +274,7 @@ Deno.serve(async (request: Request) => {
           time: Number(a.provider_created_at),
           amount: Number(a.amount_minor),
           account: { reservation_id: a.reservation_id },
-          create_time: Number(a.provider_created_at),
+          create_time: Number(a.merchant_created_at),
           perform_time: Number(a.perform_time ?? 0),
           cancel_time: Number(a.cancel_time ?? 0),
           transaction: String(a.id),
