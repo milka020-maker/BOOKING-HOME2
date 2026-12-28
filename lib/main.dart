@@ -2123,9 +2123,12 @@ class StayCard extends StatelessWidget {
           Positioned(
             top: 10,
             right: 10,
-            child: Material(
-              color: const Color(0xCC172235),
-              borderRadius: BorderRadius.circular(18),
+            child: LiquidGlassContainer(
+              config: const LiquidGlassConfig(
+                effect: CNGlassEffect.regular,
+                shape: CNGlassEffectShape.capsule,
+                interactive: true,
+              ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: onBook,
