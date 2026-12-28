@@ -1763,10 +1763,12 @@ class _ApartmentPhotoViewerState extends State<ApartmentPhotoViewer> {
             top: 8, left: 12, right: 12,
             child: Row(
               children: [
-                CupertinoButton(
-                  padding: const EdgeInsets.all(8),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Icon(CupertinoIcons.back, color: Colors.white, size: 23),
+                LiquidGlassActionSurface(
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.all(8),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: const Icon(CupertinoIcons.back, color: Colors.white, size: 23),
+                  ),
                 ),
                 const Spacer(),
                 Container(
@@ -3492,11 +3494,13 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 13),
         Row(children: [
           const Expanded(child: Text('Последние события', style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 30),
-            onPressed: () => _openReservations('все события'),
-            child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+          LiquidGlassActionSurface(
+            child: CupertinoButton(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 30),
+              onPressed: () => _openReservations('все события'),
+              child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+            ),
           ),
         ]),
         if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
