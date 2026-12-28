@@ -509,6 +509,23 @@ class LiquidGlassSurface extends StatelessWidget {
   }
 }
 
+
+/// Native Liquid Glass backing for compact secondary actions.
+/// The original button remains responsible for its label, accessibility,
+/// enabled state and callback; this wrapper only supplies the glass material.
+class LiquidGlassActionSurface extends StatelessWidget {
+  final Widget child;
+  const LiquidGlassActionSurface({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => LiquidGlassSurface(
+    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+    radius: 20,
+    blur: 16,
+    child: child,
+  );
+}
+
 /// Native glass card wrapper. Keeps the caller's layout, radius and content
 /// decoration while delegating the material itself to Apple's glass renderer.
 class LiquidGlassCard extends StatelessWidget {
@@ -3978,7 +3995,8 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                     );
                   }).toList()),
                   const SizedBox(height: 10),
-                  OutlinedButton.icon(
+                  LiquidGlassActionSurface(
+  child: OutlinedButton.icon(
                     onPressed: busy ? null : () async {
                       final picked = await ImagePicker().pickImage(
                         source: ImageSource.gallery,
@@ -4015,7 +4033,8 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                     },
                     icon: const Icon(CupertinoIcons.photo),
                     label: const Text('Добавить фото'),
-                  ),
+                  )
+),
                   const Divider(height: 24),
                   const Text('Удобства', style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
@@ -4098,16 +4117,20 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
           Text('Цена: ${apartment['nightly_price']} ${apartment['currency']} · Гостей: ${apartment['max_guests']} · ${apartment['active'] == true ? 'Активна' : 'Скрыта'}',
             style: const TextStyle(color: muted, fontSize: 10)),
           Wrap(alignment: WrapAlignment.end, spacing: 6, children: [
-            TextButton.icon(
+            LiquidGlassActionSurface(
+  child: TextButton.icon(
               onPressed: () => _edit(apartment),
               icon: const Icon(CupertinoIcons.pencil, size: 16),
               label: const Text('Изменить данные'),
-            ),
-            TextButton.icon(
+            )
+),
+            LiquidGlassActionSurface(
+  child: TextButton.icon(
               onPressed: () => _manageMedia(apartment),
               icon: const Icon(CupertinoIcons.photo_on_rectangle, size: 16),
               label: const Text('Фото и удобства'),
-            ),
+            )
+),
           ]),
         ]),
       )),
@@ -4395,19 +4418,23 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
                 child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
             Wrap(spacing: 7, runSpacing: 4, children: [
               if (_nextStatusLabel(row['status']) != null)
-                OutlinedButton(
+                LiquidGlassActionSurface(
+  child: OutlinedButton(
                   onPressed: _loading || _updatingReservationIds.contains(id)
                       ? null
                       : () => _advanceStatus(row),
                   child: _updatingReservationIds.contains(id)
                       ? const CupertinoActivityIndicator(radius: 8)
                       : Text(_nextStatusLabel(row['status'])!),
-                ),
-              OutlinedButton(
+                )
+),
+              LiquidGlassActionSurface(
+  child: OutlinedButton(
                 onPressed: () => Navigator.push(context, BookingPageRoute(
                   builder: (_) => ReservationChatPage(reservationId: id, title: apartmentName))),
                 child: const Text('Чат с гостем'),
-              ),
+              )
+),
             ]),
           ]),
         );
@@ -5610,8 +5637,10 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     const SizedBox(height: 8),
     TextField(controller: _url, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Публичная HTTPS-ссылка на объявление')),
     const SizedBox(height: 8),
-    FilledButton.icon(onPressed: _loading ? null : _addSource,
-      icon: const Icon(CupertinoIcons.link), label: const Text('Сохранить источник')),
+    LiquidGlassActionSurface(
+  child: FilledButton.icon(onPressed: _loading ? null : _addSource,
+      icon: const Icon(CupertinoIcons.link), label: const Text('Сохранить источник'))
+),
     const SizedBox(height: 15),
     const Text('ИСТОЧНИКИ ДЛЯ ПРОВЕРКИ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
     if (_loading) const LinearProgressIndicator(),
@@ -5625,9 +5654,11 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
         Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 9)),
-        Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
+        Align(alignment: Alignment.centerRight, child: LiquidGlassActionSurface(
+  child: OutlinedButton.icon(
           onPressed: _loading ? null : () => _run(source),
-          icon: const Icon(CupertinoIcons.search, size: 15), label: const Text('Проверить сейчас'))),
+          icon: const Icon(CupertinoIcons.search, size: 15), label: const Text('Проверить сейчас'))
+)),
       ]),
     )),
     const SizedBox(height: 15),
@@ -5775,12 +5806,14 @@ class _BookingListPageState extends State<BookingListPage> {
                 style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 10, fontWeight: FontWeight.w600)),
             ),
           if (row['payment_status'] == 'paid')
-            Align(alignment: Alignment.centerRight, child: TextButton.icon(
+            Align(alignment: Alignment.centerRight, child: LiquidGlassActionSurface(
+  child: TextButton.icon(
               onPressed: () => Navigator.push(context, BookingPageRoute(
                 builder: (_) => ReservationChatPage(reservationId: id, title: 'Чат с владельцем'))),
               icon: const Icon(CupertinoIcons.chat_bubble, size: 16),
               label: const Text('Чат с владельцем'),
-            ))
+            )
+))
           else
             const Align(
               alignment: Alignment.centerRight,
@@ -5862,11 +5895,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 icon: const Icon(CupertinoIcons.person),
                 label: const Text('Войти / Создать аккаунт'),
               )
-            : OutlinedButton.icon(
+            : LiquidGlassActionSurface(
+  child: OutlinedButton.icon(
                 onPressed: _signOut,
                 icon: const Icon(CupertinoIcons.arrow_right_square),
                 label: const Text('Выйти из аккаунта'),
-              )),
+              )
+)),
         ]),
       ),
       const SizedBox(height: 12),
@@ -6331,13 +6366,16 @@ class DiagnosticsPage extends StatelessWidget {
       ...AppLog.integrations.entries.map((e) => InfoPanel(e.key, e.value)),
       const InfoPanel('Контекст приложения', 'Записываются версия ОС, локаль, роль сборки, размер экрана, интеграционные статусы и ошибки Flutter. Визуальное и производительное тестирование выполняется отдельно на iPhone и iPad.'),
       const SizedBox(height: 12),
-      FilledButton.icon(
+      LiquidGlassActionSurface(
+  child: FilledButton.icon(
         onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
         icon: const Icon(CupertinoIcons.doc_on_doc), label: const Text('Скопировать отчёт'),
         style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.all(15)),
-      ),
+      )
+),
       const SizedBox(height: 9),
-      OutlinedButton.icon(
+      LiquidGlassActionSurface(
+  child: OutlinedButton.icon(
         onPressed: () async {
           final body = AppLog.report(size: size);
           try {
@@ -6353,7 +6391,8 @@ class DiagnosticsPage extends StatelessWidget {
           }
         },
         icon: const Icon(CupertinoIcons.mail), label: const Text('Отправить отчёт на почту'),
-      ),
+      )
+),
       const SizedBox(height: 12),
       const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
       const SizedBox(height: 20),
