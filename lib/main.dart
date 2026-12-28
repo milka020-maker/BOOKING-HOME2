@@ -1666,10 +1666,12 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               Text('от ' + widget.stay.displayPrice, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const Text('за ночь', style: TextStyle(color: muted, fontSize: 11)),
             ])),
-            FilledButton(onPressed: widget.onBook,
-              style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
-              child: const Text('Забронировать')),
+            LiquidGlassActionSurface(
+              child: FilledButton(onPressed: widget.onBook,
+                style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
+                child: const Text('Забронировать')),
+            ),
           ]),
         ))),
       ]),
@@ -4724,17 +4726,19 @@ class _CalendarPageState extends State<CalendarPage> {
         if (_error == null && _apartments.isEmpty)
           const InfoPanel('Апартаменты не найдены', 'Добавьте апартаменты в кабинете владельца. Календарь не создаёт тестовые объекты.'),
         if (_error == null && _apartments.isNotEmpty) ...[
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            minimumSize: const Size(0, 44),
-            onPressed: _loading ? null : _selectApartment,
-            child: Row(children: [
-              const Icon(CupertinoIcons.house, color: ownerAppleGreen, size: 18),
-              const SizedBox(width: 8),
-              Expanded(child: Text(apartment['title']?.toString() ?? 'Выбрать апартаменты',
-                style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 12, fontWeight: FontWeight.w700))),
-              const Icon(CupertinoIcons.chevron_down, color: muted, size: 15),
-            ]),
+          LiquidGlassActionSurface(
+            child: CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              minimumSize: const Size(0, 44),
+              onPressed: _loading ? null : _selectApartment,
+              child: Row(children: [
+                const Icon(CupertinoIcons.house, color: ownerAppleGreen, size: 18),
+                const SizedBox(width: 8),
+                Expanded(child: Text(apartment['title']?.toString() ?? 'Выбрать апартаменты',
+                  style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 12, fontWeight: FontWeight.w700))),
+                const Icon(CupertinoIcons.chevron_down, color: muted, size: 15),
+              ]),
+            ),
           ),
           LiquidGlassSurface(
             padding: const EdgeInsets.all(12), radius: 20, blur: 17,
@@ -5351,15 +5355,17 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       const SizedBox(width: 4),
       const Text('Узбекистан', style: TextStyle(color: muted, fontSize: 10)),
       const Spacer(),
-      CupertinoButton(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        minimumSize: const Size(0, 32),
-        onPressed: () => _showCityChoices(),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(city, style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: Colors.white, fontSize: 11)),
-          const SizedBox(width: 5),
-          const Icon(CupertinoIcons.chevron_down, size: 12, color: muted),
-        ]),
+      LiquidGlassActionSurface(
+        child: CupertinoButton(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          minimumSize: const Size(0, 32),
+          onPressed: () => _showCityChoices(),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(city, style: const TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, color: Colors.white, fontSize: 11)),
+            const SizedBox(width: 5),
+            const Icon(CupertinoIcons.chevron_down, size: 12, color: muted),
+          ]),
+        ),
       ),
     ]),
     const SizedBox(height: 10),
@@ -5491,27 +5497,29 @@ class ReportsPage extends StatelessWidget {
             ),
           )),
           const SizedBox(height: 7),
-          SizedBox(width: double.infinity, height: 40, child: CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            minimumSize: const Size(0, 40),
-            onPressed: () async {
-              try {
-                final sent = await deliverDiagnosticReport(report);
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(sent
-                    ? 'Почтовый сервис подтвердил приём отчёта.'
-                    : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
-                );
-              } catch (e) {
-                AppLog.add('Ошибка отправки отчёта', e.toString());
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
-              }
-            },
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(CupertinoIcons.mail, size: 16, color: Colors.white),
-              SizedBox(width: 7),
-              Text('Отправить отчёт', style: TextStyle(color: Colors.white, fontSize: 10)),
-            ]),
+          SizedBox(width: double.infinity, height: 40, child: LiquidGlassActionSurface(
+            child: CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              minimumSize: const Size(0, 40),
+              onPressed: () async {
+                try {
+                  final sent = await deliverDiagnosticReport(report);
+                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(sent
+                      ? 'Почтовый сервис подтвердил приём отчёта.'
+                      : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
+                  );
+                } catch (e) {
+                  AppLog.add('Ошибка отправки отчёта', e.toString());
+                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть отправку: $e')));
+                }
+              },
+              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(CupertinoIcons.mail, size: 16, color: Colors.white),
+                SizedBox(width: 7),
+                Text('Отправить отчёт', style: TextStyle(color: Colors.white, fontSize: 10)),
+              ]),
+            ),
           )),
         ]),
       ),
