@@ -105,7 +105,7 @@ void main() {
     expect(find.descendant(of: servicePage, matching: find.text('Гид')), findsOneWidget);
     expect(find.descendant(of: servicePage, matching: find.text('Магазин')), findsOneWidget);
 
-    await tester.tap(find.descendant(of: servicePage, matching: find.byType(Switch)).first);
+    await tester.tap(find.descendant(of: servicePage, matching: find.byType(CupertinoSwitch)).first);
     await tester.pumpAndSettle();
     final pickupDateButton = find.widgetWithText(OutlinedButton, 'Выбрать дату').first;
     // The service form is taller than the test viewport; scroll its content into view.
