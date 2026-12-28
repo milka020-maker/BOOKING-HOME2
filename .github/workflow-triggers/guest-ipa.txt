@@ -7,3 +7,5 @@ Run Guest iOS IPA from the updated main.dart.
 Run Guest iOS IPA after uploading supplied main.dart and role_accent_test.dart.
 
 Run Guest iOS IPA build requested on 2026-12-29.
+
+Retry Guest IPA after fixing const configuration compilation.
