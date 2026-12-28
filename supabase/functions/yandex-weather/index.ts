@@ -11,33 +11,9 @@ function json(status: number, body: Record<string, unknown>) {
   });
 }
 
-const conditionCodes: Record<string, number> = {
-  clear: 0,
-  "partly-cloudy": 2,
-  cloudy: 3,
-  overcast: 3,
-  "light-rain": 61,
-  rain: 63,
-  "heavy-rain": 65,
-  showers: 80,
-  drizzle: 51,
-  "wet-snow": 66,
-  "light-snow": 71,
-  snow: 73,
-  "snow-showers": 85,
-  hail: 77,
-  thunderstorm: 95,
-  "thunderstorm-with-rain": 95,
-  "thunderstorm-with-hail": 96,
-  "fog": 45,
-};
-
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
-
-  const apiKey = Deno.env.get("YANDEX_WEATHER_API_KEY");
-  if (!apiKey) return json(503, { error: "Yandex Weather API key is not configured" });
 
   let body: { latitude?: unknown; longitude?: unknown; days?: unknown };
   try {
@@ -55,53 +31,53 @@ Deno.serve(async (request: Request) => {
     return json(400, { error: "Invalid coordinates or forecast length" });
   }
 
-  const url = new URL("https://api.weather.yandex.ru/v2/forecast");
-  url.searchParams.set("lat", String(latitude));
-  url.searchParams.set("lon", String(longitude));
-  url.searchParams.set("limit", String(days));
-  url.searchParams.set("hours", "false");
-  url.searchParams.set("extra", "false");
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", String(latitude));
+  url.searchParams.set("longitude", String(longitude));
+  url.searchParams.set("models", "ecmwf_ifs");
+  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl");
+  url.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min");
+  url.searchParams.set("forecast_days", String(days));
+  url.searchParams.set("timezone", "Asia/Tashkent");
+  url.searchParams.set("temperature_unit", "celsius");
+  url.searchParams.set("wind_speed_unit", "kmh");
 
   try {
-    const response = await fetch(url, {
-      headers: { "X-Yandex-Weather-Key": apiKey },
-      signal: AbortSignal.timeout(8000),
-    });
+    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
     if (!response.ok) {
-      return json(response.status === 401 || response.status === 403 ? 503 : 502, {
-        error: "Yandex Weather provider request failed",
-        provider_status: response.status,
-      });
+      return json(502, { error: "ECMWF Open-Meteo provider request failed", provider_status: response.status });
     }
     const data = await response.json();
-    const fact = data.fact ?? {};
-    const forecasts = Array.isArray(data.forecasts) ? data.forecasts : [];
-    if (typeof fact.temp !== "number" || forecasts.length === 0) {
-      return json(502, { error: "Yandex Weather returned an incomplete forecast" });
+    const current = data.current ?? {};
+    const daily = data.daily ?? {};
+    const dates = Array.isArray(daily.time) ? daily.time : [];
+    const highs = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+    const lows = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+    const codes = Array.isArray(daily.weather_code) ? daily.weather_code : [];
+    if (typeof current.temperature_2m !== "number" || dates.length === 0 ||
+        highs.length !== dates.length || lows.length !== dates.length || codes.length !== dates.length) {
+      return json(502, { error: "ECMWF provider returned an incomplete forecast" });
     }
 
-    const daysOut = forecasts.slice(0, days).map((forecast: Record<string, any>) => {
-      const part = forecast.parts?.day ?? forecast.parts?.day_short ?? {};
-      return {
-        date: forecast.date,
-        high: typeof part.temp_max === "number" ? part.temp_max : part.temp,
-        low: typeof part.temp_min === "number" ? part.temp_min : part.temp,
-        code: conditionCodes[String(part.condition ?? "")] ?? 3,
-      };
-    });
-
     return json(200, {
-      source: "yandex",
-      current: fact.temp,
-      code: conditionCodes[String(fact.condition ?? "")] ?? 3,
-      isDay: String(fact.daytime ?? "d") !== "n",
-      feelsLike: typeof fact.feels_like === "number" ? fact.feels_like : null,
-      humidity: typeof fact.humidity === "number" ? fact.humidity : null,
-      windSpeed: typeof fact.wind_speed === "number" ? fact.wind_speed : null,
-      pressure: typeof fact.pressure_mm === "number" ? fact.pressure_mm : null,
-      days: daysOut,
+      source: "ecmwf",
+      current: current.temperature_2m,
+      code: typeof current.weather_code === "number" ? current.weather_code : 3,
+      isDay: current.is_day === 1,
+      feelsLike: typeof current.apparent_temperature === "number" ? current.apparent_temperature : null,
+      humidity: typeof current.relative_humidity_2m === "number" ? current.relative_humidity_2m : null,
+      windSpeed: typeof current.wind_speed_10m === "number" ? current.wind_speed_10m : null,
+      pressure: typeof current.pressure_msl === "number" ? current.pressure_msl : null,
+      days: dates.map((date: string, index: number) => ({
+        date,
+        high: highs[index],
+        low: lows[index],
+        code: codes[index],
+      })),
+      attribution: "Weather data: ECMWF IFS via Open-Meteo (CC BY 4.0)",
+      provider: "Open-Meteo",
     });
   } catch {
-    return json(502, { error: "Yandex Weather provider timed out or is unavailable" });
+    return json(502, { error: "ECMWF forecast provider timed out or is unavailable" });
   }
 });
