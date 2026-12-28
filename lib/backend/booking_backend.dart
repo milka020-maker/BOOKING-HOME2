@@ -97,7 +97,7 @@ class BookingBackend {
     await client.auth.signOut();
   }
 
-  static Future<Map<String, dynamic>> loadYandexWeatherForecast({
+  static Future<Map<String, dynamic>> loadEcmwfWeatherForecast({
     required double latitude,
     required double longitude,
     int days = 7,
@@ -108,11 +108,11 @@ class BookingBackend {
       body: {'latitude': latitude, 'longitude': longitude, 'days': days},
     );
     if (response.status < 200 || response.status >= 300 || response.data is! Map) {
-      throw StateError('Yandex Weather returned HTTP ${response.status}.');
+      throw StateError('ECMWF forecast returned HTTP ${response.status}.');
     }
     final data = Map<String, dynamic>.from(response.data as Map);
-    if (data['source'] != 'yandex' || data['current'] is! num || data['days'] is! List) {
-      throw StateError('Yandex Weather returned an invalid forecast payload.');
+    if (data['source'] != 'ecmwf' || data['current'] is! num || data['days'] is! List) {
+      throw StateError('ECMWF forecast returned an invalid forecast payload.');
     }
     return data;
   }
