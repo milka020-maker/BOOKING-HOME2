@@ -128,4 +128,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('guest wide navigation uses native Liquid Glass selected state', (tester) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await openCatalog(tester);
+
+    expect(find.text('Поиск'), findsOneWidget);
+    expect(find.text('Отчёты'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Поиск')).style?.color, guestAccent);
+    expect(find.byType(LiquidGlassContainer).evaluate().length, greaterThanOrEqualTo(2));
+    expect(tester.takeException(), isNull);
+  });
+
 }
