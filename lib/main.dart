@@ -6195,9 +6195,9 @@ class _AuthDialogState extends State<AuthDialog> {
           e.toString().toLowerCase().contains('invalid login credentials');
       setState(() {
         _error = invalidCredentials
-            ? 'Не удалось войти. Если email ещё не подтверждён, отправьте письмо повторно.'
+            ? 'Неверная электронная почта или пароль. Проверьте адрес, раскладку клавиатуры и регистр пароля.'
             : 'Ошибка авторизации: $e';
-        _showResendConfirmation = !_createAccount && invalidCredentials;
+        _showResendConfirmation = false;
       });
       AppLog.add('Ошибка авторизации', e.toString());
     } finally {
@@ -6273,6 +6273,9 @@ class _AuthDialogState extends State<AuthDialog> {
                     TextField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
+                      textCapitalization: TextCapitalization.none,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autofillHints: const [AutofillHints.email],
                       decoration: const InputDecoration(labelText: 'Электронная почта'),
                     ),
@@ -6280,6 +6283,9 @@ class _AuthDialogState extends State<AuthDialog> {
                     TextField(
                       controller: _password,
                       obscureText: true,
+                      textCapitalization: TextCapitalization.none,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       autofillHints: [_createAccount ? AutofillHints.newPassword : AutofillHints.password],
                       decoration: const InputDecoration(labelText: 'Пароль'),
                     ),
