@@ -86,3 +86,5 @@ jobs:
           name: booking-home-premium-owner-ios-ipa
           if-no-files-found: error
           path: Booking-Home-Premium-Owner-iOS-unsigned.ipa
+
+# Build trigger requested on 2026-12-29
