@@ -3,6 +3,9 @@ run-name: "BOOKING HOME PREMIUM Guest IPA #${{ github.run_number }}"
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - foundation/booking-home-platform
 
 permissions:
   contents: read
