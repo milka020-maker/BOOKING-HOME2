@@ -554,6 +554,49 @@ class LiquidGlassCard extends StatelessWidget {
   }
 }
 
+/// Reusable native Liquid Glass action control for page toolbars and inline actions.
+class LiquidGlassIconButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final Widget icon;
+  final String? tooltip;
+  final BoxConstraints? constraints;
+  final EdgeInsetsGeometry padding;
+  final VisualDensity? visualDensity;
+  final Color? glassTint;
+
+  const LiquidGlassIconButton({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.constraints,
+    this.padding = const EdgeInsets.all(8),
+    this.visualDensity,
+    this.glassTint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = isOwnerBuild ? ownerAppleGreen : guestAccent;
+    return LiquidGlassContainer(
+      config: LiquidGlassConfig(
+        effect: CNGlassEffect.regular,
+        shape: CNGlassEffectShape.capsule,
+        tint: glassTint ?? accent.withValues(alpha: .12),
+        interactive: onPressed != null,
+      ),
+      child: LiquidGlassIconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        constraints: constraints,
+        padding: padding,
+        visualDensity: visualDensity,
+        icon: icon,
+      ),
+    );
+  }
+}
+
 class Stay {
   final String title, place, displayPrice, details;
   final String description;
@@ -1800,7 +1843,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
               const Text('Ваша оценка', style: TextStyle(color: muted, fontSize: 12)),
               const SizedBox(height: 7),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (index) =>
-                IconButton(
+                LiquidGlassIconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setDialogState(() => rating = index + 1),
                   icon: Icon(CupertinoIcons.star_fill, color: index < rating ? const Color(0xFFFFC84A) : Colors.white24, size: 28),
@@ -1867,10 +1910,10 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
       body: SafeArea(child: Column(children: [
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
           Row(children: [
-            IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
+            LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
             const Expanded(child: Text('Отзывы', textAlign: TextAlign.center,
               style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
-            IconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
+            LiquidGlassIconButton(onPressed: _loadReviews, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
           ]),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null) InfoPanel('Не удалось загрузить отзывы', _error!),
@@ -2382,7 +2425,7 @@ class _BookingPageState extends State<BookingPage> {
           const Expanded(child: Text('Выберите даты',
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 13, fontWeight: FontWeight.w700))),
-          IconButton(
+          LiquidGlassIconButton(
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
@@ -2390,7 +2433,7 @@ class _BookingPageState extends State<BookingPage> {
             icon: const Icon(CupertinoIcons.chevron_left, size: 18),
           ),
           Text(_monthName(visibleMonth), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
-          IconButton(
+          LiquidGlassIconButton(
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
@@ -2485,7 +2528,7 @@ class _BookingPageState extends State<BookingPage> {
     body: SafeArea(child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 18), children: [
         Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
+          LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Бронирование', textAlign: TextAlign.center,
             style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
@@ -2500,13 +2543,13 @@ class _BookingPageState extends State<BookingPage> {
           child: Row(children: [
             const Text('Гости', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const Spacer(),
-            IconButton(
+            LiquidGlassIconButton(
               visualDensity: VisualDensity.compact,
               onPressed: guests > 1 ? () => setState(() => guests--) : null,
               icon: const Icon(CupertinoIcons.minus_circle, size: 21),
             ),
             Text('$guests ${guests == 1 ? 'гость' : 'гостей'}', style: const TextStyle(fontSize: 11)),
-            IconButton(
+            LiquidGlassIconButton(
               visualDensity: VisualDensity.compact,
               onPressed: guests < widget.stay.maxGuests ? () => setState(() => guests++) : null,
               icon: const Icon(CupertinoIcons.add_circled, size: 21),
@@ -2821,7 +2864,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     body: SafeArea(child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(15, 6, 15, 16), children: [
         Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
+          LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back, size: 20)),
           const Expanded(child: Text('Детали сервиса', textAlign: TextAlign.center,
             style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 16, fontWeight: FontWeight.w700))),
           const SizedBox(width: 44),
@@ -3306,13 +3349,13 @@ class _OwnerPageState extends State<OwnerPage> {
               ),
             ),
           const SizedBox(width: 4),
-          IconButton(
+          LiquidGlassIconButton(
             onPressed: () => _openReservations('уведомления'),
             tooltip: 'Уведомления',
             icon: const Icon(CupertinoIcons.bell, size: 20),
           ),
           if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
-          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
+          LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
         const SizedBox(height: 15),
@@ -3560,11 +3603,11 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
     padding: const EdgeInsets.all(18),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context),
+        LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context),
           icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton(onPressed: _loading ? null : _load,
+        LiquidGlassIconButton(onPressed: _loading ? null : _load,
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
       const InfoPanel('Заказы после полной оплаты',
@@ -3815,9 +3858,9 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                           child: Image.network(photo['url'].toString(), fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const ColoredBox(
                               color: panel, child: Icon(CupertinoIcons.photo, color: muted)))),
-                        Positioned(right: 2, top: 2, child: IconButton(
+                        Positioned(right: 2, top: 2, child: LiquidGlassIconButton(
                           visualDensity: VisualDensity.compact,
-                          style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                          glassTint: const Color(0xAA101010),
                           onPressed: busy ? null : () async {
                             setDialogState(() => busy = true);
                             try {
@@ -3838,7 +3881,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                           icon: const Icon(CupertinoIcons.xmark, size: 15, color: Colors.white),
                         )),
                         Positioned(left: 1, bottom: 1, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(
+                          LiquidGlassIconButton(
                             visualDensity: VisualDensity.compact,
                             style: IconButton.styleFrom(backgroundColor: Colors.black87),
                             onPressed: busy || photoIndex == 0 ? null : () async {
@@ -3864,7 +3907,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                             },
                             icon: const Icon(CupertinoIcons.arrow_up, size: 13, color: Colors.white),
                           ),
-                          IconButton(
+                          LiquidGlassIconButton(
                             visualDensity: VisualDensity.compact,
                             style: IconButton.styleFrom(backgroundColor: Colors.black87),
                             onPressed: busy || photoIndex == photos.length - 1 ? null : () async {
@@ -3994,10 +4037,10 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
     padding: const EdgeInsets.all(18),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+        LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
+        LiquidGlassIconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Каталог владельца недоступен', _error!),
@@ -4178,7 +4221,7 @@ class _ReservationChatPageState extends State<ReservationChatPage> {
                 border: InputBorder.none,
               ),
             )),
-            IconButton(
+            LiquidGlassIconButton(
               onPressed: _sending || _error != null ? null : _send,
               icon: _sending
                 ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
@@ -4271,10 +4314,10 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
     padding: const EdgeInsets.all(18),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+        LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Бронирования', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
+        LiquidGlassIconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Очередь заявок недоступна', _error!),
@@ -4598,10 +4641,10 @@ class _CalendarPageState extends State<CalendarPage> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+          LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
           const Expanded(child: Text('Календарь доступности', textAlign: TextAlign.center,
             style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
-          IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
+          LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
             icon: const Icon(CupertinoIcons.refresh)),
         ]),
         if (_loading) const Center(child: CupertinoActivityIndicator()),
@@ -4625,11 +4668,11 @@ class _CalendarPageState extends State<CalendarPage> {
             padding: const EdgeInsets.all(12), radius: 20, blur: 17,
             child: Column(children: [
               Row(children: [
-                IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+                LiquidGlassIconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
                   icon: const Icon(CupertinoIcons.chevron_left, size: 18)),
                 Expanded(child: Text(monthLabel, textAlign: TextAlign.center,
                   style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 15, fontWeight: FontWeight.w800))),
-                IconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+                LiquidGlassIconButton(onPressed: _loading ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
                   icon: const Icon(CupertinoIcons.chevron_right, size: 18)),
               ]),
               const SizedBox(height: 6),
@@ -4892,10 +4935,10 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
     children: [
       Row(children: [
-        IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+        LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Услуги владельца', textAlign: TextAlign.center,
           style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
-        IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
+        LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
       const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 11)),
@@ -4930,7 +4973,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
                 ? null
                 : (value) => _toggle(service, value),
           ),
-          IconButton(onPressed: () => _edit(service), tooltip: 'Редактировать',
+          LiquidGlassIconButton(onPressed: () => _edit(service), tooltip: 'Редактировать',
             icon: const Icon(CupertinoIcons.pencil, size: 18)),
         ]),
       )),
@@ -5227,7 +5270,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
     Row(children: [
       Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
       if (refreshing) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
-      IconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
+      LiquidGlassIconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
     Row(children: [
       const Icon(CupertinoIcons.location, size: 14, color: muted),
@@ -5510,10 +5553,10 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(18), children: [
     Row(children: [
-      IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
+      LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
       const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
         style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
-      IconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
+      LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     const InfoPanel('Как работает агент',
       'Сохраняешь публичные объявления конкурентов, агент проверяет страницу и фиксирует найденную цену с датой, ссылкой и фрагментом доказательства. Он не меняет тарифы автоматически. Цена за сутки, вместимость и наличие требуют подтверждения, если источник не указывает их явно.'),
@@ -5623,7 +5666,7 @@ class _BookingListPageState extends State<BookingListPage> {
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
     Row(children: [
       const Expanded(child: Text('Мои бронирования', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold))),
-      IconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
+      LiquidGlassIconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     if (_loading) const LinearProgressIndicator(),
     if (_error != null) InfoPanel('Не удалось загрузить бронирования', _error!),
