@@ -6,6 +6,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
@@ -871,89 +872,121 @@ class _HomePageState extends State<HomePage> {
                           ),
                         )
                       : const BoxDecoration(color: Color(0xFF252A32)),
-          child: SafeArea(child: Column(children: [
-          Expanded(child: Row(children: [
-            if (wide) LiquidGlassContainer(
-              config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 22, interactive: true),
-              child: Container(
-                  width: 92,
-                  decoration: const BoxDecoration(color: Color(0x160D1625)),
-                  child: SafeArea(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(5, (index) {
-                        const guestIcons = [
-                          CupertinoIcons.search, CupertinoIcons.calendar,
-                          CupertinoIcons.cloud_sun, CupertinoIcons.person,
-                          CupertinoIcons.doc_text,
-                        ];
-                        const guestActiveIcons = [
-                          CupertinoIcons.search, CupertinoIcons.calendar,
-                          CupertinoIcons.cloud_sun_fill, CupertinoIcons.person_crop_circle_fill,
-                          CupertinoIcons.doc_text_fill,
-                        ];
-                        const ownerIcons = [
-                          CupertinoIcons.house, CupertinoIcons.calendar,
-                          CupertinoIcons.cube_box, CupertinoIcons.chart_bar,
-                          CupertinoIcons.person,
-                        ];
-                        const guestLabels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
-                        const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
-                        final icons = owner ? ownerIcons : guestIcons;
-                        final labels = owner ? ownerLabels : guestLabels;
-                        final selected = tab == index;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(76, 64),
-                            onPressed: () {
-                              AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
-                              setState(() => tab = index);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              width: 76,
-                              height: 64,
-                              decoration: BoxDecoration(
-                                color: selected ? (owner ? const Color(0x339BDC4A) : const Color(0x553478F6)) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(17),
-                                
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (owner)
-                                    _AppleNavGlyph(
-                                      icon: icons[index],
-                                      selected: selected,
-                                      accentColor: ownerAppleGreen,
-                                    )
-                                  else
-                                    _AppleNavGlyph(
-                                      icon: selected ? guestActiveIcons[index] : icons[index],
-                                      selected: selected,
+          child: SafeArea(
+            child: Row(
+              children: [
+                if (wide)
+                  LiquidGlassContainer(
+                    config: const LiquidGlassConfig(
+                      effect: CNGlassEffect.regular,
+                      shape: CNGlassEffectShape.rect,
+                      cornerRadius: 22,
+                      interactive: true,
+                    ),
+                    child: Container(
+                      width: 92,
+                      decoration: const BoxDecoration(color: Color(0x160D1625)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(5, (index) {
+                          const guestIcons = [
+                            CupertinoIcons.search,
+                            CupertinoIcons.calendar,
+                            CupertinoIcons.cloud_sun,
+                            CupertinoIcons.person,
+                            CupertinoIcons.doc_text,
+                          ];
+                          const guestActiveIcons = [
+                            CupertinoIcons.search,
+                            CupertinoIcons.calendar,
+                            CupertinoIcons.cloud_sun_fill,
+                            CupertinoIcons.person_crop_circle_fill,
+                            CupertinoIcons.doc_text_fill,
+                          ];
+                          const ownerIcons = [
+                            CupertinoIcons.house,
+                            CupertinoIcons.calendar,
+                            CupertinoIcons.cube_box,
+                            CupertinoIcons.chart_bar,
+                            CupertinoIcons.person,
+                          ];
+                          const guestLabels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
+                          const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
+                          final icons = owner ? ownerIcons : guestIcons;
+                          final labels = owner ? ownerLabels : guestLabels;
+                          final selected = tab == index;
+                          final icon = owner
+                              ? icons[index]
+                              : selected ? guestActiveIcons[index] : icons[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: CupertinoButton(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(76, 64),
+                              onPressed: () {
+                                AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
+                                setState(() => tab = index);
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                width: 76,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? (owner ? const Color(0x339BDC4A) : const Color(0x553478F6))
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(17),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      icon,
+                                      size: 23,
+                                      color: selected
+                                          ? (owner ? ownerAppleGreen : guestAccent)
+                                          : Colors.white70,
                                     ),
-                                  const SizedBox(height: 5),
-                                  Text(labels[index], maxLines: 1,
-                                    style: TextStyle(fontFamily: isOwnerBuild ? 'Inter' : null, fontSize: 9,
-                                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                                      color: selected ? (owner ? ownerAppleGreen : guestAccent) : Colors.white70)),
-                                ],
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      labels[index],
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontFamily: isOwnerBuild ? 'Inter' : null,
+                                        fontSize: 9,
+                                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                        color: selected
+                                            ? (owner ? ownerAppleGreen : guestAccent)
+                                            : Colors.white70,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      }),
+                          );
+                        }),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                Expanded(child: pages[tab]),
+              ],
             ),
-            Expanded(child: pages[tab]),
-          ])),
-        ]))),
-        bottomNavigationBar: wide ? null : _ReferenceGlassBottomNav(owner: owner, currentIndex: tab, onTap: (index) { AppLog.userAction(owner ? 'Навигация владельца' : 'Навигация', 'Открыт раздел: ${index + 1}'); setState(() => tab = index); }),
+          ),
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : _ReferenceGlassBottomNav(
+                owner: owner,
+                currentIndex: tab,
+                onTap: (index) {
+                  AppLog.userAction(
+                    owner ? 'Навигация владельца' : 'Навигация',
+                    'Открыт раздел: ${index + 1}',
+                  );
+                  setState(() => tab = index);
+                },
+              ),
       ),
     );
   }
@@ -2593,70 +2626,35 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         : initialValue.isAfter(maximum)
             ? maximum
             : initialValue;
+    var selected = initial;
 
     final value = await showCupertinoModalPopup<DateTime>(
       context: context,
-      builder: (pickerContext) {
-        var selected = initial;
-        return LiquidGlassContainer(
-          config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 24, interactive: true),
-          child: Container(
-              width: MediaQuery.sizeOf(pickerContext).width,
-              color: const Color(0x100D1625),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: () => Navigator.pop(pickerContext),
-                            child: const Text('Отмена'),
-                          ),
-                          const Expanded(
-                            child: Text(
-                              'Выберите дату',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: isOwnerBuild ? 'Manrope' : null,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: () => Navigator.pop(pickerContext, selected),
-                            child: const Text('Готово'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      height: 216,
-                      child: CupertinoDatePicker(
-                        mode: CupertinoDatePickerMode.date,
-                        initialDateTime: initial,
-                        minimumDate: minimum,
-                        maximumDate: maximum,
-                        onDateTimeChanged: (date) {
-                          selected = DateTime(date.year, date.month, date.day);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      builder: (pickerContext) => CupertinoActionSheet(
+        title: const Text('Выберите дату'),
+        actions: [
+          SizedBox(
+            height: 216,
+            child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.date,
+              initialDateTime: initial,
+              minimumDate: minimum,
+              maximumDate: maximum,
+              onDateTimeChanged: (date) {
+                selected = DateTime(date.year, date.month, date.day);
+              },
             ),
           ),
-        );
-      },
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(pickerContext, selected),
+            child: const Text('Готово'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(pickerContext),
+          child: const Text('Отмена'),
+        ),
+      ),
     );
 
     if (value == null || !mounted) return;
@@ -2673,42 +2671,41 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
   }
 
   Future<void> _chooseTime({required bool returning}) async {
-    final current = returning ? (_returnTime ?? TimeOfDay.now()) : (_pickupTime ?? TimeOfDay.now());
+    final current = returning
+        ? (_returnTime ?? TimeOfDay.now())
+        : (_pickupTime ?? TimeOfDay.now());
     final now = DateTime.now();
     final initial = DateTime(now.year, now.month, now.day, current.hour, current.minute);
+    var selected = current;
+
     final value = await showCupertinoModalPopup<TimeOfDay>(
       context: context,
-      builder: (pickerContext) {
-        var selected = current;
-        return LiquidGlassContainer(
-          config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 24, interactive: true),
-          child: Container(
-              width: MediaQuery.sizeOf(pickerContext).width,
-              color: const Color(0x100D1625),
-              child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(children: [
-                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext),
-                  child: const Text('Отмена')),
-                const Expanded(child: Text('Выберите время', textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontWeight: FontWeight.w700))),
-                CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(pickerContext, selected),
-                  child: const Text('Готово')),
-              ]),
-            ),
-            SizedBox(height: 216, child: CupertinoDatePicker(
+      builder: (pickerContext) => CupertinoActionSheet(
+        title: const Text('Выберите время'),
+        actions: [
+          SizedBox(
+            height: 216,
+            child: CupertinoDatePicker(
               mode: CupertinoDatePickerMode.time,
               initialDateTime: initial,
               use24hFormat: false,
-              onDateTimeChanged: (date) => selected = TimeOfDay(hour: date.hour, minute: date.minute),
-            )),
-          ])),
+              onDateTimeChanged: (date) {
+                selected = TimeOfDay(hour: date.hour, minute: date.minute);
+              },
             ),
           ),
-        );
-      },
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(pickerContext, selected),
+            child: const Text('Готово'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(pickerContext),
+          child: const Text('Отмена'),
+        ),
+      ),
     );
+
     if (value == null || !mounted) return;
     setState(() {
       if (returning) {
