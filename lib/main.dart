@@ -718,6 +718,7 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
           CNTabBarItem(label: item.$1, icon: CNSymbol(item.$2, size: 20)),
       ],
       iconSize: 20,
+      tint: owner ? ownerAppleGreen : guestAccent,
       currentIndex: currentIndex,
       onTap: onTap,
     );
@@ -896,8 +897,7 @@ class _HomePageState extends State<HomePage> {
                             CupertinoIcons.calendar,
                             CupertinoIcons.cube_box,
                             CupertinoIcons.chart_bar,
-                            CupertinoIcons.person,
-                          ];
+                            CupertinoIcons.person,                          ];
                           const guestLabels = ['Поиск', 'Брони', 'Погода', 'Профиль', 'Отчёты'];
                           const ownerLabels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
                           final icons = owner ? ownerIcons : guestIcons;
@@ -1796,8 +1796,7 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
       int rating = 5;
       String? validationError;
       final draft = await showCupertinoDialog<ReviewDraft>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
+        context: context,        builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
             title: const Text('Оставить отзыв'),
             content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -2696,8 +2695,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
         ? (_returnTime ?? TimeOfDay.now())
         : (_pickupTime ?? TimeOfDay.now());
     final now = DateTime.now();
-    final initial = DateTime(now.year, now.month, now.day, current.hour, current.minute);
-    var selected = current;
+    final initial = DateTime(now.year, now.month, now.day, current.hour, current.minute);    var selected = current;
 
     final value = await showCupertinoModalPopup<TimeOfDay>(
       context: context,
@@ -3596,8 +3594,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
       _error = e.toString();
       AppLog.add('Ошибка загрузки заказов продуктов владельца', _error!);
     } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+      if (mounted) setState(() => _loading = false);    }
   }
 
   @override
@@ -4496,8 +4493,7 @@ class CalendarPage extends StatefulWidget {
 
 class _CalendarPageState extends State<CalendarPage> {
   bool _loading = false;
-  String? _error;
-  List<Map<String, dynamic>> _apartments = const [];
+  String? _error;  List<Map<String, dynamic>> _apartments = const [];
   List<Map<String, dynamic>> _blockedRanges = const [];
   List<Map<String, dynamic>> _bookedRanges = const [];
   String? _selectedApartmentId;
@@ -5396,8 +5392,7 @@ class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+  Widget build(BuildContext context) {    final size = MediaQuery.sizeOf(context);
     final report = AppLog.report(size: size);
     final bookings = AppLog.events.where((e) => e.contains('Создание DEMO-брони')).length;
     return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), children: [
@@ -6296,8 +6291,7 @@ class AppLog {
       ..writeln('Persisted events: ${events.length} / 1000')
       ..writeln('--- EVENT LOG ---');
     for (final e in events) { b.writeln(e); }
-    return b.toString();
-  }
+    return b.toString();  }
 }
 
 class GlobalDiagnosticsInput extends StatelessWidget {
