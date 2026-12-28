@@ -1341,69 +1341,68 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Image.asset(
-                      'assets/branding/IMG_1190.PNG',
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, __, ___) => const Text(
-                        'BOOKING HOME',
-                        style: TextStyle(fontFamily: 'Manrope', fontSize: 16,
-                          fontWeight: FontWeight.w800, letterSpacing: 1.15, color: Colors.white),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Image.asset(
+                            'assets/branding/IMG_1190.PNG',
+                            width: 218,
+                            height: 62,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (_, __, ___) => const Text(
+                              '⌂  BOOKING HOME  PREMIUM',
+                              style: TextStyle(fontFamily: 'Manrope', fontSize: 17,
+                                fontWeight: FontWeight.w800, letterSpacing: .5, color: Colors.white),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      LiquidGlassContainer(
+                        config: const LiquidGlassConfig(
+                          effect: CNGlassEffect.regular,
+                          shape: CNGlassEffectShape.rect,
+                          cornerRadius: 28,
+                          interactive: true,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          child: HomeWeatherChip(onTap: onWeatherTap),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 7),
-                  LiquidGlassContainer(
-                    config: const LiquidGlassConfig(
-                      effect: CNGlassEffect.regular,
-                      shape: CNGlassEffectShape.rect,
-                      cornerRadius: 24,
-                      interactive: true,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                      child: HomeWeatherChip(onTap: onWeatherTap),
-                    ),
-                  ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 19),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 2),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Добро пожаловать\nв город Бухара',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 29,
-                            height: 1.02, letterSpacing: -.7, fontWeight: FontWeight.w800, color: Colors.white)),
+                        Text('Частные апартаменты\nв Узбекистане',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 25,
+                            height: 1.04, letterSpacing: -.55, fontWeight: FontWeight.w800, color: Colors.white)),
                         SizedBox(height: 9),
                         SizedBox(
-                          width: 220,
-                          height: 2,
+                          width: 30,
+                          height: 3,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Color(0x001F7AFF),
-                                  Color(0xCC8CBFFF),
-                                  Color(0xFF3478F6),
-                                  Color(0xCC8CBFFF),
-                                  Color(0x001F7AFF),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(color: Color(0x553478F6), blurRadius: 10, spreadRadius: 1),
-                              ],
+                              color: Color(0xFF42D5F5),
+                              borderRadius: BorderRadius.all(Radius.circular(3)),
+                              boxShadow: [BoxShadow(color: Color(0x6642D5F5), blurRadius: 8)],
                             ),
                           ),
                         ),
                         SizedBox(height: 8),
-                        Text('Комфортные апартаменты для вашего отдыха',
+                        Text('Комфортное проживание в Бухаре',
                           maxLines: 1,
                           softWrap: false,
-                          textAlign: TextAlign.center,
+                          textAlign: TextAlign.left,
                           style: TextStyle(fontFamily: 'Inter', color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
                       ],
                     ),
