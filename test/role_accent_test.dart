@@ -45,8 +45,13 @@ void main() {
     expect(find.text('Главная'), findsOneWidget);
     expect(find.byType(CNTabBar), findsNothing);
     expect(find.byType(LiquidGlassContainer), findsWidgets);
-    final selectedOwnerIcon = tester.widget<Icon>(find.byIcon(CupertinoIcons.house));
-    expect(selectedOwnerIcon.color, ownerAppleGreen);
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is Icon &&
+          widget.icon == CupertinoIcons.house &&
+          widget.color == ownerAppleGreen),
+      findsAtLeastNWidgets(1),
+    );
     expect(tester.takeException(), isNull);
   });
 
