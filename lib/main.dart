@@ -710,9 +710,10 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: LiquidGlassContainer(
-          config: const LiquidGlassConfig(
+          config: LiquidGlassConfig(
             effect: CNGlassEffect.regular,
             shape: CNGlassEffectShape.capsule,
+            tint: (owner ? ownerAppleGreen : const Color(0xFF6AA7FF)).withValues(alpha: .075),
             interactive: true,
           ),
           child: SizedBox(
