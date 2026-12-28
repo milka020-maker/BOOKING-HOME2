@@ -686,9 +686,6 @@ const stays = [
   Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
-/// Shared bottom navigation: one native Liquid Glass capsule and native glass
-/// selected-state surfaces. Labels, tap actions and long-press booking menu
-/// remain the same as the existing app.
 class _ReferenceGlassBottomNav extends StatelessWidget {
   final bool owner;
   final int currentIndex;
@@ -697,116 +694,31 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = owner
-        ? const ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль']
-        : const ['Поиск', 'Брони', 'Погода', 'Профиль'];
-    final icons = owner
-        ? const [CupertinoIcons.house_fill, CupertinoIcons.calendar, CupertinoIcons.cube_box_fill, CupertinoIcons.chart_bar_fill, CupertinoIcons.person_crop_circle]
-        : const [CupertinoIcons.search, CupertinoIcons.calendar, CupertinoIcons.cloud_sun, CupertinoIcons.person_crop_circle];
-    final accent = owner ? ownerAppleGreen : const Color(0xFF6AA7FF);
+    final items = owner
+        ? [
+            ('Главная', 'house.fill'),
+            ('Брони', 'calendar'),
+            ('Сервисы', 'shippingbox.fill'),
+            ('Отчёты', 'chart.bar.fill'),
+            ('Профиль', 'person.crop.circle'),
+          ]
+        : [
+            ('Поиск', 'magnifyingglass'),
+            ('Брони', 'calendar'),
+            ('Погода', 'cloud.sun'),
+            ('Профиль', 'person.crop.circle'),
+          ];
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: LiquidGlassContainer(
-          config: LiquidGlassConfig(
-            effect: CNGlassEffect.regular,
-            shape: CNGlassEffectShape.capsule,
-            tint: (owner ? ownerAppleGreen : const Color(0xFF6AA7FF)).withValues(alpha: .075),
-            interactive: true,
-          ),
-          child: SizedBox(
-            height: 76,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-              child: Row(
-                children: List.generate(labels.length, (index) {
-                  final selected = currentIndex == index;
-                  return Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onTap(index),
-                      onLongPress: !owner && index == 1
-                          ? () => showDialog<void>(
-                                context: context,
-                                barrierColor: Colors.black.withValues(alpha: .24),
-                                builder: (context) => Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                                    child: LiquidGlassSurface(
-                                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-                                      radius: 28,
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const Text('Брони', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                                          ...[(CupertinoIcons.calendar, 'Мои бронирования'), (CupertinoIcons.plus_circle, 'Новое бронирование'), (CupertinoIcons.clock, 'История'), (CupertinoIcons.bell, 'Уведомления')].map((entry) => CupertinoButton(
-                                            padding: const EdgeInsets.symmetric(vertical: 8),
-                                            onPressed: () { Navigator.pop(context); onTap(1); },
-                                            child: Row(children: [Icon(entry.$1, color: Colors.white, size: 23), const SizedBox(width: 12), Expanded(child: Text(entry.$2, style: const TextStyle(color: Colors.white, fontSize: 15)))]),
-                                          )),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                          : null,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 240),
-                        curve: Curves.easeOutCubic,
-                        margin: EdgeInsets.symmetric(horizontal: selected ? 1 : 3),
-                        child: selected
-                            ? LiquidGlassContainer(
-                                config: LiquidGlassConfig(
-                                  effect: CNGlassEffect.regular,
-                                  shape: CNGlassEffectShape.capsule,
-                                  tint: accent.withValues(alpha: owner ? .24 : .13),
-                                  interactive: true,
-                                ),
-                                child: AnimatedScale(
-                                  scale: selected ? 1.035 : 1.0,
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
-                                  child: _navItem(icons[index], labels[index], true, accent),
-                                ),
-                              )
-                            : AnimatedScale(
-                                scale: 1.0,
-                                duration: const Duration(milliseconds: 220),
-                                curve: Curves.easeOutCubic,
-                                child: _navItem(icons[index], labels[index], false, accent),
-                              ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return CNTabBar(
+      items: [
+        for (final item in items)
+          CNTabBarItem(label: item.$1, icon: CNSymbol(item.$2)),
+      ],
+      currentIndex: currentIndex,
+      onTap: onTap,
     );
   }
-
-  Widget _navItem(IconData icon, String label, bool selected, Color accent) => SizedBox(
-    height: 68,
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: selected ? 26 : 23,
-          color: selected ? accent : Colors.white.withValues(alpha: .82)),
-        const SizedBox(height: 4),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? accent : Colors.white.withValues(alpha: .82))),
-      ],
-    ),
-  );
 }
-
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override
