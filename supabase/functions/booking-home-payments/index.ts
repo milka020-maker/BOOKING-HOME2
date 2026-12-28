@@ -154,6 +154,9 @@ Deno.serve(async (request: Request) => {
       if (!Number.isSafeInteger(Number(params.amount)) || !payable(reservation, Number(params.amount))) {
         return response(200, paymeError(payload.id, -31001, "Неверная сумма или бронирование недоступно"));
       }
+      const { data: activeAttempt } = await admin.from("booking_payment_attempts").select("id")
+        .eq("reservation_id", reservation.id).eq("state", 1).maybeSingle();
+      if (activeAttempt) return response(200, paymeError(payload.id, -31008, "Для бронирования уже создана ожидающая транзакция"));
       return response(200, paymeOk(payload.id, { allow: true }));
     }
     if (method === "CreateTransaction") {
@@ -176,6 +179,9 @@ Deno.serve(async (request: Request) => {
         if (Number(existing.state) < 0) return response(200, paymeError(payload.id, -31008, "Транзакция отменена"));
         return response(200, paymeOk(payload.id, { create_time: Number(existing.provider_created_at), transaction: String(existing.id), state: Number(existing.state) }));
       }
+      const { data: activeAttempt } = await admin.from("booking_payment_attempts").select("id")
+        .eq("reservation_id", reservation.id).eq("state", 1).maybeSingle();
+      if (activeAttempt) return response(200, paymeError(payload.id, -31008, "Для бронирования уже создана ожидающая транзакция"));
       const { data: attempt, error: insertError } = await admin.from("booking_payment_attempts").insert({
         provider: "payme",
         provider_transaction_id: transactionId,
@@ -301,15 +307,16 @@ Deno.serve(async (request: Request) => {
     return response(200, {
       click_trans_id: Number.isFinite(clickId) ? clickId : clickTransId,
       merchant_trans_id: merchantTransId,
-      ...(prepareId ? { merchant_prepare_id: prepareId } : {}),
-      ...(actionNumber === 1 ? { merchant_confirm_id: prepareId ?? null } : {}),
+      ...(actionNumber === 1
+        ? { merchant_confirm_id: code === 0 ? prepareId ?? null : null }
+        : (prepareId ? { merchant_prepare_id: prepareId } : {})),
       error: code,
       error_note: note,
     });
   }
   if (!clickSecret || !configuredServiceId) return clickError(-1, "Click merchant is not configured");
   if (serviceId !== configuredServiceId) return clickError(-1, "Invalid service_id");
-  if (!clickTransId || !merchantTransId || amountMinor === null || !signTime || !sign) return clickError(-2, "Invalid request parameters");
+  if (!clickTransId || !merchantTransId || !amountRaw || !action || amountMinor === null || !signTime || !sign) return clickError(-2, "Invalid request parameters");
   if (![0, 1].includes(actionNumber)) return clickError(-3, "Invalid action");
   const signatureParts = [clickTransId, serviceId, clickSecret, merchantTransId];
   if (actionNumber === 1) signatureParts.push(get("merchant_prepare_id"));
@@ -337,6 +344,9 @@ Deno.serve(async (request: Request) => {
       if (Number(existing.state) < 0) return clickError(-9, "Transaction cancelled");
       return clickError(0, "Success", Number(existing.id));
     }
+    const { data: activeAttempt } = await admin.from("booking_payment_attempts").select("id")
+      .eq("reservation_id", reservation.id).eq("state", 1).maybeSingle();
+    if (activeAttempt) return clickError(-9, "Another payment attempt is already pending");
     const { data: attempt, error: insertError } = await admin.from("booking_payment_attempts").insert({
       provider: "click",
       provider_transaction_id: clickTransId,
