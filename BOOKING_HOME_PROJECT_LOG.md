@@ -157,3 +157,17 @@
 - Официальный Opto Go partner API/доступ не подтверждён; публичные оценки не являются подтверждением остатка или точной цены.
 - Точная визуальная приёмка Owner на iPhone/iPad и сравнение с утверждённым мастер-референсом не выполнены.
 - Owner IPA после коммитов `73953a1`, `59e8887`, `6a7de43` не запускалась; сборка запрещена до завершения согласованных работ и отдельного разрешения.
+
+
+## 12. Owner wide-navigation validation correction — 2026-12-28
+
+- Исходный Owner wide-nav test ожидал `CNTabBar`, хотя фактическая согласованная реализация широкого интерфейса — вертикальная `LiquidGlassContainer`; дизайн приложения не менялся.
+- Тест исправлен: проверяет отсутствие `CNTabBar`, наличие `LiquidGlassContainer` и зелёный цвет выбранной иконки Owner.
+- Последовательно устранены две ошибки самого теста: отсутствующий импорт `CupertinoIcons` и использование `tester.widget` при нескольких совпадающих иконках; текущая проверка использует `find.byWidgetPredicate`.
+- Коммиты тестовой коррекции: `4265b4c2e1abed13fca2cc42ff2c02cfa3008af7`, `dd05cbec4ba36731baf085f6b21943014717f132`, `fd3076b7d0ea9b7613a939cd7800675eb72ad851`. Код приложения в этих трёх коммитах не менялся.
+- Комплексная проверка на предыдущем тестовом коммите прошла: [run 52352059669](https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52352059669) — success.
+- На текущем head `fd3076b7d0ea9b7613a939cd7800675eb72ad851`:
+  - Owner-specific run [52352492657](https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52352492657): Flutter analyze и общий набор widget/unit tests прошли; отдельная проверка Owner wide navigation ещё выполняется.
+  - Full foundation run [52352492651](https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52352492651) ещё выполняется.
+- До успешного завершения обоих актуальных прогонов Owner wide-navigation validation не отмечать готовой.
+- IPA/APK build, deploy, merge и live database changes не выполнялись.
