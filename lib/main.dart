@@ -1622,10 +1622,22 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               InfoPanel('Рейтинг', widget.stay.backendId != null
                   ? 'Средняя оценка и количество отзывов загружены из серверного каталога. Подробные отзывы доступны в отдельном разделе.'
                   : 'Демонстрационный рейтинг для локальной карточки. Реальные отзывы появятся после подключения серверного каталога.'),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(context, BookingPageRoute(
-                  builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
-                icon: const Icon(CupertinoIcons.star), label: const Text('Открыть отзывы'),
+              LiquidGlassSurface(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                radius: 22,
+                blur: 16,
+                tint: const Color(0x99242F43),
+                child: CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                  minimumSize: const Size(0, 40),
+                  onPressed: () => Navigator.push(context, BookingPageRoute(
+                    builder: (_) => ApartmentReviewsPage(stay: widget.stay))),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(CupertinoIcons.star, size: 17),
+                    SizedBox(width: 7),
+                    Text('Открыть отзывы'),
+                  ]),
+                ),
               ),
             ]))),
         ]))),
