@@ -107,4 +107,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Данные и удаление'), findsOneWidget);
   });
+  testWidgets('shared action buttons render as native Liquid Glass controls', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: LiquidGlassIconButton(
+            onPressed: () => tapped = true,
+            tooltip: 'Обновить',
+            icon: const Icon(CupertinoIcons.refresh),
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.byType(LiquidGlassContainer), findsOneWidget);
+    await tester.tap(find.byTooltip('Обновить'));
+    await tester.pump();
+    expect(tapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
 }
