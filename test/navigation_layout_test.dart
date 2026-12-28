@@ -15,6 +15,9 @@ Future<void> openCatalog(WidgetTester tester) async {
 
 void main() {
   testWidgets('guest primary navigation uses the native tab bar with four destinations', (tester) async {
+    // Exercise the native Cupertino implementation instead of the host-platform blur fallback.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
