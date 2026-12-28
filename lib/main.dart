@@ -1131,7 +1131,7 @@ Future<HomeWeatherSnapshot?> loadHomeWeather() async {
 
   if (BookingBackend.isInitialized) {
     try {
-      final data = await BookingBackend.loadYandexWeatherForecast(
+      final data = await BookingBackend.loadEcmwfWeatherForecast(
         latitude: 39.7747,
         longitude: 64.4286,
         days: 1,
@@ -1147,10 +1147,10 @@ Future<HomeWeatherSnapshot?> loadHomeWeather() async {
         'code': snapshot.code,
         'isDay': snapshot.isDay,
       }));
-      AppLog.setIntegration('Weather API', 'YANDEX WEATHER', 'Bukhara current weather · cached');
+      AppLog.setIntegration('Weather API', 'ECMWF IFS / OPEN-METEO', 'Bukhara current weather · cached');
       return snapshot;
     } catch (e) {
-      AppLog.add('Yandex Weather недоступен на главном экране · резервный источник', e.toString());
+      AppLog.add('ECMWF forecast недоступен на главном экране · резервный источник', e.toString());
     }
   }
 
@@ -5416,14 +5416,14 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       var provider = 'OPEN-METEO FALLBACK';
       if (BookingBackend.isInitialized) {
         try {
-          payload = await BookingBackend.loadYandexWeatherForecast(
+          payload = await BookingBackend.loadEcmwfWeatherForecast(
             latitude: coordinates[0],
             longitude: coordinates[1],
             days: weatherForecastDays,
           );
-          provider = 'YANDEX WEATHER';
+          provider = 'ECMWF IFS / OPEN-METEO';
         } catch (e) {
-          AppLog.add('Yandex Weather недоступен · переход на резервный источник', '$city | $e');
+          AppLog.add('ECMWF forecast недоступен · переход на резервный источник', '$city | $e');
           payload = await _loadOpenMeteoPayload(client, coordinates);
         }
       } else {
@@ -6368,7 +6368,7 @@ class AppLog {
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
-    'Weather API': 'YANDEX EDGE ADAPTER · SECRET PENDING · OPEN-METEO FALLBACK',
+    'Weather API': 'ECMWF IFS EDGE ADAPTER · SECRET PENDING · OPEN-METEO FALLBACK',
     'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
