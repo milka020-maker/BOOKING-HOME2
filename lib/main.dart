@@ -6299,7 +6299,7 @@ class _AuthDialogState extends State<AuthDialog> {
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
                           onPressed: _busy ? null : _resendConfirmation,
-                          icon: const Icon(CupertinoIcons.envelope_arrow_clock, size: 16),
+                          icon: const Icon(CupertinoIcons.mail, size: 16),
                           label: const Text('Отправить письмо ещё раз'),
                         ),
                       ),
