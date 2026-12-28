@@ -2861,16 +2861,38 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
     Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
     const SizedBox(height: 6),
     Row(children: [
-      Expanded(child: OutlinedButton.icon(
-        onPressed: onDate,
-        icon: const Icon(CupertinoIcons.calendar, size: 15),
-        label: Text(_dateLabel(date), style: const TextStyle(fontSize: 10)),
+      Expanded(child: LiquidGlassSurface(
+        radius: 14,
+        blur: 14,
+        tint: const Color(0x99242F43),
+        child: CupertinoButton(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+          minimumSize: const Size(0, 44),
+          onPressed: onDate,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(CupertinoIcons.calendar, size: 15, color: Colors.white),
+            const SizedBox(width: 6),
+            Flexible(child: Text(_dateLabel(date), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, color: Colors.white))),
+          ]),
+        ),
       )),
       const SizedBox(width: 7),
-      Expanded(child: OutlinedButton.icon(
-        onPressed: onTime,
-        icon: const Icon(CupertinoIcons.clock, size: 15),
-        label: Text(_timeLabel(time), style: const TextStyle(fontSize: 10)),
+      Expanded(child: LiquidGlassSurface(
+        radius: 14,
+        blur: 14,
+        tint: const Color(0x99242F43),
+        child: CupertinoButton(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+          minimumSize: const Size(0, 44),
+          onPressed: onTime,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(CupertinoIcons.clock, size: 15, color: Colors.white),
+            const SizedBox(width: 6),
+            Flexible(child: Text(_timeLabel(time), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, color: Colors.white))),
+          ]),
+        ),
       )),
     ]),
   ]);
