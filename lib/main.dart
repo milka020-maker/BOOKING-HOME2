@@ -2143,35 +2143,47 @@ class StayCard extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(left: 13, right: 13, bottom: 13, child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
-                maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
-              const SizedBox(height: 8),
-              Row(children: [
-                if (stay.details.isNotEmpty) ...[
-                  Icon(CupertinoIcons.star_fill, color: guestAccent, size: 12),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text(stay.details, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w500))),
-                  const SizedBox(width: 5),
-                ] else
-                  const Expanded(child: Text('Рейтинг и отзывы',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: 10))),
-                Flexible(child: LiquidGlassContainer(
-                  config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-                  ),
-                )),
-              ]),
-            ],
+          Positioned(left: 9, right: 9, bottom: 9, child: LiquidGlassContainer(
+            config: const LiquidGlassConfig(
+              effect: CNGlassEffect.regular,
+              shape: CNGlassEffectShape.rect,
+              cornerRadius: 17,
+              tint: Color(0x161A2232),
+              interactive: true,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(stay.title.replaceFirst('Апартаменты ', 'Апартаменты\n'),
+                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, color: Colors.white, fontSize: 14, height: 1.08, fontWeight: FontWeight.w800, letterSpacing: -.2)),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    if (stay.details.isNotEmpty) ...[
+                      Icon(CupertinoIcons.star_fill, color: guestAccent, size: 12),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(stay.details, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w500))),
+                      const SizedBox(width: 5),
+                    ] else
+                      const Expanded(child: Text('Рейтинг и отзывы',
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white70, fontSize: 10))),
+                    Flexible(child: LiquidGlassContainer(
+                      config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                      ),
+                    )),
+                  ]),
+                ],
+              ),
+            ),
           )),
           Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
             
