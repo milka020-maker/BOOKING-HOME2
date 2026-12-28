@@ -705,9 +705,9 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
                                   tint: accent.withValues(alpha: .24),
                                   interactive: true,
                                 ),
-                                child: _navItem(icons[index], labels[index], true),
+                                child: _navItem(icons[index], labels[index], true, accent),
                               )
-                            : _navItem(icons[index], labels[index], false),
+                            : _navItem(icons[index], labels[index], false, accent),
                       ),
                     ),
                   );
@@ -720,16 +720,17 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _navItem(IconData icon, String label, bool selected) => SizedBox(
+  Widget _navItem(IconData icon, String label, bool selected, Color accent) => SizedBox(
     height: 68,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: selected ? 26 : 23, color: Colors.white.withValues(alpha: selected ? 1 : .82)),
+        Icon(icon, size: selected ? 26 : 23,
+          color: selected ? accent : Colors.white.withValues(alpha: .82)),
         const SizedBox(height: 4),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 10.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: Colors.white.withValues(alpha: selected ? 1 : .82))),
+            color: selected ? accent : Colors.white.withValues(alpha: .82))),
       ],
     ),
   );
