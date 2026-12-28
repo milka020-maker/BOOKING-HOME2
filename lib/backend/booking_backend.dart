@@ -11,8 +11,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class BookingBackend {
   BookingBackend._();
 
-  static const String _url = String.fromEnvironment('SUPABASE_URL');
-  static const String _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String _url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://qgzgihycyvqgltnbfyte.supabase.co',
+  );
+  static const String _anonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_Q_IG2wDGsQn9MiRTr0Qyeg_TdnObX1v',
+  );
 
   static bool _initialized = false;
   static bool _initializationAttempted = false;
