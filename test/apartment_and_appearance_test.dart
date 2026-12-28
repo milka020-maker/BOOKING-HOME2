@@ -104,6 +104,8 @@ void main() {
     expect(find.descendant(of: servicePage, matching: find.text('Детали сервиса')), findsOneWidget);
     expect(find.descendant(of: servicePage, matching: find.text('Гид')), findsOneWidget);
     expect(find.descendant(of: servicePage, matching: find.text('Магазин')), findsOneWidget);
+    expect(find.descendant(of: servicePage, matching: find.byType(CupertinoSwitch)), findsWidgets);
+    expect(find.descendant(of: servicePage, matching: find.byType(Switch)), findsNothing);
 
     await tester.tap(find.descendant(of: servicePage, matching: find.byType(CupertinoSwitch)).first);
     await tester.pumpAndSettle();
