@@ -426,6 +426,7 @@ class BookingApp extends StatelessWidget {
       darkTheme: _theme(Brightness.dark),
       themeMode: mode,
       scrollBehavior: const CupertinoScrollBehavior(),
+      navigatorObservers: [CNTabBarRouteObserver()],
       builder: (context, child) => CupertinoTheme(
         data: CupertinoThemeData(
           primaryColor: appAccent,
