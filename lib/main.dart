@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'dart:ui' as ui;
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -469,7 +468,7 @@ class BookingApp extends StatelessWidget {
 /// Keeps the content readable while allowing the page artwork to show through.
 /// Central native Liquid Glass surface system.
 /// iOS 26+ uses Apple's SwiftUI glass effect through cupertino_native_better.
-/// No Flutter BackdropFilter, fake refraction gradients or painted glass borders.
+/// No Flutter blur filters, fake refraction gradients or painted glass borders.
 class LiquidGlassSurface extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -874,16 +873,11 @@ class _HomePageState extends State<HomePage> {
                       : const BoxDecoration(color: Color(0xFF252A32)),
           child: SafeArea(child: Column(children: [
           Expanded(child: Row(children: [
-            if (wide) ClipRRect(
-              borderRadius: const BorderRadius.horizontal(right: Radius.circular(22)),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
+            if (wide) LiquidGlassContainer(
+              config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 22, interactive: true),
+              child: Container(
                   width: 92,
-                  decoration: BoxDecoration(
-                    color: const Color(0xB8141D2B),
-                    border: Border(right: BorderSide(color: Colors.white.withValues(alpha: .12))),
-                  ),
+                  decoration: const BoxDecoration(color: Color(0x160D1625)),
                   child: SafeArea(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -2040,18 +2034,12 @@ class StayCard extends StatelessWidget {
                   const Expanded(child: Text('Рейтинг и отзывы',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white70, fontSize: 10))),
-                Flexible(child: ClipRRect(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0x66313D54),
-                        
-                      ),
-                      child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-                    ),
+                Flexible(child: LiquidGlassContainer(
+                  config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
                   ),
                 )),
               ]),
@@ -2610,18 +2598,11 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       context: context,
       builder: (pickerContext) {
         var selected = initial;
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: Container(
+        return LiquidGlassContainer(
+          config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 24, interactive: true),
+          child: Container(
               width: MediaQuery.sizeOf(pickerContext).width,
-              decoration: BoxDecoration(
-                color: const Color(0xB8223044),
-                border: Border(
-                  top: BorderSide(color: Colors.white.withValues(alpha: .20)),
-                ),
-              ),
+              color: const Color(0x100D1625),
               child: SafeArea(
                 top: false,
                 child: Column(
@@ -2699,16 +2680,11 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
       context: context,
       builder: (pickerContext) {
         var selected = current;
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: Container(
+        return LiquidGlassContainer(
+          config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.rect, cornerRadius: 24, interactive: true),
+          child: Container(
               width: MediaQuery.sizeOf(pickerContext).width,
-              decoration: BoxDecoration(
-                color: const Color(0xB8223044),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .20))),
-              ),
+              color: const Color(0x100D1625),
               child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -3312,16 +3288,10 @@ class _OwnerPageState extends State<OwnerPage> {
               ]),
             ),
           ])),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0x55303A4D),
-                  borderRadius: BorderRadius.circular(24),
-                  
-                ),
+          LiquidGlassContainer(
+            config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
+            child: Container(
+                decoration: const BoxDecoration(color: Color(0x100D1625)),
                 child: CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   minimumSize: const Size(0, 35),
