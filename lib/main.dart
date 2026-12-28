@@ -1408,17 +1408,11 @@ class GuestPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      LiquidGlassContainer(
-                        config: const LiquidGlassConfig(
-                          effect: CNGlassEffect.regular,
-                          shape: CNGlassEffectShape.rect,
-                          cornerRadius: 28,
-                          interactive: true,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          child: HomeWeatherChip(onTap: onWeatherTap),
-                        ),
+                      // Weather stays directly over the Bukhara photo: no separate
+                      // glass card or boxed background behind the inline chip.
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                        child: HomeWeatherChip(onTap: onWeatherTap),
                       ),
                     ],
                   ),
