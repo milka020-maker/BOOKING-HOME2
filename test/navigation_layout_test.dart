@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booking_home/main.dart';
 
@@ -13,7 +14,7 @@ Future<void> openCatalog(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('guest primary navigation contains the five approved destinations in the glass capsule', (tester) async {
+  testWidgets('guest primary navigation uses native CNTabBar with four approved destinations', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -21,40 +22,16 @@ void main() {
 
     await openCatalog(tester);
 
-    // The approved guest navigation is now a custom glass capsule, not
-    // Flutter's legacy CupertinoTabBar. Verify the actual rendered capsule.
-    for (final label in ['Поиск', 'Погода', 'Брони', 'Профиль', 'Отчёты']) {
-      expect(
-        find.ancestor(of: find.text(label), matching: find.byType(BackdropFilter)),
-        findsOneWidget,
-        reason: '$label must be rendered inside the glass navigation capsule',
-      );
-      expect(
-        find.ancestor(of: find.text(label), matching: find.byType(CupertinoContextMenu)),
-        findsOneWidget,
-        reason: '$label must expose the native iOS long-press glass menu',
-      );
+    expect(find.byType(CNTabBar), findsOneWidget);
+    for (final label in ['Поиск', 'Брони', 'Погода', 'Профиль']) {
+      expect(find.text(label), findsOneWidget, reason: '$label must be a native tab destination');
     }
-
-    final capsule = find.ancestor(
-      of: find.text('Поиск'),
-      matching: find.byType(BackdropFilter),
-    );
-    expect(capsule, findsOneWidget);
-    for (final icon in [
-      CupertinoIcons.search,
-      CupertinoIcons.cloud_sun,
-      CupertinoIcons.calendar,
-      CupertinoIcons.person,
-      CupertinoIcons.doc_text,
-    ]) {
-      expect(
-        find.descendant(of: capsule, matching: find.byIcon(icon)),
-        findsOneWidget,
-        reason: '$icon must be the navigation icon, not an action icon elsewhere on the page',
-      );
-    }
-    expect(find.text('Диагностика'), findsNothing);
+    expect(find.text('Отчёты'), findsNothing,
+      reason: 'The guest bottom menu must contain exactly four destinations.');
+    expect(find.byType(BackdropFilter), findsNothing,
+      reason: 'Guest Liquid Glass controls must be native, not simulated with BackdropFilter.');
+    expect(find.byType(Scaffold).first, findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('pushed iOS pages keep an opaque surface during interactive back navigation', (tester) async {
