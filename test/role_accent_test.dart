@@ -22,8 +22,9 @@ void main() {
     await tester.pumpWidget(const BookingApp());
     await tester.pumpAndSettle();
 
-    final selectedLabel = tester.widget<Text>(find.text('Главная'));
-    expect(selectedLabel.style?.color, ownerAppleGreen);
+    final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
+    expect(bar.tint, ownerAppleGreen);
+    expect(find.text('Главная'), findsOneWidget);
     expect(find.text('Брони'), findsOneWidget);
     expect(find.text('Сервисы'), findsOneWidget);
     expect(find.text('Отчёты'), findsOneWidget);
@@ -41,8 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Главная'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('Главная')).style?.color, ownerAppleGreen);
-    expect(find.byType(LiquidGlassContainer).evaluate().length, greaterThanOrEqualTo(2));
+    expect(tester.widget<CNTabBar>(find.byType(CNTabBar)).tint, ownerAppleGreen);
     expect(tester.takeException(), isNull);
   });
 
