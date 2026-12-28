@@ -232,3 +232,7 @@ Configure GitHub Actions secrets for the scheduled competitor monitor:
 - `BOOKING_HOME_MARKET_MONITOR_SECRET`
 
 The server functions and SQL were deployed; live payment, weather, email, scheduled market monitor, and guest/owner account flows still require their external secrets/accounts and provider-side test callbacks. No IPA build was started.
+
+- Follow-up payment protocol correction: `booking_payment_attempts.merchant_created_at` is stored separately from Payme's provider timestamp so Payme CreateTransaction, CheckTransaction, and GetStatement return the correct merchant-side create_time. Stale provider transaction creation timestamps are rejected.
+- Latest payment Edge Function deployment: `booking-home-payments` version 4.
+- Additional migration: `202612280007_add_merchant_payment_creation_timestamp`.
