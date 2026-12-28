@@ -1893,7 +1893,8 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             ])),
             actions: [
               CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
-              FilledButton(
+              CupertinoDialogAction(
+                isDefaultAction: true,
                 onPressed: () {
                   final comment = controller.text.trim();
                   if (comment.length < 10) {
@@ -3828,7 +3829,8 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
           ])),
           actions: [
             CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
-            FilledButton(
+            CupertinoDialogAction(
+              isDefaultAction: true,
               onPressed: () {
                 final parsedPrice = int.tryParse(price.text.trim());
                 final parsedGuests = int.tryParse(guests.text.trim());
@@ -4055,7 +4057,8 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
             actions: [
               CupertinoDialogAction(onPressed: busy ? null : () => Navigator.pop(dialogContext, false),
                 child: const Text('Закрыть')),
-              FilledButton(
+              CupertinoDialogAction(
+                isDefaultAction: true,
                 onPressed: busy ? null : () async {
                   setDialogState(() => busy = true);
                   try {
@@ -5890,10 +5893,12 @@ class _ProfilePageState extends State<ProfilePage> {
             style: const TextStyle(color: muted, fontSize: 10)),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: user == null
-            ? FilledButton.icon(
-                onPressed: _openAuthentication,
-                icon: const Icon(CupertinoIcons.person),
-                label: const Text('Войти / Создать аккаунт'),
+            ? LiquidGlassActionSurface(
+                child: FilledButton.icon(
+                  onPressed: _openAuthentication,
+                  icon: const Icon(CupertinoIcons.person),
+                  label: const Text('Войти / Создать аккаунт'),
+                ),
               )
             : LiquidGlassActionSurface(
   child: OutlinedButton.icon(
@@ -6110,11 +6115,13 @@ class _AuthDialogState extends State<AuthDialog> {
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
-                    : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
+                LiquidGlassActionSurface(
+                  child: FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                      ? const SizedBox(width: 18, height: 18, child: CupertinoActivityIndicator(radius: 7))
+                      : Text(_createAccount ? 'Зарегистрироваться' : 'Войти'),
+                  ),
                 ),
               ],
             ),
