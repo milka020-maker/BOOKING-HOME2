@@ -154,9 +154,6 @@ Deno.serve(async (request: Request) => {
       if (!Number.isSafeInteger(Number(params.amount)) || !payable(reservation, Number(params.amount))) {
         return response(200, paymeError(payload.id, -31001, "Неверная сумма или бронирование недоступно"));
       }
-      const { data: activeAttempt } = await admin.from("booking_payment_attempts").select("id")
-        .eq("reservation_id", reservation.id).eq("state", 1).maybeSingle();
-      if (activeAttempt) return response(200, paymeError(payload.id, -31008, "Для бронирования уже создана ожидающая транзакция"));
       return response(200, paymeOk(payload.id, { allow: true }));
     }
     if (method === "CreateTransaction") {
