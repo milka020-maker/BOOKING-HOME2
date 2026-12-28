@@ -12,11 +12,11 @@ class BookingBackend {
   BookingBackend._();
 
   static const String _urlOverride = String.fromEnvironment('SUPABASE_URL');
-  static const String _url = _urlOverride.isNotEmpty
+  static final String _url = _urlOverride.isNotEmpty
       ? _urlOverride
       : 'https://qgzgihycyvqgltnbfyte.supabase.co';
   static const String _anonKeyOverride = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const String _anonKey = _anonKeyOverride.isNotEmpty
+  static final String _anonKey = _anonKeyOverride.isNotEmpty
       ? _anonKeyOverride
       : 'sb_publishable_Q_IG2wDGsQn9MiRTr0Qyeg_TdnObX1v';
 
