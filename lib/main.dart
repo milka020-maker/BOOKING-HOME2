@@ -466,6 +466,9 @@ class BookingApp extends StatelessWidget {
 
 /// Shared translucent surface for interactive and information layers.
 /// Keeps the content readable while allowing the page artwork to show through.
+/// Central native Liquid Glass surface system.
+/// iOS 26+ uses Apple's SwiftUI glass effect through cupertino_native_better.
+/// No Flutter BackdropFilter, fake refraction gradients or painted glass borders.
 class LiquidGlassSurface extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -488,97 +491,25 @@ class LiquidGlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidGlassContainer(
-      config: LiquidGlassConfig(
-        effect: CNGlassEffect.regular,
-        shape: CNGlassEffectShape.rect,
-        cornerRadius: radius,
-        interactive: true,
-      ),
-      child: Padding(padding: margin, child: Padding(padding: padding, child: child)),
-    );
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final baseTint = tint ?? (dark ? const Color(0xA6223044) : const Color(0xBFFFFFFF));
-    return Container(
-      margin: margin,
-      padding: isOwnerBuild ? EdgeInsets.zero : const EdgeInsets.all(.85),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .46),
-            Colors.white.withValues(alpha: .12),
-            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .07),
-            Colors.white.withValues(alpha: .28),
-          ],
-          stops: const [0, .28, .68, 1],
+    final accent = isOwnerBuild ? ownerAppleGreen : guestAccent;
+    return Padding(
+      padding: margin,
+      child: LiquidGlassContainer(
+        config: LiquidGlassConfig(
+          effect: CNGlassEffect.regular,
+          shape: CNGlassEffectShape.rect,
+          cornerRadius: radius,
+          tint: tint ?? accent.withValues(alpha: .10),
+          interactive: true,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? .16 : .07),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
-          ),
-          BoxShadow(
-            color: (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .10),
-            blurRadius: 18,
-            spreadRadius: .2,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  baseTint.withValues(alpha: dark ? .78 : .72),
-                  baseTint.withValues(alpha: dark ? .58 : .64),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(radius),
-              border: null, // Soft gradient refraction; no hard outline.
-            ),
-            child: Stack(
-              children: [
-                if (highlight)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 22,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: dark ? .10 : .34),
-                              Colors.white.withValues(alpha: 0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                child,
-              ],
-            ),
-          ),
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
 }
 
+/// Native glass card wrapper. Keeps the caller's layout, radius and content
+/// decoration while delegating the material itself to Apple's glass renderer.
 class LiquidGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -593,46 +524,29 @@ class LiquidGlassCard extends StatelessWidget {
     final radius = decoration.borderRadius is BorderRadius
         ? decoration.borderRadius as BorderRadius
         : BorderRadius.circular(16);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      margin: margin,
-      padding: const EdgeInsets.all(.85),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .44),
-            Colors.white.withValues(alpha: .10),
-            (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .06),
-            Colors.white.withValues(alpha: .24),
-          ],
-          stops: const [0, .3, .7, 1],
+    final radiusValue = radius.topLeft.x;
+    final accent = isOwnerBuild ? ownerAppleGreen : guestAccent;
+    return Padding(
+      padding: margin ?? EdgeInsets.zero,
+      child: LiquidGlassContainer(
+        config: LiquidGlassConfig(
+          effect: CNGlassEffect.regular,
+          shape: CNGlassEffectShape.rect,
+          cornerRadius: radiusValue,
+          tint: accent.withValues(alpha: .08),
+          interactive: true,
         ),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: dark ? .15 : .06),
-            blurRadius: 16, offset: const Offset(0, 6)),
-          BoxShadow(
-            color: (isOwnerBuild ? ownerAppleGreen : guestAccent).withValues(alpha: .09),
-            blurRadius: 16,
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding,
+          decoration: decoration.copyWith(
+            color: decoration.color?.withValues(alpha: .10),
+            border: null,
+            boxShadow: const [],
+            gradient: null,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            width: width,
-            height: height,
-            padding: padding,
-            decoration: decoration.copyWith(
-              color: (decoration.color ?? panel).withValues(alpha: dark ? .58 : .62),
-              border: null,
-            ),
-            child: child,
-          ),
+          child: child,
         ),
       ),
     );
@@ -711,87 +625,113 @@ const stays = [
   Stay('Апартаменты Mirzo Ulugbek', 'Бухара · Центр', 550000, '\u002455', '4.9 · 101 отзыв', Color(0xFF253B5D), 'assets/apartments/apartment-4-main.JPG'),
 ];
 
-class _AppleNavGlyph extends StatelessWidget {
-  final IconData icon;
-  final bool selected;
-  final Color accentColor;
-  const _AppleNavGlyph({
-    required this.icon,
-    required this.selected,
-    this.accentColor = guestAccent,
-  });
+/// Shared bottom navigation: one native Liquid Glass capsule and native glass
+/// selected-state surfaces. Labels, tap actions and long-press booking menu
+/// remain the same as the existing app.
+class _ReferenceGlassBottomNav extends StatelessWidget {
+  final bool owner;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  const _ReferenceGlassBottomNav({required this.owner, required this.currentIndex, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 260),
-    curve: Curves.easeOutCubic,
-    width: 44,
-    height: 34,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(13),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: selected
-            ? (accentColor == ownerAppleGreen
-                ? [const Color(0xFFEAF8DA), const Color(0xFFA9D978), const Color(0xFF5D8C36)]
-                : [const Color(0xFFE4EEFF), const Color(0xFF8FAEDB), const Color(0xFF506F9D)])
-            : [const Color(0x99D9E6F7), const Color(0x556F829C), const Color(0x44313D50)],
-        stops: const [0, .42, 1],
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: selected ? .38 : .24),
-          blurRadius: selected ? 13 : 8,
-          offset: Offset(0, selected ? 5 : 3),
-        ),
-        BoxShadow(
-          color: Colors.white.withValues(alpha: selected ? .22 : .08),
-          blurRadius: 2,
-          offset: const Offset(0, -1),
-        ),
-        if (selected)
-          BoxShadow(color: accentColor.withValues(alpha: .34), blurRadius: 12, spreadRadius: 1),
-      ],
-    ),
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        Positioned(
-          top: 1.5,
-          left: 5,
-          right: 5,
-          height: 10,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(9),
-              gradient: LinearGradient(
-                colors: [Colors.white.withValues(alpha: selected ? .62 : .26), Colors.white.withValues(alpha: 0)],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+  Widget build(BuildContext context) {
+    final labels = owner
+        ? const ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль']
+        : const ['Поиск', 'Брони', 'Погода', 'Профиль'];
+    final icons = owner
+        ? const [CupertinoIcons.house_fill, CupertinoIcons.calendar, CupertinoIcons.cube_box_fill, CupertinoIcons.chart_bar_fill, CupertinoIcons.person_crop_circle]
+        : const [CupertinoIcons.search, CupertinoIcons.calendar, CupertinoIcons.cloud_sun, CupertinoIcons.person_crop_circle];
+    final accent = owner ? ownerAppleGreen : const Color(0xFF6AA7FF);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: LiquidGlassContainer(
+          config: const LiquidGlassConfig(
+            effect: CNGlassEffect.regular,
+            shape: CNGlassEffectShape.capsule,
+            interactive: true,
+          ),
+          child: SizedBox(
+            height: 76,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+              child: Row(
+                children: List.generate(labels.length, (index) {
+                  final selected = currentIndex == index;
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onTap(index),
+                      onLongPress: !owner && index == 1
+                          ? () => showDialog<void>(
+                                context: context,
+                                barrierColor: Colors.black.withValues(alpha: .24),
+                                builder: (context) => Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                                    child: LiquidGlassSurface(
+                                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+                                      radius: 28,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text('Брони', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+                                          ...[(CupertinoIcons.calendar, 'Мои бронирования'), (CupertinoIcons.plus_circle, 'Новое бронирование'), (CupertinoIcons.clock, 'История'), (CupertinoIcons.bell, 'Уведомления')].map((entry) => CupertinoButton(
+                                            padding: const EdgeInsets.symmetric(vertical: 8),
+                                            onPressed: () { Navigator.pop(context); onTap(1); },
+                                            child: Row(children: [Icon(entry.$1, color: Colors.white, size: 23), const SizedBox(width: 12), Expanded(child: Text(entry.$2, style: const TextStyle(color: Colors.white, fontSize: 15)))]),
+                                          )),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                          : null,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 240),
+                        curve: Curves.easeOutCubic,
+                        margin: EdgeInsets.symmetric(horizontal: selected ? 1 : 3),
+                        child: selected
+                            ? LiquidGlassContainer(
+                                config: LiquidGlassConfig(
+                                  effect: CNGlassEffect.regular,
+                                  shape: CNGlassEffectShape.capsule,
+                                  tint: accent.withValues(alpha: .24),
+                                  interactive: true,
+                                ),
+                                child: _navItem(icons[index], labels[index], true),
+                              )
+                            : _navItem(icons[index], labels[index], false),
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
         ),
-        Icon(icon, size: 20, color: selected
-            ? (accentColor == ownerAppleGreen ? const Color(0xFF23351A) : const Color(0xFF14243D))
-            : Colors.white.withValues(alpha: .94),
-          shadows: [Shadow(color: Colors.black.withValues(alpha: .24), blurRadius: 2, offset: const Offset(0, 1))]),
+      ),
+    );
+  }
+
+  Widget _navItem(IconData icon, String label, bool selected) => SizedBox(
+    height: 68,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: selected ? 26 : 23, color: Colors.white.withValues(alpha: selected ? 1 : .82)),
+        const SizedBox(height: 4),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 10.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: Colors.white.withValues(alpha: selected ? 1 : .82))),
       ],
     ),
   );
-}
-
-class _ReferenceGlassBottomNav extends StatelessWidget {
- final bool owner; final int currentIndex; final ValueChanged<int> onTap;
- const _ReferenceGlassBottomNav({required this.owner, required this.currentIndex, required this.onTap});
- @override Widget build(BuildContext context) {
-  final labels = owner ? const ['Главная','Брони','Сервисы','Отчёты','Профиль'] : const ['Поиск','Брони','Погода','Профиль'];
-  final icons = owner ? const [CupertinoIcons.house_fill,CupertinoIcons.calendar,CupertinoIcons.cube_box_fill,CupertinoIcons.chart_bar_fill,CupertinoIcons.person_crop_circle] : const [CupertinoIcons.search,CupertinoIcons.calendar,CupertinoIcons.cloud_sun,CupertinoIcons.person_crop_circle];
-  final accent = owner ? ownerAppleGreen : const Color(0xFF6AA7FF);
-  return SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:LiquidGlassContainer(config:const LiquidGlassConfig(effect:CNGlassEffect.regular,shape:CNGlassEffectShape.rect,cornerRadius:42,interactive:true),child:Container(height:76,padding:const EdgeInsets.symmetric(horizontal:5,vertical:4),decoration:BoxDecoration(borderRadius:BorderRadius.circular(42),border:Border.all(color:Colors.white.withValues(alpha:.20),width:.7),boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.32),blurRadius:22,offset:const Offset(0,8))]),child:Row(children:List.generate(labels.length,(index){final selected=currentIndex==index;return Expanded(child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>onTap(index),onLongPress:()=>!owner&&index==1?showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.24),builder:(context)=>Center(child:Padding(padding:const EdgeInsets.symmetric(horizontal:32),child:LiquidGlassSurface(padding:const EdgeInsets.fromLTRB(18,16,18,12),radius:28,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Брони',style:TextStyle(fontSize:20,fontWeight:FontWeight.w700,color:Colors.white)),...[(CupertinoIcons.calendar,'Мои бронирования'),(CupertinoIcons.plus_circle,'Новое бронирование'),(CupertinoIcons.clock,'История'),(CupertinoIcons.bell,'Уведомления')].map((entry)=>CupertinoButton(padding:const EdgeInsets.symmetric(vertical:8),onPressed:(){Navigator.pop(context);onTap(1);},child:Row(children:[Icon(entry.$1,color:Colors.white,size:23),const SizedBox(width:12),Expanded(child:Text(entry.$2,style:const TextStyle(color:Colors.white,fontSize:15)))]))]))))) : null,child:AnimatedContainer(duration:const Duration(milliseconds:220),curve:Curves.easeOutCubic,margin:EdgeInsets.symmetric(horizontal:selected?1:3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(38),gradient:selected?LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[accent.withValues(alpha:.68),accent.withValues(alpha:.28),Colors.white.withValues(alpha:.10)]):null,border:selected?Border.all(color:Colors.white.withValues(alpha:.35),width:.7):null,boxShadow:selected?[BoxShadow(color:accent.withValues(alpha:.58),blurRadius:24,spreadRadius:1),BoxShadow(color:accent.withValues(alpha:.28),blurRadius:8)]:const[]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icons[index],size:selected?27:24,color:selected?Colors.white:Colors.white.withValues(alpha:.86)),const SizedBox(height:4),Text(labels[index],maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:10.5,fontWeight:selected?FontWeight.w700:FontWeight.w500,color:Colors.white.withValues(alpha:selected?1:.86)))])));}))))));
- }
 }
 
 class HomePage extends StatefulWidget {
