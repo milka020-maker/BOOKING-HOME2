@@ -1,10 +1,6 @@
-# Yandex Weather Edge Function
+# ECMWF IFS Open Forecast Edge Function
 
-The function proxies the Yandex Weather forecast API so the provider key remains server-side.
-
-## Required Supabase Edge Function secret
-
-- `YANDEX_WEATHER_API_KEY` — API key for a Yandex Weather plan that supports the requested forecast.
+This function requests a seven-day ECMWF IFS forecast through Open-Meteo's API. It requires no provider API key; the ECMWF model data is offered under CC BY 4.0. The proxy keeps the client response shape stable and limits requests to seven forecast days.
 
 ## Request
 
@@ -14,8 +10,12 @@ POST JSON:
 {"latitude":39.7747,"longitude":64.4286,"days":7}
 ```
 
-The function validates coordinates and caps the forecast at seven days. It returns a normalized payload used by the Flutter weather screen. The client falls back to Open-Meteo if the function or key is unavailable.
+The function validates coordinates and forecast length, uses Asia/Tashkent local dates, and returns current temperature, weather code, apparent temperature, humidity, wind, pressure, and daily high/low/code values.
+
+## Attribution
+
+Weather data: ECMWF IFS via Open-Meteo (CC BY 4.0). The app should retain a concise source attribution where weather data is displayed.
 
 ## Deployment
 
-Deploy only to the dedicated Booking Home Supabase project after the user authorizes backend deployment. Do not put the Yandex key in the iOS app, repository, or GitHub client build secrets.
+Deploy to the dedicated Booking Home Supabase project. No Yandex key or other weather-provider secret is required.
