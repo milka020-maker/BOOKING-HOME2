@@ -783,6 +783,17 @@ class _AppleNavGlyph extends StatelessWidget {
   );
 }
 
+class _ReferenceGlassBottomNav extends StatelessWidget {
+ final bool owner; final int currentIndex; final ValueChanged<int> onTap;
+ const _ReferenceGlassBottomNav({required this.owner, required this.currentIndex, required this.onTap});
+ @override Widget build(BuildContext context) {
+  final labels = owner ? const ['Главная','Брони','Сервисы','Отчёты','Профиль'] : const ['Поиск','Брони','Погода','Профиль'];
+  final icons = owner ? const [CupertinoIcons.house_fill,CupertinoIcons.calendar,CupertinoIcons.cube_box_fill,CupertinoIcons.chart_bar_fill,CupertinoIcons.person_crop_circle] : const [CupertinoIcons.search,CupertinoIcons.calendar,CupertinoIcons.cloud_sun,CupertinoIcons.person_crop_circle];
+  final accent = owner ? ownerAppleGreen : const Color(0xFF6AA7FF);
+  return SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:LiquidGlassContainer(config:const LiquidGlassConfig(effect:CNGlassEffect.regular,shape:CNGlassEffectShape.rect,cornerRadius:42,interactive:true),child:Container(height:76,padding:const EdgeInsets.symmetric(horizontal:5,vertical:4),decoration:BoxDecoration(borderRadius:BorderRadius.circular(42),border:Border.all(color:Colors.white.withValues(alpha:.20),width:.7),boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.32),blurRadius:22,offset:const Offset(0,8))]),child:Row(children:List.generate(labels.length,(index){final selected=currentIndex==index;return Expanded(child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>onTap(index),onLongPress:()=>!owner&&index==1?showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.24),builder:(context)=>Center(child:Padding(padding:const EdgeInsets.symmetric(horizontal:32),child:LiquidGlassSurface(padding:const EdgeInsets.fromLTRB(18,16,18,12),radius:28,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Брони',style:TextStyle(fontSize:20,fontWeight:FontWeight.w700,color:Colors.white)),...[(CupertinoIcons.calendar,'Мои бронирования'),(CupertinoIcons.plus_circle,'Новое бронирование'),(CupertinoIcons.clock,'История'),(CupertinoIcons.bell,'Уведомления')].map((entry)=>CupertinoButton(padding:const EdgeInsets.symmetric(vertical:8),onPressed:(){Navigator.pop(context);onTap(1);},child:Row(children:[Icon(entry.$1,color:Colors.white,size:23),const SizedBox(width:12),Expanded(child:Text(entry.$2,style:const TextStyle(color:Colors.white,fontSize:15)))]))]))))) : null,child:AnimatedContainer(duration:const Duration(milliseconds:220),curve:Curves.easeOutCubic,margin:EdgeInsets.symmetric(horizontal:selected?1:3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(38),gradient:selected?LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[accent.withValues(alpha:.68),accent.withValues(alpha:.28),Colors.white.withValues(alpha:.10)]):null,border:selected?Border.all(color:Colors.white.withValues(alpha:.35),width:.7):null,boxShadow:selected?[BoxShadow(color:accent.withValues(alpha:.58),blurRadius:24,spreadRadius:1),BoxShadow(color:accent.withValues(alpha:.28),blurRadius:8)]:const[]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icons[index],size:selected?27:24,color:selected?Colors.white:Colors.white.withValues(alpha:.86)),const SizedBox(height:4),Text(labels[index],maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:10.5,fontWeight:selected?FontWeight.w700:FontWeight.w500,color:Colors.white.withValues(alpha:selected?1:.86)))])));}))))));
+ }
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override
@@ -1007,34 +1018,7 @@ class _HomePageState extends State<HomePage> {
             Expanded(child: pages[tab]),
           ])),
         ]))),
-        bottomNavigationBar: wide ? null : owner
-            ? CNTabBar(
-                items: const [
-                  CNTabBarItem(label: 'Главная', icon: CNSymbol('house.fill')),
-                  CNTabBarItem(label: 'Брони', icon: CNSymbol('calendar')),
-                  CNTabBarItem(label: 'Сервисы', icon: CNSymbol('cube.box.fill')),
-                  CNTabBarItem(label: 'Отчёты', icon: CNSymbol('chart.bar.fill')),
-                  CNTabBarItem(label: 'Профиль', icon: CNSymbol('person.crop.circle')),
-                ],
-                currentIndex: tab,
-                onTap: (index) {
-                  AppLog.userAction('Навигация владельца', 'Открыт раздел: ' + (index + 1).toString());
-                  setState(() => tab = index);
-                },
-              )
-            : CNTabBar(
-                items: const [
-                  CNTabBarItem(label: 'Поиск', icon: CNSymbol('magnifyingglass')),
-                  CNTabBarItem(label: 'Брони', icon: CNSymbol('calendar')),
-                  CNTabBarItem(label: 'Погода', icon: CNSymbol('cloud.sun.fill')),
-                  CNTabBarItem(label: 'Профиль', icon: CNSymbol('person.crop.circle')),
-                ],
-                currentIndex: tab,
-                onTap: (index) {
-                  AppLog.userAction('Навигация', 'Открыт раздел: ' + (index + 1).toString());
-                  setState(() => tab = index);
-                },
-              ),
+        bottomNavigationBar: wide ? null : _ReferenceGlassBottomNav(owner: owner, currentIndex: tab, onTap: (index) { AppLog.userAction(owner ? 'Навигация владельца' : 'Навигация', 'Открыт раздел: ${index + 1}'); setState(() => tab = index); }),
       ),
     );
   }
