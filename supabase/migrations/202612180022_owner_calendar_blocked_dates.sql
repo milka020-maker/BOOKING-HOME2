@@ -220,7 +220,7 @@ language sql stable security definer set search_path=public as $$
   from public.apartment_blocked_dates d
   where d.apartment_id=p_apartment_id
     and d.start_date<=p_to and d.end_date>p_from
-  order by check_in;
-$$;
+  order by 1;
+$;
 revoke all on function public.guest_list_apartment_unavailable_periods(uuid,date,date) from public;
 grant execute on function public.guest_list_apartment_unavailable_periods(uuid,date,date) to anon,authenticated;
