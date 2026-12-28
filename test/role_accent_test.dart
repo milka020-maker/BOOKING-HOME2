@@ -29,4 +29,20 @@ void main() {
     expect(find.text('Профиль'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('owner wide navigation uses native Liquid Glass selected state', (tester) async {
+    if (!isOwnerBuild) return;
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const BookingApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Главная'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Главная')).style?.color, ownerAppleGreen);
+    expect(find.byType(LiquidGlassContainer).evaluate().length, greaterThanOrEqualTo(2));
+    expect(tester.takeException(), isNull);
+  });
+
 }
