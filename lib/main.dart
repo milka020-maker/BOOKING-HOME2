@@ -765,9 +765,19 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
                                   tint: accent.withValues(alpha: .24),
                                   interactive: true,
                                 ),
-                                child: _navItem(icons[index], labels[index], true, accent),
+                                child: AnimatedScale(
+                                  scale: selected ? 1.035 : 1.0,
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
+                                  child: _navItem(icons[index], labels[index], true, accent),
+                                ),
                               )
-                            : _navItem(icons[index], labels[index], false, accent),
+                            : AnimatedScale(
+                                scale: 1.0,
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                child: _navItem(icons[index], labels[index], false, accent),
+                              ),
                       ),
                     ),
                   );
@@ -1367,9 +1377,11 @@ class GuestPage extends StatelessWidget {
           final tileWidth = columns == 1 ? contentWidth : (contentWidth - 10) / 2;
           final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
           return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(horizontalPadding, 10, horizontalPadding, 6),
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 10, horizontalPadding, 86),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: viewport.maxHeight - 16),
+            // Reserve the area occupied by the floating Liquid Glass bottom capsule.
+            // This keeps the last apartment cards fully visible above navigation.
+            constraints: BoxConstraints(minHeight: viewport.maxHeight - 94),
             child: IntrinsicHeight(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
