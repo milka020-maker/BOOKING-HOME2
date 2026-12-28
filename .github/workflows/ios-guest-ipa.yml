@@ -14,7 +14,7 @@ concurrency:
 jobs:
   ios:
     name: Build BOOKING HOME PREMIUM — Guest iOS IPA (unsigned)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout approved foundation branch
         uses: actions/checkout@v4
