@@ -585,7 +585,7 @@ class LiquidGlassIconButton extends StatelessWidget {
         tint: glassTint ?? accent.withValues(alpha: .12),
         interactive: onPressed != null,
       ),
-      child: LiquidGlassIconButton(
+      child: IconButton(
         onPressed: onPressed,
         tooltip: tooltip,
         constraints: constraints,
