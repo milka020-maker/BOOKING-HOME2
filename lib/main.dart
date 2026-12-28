@@ -2185,9 +2185,6 @@ class StayCard extends StatelessWidget {
               ),
             ),
           )),
-          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
-            
-          )))),
         ]),
       ),
     ),
