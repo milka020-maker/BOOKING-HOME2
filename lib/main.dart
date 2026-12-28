@@ -3883,7 +3883,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                         Positioned(left: 1, bottom: 1, child: Row(mainAxisSize: MainAxisSize.min, children: [
                           LiquidGlassIconButton(
                             visualDensity: VisualDensity.compact,
-                            style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                            glassTint: const Color(0xAA101010),
                             onPressed: busy || photoIndex == 0 ? null : () async {
                               setDialogState(() => busy = true);
                               try {
@@ -3909,7 +3909,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
                           ),
                           LiquidGlassIconButton(
                             visualDensity: VisualDensity.compact,
-                            style: IconButton.styleFrom(backgroundColor: Colors.black87),
+                            glassTint: const Color(0xAA101010),
                             onPressed: busy || photoIndex == photos.length - 1 ? null : () async {
                               setDialogState(() => busy = true);
                               try {
