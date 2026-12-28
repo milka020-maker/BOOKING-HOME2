@@ -959,6 +959,9 @@ class _HomePageState extends State<HomePage> {
                           final icons = owner ? ownerIcons : guestIcons;
                           final labels = owner ? ownerLabels : guestLabels;
                           final selected = tab == index;
+                          final icon = owner
+                              ? icons[index]
+                              : selected ? guestActiveIcons[index] : icons[index];
                           final accent = owner ? ownerAppleGreen : guestAccent;
                           final itemContent = Column(
                             mainAxisAlignment: MainAxisAlignment.center,
