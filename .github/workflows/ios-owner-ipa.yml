@@ -1,0 +1,88 @@
+name: BOOKING HOME PREMIUM — Owner iOS IPA
+run-name: "BOOKING HOME PREMIUM Owner IPA #${{ github.run_number }}"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - foundation/booking-home-platform
+    paths:
+      - '.github/workflows/ios-owner-ipa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: booking-home-premium-owner-ipa
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: Build BOOKING HOME PREMIUM — Owner iOS IPA (unsigned)
+    runs-on: xcode-27
+    steps:
+      - name: Checkout approved foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/booking-home-platform
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          cache: true
+
+      - name: Generate iOS Flutter project
+        run: |
+          flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
+          set_plist_value() {
+            local key="$1" value="$2"
+            /usr/libexec/PlistBuddy -c "Set :$key '$value'" ios/Runner/Info.plist 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :$key string '$value'" ios/Runner/Info.plist
+          }
+          set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM OWNER'
+          set_plist_value CFBundleName 'BOOKING HOME PREMIUM OWNER'
+          set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate iOS app icons
+        run: dart run flutter_launcher_icons
+
+      - name: Report backend configuration state
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Supabase secrets are not configured; app will use its labelled demo/offline mode."
+          else
+            echo "Supabase client configuration is present."
+          fi
+
+      - name: Run automated tests
+        run: flutter test
+
+      - name: Analyze Dart source
+        run: flutter analyze lib --no-fatal-infos
+
+      - name: Build unsigned Owner iOS app
+        env:
+          SUPABASE_URL: ${{ secrets.BOOKING_HOME_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
+        run: flutter build ios --release --no-codesign --dart-define=APP_ROLE=owner --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Package Owner IPA
+        run: |
+          mkdir -p owner/Payload
+          cp -R build/ios/iphoneos/Runner.app owner/Payload/Runner.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.owner" owner/Payload/Runner.app/Info.plist
+          cd owner && ditto -c -k --sequesterRsrc --keepParent Payload ../Booking-Home-Premium-Owner-iOS-unsigned.ipa
+
+      - name: Upload Owner IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-home-premium-owner-ios-ipa
+          if-no-files-found: error
+          path: Booking-Home-Premium-Owner-iOS-unsigned.ipa
