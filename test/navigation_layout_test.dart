@@ -14,7 +14,7 @@ Future<void> openCatalog(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('guest primary navigation matches the reference glass capsule with four destinations', (tester) async {
+  testWidgets('guest primary navigation uses the native tab bar with four destinations', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -22,14 +22,17 @@ void main() {
 
     await openCatalog(tester);
 
-    expect(find.byType(CNTabBar), findsNothing, reason: 'The reference uses a custom Liquid Glass capsule, not the stock native tab bar.');
-    for (final label in ['Поиск', 'Брони', 'Погода', 'Профиль']) {
-      expect(find.text(label), findsOneWidget, reason: '$label must appear in the custom glass navigation capsule');
-    }
+    final tabBar = tester.widget<CNTabBar>(find.byType(CNTabBar));
+    expect(
+      tabBar.items.map((item) => item.label).toList(),
+      ['Поиск', 'Брони', 'Погода', 'Профиль'],
+      reason: 'The guest native tab bar must expose exactly the four approved destinations in order.',
+    );
+    expect(tabBar.currentIndex, 0);
     expect(find.text('Отчёты'), findsNothing,
-      reason: 'The guest bottom menu must contain exactly four destinations.');
+      reason: 'The guest bottom menu must not contain the owner-only reports destination.');
     expect(find.byType(BackdropFilter), findsNothing,
-      reason: 'Guest Liquid Glass controls must be native, not simulated with BackdropFilter.');
+      reason: 'Native Liquid Glass controls must not be simulated with BackdropFilter.');
     expect(find.byType(Scaffold).first, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
