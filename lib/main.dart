@@ -763,7 +763,7 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
                                 config: LiquidGlassConfig(
                                   effect: CNGlassEffect.regular,
                                   shape: CNGlassEffectShape.capsule,
-                                  tint: accent.withValues(alpha: .24),
+                                  tint: accent.withValues(alpha: owner ? .24 : .13),
                                   interactive: true,
                                 ),
                                 child: AnimatedScale(
