@@ -679,6 +679,9 @@ String _groupThousands(int value) {
   return value < 0 ? '-$out' : out.toString();
 }
 
+String _shortDate(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
 const stays = [
   Stay('Апартаменты Registan', 'Бухара · ул. Регистан', 500000, '\u002450', '4.9 · 124 отзыва', Color(0xFF253B5D), 'assets/apartments/apartment-1-main.JPG'),
   Stay('Апартаменты Ark', 'Бухара · Старый город', 600000, '\u002460', '4.8 · 96 отзывов', Color(0xFF253B5D), 'assets/apartments/apartment-2-main.JPG'),
@@ -712,8 +715,9 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
     return CNTabBar(
       items: [
         for (final item in items)
-          CNTabBarItem(label: item.$1, icon: CNSymbol(item.$2)),
+          CNTabBarItem(label: item.$1, icon: CNSymbol(item.$2, size: 20)),
       ],
+      iconSize: 20,
       currentIndex: currentIndex,
       onTap: onTap,
     );
@@ -1307,6 +1311,7 @@ class GuestPage extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: Image.asset(
                             'assets/branding/IMG_1190.PNG',
+                            color: Colors.white,
                             width: 218,
                             height: 62,
                             fit: BoxFit.contain,
@@ -2370,7 +2375,7 @@ class _BookingPageState extends State<BookingPage> {
         }
       } else {
         AppLog.add('Создание DEMO-брони', 'Объект: ${widget.stay.title}; заезд: ${selectedDates.start}; выезд: ${selectedDates.end}; ночей: $nights; гостей: $guests; сумма: $total UZS; услуги: ${services.join(', ')}');
-        widget.onSave('DEMO · ${widget.stay.title} · ${selectedDates.start.toIso8601String()} — ${selectedDates.end.toIso8601String()} · $nights ноч. · $guests гостей · Итого: $total UZS · Услуги: ${services.join(', ')}' +
+        widget.onSave('DEMO · ${widget.stay.title} · ${_shortDate(selectedDates.start)} — ${_shortDate(selectedDates.end)} · Ночей: $nights · Гостей: $guests · Итого: ${_groupThousands(total)} UZS${services.isEmpty ? '' : ' · Услуги: ${services.join(', ')}'}' +
           (wishes.text.isEmpty ? '' : ' · Пожелания: ${wishes.text}'));
       }
       if (!mounted) return;
@@ -2873,7 +2878,7 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
             
           ),
           child: Stack(children: [
-            Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.contain, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
+            Positioned.fill(child: Image.asset('assets/services/transfer-car.jpg', fit: BoxFit.cover, cacheWidth: 1200, errorBuilder: (_, __, ___) => const ColoredBox(color: panel))),
             const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x22000000), Color(0xCC080D16)])))),
             Positioned(left: 15, bottom: 15, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
               Text('Водитель', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -5281,7 +5286,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
     Row(children: [
-      Expanded(child: Text('Погода в $city', style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
+      Expanded(child: Text('Погода · $city', style: const TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w700))),
       if (refreshing) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
       LiquidGlassIconButton(onPressed: loading || refreshing ? null : () => _load(), icon: const Icon(CupertinoIcons.refresh, size: 19), tooltip: 'Обновить прогноз'),
     ]),
