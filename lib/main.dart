@@ -6368,7 +6368,7 @@ class AppLog {
   static final List<String> events = [];
   static Map<String, dynamic> deviceInfo = {};
   static final Map<String, String> integrations = {
-    'Weather API': 'ECMWF IFS EDGE ADAPTER · SECRET PENDING · OPEN-METEO FALLBACK',
+    'Weather API': 'ECMWF IFS VIA OPEN-METEO · NO WEATHER API KEY',
     'Hotel price monitoring': 'WAITING FOR PARTNER DATA SOURCES',
     'Booking backend': 'DEMO / LOCAL',
     'Payments': 'DEMO ONLY',
