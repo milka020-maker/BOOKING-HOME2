@@ -30,6 +30,16 @@ String ownerReservationStatusLabel(Object? status) => switch (status?.toString()
   _ => status?.toString() ?? 'Статус не указан',
 };
 
+String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString()) {
+  'requested' => 'К исполнению',
+  'quoted' => 'Расчёт подготовлен',
+  'accepted' => 'Принято',
+  'declined' => 'Отклонено',
+  'cancelled' => 'Отменено',
+  'expired' => 'Истёк срок',
+  _ => 'Статус не указан',
+};
+
 String ownerPaymentStatusLabel(Object? status) => switch (status?.toString()) {
   'paid' => 'Оплачено',
   'pending' => 'Ожидает оплату',
@@ -3559,6 +3569,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   String? _error;
   List<Map<String, dynamic>> _orders = const [];
   List<Map<String, dynamic>> _agentRuns = const [];
+  List<Map<String, dynamic>> _reservations = const [];
 
   @override
   void initState() {
@@ -3580,8 +3591,11 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         BookingBackend.loadOwnerReservations(),
       ]);
       // Owner fulfillment records are filtered to fully paid reservations.
-      final paidReservationIds = results[2]
+      _reservations = results[2]
           .where((reservation) => reservation['payment_status'] == 'paid')
+          .cast<Map<String, dynamic>>()
+          .toList(growable: false);
+      final paidReservationIds = _reservations
           .map((reservation) => reservation['id'].toString())
           .toSet();
       _orders = results[0]
@@ -3616,6 +3630,14 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
       if (!_loading && _error == null && _orders.isEmpty)
         const InfoPanel('Новых заказов нет', 'Запросы продуктов от гостей появятся здесь после оформления бронирования.'),
       ..._orders.map((order) {
+        final reservation = _reservations.firstWhere(
+          (entry) => entry['id']?.toString() == order['reservation_id']?.toString(),
+          orElse: () => const <String, dynamic>{},
+        );
+        final apartment = reservation['apartments'];
+        final apartmentName = apartment is Map
+            ? apartment['title']?.toString() ?? 'Апартаменты'
+            : 'Апартаменты';
         final items = (order['items'] as List? ?? const [])
             .whereType<Map>()
             .map((item) => '${item['name']} × ${item['quantity']}')
@@ -3642,8 +3664,13 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
             ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Оплаченный заказ · бронь ${order['reservation_id']}',
+            Text('Оплаченный заказ · $apartmentName',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+            const SizedBox(height: 3),
+            Text(
+              'Бронь ${order['reservation_id']} · ${reservation['check_in'] ?? '—'} — ${reservation['check_out'] ?? '—'} · гостей ${reservation['guest_count'] ?? '—'}',
+              style: const TextStyle(color: muted, fontSize: 9),
+            ),
             const SizedBox(height: 6),
             Text(items, style: const TextStyle(color: muted, fontSize: 11)),
             const SizedBox(height: 8),
@@ -3702,8 +3729,8 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
-            const Text('Статус: к исполнению',
-              style: TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
+            Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
+              style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
           ]),
         );
       }),
