@@ -488,17 +488,15 @@ class LiquidGlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isOwnerBuild) {
-      return LiquidGlassContainer(
-        config: LiquidGlassConfig(
-          effect: CNGlassEffect.regular,
-          shape: CNGlassEffectShape.rect,
-          cornerRadius: radius,
-          interactive: true,
-        ),
-        child: Padding(padding: margin, child: Padding(padding: padding, child: child)),
-      );
-    }
+    return LiquidGlassContainer(
+      config: LiquidGlassConfig(
+        effect: CNGlassEffect.regular,
+        shape: CNGlassEffectShape.rect,
+        cornerRadius: radius,
+        interactive: true,
+      ),
+      child: Padding(padding: margin, child: Padding(padding: padding, child: child)),
+    );
     final dark = Theme.of(context).brightness == Brightness.dark;
     final baseTint = tint ?? (dark ? const Color(0xA6223044) : const Color(0xBFFFFFFF));
     return Container(
@@ -1010,131 +1008,19 @@ class _HomePageState extends State<HomePage> {
           ])),
         ]))),
         bottomNavigationBar: wide ? null : owner
-            ? SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 7, 20, 7),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(42),
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                      child: Container(
-                        height: 78,
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0x557E91AA), Color(0x663C4E65), Color(0x99202B3B)],
-                            stops: [0, .48, 1],
-                          ),
-                          borderRadius: BorderRadius.circular(42),
-                          // Liquid-glass edge is rendered by refraction and highlights, not a hard outline.
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 26, offset: const Offset(0, 8)),
-                            BoxShadow(color: Colors.white.withValues(alpha: .13), blurRadius: 4, offset: const Offset(0, -1)),
-                          ],
-                        ),
-                        child: Row(
-                          children: List.generate(5, (index) {
-                            const icons = [
-                              CupertinoIcons.house,
-                              CupertinoIcons.calendar,
-                              CupertinoIcons.cube_box,
-                              CupertinoIcons.chart_bar,
-                              CupertinoIcons.person,
-                            ];
-                            const labels = ['Главная', 'Брони', 'Сервисы', 'Отчёты', 'Профиль'];
-                            final selected = tab == index;
-                            return Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  AppLog.userAction('Навигация', 'Открыт раздел: ${index + 1}');
-                                  setState(() => tab = index);
-                                },
-                                onLongPress: () {
-                                  showCupertinoModalPopup<void>(
-                                    context: context,
-                                    builder: (menuContext) => CupertinoActionSheet(
-                                      title: Text(labels[index]),
-                                      message: const Text('Быстрый переход по разделам BOOKING HOME'),
-                                      actions: [
-                                        CupertinoActionSheetAction(
-                                          onPressed: () {
-                                            Navigator.of(menuContext).pop();
-                                            setState(() => tab = index);
-                                          },
-                                          child: Text('Открыть раздел «${labels[index]}»'),
-                                        ),
-                                      ],
-                                      cancelButton: CupertinoActionSheetAction(
-                                        onPressed: () => Navigator.of(menuContext).pop(),
-                                        child: const Text('Отмена'),
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 240),
-                                  curve: Curves.easeOutCubic,
-                                  margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(34),
-                                    gradient: selected
-                                        ? const LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [Color(0x667D91AA), Color(0x99202E40)],
-                                          )
-                                        : null,
-                                    boxShadow: selected
-                                        ? [
-                                            BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 9, offset: const Offset(0, 3)),
-                                            BoxShadow(color: Colors.white.withValues(alpha: .07), blurRadius: 1, offset: const Offset(0, -1)),
-                                          ]
-                                        : const [],
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      TweenAnimationBuilder<double>(
-                                        tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
-                                        duration: const Duration(milliseconds: 260),
-                                        curve: Curves.easeOutBack,
-                                        builder: (context, scale, child) => Transform.scale(
-                                          scale: scale,
-                                          child: child,
-                                        ),
-                                        child: _AppleNavGlyph(
-                                          icon: icons[index],
-                                          selected: selected,
-                                          accentColor: ownerAppleGreen,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        labels[index],
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontFamily: 'Inter',
-                                          fontSize: 9,
-                                          height: 1,
-                                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                                          color: selected ? ownerAppleGreen : Colors.white.withValues(alpha: .82),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+            ? CNTabBar(
+                items: const [
+                  CNTabBarItem(label: 'Главная', icon: CNSymbol('house.fill')),
+                  CNTabBarItem(label: 'Брони', icon: CNSymbol('calendar')),
+                  CNTabBarItem(label: 'Сервисы', icon: CNSymbol('cube.box.fill')),
+                  CNTabBarItem(label: 'Отчёты', icon: CNSymbol('chart.bar.fill')),
+                  CNTabBarItem(label: 'Профиль', icon: CNSymbol('person.crop.circle')),
+                ],
+                currentIndex: tab,
+                onTap: (index) {
+                  AppLog.userAction('Навигация владельца', 'Открыт раздел: ' + (index + 1).toString());
+                  setState(() => tab = index);
+                },
               )
             : CNTabBar(
                 items: const [
