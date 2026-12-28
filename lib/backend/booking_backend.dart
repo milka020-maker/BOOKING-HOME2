@@ -63,6 +63,9 @@ class BookingBackend {
     );
   }
 
+  static const String authRedirectUrl =
+      'com.bookinghome.app.guest://login-callback/';
+
   static Future<AuthResponse> signUp({
     required String email,
     required String password,
@@ -72,7 +75,19 @@ class BookingBackend {
     return client.auth.signUp(
       email: email.trim(),
       password: password,
+      emailRedirectTo: authRedirectUrl,
       data: {'display_name': displayName.trim()},
+    );
+  }
+
+  static Future<void> resendSignupConfirmation({
+    required String email,
+  }) async {
+    _requireInitialized();
+    await client.auth.resend(
+      type: OtpType.signup,
+      email: email.trim(),
+      emailRedirectTo: authRedirectUrl,
     );
   }
 
