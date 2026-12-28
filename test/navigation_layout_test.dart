@@ -128,6 +128,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('inline secondary actions keep their callback inside a Liquid Glass surface', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: LiquidGlassActionSurface(
+            child: CupertinoButton(
+              onPressed: () => tapped = true,
+              child: const Text('Сохранить'),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.byType(LiquidGlassSurface), findsOneWidget);
+    expect(find.byType(LiquidGlassContainer), findsOneWidget);
+    await tester.tap(find.text('Сохранить'));
+    await tester.pump();
+    expect(tapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('guest wide navigation uses native Liquid Glass selected state', (tester) async {
     tester.view.physicalSize = const Size(1024, 768);
     tester.view.devicePixelRatio = 1;
