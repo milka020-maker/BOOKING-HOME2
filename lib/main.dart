@@ -959,9 +959,28 @@ class _HomePageState extends State<HomePage> {
                           final icons = owner ? ownerIcons : guestIcons;
                           final labels = owner ? ownerLabels : guestLabels;
                           final selected = tab == index;
-                          final icon = owner
-                              ? icons[index]
-                              : selected ? guestActiveIcons[index] : icons[index];
+                          final accent = owner ? ownerAppleGreen : guestAccent;
+                          final itemContent = Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                icon,
+                                size: 23,
+                                color: selected ? accent : Colors.white70,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                labels[index],
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: isOwnerBuild ? 'Inter' : null,
+                                  fontSize: 9,
+                                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                  color: selected ? accent : Colors.white70,
+                                ),
+                              ),
+                            ],
+                          );
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: CupertinoButton(
@@ -972,40 +991,22 @@ class _HomePageState extends State<HomePage> {
                                 setState(() => tab = index);
                               },
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
                                 width: 76,
                                 height: 64,
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? (owner ? const Color(0x339BDC4A) : const Color(0x553478F6))
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(17),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      icon,
-                                      size: 23,
-                                      color: selected
-                                          ? (owner ? ownerAppleGreen : guestAccent)
-                                          : Colors.white70,
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      labels[index],
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        fontFamily: isOwnerBuild ? 'Inter' : null,
-                                        fontSize: 9,
-                                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                                        color: selected
-                                            ? (owner ? ownerAppleGreen : guestAccent)
-                                            : Colors.white70,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                child: selected
+                                    ? LiquidGlassContainer(
+                                        config: LiquidGlassConfig(
+                                          effect: CNGlassEffect.regular,
+                                          shape: CNGlassEffectShape.rect,
+                                          cornerRadius: 17,
+                                          tint: accent.withValues(alpha: .22),
+                                          interactive: true,
+                                        ),
+                                        child: itemContent,
+                                      )
+                                    : itemContent,
                               ),
                             ),
                           );
