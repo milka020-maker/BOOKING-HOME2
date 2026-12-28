@@ -42,6 +42,17 @@ create policy market_sources_owner_update on public.market_listing_sources
 create policy market_sources_owner_delete on public.market_listing_sources
   for delete to authenticated using (owner_id = (select auth.uid()));
 
+-- Migration 002 created an older city/date observation table with the same name.
+-- Preserve that legacy table and create the owner-scoped agent observation schema below.
+do $
+begin
+  if to_regclass('public.market_price_observations') is not null
+     and exists (select 1 from information_schema.columns where table_schema='public' and table_name='market_price_observations' and column_name='city')
+     and not exists (select 1 from information_schema.columns where table_schema='public' and table_name='market_price_observations' and column_name='source_id') then
+    alter table public.market_price_observations rename to market_price_observations_legacy;
+  end if;
+end $;
+
 create table if not exists public.market_price_observations (
   id uuid primary key default gen_random_uuid(),
   source_id uuid not null references public.market_listing_sources(id) on delete cascade,
