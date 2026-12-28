@@ -171,3 +171,64 @@
   - Full foundation run [52352492651](https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52352492651) — success; 38 Flutter tests, SQL syntax, Deno type-check, domain (5 tests) и ports analyze прошли.
 - Owner wide-navigation validation подтверждена обоими актуальными CI-прогонами.
 - IPA/APK build, deploy, merge и live database changes не выполнялись.
+
+
+---
+
+## 2026-12-28 — Supabase server completion pass
+
+Project: `booking-home-premium` (`qgzgihycyvqgltnbfyte`), region `eu-west-2`.
+
+### Applied database migrations
+- `202612280003_harden_public_function_grants_and_extension_schema`
+- `202612280004_expire_pending_payment_reservations`
+- `202612280005_add_provider_payment_attempts_and_refund_rpc`
+- `202612280006_optimize_rls_auth_initplans_and_payment_lock`
+
+### Server functions
+Active Edge Functions:
+- `booking-home-price-agent` — version 1
+- `yandex-weather` — version 1
+- `send-diagnostic-report` — version 1
+- `booking-home-payments` — version 3; `verify_jwt=false` because it performs its own authorization:
+  - app checkout creation validates the Supabase user session;
+  - Click callbacks validate the SHOP API MD5 signature;
+  - Payme callbacks validate Merchant API HTTP Basic credentials.
+
+### Payment implementation
+- Click SHOP API Prepare/Complete.
+- Payme Merchant API: CheckPerformTransaction, CreateTransaction, PerformTransaction, CancelTransaction, CheckTransaction, GetStatement.
+- Checkout URLs are built from the server-side reservation total.
+- Payment attempts are stored in `booking_payment_attempts`, protected by RLS and table grants (service-role only).
+- Server-only `confirm_booking_payment` and `cancel_booking_payment` RPCs perform payment state transitions.
+- A partial unique index prevents concurrent pending payment attempts for one reservation.
+- App return/redirect is never treated as payment proof.
+
+### Security and performance
+- Revoked public/anon/authenticated execution of trigger-only `rls_auto_enable()`.
+- Restricted `guest_can_review_apartment()` to authenticated users.
+- Moved `btree_gist` into the `extensions` schema.
+- RLS auth-initplan warnings were cleared by using scalar subqueries around `auth.uid()` in applicable policies.
+- Supabase Performance Advisor returned no warning-level findings.
+- Remaining Security Advisor warnings are deliberate:
+  - authenticated execution of SECURITY DEFINER RPCs that validate caller identity/ownership/role and are required by the app;
+  - anon access to the availability-only guest calendar RPC, which exposes date ranges but no guest identity or booking details;
+  - server-only tables have RLS enabled with no client policies by design.
+
+### Automated expiry
+- Cron job `booking-home-expire-unpaid-reservations` is active every 5 minutes.
+- Expiry covers both `demo_unpaid` and `pending` reservations.
+
+### Still requires merchant/provider configuration and end-to-end tests
+Configure Edge Function secrets in Supabase Dashboard:
+- Click: `CLICK_MERCHANT_ID`, `CLICK_SERVICE_ID`, `CLICK_SECRET_KEY`
+- Payme: `PAYME_MERCHANT_ID`, `PAYME_MERCHANT_KEY`, optional `PAYME_ACCOUNT_FIELD=reservation_id`
+- Weather: `YANDEX_WEATHER_API_KEY`
+- Diagnostic email: `RESEND_API_KEY`, `BOOKING_HOME_REPORT_FROM`
+
+Configure GitHub Actions secrets for the scheduled competitor monitor:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `BOOKING_HOME_MARKET_MONITOR_SECRET`
+
+The server functions and SQL were deployed; live payment, weather, email, scheduled market monitor, and guest/owner account flows still require their external secrets/accounts and provider-side test callbacks. No IPA build was started.
