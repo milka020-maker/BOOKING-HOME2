@@ -3,3 +3,5 @@ Trigger Guest iOS IPA validation and packaging.
 Retry Guest IPA after correcting the widget test fallback assertion.
 
 Run Guest iOS IPA from the updated main.dart.
+
+Run Guest iOS IPA after uploading supplied main.dart and role_accent_test.dart.
