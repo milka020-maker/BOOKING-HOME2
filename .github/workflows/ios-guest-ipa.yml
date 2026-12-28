@@ -43,6 +43,12 @@ jobs:
           set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM'
           set_plist_value CFBundleName 'BOOKING HOME PREMIUM'
           set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleTypeRole string Editor" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.bookinghome.app.guest" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" ios/Runner/Info.plist | grep -Fx 'com.bookinghome.app.guest'
 
       - name: Resolve dependencies
         run: flutter pub get
