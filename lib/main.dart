@@ -6148,6 +6148,7 @@ class _AuthDialogState extends State<AuthDialog> {
   final _name = TextEditingController();
   bool _createAccount = false;
   bool _busy = false;
+  bool _showResendConfirmation = false;
   String? _error;
 
   @override
@@ -6164,7 +6165,11 @@ class _AuthDialogState extends State<AuthDialog> {
       setState(() => _error = 'Заполните обязательные поля.');
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+      _showResendConfirmation = false;
+    });
     try {
       if (_createAccount) {
         final response = await BookingBackend.signUp(
@@ -6173,7 +6178,10 @@ class _AuthDialogState extends State<AuthDialog> {
           displayName: _name.text,
         );
         if (response.session == null) {
-          setState(() => _error = 'Аккаунт создан. Подтвердите адрес электронной почты, затем войдите.');
+          setState(() {
+            _error = 'Аккаунт создан. Подтвердите email по ссылке из письма. Если ссылка устарела, запросите новое письмо.';
+            _showResendConfirmation = true;
+          });
           return;
         }
       } else {
@@ -6183,8 +6191,37 @@ class _AuthDialogState extends State<AuthDialog> {
       unawaited(AppLog.sendAutomaticReportIfDue());
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      setState(() => _error = 'Ошибка авторизации: $e');
+      final invalidCredentials =
+          e.toString().toLowerCase().contains('invalid login credentials');
+      setState(() {
+        _error = invalidCredentials
+            ? 'Не удалось войти. Если email ещё не подтверждён, отправьте письмо повторно.'
+            : 'Ошибка авторизации: $e';
+        _showResendConfirmation = !_createAccount && invalidCredentials;
+      });
       AppLog.add('Ошибка авторизации', e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resendConfirmation() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = 'Сначала укажите электронную почту.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; });
+    try {
+      await BookingBackend.resendSignupConfirmation(email: email);
+      setState(() {
+        _error = 'Если для этого адреса ожидается подтверждение, новое письмо уже запрошено. Проверьте входящие и папку «Спам».';
+        _showResendConfirmation = false;
+      });
+      AppLog.add('Повторное письмо подтверждения', 'Запрос отправлен');
+    } catch (e) {
+      setState(() => _error = 'Не удалось отправить письмо: $e');
+      AppLog.add('Ошибка повторной отправки подтверждения', e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -6251,6 +6288,15 @@ class _AuthDialogState extends State<AuthDialog> {
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12)),
                       ),
+                    if (_showResendConfirmation)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: _busy ? null : _resendConfirmation,
+                          icon: const Icon(CupertinoIcons.envelope_arrow_clock, size: 16),
+                          label: const Text('Отправить письмо ещё раз'),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -6265,6 +6311,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   onPressed: _busy ? null : () => setState(() {
                     _createAccount = !_createAccount;
                     _error = null;
+                    _showResendConfirmation = false;
                   }),
                   child: Text(
                     _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
