@@ -40,6 +40,19 @@ String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString(
   _ => 'Статус не указан',
 };
 
+String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toString()) {
+  'reservation_requested' => 'Создано бронирование',
+  'payment_confirmed' => 'Оплата подтверждена',
+  'owner_status_changed' => 'Статус бронирования обновлён',
+  'services_selected' => 'Выбраны дополнительные услуги',
+  'grocery_order_requested' => 'Добавлен заказ продуктов',
+  'shopping_estimate_applied' => 'Рассчитана стоимость продуктов',
+  'grocery_quote_created' => 'Создан расчёт продуктов',
+  'grocery_quote_accepted' => 'Расчёт продуктов принят',
+  'grocery_quote_rejected' => 'Расчёт продуктов отклонён',
+  _ => eventType?.toString() ?? 'Событие',
+};
+
 String ownerPaymentStatusLabel(Object? status) => switch (status?.toString()) {
   'paid' => 'Оплачено',
   'pending' => 'Ожидает оплату',
@@ -3108,6 +3121,8 @@ class _OwnerPageState extends State<OwnerPage> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _rows = const [];
+  List<Map<String, dynamic>> _events = const [];
+  String? _eventsError;
   List<Map<String, dynamic>> _tasks = const [];
   List<Map<String, dynamic>> _apartments = const [];
   List<int> _reviewRatings = const [];
@@ -3128,7 +3143,7 @@ class _OwnerPageState extends State<OwnerPage> {
       if (mounted) setState(() => _error = 'Войдите в аккаунт владельца, чтобы загрузить реальные задачи.');
       return;
     }
-    setState(() { _loading = true; _error = null; });
+    setState(() { _loading = true; _error = null; _eventsError = null; });
     try {
       await BookingBackend.requireOwnerAccount();
       final results = await Future.wait<dynamic>([
@@ -3145,6 +3160,15 @@ class _OwnerPageState extends State<OwnerPage> {
           .toList(growable: false);
       final paidIds = paidReservations.map((reservation) => reservation['id'].toString()).toSet();
       _rows = reservations;
+      try {
+        _events = await BookingBackend.loadOwnerReservationEvents(
+          reservationIds: paidIds.toList(growable: false),
+        );
+      } catch (eventError) {
+        _events = const [];
+        _eventsError = eventError.toString();
+        AppLog.add('Ошибка загрузки событий бронирований владельца', _eventsError!);
+      }
       _tasks = tasks
           .where((task) => paidIds.contains(task['reservation_id']?.toString()))
           .toList(growable: false);
@@ -3260,6 +3284,11 @@ class _OwnerPageState extends State<OwnerPage> {
     Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerReservationsPage()));
   }
 
+  void _openEvents() {
+    AppLog.userAction('Кабинет владельца', 'Открыта история событий бронирований');
+    Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerEventsPage()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
@@ -3358,8 +3387,8 @@ class _OwnerPageState extends State<OwnerPage> {
             ),
           const SizedBox(width: 4),
           LiquidGlassIconButton(
-            onPressed: () => _openReservations('уведомления'),
-            tooltip: 'Уведомления',
+            onPressed: _openEvents,
+            tooltip: 'События',
             icon: const Icon(CupertinoIcons.bell, size: 20),
           ),
           if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
@@ -3442,24 +3471,33 @@ class _OwnerPageState extends State<OwnerPage> {
             child: CupertinoButton(
               padding: EdgeInsets.zero,
               minimumSize: const Size(44, 30),
-              onPressed: () => _openReservations('все события'),
+              onPressed: _openEvents,
               child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
             ),
           ),
         ]),
         if (_error != null) const InfoPanel('События недоступны', 'Подключите сервер и войдите в аккаунт владельца, чтобы загрузить историю.'),
-        if (_error == null && !_loading && _rows.isEmpty)
-          const InfoPanel('Пока нет событий', 'Новые заявки и изменения бронирований появятся здесь после синхронизации с сервером.'),
-        if (_error == null) ..._rows.take(3).map((row) {
-          final apartment = row['apartments'];
-          final apartmentName = apartment is Map ? apartment['title']?.toString() ?? 'Апартаменты' : 'Апартаменты';
-          final created = _localDate(row['created_at']);
+        if (_eventsError != null) InfoPanel('История событий недоступна', _eventsError!),
+        if (_error == null && _eventsError == null && !_loading && _events.isEmpty)
+          const InfoPanel('Пока нет событий', 'События оплаченных бронирований появятся здесь после синхронизации с сервером.'),
+        if (_error == null && _eventsError == null) ..._events.take(3).map((event) {
+          final reservationId = event['reservation_id']?.toString() ?? '';
+          final reservation = _rows.firstWhere(
+            (row) => row['id']?.toString() == reservationId,
+            orElse: () => const <String, dynamic>{},
+          );
+          final apartment = reservation['apartments'];
+          final apartmentName = apartment is Map
+              ? apartment['title']?.toString() ?? 'Апартаменты'
+              : 'Апартаменты';
+          final created = _localDate(event['created_at']);
           final eventTime = created == null ? 'Дата не указана' :
             '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+          final message = event['message']?.toString() ?? '';
           return _task(context, CupertinoIcons.bell,
-            'Бронирование · ${ownerReservationStatusLabel(row['status'])}',
-            '$apartmentName · $eventTime',
-            onTap: () => _openReservations('последние события'));
+            ownerReservationEventLabel(event['event_type']),
+            '$apartmentName · $eventTime${message.isEmpty ? '' : ' · $message'}',
+            onTap: _openEvents);
         }),
         const SizedBox(height: 17),
         const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
@@ -3558,6 +3596,150 @@ class _OwnerPageState extends State<OwnerPage> {
     ));
   }
 }
+class OwnerEventsPage extends StatefulWidget {
+  const OwnerEventsPage({super.key});
+
+  @override
+  State<OwnerEventsPage> createState() => _OwnerEventsPageState();
+}
+
+class _OwnerEventsPageState extends State<OwnerEventsPage> {
+  bool _loading = false;
+  String? _error;
+  String _query = '';
+  List<Map<String, dynamic>> _reservations = const [];
+  List<Map<String, dynamic>> _events = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) {
+        setState(() => _error = 'Войдите в аккаунт владельца и подключите сервер. Журнал не подменяется демо-событиями.');
+      }
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      await BookingBackend.requireOwnerAccount();
+      _reservations = await BookingBackend.loadOwnerReservations();
+      final reservationIds = _reservations
+          .map((reservation) => reservation['id'].toString())
+          .toList(growable: false);
+      _events = await BookingBackend.loadOwnerReservationEvents(
+        reservationIds: reservationIds,
+      );
+      AppLog.setIntegration('Owner event journal', 'LIVE · ${_events.length} EVENTS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner event journal', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки истории событий владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _query.trim().toLowerCase();
+    final filtered = _events.where((event) {
+      final reservationId = event['reservation_id']?.toString() ?? '';
+      final reservation = _reservations.firstWhere(
+        (row) => row['id']?.toString() == reservationId,
+        orElse: () => const <String, dynamic>{},
+      );
+      final apartment = reservation['apartments'];
+      final apartmentName = apartment is Map
+          ? apartment['title']?.toString() ?? 'Апартаменты'
+          : 'Апартаменты';
+      final searchable = [
+        ownerReservationEventLabel(event['event_type']),
+        event['message']?.toString() ?? '',
+        apartmentName,
+        reservationId,
+      ].join(' ').toLowerCase();
+      return query.isEmpty || searchable.contains(query);
+    }).toList(growable: false);
+
+    return Frame(child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      children: [
+        Row(children: [
+          LiquidGlassIconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(CupertinoIcons.back),
+          ),
+          const Expanded(child: Text('История событий', textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
+          LiquidGlassIconButton(
+            onPressed: _loading ? null : _load,
+            tooltip: 'Обновить',
+            icon: const Icon(CupertinoIcons.refresh),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        LiquidGlassSurface(
+          radius: 16,
+          blur: 14,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: CupertinoSearchTextField(
+            placeholder: 'Поиск по событию, квартире или брони',
+            onChanged: (value) => setState(() => _query = value),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_loading) const Center(child: CupertinoActivityIndicator()),
+        if (_error != null) InfoPanel('Журнал событий недоступен', _error!),
+        if (!_loading && _error == null && filtered.isEmpty)
+          InfoPanel(
+            query.isEmpty ? 'Событий пока нет' : 'Ничего не найдено',
+            query.isEmpty
+                ? 'Здесь появится история изменений оплаченных бронирований.'
+                : 'Попробуйте изменить поисковый запрос.',
+          ),
+        ...filtered.map((event) {
+          final reservationId = event['reservation_id']?.toString() ?? '';
+          final reservation = _reservations.firstWhere(
+            (row) => row['id']?.toString() == reservationId,
+            orElse: () => const <String, dynamic>{},
+          );
+          final apartment = reservation['apartments'];
+          final apartmentName = apartment is Map
+              ? apartment['title']?.toString() ?? 'Апартаменты'
+              : 'Апартаменты';
+          final created = DateTime.tryParse(event['created_at']?.toString() ?? '')?.toLocal();
+          final eventTime = created == null ? 'Дата не указана'
+              : '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+          return LiquidGlassCard(
+            margin: const EdgeInsets.only(bottom: 9),
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(ownerReservationEventLabel(event['event_type']),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text('$apartmentName · $eventTime',
+                style: const TextStyle(color: muted, fontSize: 10)),
+              if ((event['message']?.toString() ?? '').isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(event['message'].toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.4)),
+              ],
+              const SizedBox(height: 5),
+              SelectableText('Бронь: $reservationId',
+                style: const TextStyle(color: muted, fontSize: 9)),
+            ]),
+          );
+        }),
+      ],
+    ));
+  }
+}
+
 class OwnerGroceryOrdersPage extends StatefulWidget {
   const OwnerGroceryOrdersPage({super.key});
   @override

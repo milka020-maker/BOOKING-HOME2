@@ -593,6 +593,22 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<List<Map<String, dynamic>>> loadOwnerReservationEvents({
+    required List<String> reservationIds,
+  }) async {
+    await requireOwnerAccount();
+    if (reservationIds.isEmpty) return const [];
+    final rows = await client
+        .from('reservation_events')
+        .select('id, reservation_id, actor_id, event_type, message, created_at')
+        .inFilter('reservation_id', reservationIds.take(200).toList(growable: false))
+        .order('created_at', ascending: false)
+        .limit(100);
+    return (rows as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerTasks() async {
     await requireOwnerAccount();
     final rows = await client

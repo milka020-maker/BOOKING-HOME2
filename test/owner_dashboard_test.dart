@@ -4,6 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('owner reservation event types use readable labels', () {
+    expect(ownerReservationEventLabel('payment_confirmed'), 'Оплата подтверждена');
+    expect(ownerReservationEventLabel('owner_status_changed'), 'Статус бронирования обновлён');
+    expect(ownerReservationEventLabel('unknown_event'), 'unknown_event');
+  });
+
+  testWidgets('owner event journal shows an explicit offline state', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: OwnerEventsPage()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('История событий'), findsOneWidget);
+    expect(find.text('Журнал событий недоступен'), findsOneWidget);
+    expect(find.textContaining('не подменяется демо-событиями'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('owner grocery order status reflects the persisted backend state', () {
     expect(ownerGroceryOrderStatusLabel('requested'), 'К исполнению');
     expect(ownerGroceryOrderStatusLabel('cancelled'), 'Отменено');
