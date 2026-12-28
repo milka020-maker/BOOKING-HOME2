@@ -13,6 +13,8 @@ import 'package:fake_async/fake_async.dart';
 /// guard's one-time timer expire before the individual tests start. Production
 /// iOS builds continue to use the native Liquid Glass implementation.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  // This package intentionally exposes the fallback switch for test setup.
+  // ignore: invalid_use_of_visible_for_testing_member
   PlatformVersion.debugForceFallbacks = true;
   fakeAsync((async) {
     PlatformViewGuard.ensureScheduled();
