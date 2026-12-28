@@ -157,3 +157,30 @@ These source additions still require final CI, clean-database migration replay, 
 - [x] When reopening an owner-blocked date range fails, the error is now logged with the range ID and displayed to the owner in a snackbar instead of failing silently.
 - Evidence: source commit `7b37bcaabbbd1fbf6af485365366f755d2afa2c5`; fetched `lib/main.dart` around the blocked-range removal handler confirms the ID-context log and visible failure message.
 - [ ] Flutter analyze/widget tests and CI validation pending. No live Supabase calendar operation or app build performed.
+
+
+## Owner source pass — event journal and paid product context — 2026-12-28
+
+### Implemented in source
+- [x] Owner grocery order cards show the linked apartment title, stay dates and guest count from the paid reservation record.
+- [x] Product order status is rendered from the persisted backend `status` field; it is no longer hardcoded to «к исполнению».
+- [x] Added `ownerGroceryOrderStatusLabel` and unit coverage for requested/cancelled/expired/unknown states.
+- [x] Owner Dashboard's «Последние события» now uses `reservation_events` instead of re-labeling reservation rows as events.
+- [x] Added `BookingBackend.loadOwnerReservationEvents`, scoped to reservation IDs returned by the owner paid-reservation query; server RLS remains the authoritative access boundary.
+- [x] Added OwnerEventsPage with search over event type, message, apartment and reservation ID, plus timestamp/message details and a real offline state.
+- [x] «Все события» and the dashboard bell open the event journal. Event-query errors are recorded separately without failing the other dashboard data loads.
+- [x] Tests cover event labels and offline behavior without fake server events.
+
+### Evidence
+- Source commits: `73953a190fff862da7ed9eb1ec09587311f0742b`, `59e8887862468c232f7cd6610fed30cf7a55834a`, `6a7de4359c53cb638892c095ef607a12103db230`.
+- Comprehensive CI: [run 52351230645](https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52351230645) — success.
+- Flutter analysis passed; 38 Flutter unit/widget tests passed; PostgreSQL migration SQL syntax parsing passed; four Supabase Edge Functions passed Deno type-check; domain package analysis passed with 5 tests; ports package analysis passed.
+- No IPA/APK packaging or deployment occurred.
+
+### Remaining / blocked
+- Event projection currently returns at most 100 recent events for up to 200 latest paid reservations; pagination/long-term archive is not implemented.
+- Supabase project is not connected in the available session; Owner IPA workflow had empty Supabase URL/public key. No live RLS, database, Storage or Realtime operation has been verified.
+- No migration was applied or replayed against a live/isolated database.
+- Click/Payme provider callbacks, payment idempotency/refund lifecycle and owner notification-outbox dispatcher remain outstanding; do not claim payments or owner notifications work live.
+- Push notifications, official Opto Go API, iPhone/iPad visual comparison and runtime acceptance remain blocked/pending.
+- No new Owner IPA was built after these source commits.
