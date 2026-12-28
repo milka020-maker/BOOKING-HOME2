@@ -3304,7 +3304,6 @@ class _OwnerPageState extends State<OwnerPage> {
                 ),
               ),
             ),
-          ),
           const SizedBox(width: 4),
           IconButton(
             onPressed: () => _openReservations('уведомления'),
