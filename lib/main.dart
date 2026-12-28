@@ -1978,10 +1978,11 @@ class _ApartmentReviewsPageState extends State<ApartmentReviewsPage> {
             ]),
           )),
         ])),
-        Container(
+        LiquidGlassSurface(
           padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-          decoration: BoxDecoration(color: const Color(0xBB151E2D),
-            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+          radius: 0,
+          blur: 22,
+          tint: const Color(0xCC151E2D),
           child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
             onPressed: _canReview ? _openReviewForm : () => ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Отзыв доступен после завершённого проживания и входа в аккаунт.'))),
@@ -3078,10 +3079,11 @@ class _ServiceDetailsPageState extends State<ServiceDetailsPage> {
           ]),
         ),
       ])),
-      Container(
+      LiquidGlassSurface(
         padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-        decoration: BoxDecoration(color: const Color(0xBB151E2D),
-          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .10)))),
+        radius: 0,
+        blur: 22,
+        tint: const Color(0xCC151E2D),
         child: SizedBox(width: double.infinity, height: 46, child: FilledButton(
           onPressed: _submit,
           style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
