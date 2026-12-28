@@ -118,7 +118,7 @@ void main() {
     await tester.tap(pickupDateButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
+    await tester.tap(find.widgetWithText(CupertinoActionSheetAction, 'Готово'));
     await tester.pumpAndSettle();
     final pickupTimeButton = find.widgetWithText(OutlinedButton, 'Выбрать время').first;
     await tester.ensureVisible(pickupTimeButton);
@@ -126,7 +126,7 @@ void main() {
     await tester.tap(pickupTimeButton);
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoDatePicker), findsOneWidget);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Готово'));
+    await tester.tap(find.widgetWithText(CupertinoActionSheetAction, 'Готово'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
