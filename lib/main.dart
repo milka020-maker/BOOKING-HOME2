@@ -2044,9 +2044,11 @@ class SearchPanel extends StatelessWidget {
         SearchInfo(CupertinoIcons.person_2, 'Гости', '2 взрослых'),
       ]),
       const SizedBox(height: 15),
-      FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
-        icon: const Icon(CupertinoIcons.search), label: const Text('Найти квартиру'),
-        style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
+      LiquidGlassActionSurface(
+        child: FilledButton.icon(onPressed: () { AppLog.userAction('Поиск квартир', 'Нажата кнопка Найти квартиру'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Показаны тестовые квартиры'))); },
+          icon: const Icon(CupertinoIcons.search), label: const Text('Найти квартиру'),
+          style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15))),
+      ),
     ]),
   );
 }
@@ -5048,13 +5050,15 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
         ]),
       )),
       const SizedBox(height: 8),
-      CupertinoButton.filled(
-        onPressed: _loading || _error != null ? null : () => _edit(),
-        child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(CupertinoIcons.plus, size: 17),
-          SizedBox(width: 7),
-          Text('Добавить услугу'),
-        ]),
+      LiquidGlassActionSurface(
+        child: CupertinoButton.filled(
+          onPressed: _loading || _error != null ? null : () => _edit(),
+          child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(CupertinoIcons.plus, size: 17),
+            SizedBox(width: 7),
+            Text('Добавить услугу'),
+          ]),
+        ),
       ),
       const SizedBox(height: 12),
       const InfoPanel('Источник данных', 'Этот список загружается из service_catalog для текущего владельца. Если сервер не настроен, приложение показывает состояние подключения и не придумывает услуги.'),
