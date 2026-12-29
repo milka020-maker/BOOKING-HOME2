@@ -630,6 +630,14 @@ class BookingBackend {
         .toList(growable: false);
   }
 
+  static Future<Stream<List<Map<String, dynamic>>>> watchOwnerReservationEvents() async {
+    await requireOwnerAccount();
+    return client
+        .from('reservation_events')
+        .stream(primaryKey: ['id'])
+        .order('created_at', ascending: false);
+  }
+
   static Future<List<Map<String, dynamic>>> loadOwnerTasks() async {
     await requireOwnerAccount();
     final rows = await client
