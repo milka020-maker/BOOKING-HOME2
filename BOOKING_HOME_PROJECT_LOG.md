@@ -299,3 +299,14 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Run #741 validates source/tests/migration syntax only. It does not establish production Supabase Auth/RLS, real backend operations, full production-equivalent migration chain, or iPhone/iPad visual/runtime acceptance.
 - Draft PR #14 remains open and unmerged. No production migration, deployment, merge, or IPA build performed.
 - Status: **LATEST CODE + CI PASS; LIVE BACKEND / DEVICE QA / RELEASE REMAIN OPEN**.
+
+
+## 2026-12-29 — Guest booking calendar consistency fix (CI pending)
+
+- Source audit found the Guest date picker allowed selecting a stay longer than 30 nights even though the server RPC correctly rejects it. Added a client-side 30-night limit: over-limit checkout dates are disabled in the calendar and show a clear message if attempted. Server-side validation remains authoritative.
+- Source audit also found the calendar disabled same-day check-in because it compared midnight date values to the current time. Backend policy explicitly allows check-in today, so the date picker now compares calendar dates and permits today while still rejecting past dates.
+- Added unit coverage for 1-night, exactly 30-night, 31-night, zero/negative range, and same-day/past/future date selectability.
+- Files changed: `lib/main.dart`, `test/owner_dashboard_test.dart`. Verified via GitHub fetch that both helper/UI changes and tests exist on `work/booking-home-premium-combined-pass`.
+- Latest branch head: `1a43e2e5b0d0b8ecbe60cce290b95d33c4f68afe`. Earlier Actions #743 started on prior head `e98a1c70aa7ff25f9061036fdaf44138c7621326` and was cancelled during setup; no CI result is available for the latest head yet. No local Flutter runtime available through GitHub connector, so these newly added tests are not yet executed.
+- No IPA build, merge, deployment, or production migration performed.
+- Status: **FIX IMPLEMENTED + TESTS ADDED; CI VERIFICATION PENDING**.
