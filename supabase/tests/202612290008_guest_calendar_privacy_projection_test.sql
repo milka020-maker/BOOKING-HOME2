@@ -11,7 +11,7 @@ begin
   if v_def not ilike '%range_agg%' then
     raise exception 'Calendar privacy regression: occupied periods are not merged';
   end if;
-  if v_def not ilike '%cannot exceed 90 days%' then
+  if v_def not ilike '%cannot exceed 366 days%' then
     raise exception 'Calendar privacy regression: public range limit is missing';
   end if;
   if has_function_privilege('anon',
@@ -56,12 +56,12 @@ begin
     perform * from public.guest_list_apartment_unavailable_periods(
       '00000000-0000-0000-0000-000000000001'::uuid,
       date '2026-01-01',
-      date '2026-04-02'
+      date '2027-01-03'
     );
     raise exception 'Expected overlong date range to be rejected';
   exception when others then
     if sqlerrm = 'Expected overlong date range to be rejected' then raise; end if;
-    if sqlerrm <> 'Availability range cannot exceed 90 days' then raise; end if;
+    if sqlerrm <> 'Availability range cannot exceed 366 days' then raise; end if;
   end;
 end;
 $$;
