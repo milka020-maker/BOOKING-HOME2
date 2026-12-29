@@ -236,3 +236,100 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Follow-up payment protocol correction: `booking_payment_attempts.merchant_created_at` is stored separately from Payme's provider timestamp so Payme CreateTransaction, CheckTransaction, and GetStatement return the correct merchant-side create_time. Stale provider transaction creation timestamps are rejected.
 - Latest payment Edge Function deployment: `booking-home-payments` version 4.
 - Additional migration: `202612280007_add_merchant_payment_creation_timestamp`.
+
+
+## 2026-12-29 — Owner paid grocery fulfillment + realtime event scope
+
+- Work branch: `work/owner-paid-event-realtime-filter`, based on `foundation/booking-home-platform` commit `cb362c01b3c60aa7ef5de91fde1e61bacf71bbd6`.
+- Owner realtime dashboard now accepts notifications only when the event belongs to a reservation ID currently loaded by the Owner paid-reservation query; added a pure helper and unit-test cases for paid, unrelated/unpaid, missing reservation, and missing event ID.
+- Added `fulfillment_status` (`pending / preparing / completed`) separate from guest quote/payment state. Owner Grocery Orders now exposes “Начать выполнение” and “Отметить выполненным”; changes call a server RPC that validates authenticated owner/admin role, apartment ownership, and paid reservation, updates fulfillment timestamps, and writes a reservation event.
+- Added migration `202612290006_owner_grocery_fulfillment_status.sql`, backend RPC wrapper, UI state labels/actions, and Owner dashboard test coverage.
+- Verified current GitHub files by re-fetch after writes; the helper, RPC call, migration fields/guards, and test additions are present.
+- PostgreSQL function/schema validation was performed on isolated Neon branch `atomic-rpc-compatibility-test` (`br-dark-term-bgpvychj`) after adding missing baseline columns to its shim schema. Migration DDL/RPC creation succeeded; test fixture confirmed owner update `pending → preparing → completed`, owner RPC listing includes the paid order and fulfillment state, updated timestamp, and audit event insertion. This is an isolated shim test, **not production Supabase verification** and not a full RLS/Auth integration test.
+- Flutter/Dart analyzer and unit suite have not been run in this session; no IPA build, production migration, deploy, merge, or PR creation performed.
+- Status: **PARTIAL** — Owner order fulfillment progress now has an implemented source path and isolated SQL proof; app-level tests/analysis, full schema migration-chain validation, real Supabase owner session/RLS, and end-to-end Owner verification remain open.
+
+- Diagnostics UI copy corrected: automatic email is now accurately described as consent-gated, authenticated, mail-provider configured, and capped at once per 24 hours; manual send/share remains the fallback. No automatic delivery policy or email destination changed.
+
+
+## 2026-12-29 — Guest + Owner combined working branch
+
+- Combined the existing Guest atomic reservation/service change from draft PR #13 with the Owner paid-order fulfillment and realtime-notification changes on `work/booking-home-premium-combined-pass`.
+- This integration branch is based on the verified Owner work branch and now contains both migrations in timestamp order: `202612290005_guest_atomic_reservation_services.sql` and `202612290006_owner_grocery_fulfillment_status.sql`.
+- Re-fetched GitHub files and verified Guest atomic RPC invocation, Owner fulfillment actions, realtime paid-reservation filter, backend methods, migrations, and tests are all present. Compare with `foundation/booking-home-platform`: 14 commits ahead, 0 behind; 6 changed files.
+- Hardened fulfillment transitions to allow only `pending → preparing → completed` (same-state request is idempotent); invalid/reverse transition rejected in isolated Neon test branch. SQL test confirmed valid sequence and final completed state.
+- No PR opened/retargeted, merge, production database migration, deploy, Flutter test run, or IPA build performed.
+- Status: **PARTIAL** — Guest/Owner code paths are combined and isolated SQL proof improved; Flutter analyzer/tests, full migration-chain application on a schema matching production, live Supabase auth/RLS, runtime UI, and remaining project requirements still need audit and validation.
+
+- Owner product order card now shows the persisted markup percentage explicitly (normally 30%) alongside the markup amount, procurement subtotal, and guest total; this is display-only and does not change pricing math.
+
+- Added a readable Owner journal label for `grocery_fulfillment_status_changed` and a corresponding unit test so newly recorded fulfillment updates are not shown as raw database event keys.
+
+- During source audit, corrected a misplaced `@override` annotation on the Owner grocery fulfillment action method before validation; the annotation now remains on the widget `build` method only.
+
+- Tightened `owner_list_grocery_orders` to require an authenticated `owner/admin` profile in addition to paid reservation and apartment ownership. Isolated Neon shim verified an owner sees the test order while the same UID downgraded to guest sees zero rows; role restored after the check.
+
+- Owner grocery fulfillment buttons now use per-order in-flight state and show an activity indicator, preventing repeated taps while the RPC is pending; failures retain the order ID in the diagnostic event.
+
+
+## 2026-12-29 — Combined Guest + Owner validation result
+
+- Draft PR #14: https://github.com/amelikhalilova-ux/BOOKING-HOME2/pull/14
+- GitHub Actions validation run #735: **SUCCESS** at tested head `7c9c1f6303a8681a25432b463e8251207f160528`.
+- Passed Flutter static analysis, Flutter unit/widget tests, PostgreSQL migration syntax validation, Deno type-check for the four configured Supabase Edge Functions, and Dart domain/ports package analysis/tests.
+- Run did not create an IPA or deploy anything. It validates the current combined source/test/migration set; it does not prove production Supabase Auth/RLS or live app behavior on iPhone/iPad.
+- Remaining: production-equivalent full migration-chain application, live Supabase owner session/RLS and end-to-end booking/product fulfillment, iPhone/iPad visual QA against the approved reference, final Owner/Guest workflow verification, and later user-approved merge/production migration/IPA build. Payment integration remains deferred as previously agreed.
+- Status: **CODE + CI VALIDATION PASSED; RELEASE/PRODUCTION VALIDATION NOT COMPLETE**.
+
+- Additional Guest atomic RPC compatibility test: applied migration 202612290005 on isolated Neon shim branch, called the actual `guest_create_reservation_with_services` wrapper, and verified reservation creation plus service insertion (one wrapper-created service row, then a separate direct RPC test row). An invalid service raised `Service unavailable`; transaction rollback left reservation count unchanged at 6 and `rollback_residue=0`. This is shim validation, not production Supabase behavior.
+
+- Neon compatibility branch privilege catalog check: `anon` cannot execute either Owner list/update RPC; `authenticated` has EXECUTE on both. This validates grants only; a real Supabase JWT/RLS session was not tested.
+
+- Follow-up separated read after the Guest RPC confirmed the wrapper-created reservation `98441a58-b538-435e-b630-ec760934d915` persisted exactly one selected `Test breakfast` service row (one booking + one service), avoiding reliance on a same-statement CTE count.
+
+- Actions #735 detailed log confirms Flutter analyzer clean, 43 Flutter tests passed, all 34 SQL migrations parsed, 4 Supabase Edge Functions passed Deno checks, domain package analyzer clean with 5 tests passed, and ports package analyzer clean. Full job conclusion is SUCCESS.
+
+
+## 2026-12-29 — Latest combined Guest + Owner CI verification
+
+- Working branch: `work/booking-home-premium-combined-pass`; latest tested code commit: `ed69241d0d8d0dfb37537f137339a85bc6ede4a6`.
+- GitHub Actions run #741: **SUCCESS** — https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52527228967
+- Job `Flutter analyze and widget tests (no APK)` completed all steps successfully: Flutter analysis, Flutter unit/widget tests, PostgreSQL migration SQL syntax parsing, Deno type-check of four Supabase Edge Functions, domain package analysis/tests, and ports package analysis.
+- Latest Owner UI fix validated: terminal `completed` fulfillment orders no longer show an enabled “Начать выполнение” action; pending/preparing/completed/unknown state behavior is covered by tests.
+- Run #741 validates source/tests/migration syntax only. It does not establish production Supabase Auth/RLS, real backend operations, full production-equivalent migration chain, or iPhone/iPad visual/runtime acceptance.
+- Draft PR #14 remains open and unmerged. No production migration, deployment, merge, or IPA build performed.
+- Status: **LATEST CODE + CI PASS; LIVE BACKEND / DEVICE QA / RELEASE REMAIN OPEN**.
+
+
+## 2026-12-29 — Guest booking calendar consistency fix (CI pending)
+
+- Source audit found the Guest date picker allowed selecting a stay longer than 30 nights even though the server RPC correctly rejects it. Added a client-side 30-night limit: over-limit checkout dates are disabled in the calendar and show a clear message if attempted. Server-side validation remains authoritative.
+- Source audit also found the calendar disabled same-day check-in because it compared midnight date values to the current time. Backend policy explicitly allows check-in today, so the date picker now compares calendar dates and permits today while still rejecting past dates.
+- Added unit coverage for 1-night, exactly 30-night, 31-night, zero/negative range, and same-day/past/future date selectability.
+- Files changed: `lib/main.dart`, `test/owner_dashboard_test.dart`. Verified via GitHub fetch that both helper/UI changes and tests exist on `work/booking-home-premium-combined-pass`.
+- Latest branch head: `1a43e2e5b0d0b8ecbe60cce290b95d33c4f68afe`. Earlier Actions #743 started on prior head `e98a1c70aa7ff25f9061036fdaf44138c7621326` and was cancelled during setup; no CI result is available for the latest head yet. No local Flutter runtime available through GitHub connector, so these newly added tests are not yet executed.
+- No IPA build, merge, deployment, or production migration performed.
+- Status: **FIX IMPLEMENTED + TESTS ADDED; CI VERIFICATION PENDING**.
+
+
+## 2026-12-29 — Guest calendar fix CI confirmation + PR audit
+
+- GitHub Actions run #745: **SUCCESS** — https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52531266645
+- Verified job steps completed successfully: checkout, Flutter setup/dependency resolution, static analysis, unit/widget tests, PostgreSQL migration syntax validation, Deno type-check for configured Edge Functions, domain package analysis/tests, ports package analysis.
+- Run #745 validates latest PR head `68e73e6dc567c6969e5713bb1ba0315b4da8c6fc`, which includes the Guest calendar date-selection and 30-night limit source/test changes plus documentation update.
+- Updated draft PR #14 body to reflect the latest CI success and clearly state remaining limits: no production Supabase Auth/RLS validation, no full production-equivalent migration-chain test, no live end-to-end booking/order fulfillment, and no iPhone/iPad visual QA.
+- PR #14 remains open, draft, and unmerged. No IPA build, production migration, Edge Function deployment, or release performed.
+- Status: **LATEST CI PASS; SOURCE AUDIT AND LIVE/DEVICE VALIDATION STILL IN PROGRESS**.
+
+
+## 2026-12-29 — Product price agent exact-order + atomic totals correction
+
+- Guest checkout already creates a distinct `reservation_grocery_orders` row before invoking the shopping price agent. Source audit found the Edge Function then updated every grocery order on that reservation by reservation/guest only, so a second order could receive the first order's estimate.
+- Updated Guest backend API and call site to pass the exact `grocery_order_id` created for the product request.
+- Edge Function now validates that the order belongs to the authenticated guest and the selected reservation, and compares persisted order items to the agent run's item list before pricing. It rejects mismatched order/items instead of applying a quote to the wrong basket.
+- Added migration `202612290007_atomic_product_order_estimate.sql`: service-role-only RPC validates the supplier subtotal and exact 30% markup, locks the reservation and exact order, updates the order quote, aggregates all active estimated product orders for the booking, recomputes `product_total` and `total`, and writes a reservation audit event in one transaction.
+- Edge Function now uses the atomic RPC rather than separate reservation update + unchecked grocery-order update, removing partial-write risk.
+- Isolated Neon compatibility branch `atomic-rpc-compatibility-test` received only a test-schema compatibility column/role shim, then the new RPC definition was applied. A fixture call with supplier subtotal 1,000 UZS and customer total 1,300 UZS returned booking total 101,300 UZS; subsequent row read verified supplier subtotal 1,000, markup 30.00%, guest total 1,300, and reservation product_total/total were updated together. The test branch's hardcoded `auth.uid()` shim was temporarily set to NULL to emulate trusted service-role invocation and restored within the same SQL test transaction. **This is isolated compatibility testing, not full Supabase Auth/RLS or complete production migration-chain verification.**
+- GitHub Actions validation run #754 started on commit `29887c63d23c30371ab815bba0355f79aebf91b9`; Flutter static analysis completed successfully; widget/unit tests and remaining migration/Deno/domain/ports validation were in progress at log update time.
+- Draft PR #14 remains open/unmerged. No IPA build, production migration, Edge Function deployment, merge, or release performed.
+- Status: **EXACT ORDER + ATOMIC PRICE APPLY IMPLEMENTED; ISOLATED RPC SCENARIO PASSED; FULL CI AND LIVE SUPABASE/DEVICE QA PENDING**.

@@ -19,6 +19,20 @@ const bool isOwnerBuild = appRole == 'owner';
 const diagnosticsEmail = 'amiran.khalilov@yandex.com';
 const weatherForecastDays = 7;
 
+
+bool bookingDateIsSelectable(DateTime date, DateTime now) {
+  final candidate = DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  return !candidate.isBefore(today);
+}
+
+bool bookingStayWithinMaximumNights(DateTime checkIn, DateTime checkOut, {int maximumNights = 30}) {
+  final checkInDate = DateTime(checkIn.year, checkIn.month, checkIn.day);
+  final checkOutDate = DateTime(checkOut.year, checkOut.month, checkOut.day);
+  final nights = checkOutDate.difference(checkInDate).inDays;
+  return nights >= 1 && nights <= maximumNights;
+}
+
 String ownerReservationStatusLabel(Object? status) => switch (status?.toString()) {
   'confirmed' => 'Подтверждено',
   'preparing' => 'Подготовка',
@@ -28,6 +42,20 @@ String ownerReservationStatusLabel(Object? status) => switch (status?.toString()
   'cancelled' => 'Отменено',
   'declined' => 'Отклонено',
   _ => status?.toString() ?? 'Статус не указан',
+};
+
+String? ownerGroceryFulfillmentNextStatus(Object? status) => switch (status?.toString()) {
+  'pending' => 'preparing',
+  'preparing' => 'completed',
+  'completed' => null,
+  _ => null,
+};
+
+String ownerGroceryFulfillmentStatusLabel(Object? status) => switch (status?.toString()) {
+  'pending' => 'Ожидает выполнения',
+  'preparing' => 'В работе',
+  'completed' => 'Выполнено',
+  _ => 'Статус выполнения не указан',
 };
 
 String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString()) {
@@ -40,6 +68,17 @@ String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString(
   _ => 'Статус не указан',
 };
 
+bool ownerRealtimeEventIsVisible(
+  Map<String, dynamic> event,
+  Set<String> paidReservationIds,
+) {
+  final eventId = event['id']?.toString() ?? '';
+  final reservationId = event['reservation_id']?.toString() ?? '';
+  return eventId.isNotEmpty &&
+      reservationId.isNotEmpty &&
+      paidReservationIds.contains(reservationId);
+}
+
 String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toString()) {
   'reservation_requested' => 'Создано бронирование',
   'payment_confirmed' => 'Оплата подтверждена',
@@ -50,6 +89,7 @@ String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toStr
   'grocery_quote_created' => 'Создан расчёт продуктов',
   'grocery_quote_accepted' => 'Расчёт продуктов принят',
   'grocery_quote_rejected' => 'Расчёт продуктов отклонён',
+  'grocery_fulfillment_status_changed' => 'Статус выполнения заказа продуктов обновлён',
   _ => eventType?.toString() ?? 'Событие',
 };
 
@@ -2248,13 +2288,19 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   void _selectDate(DateTime date) {
-    if (!date.isAfter(DateTime.now()) ||
+    if (!bookingDateIsSelectable(date, DateTime.now()) ||
         date.month != visibleMonth.month || date.year != visibleMonth.year) return;
     final choosingStart = date.isBefore(selectedDates.start) ||
         DateUtils.isSameDay(date, selectedDates.start);
     if (choosingStart && _isUnavailable(date)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Эта дата уже занята. Выберите другой заезд.')),
+      );
+      return;
+    }
+    if (!choosingStart && !bookingStayWithinMaximumNights(selectedDates.start, date)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Максимальная длительность бронирования — 30 ночей.')),
       );
       return;
     }
@@ -2294,62 +2340,60 @@ class _BookingPageState extends State<BookingPage> {
         if (widget.stay.backendId == null) {
           throw StateError('Эта квартира пока не синхронизирована с серверным каталогом.');
         }
-        final reservationId = await BookingBackend.createReservation(
+        final productRequested = services.any((item) => item.toLowerCase().contains('продукт'));
+        final serviceSelections = services.where((item) => !item.toLowerCase().contains('продукт')).toList();
+        final requested = <Map<String, dynamic>>[];
+        final usedServiceIds = <String>{};
+
+        // Resolve every requested service before creating the reservation. A missing
+        // catalogue item now aborts the operation instead of leaving a partial booking.
+        if (serviceSelections.isNotEmpty) {
+          final ownerId = widget.stay.backendOwnerId;
+          if (ownerId == null) {
+            throw StateError('Не найден владелец квартиры для привязки дополнительных услуг.');
+          }
+          final catalogue = await BookingBackend.loadAvailableServices(ownerId);
+          for (final selection in serviceSelections) {
+            final name = selection.toLowerCase();
+            final candidates = name.contains('гид')
+                ? ['гид', 'экскурс', 'guide']
+                : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
+            BookingService? match;
+            for (final item in catalogue) {
+              final serviceName = item.name.toLowerCase();
+              if (!usedServiceIds.contains(item.id) && candidates.any(serviceName.contains)) {
+                match = item;
+                break;
+              }
+            }
+            if (match == null) {
+              throw StateError('Услуга «$selection» не найдена в серверном каталоге. Бронирование не создано.');
+            }
+            usedServiceIds.add(match.id);
+            requested.add({
+              'service_id': match.id,
+              'quantity': 1,
+              'details': serviceDetails.trim().isEmpty ? wishes.text.trim() : serviceDetails.trim(),
+            });
+          }
+        }
+
+        final reservationId = await BookingBackend.createReservationWithServices(
           apartmentId: widget.stay.backendId!,
           checkIn: selectedDates.start,
           checkOut: selectedDates.end,
           guestCount: guests,
           guestNote: note,
+          items: requested,
         );
-        final productRequested = services.any((item) => item.toLowerCase().contains('продукт'));
-        final serviceSelections = services.where((item) => !item.toLowerCase().contains('продукт')).toList();
-        String serviceResult = services.isEmpty ? 'не выбраны' : 'ожидают передачи';
+        String serviceResult = serviceSelections.isEmpty
+            ? 'не выбраны'
+            : 'услуги сохранены в составе заказа';
         final serviceIssues = <String>[];
-
-        if (serviceSelections.isNotEmpty && widget.stay.backendOwnerId != null) {
-          try {
-            final catalogue = await BookingBackend.loadAvailableServices(widget.stay.backendOwnerId!);
-            final requested = <Map<String, dynamic>>[];
-            final usedServiceIds = <String>{};
-            for (final selection in serviceSelections) {
-              final name = selection.toLowerCase();
-              final candidates = name.contains('гид')
-                  ? ['гид', 'экскурс', 'guide']
-                  : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
-              BookingService? match;
-              for (final item in catalogue) {
-                final serviceName = item.name.toLowerCase();
-                if (!usedServiceIds.contains(item.id) && candidates.any(serviceName.contains)) {
-                  match = item;
-                  break;
-                }
-              }
-              if (match != null) {
-                usedServiceIds.add(match.id);
-                requested.add({
-                  'service_id': match.id,
-                  'quantity': 1,
-                  'details': serviceDetails.trim().isEmpty ? wishes.text.trim() : serviceDetails.trim(),
-                });
-              }
-            }
-            if (requested.isNotEmpty) {
-              await BookingBackend.selectReservationServices(
-                reservationId: reservationId,
-                items: requested,
-              );
-              serviceResult = 'услуги сохранены в составе заказа';
-            }
-            if (requested.length != serviceSelections.length) {
-              serviceIssues.add('Не все выбранные услуги найдены в серверном каталоге.');
-            }
-          } catch (e) {
-            serviceIssues.add('Услуги: $e');
-            AppLog.add('Ошибка передачи услуг владельцу', e.toString());
-          }
-        } else if (serviceSelections.isNotEmpty) {
-          serviceIssues.add('Не найден владелец квартиры для привязки услуг.');
-        }
+        AppLog.add(
+          'Бронь и дополнительные услуги сохранены атомарно',
+          'ID: $reservationId · Услуг: ${requested.length}',
+        );
 
         if (productRequested) {
           final match = RegExp(r'Продукты к приезду:\s*([\s\S]+)', caseSensitive: false)
@@ -2370,6 +2414,7 @@ class _BookingPageState extends State<BookingPage> {
               try {
                 final agent = await BookingBackend.runShoppingPriceAgent(
                   reservationId: reservationId,
+                  groceryOrderId: orderId,
                   items: items,
                 );
                 final estimate = agent['estimated_customer_total'];
@@ -2474,8 +2519,9 @@ class _BookingPageState extends State<BookingPage> {
             final inRange = date.isAfter(selectedDates.start) && date.isBefore(selectedDates.end);
             final unavailable = _isUnavailable(date);
             final canCheckout = date.isAfter(selectedDates.start) &&
+                bookingStayWithinMaximumNights(selectedDates.start, date) &&
                 !_rangeContainsUnavailable(selectedDates.start, date);
-            final disabled = !date.isAfter(DateTime.now()) || (unavailable && !canCheckout);
+            final disabled = !bookingDateIsSelectable(date, DateTime.now()) || (unavailable && !canCheckout);
             return Center(child: Material(
               color: start || end ? appAccent : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
               shape: const CircleBorder(),
@@ -3189,10 +3235,17 @@ class _OwnerPageState extends State<OwnerPage> {
       if (!mounted || BookingBackend.currentUser?.id != userId) return;
       _eventSubscription = stream.listen((events) {
         if (!mounted || BookingBackend.currentUser?.id != userId) return;
-        final unseen = events.where((event) {
-          final id = event['id']?.toString() ?? '';
-          return id.isNotEmpty && !_seenEventIds.contains(id);
-        }).toList(growable: false);
+        // Realtime can surface reservation events outside the dashboard's loaded
+        // paid-reservation set. Only paid bookings owned by this account belong
+        // in the Owner notification feed.
+        final visiblePaidReservationIds = _rows
+            .map((reservation) => reservation['id']?.toString() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toSet();
+        final unseen = events.where((event) =>
+          !_seenEventIds.contains(event['id']?.toString() ?? '') &&
+          ownerRealtimeEventIsVisible(event, visiblePaidReservationIds)
+        ).toList(growable: false);
         for (final event in events) {
           final id = event['id']?.toString() ?? '';
           if (id.isNotEmpty) _seenEventIds.add(id);
@@ -3975,6 +4028,7 @@ class OwnerGroceryOrdersPage extends StatefulWidget {
 
 class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   bool _loading = false;
+  final Set<String> _updatingOrderIds = <String>{};
   String? _error;
   List<Map<String, dynamic>> _orders = const [];
   List<Map<String, dynamic>> _agentRuns = const [];
@@ -4018,6 +4072,30 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
       AppLog.add('Ошибка загрузки заказов продуктов владельца', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);    }
+  }
+
+  Future<void> _setFulfillmentStatus(Map<String, dynamic> order, String nextStatus) async {
+    final orderId = order['id'].toString();
+    if (_loading || _updatingOrderIds.contains(orderId)) return;
+    setState(() => _updatingOrderIds.add(orderId));
+    try {
+      await BookingBackend.updateOwnerGroceryFulfillmentStatus(
+        orderId: orderId,
+        status: nextStatus,
+      );
+      AppLog.add(
+        'Владелец обновил выполнение заказа продуктов',
+        'Заказ $orderId · ${ownerGroceryFulfillmentStatusLabel(nextStatus)}',
+      );
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения статуса выполнения заказа продуктов', '$orderId · $e');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось обновить статус заказа: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _updatingOrderIds.remove(orderId));
+    }
   }
 
   @override
@@ -4064,6 +4142,9 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final marginAmount = run['supplier_subtotal'] is num && run['customer_estimate_total'] is num
             ? '${_groupThousands(((run['customer_estimate_total'] as num) - (run['supplier_subtotal'] as num)).toInt())} UZS'
             : 'не рассчитана';
+        final markupPercent = order['markup_percent'] is num
+            ? '${(order['markup_percent'] as num).toStringAsFixed(0)}%'
+            : 'не задана';
         final findings = (run['source_summary'] as List? ?? const [])
             .whereType<Map>()
             .toList(growable: false);
@@ -4136,10 +4217,41 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             }),
             const SizedBox(height: 8),
             Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Наценка ($markupPercent): $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
-            Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
+            Text('Статус заявки: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
+            const SizedBox(height: 5),
+            Text('Выполнение: ${ownerGroceryFulfillmentStatusLabel(order['fulfillment_status'])}',
+              style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600)),
+            if (order['fulfillment_status'] != 'completed')
+              Align(
+                alignment: Alignment.centerRight,
+                child: CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  minimumSize: const Size(0, 30),
+                  color: ownerAppleGreen.withValues(alpha: .18),
+                  onPressed: _loading ||
+                          _updatingOrderIds.contains(order['id']?.toString() ?? '') ||
+                          ownerGroceryFulfillmentNextStatus(order['fulfillment_status']) == null
+                      ? null
+                      : () => _setFulfillmentStatus(
+                          order,
+                          ownerGroceryFulfillmentNextStatus(order['fulfillment_status'])!,
+                        ),
+                  child: _updatingOrderIds.contains(order['id']?.toString() ?? '')
+                      ? const CupertinoActivityIndicator(radius: 8)
+                      : Text(
+                          switch (order['fulfillment_status']?.toString()) {
+                            'pending' => 'Начать выполнение',
+                            'preparing' => 'Отметить выполненным',
+                            'completed' => 'Выполнено',
+                            _ => 'Статус не указан',
+                          },
+                          style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
+                        ),
+                ),
+              ),
           ]),
         );
       }),
@@ -5850,7 +5962,7 @@ class ReportsPage extends StatelessWidget {
           const SizedBox(height: 13),
           const Text('Отчёт подготовлен', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          const Text('Отчёт Booking Home готов. При подключённом сервере он отправляется автоматически; без сервера откроется системное меню отправки.',
+          const Text('Автоматическая отправка работает только при включённом согласии, авторизации и настроенном почтовом сервере — не чаще одного раза в 24 часа. В остальных случаях отчёт можно отправить вручную.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.45)),
           const SizedBox(height: 4),
           const Text(diagnosticsEmail, style: TextStyle(color: Colors.white, fontSize: 10)),
@@ -6898,7 +7010,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         ),
       ),
       const SizedBox(height: 12),
-      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.',
+      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Если условия не выполнены, отчёт можно отправить вручную через почту или системное меню.',
         style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 20),
       Row(children: [

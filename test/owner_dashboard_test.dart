@@ -1,9 +1,59 @@
 import 'package:booking_home/main.dart';
+import 'package:booking_home/backend/booking_backend.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('booking RPC date serialization uses Tashkent midnight independent of device timezone', () {
+    final localCalendarDate = DateTime(2027, 1, 10);
+    final utcCalendarDate = DateTime.utc(2027, 1, 10);
+    final expectedTashkentMidnightUtc = DateTime.utc(2027, 1, 9, 19);
+    expect(bookingDateAtTashkentMidnightUtc(localCalendarDate), expectedTashkentMidnightUtc);
+    expect(bookingDateAtTashkentMidnightUtc(utcCalendarDate), expectedTashkentMidnightUtc);
+  });
+
+  test('guest calendar allows today but rejects past dates regardless of current time', () {
+    final now = DateTime(2027, 1, 10, 16, 45);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 10), now), isTrue);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 9), now), isFalse);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 11), now), isTrue);
+  });
+
+  test('guest booking date range is limited to 30 nights in the calendar', () {
+    final checkIn = DateTime(2027, 1, 1);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 1, 2)), isTrue);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 1, 31)), isTrue);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 2, 1)), isFalse);
+    expect(bookingStayWithinMaximumNights(checkIn, checkIn), isFalse);
+    expect(bookingStayWithinMaximumNights(DateTime(2027, 1,2), checkIn), isFalse);
+  });
+
+  test('owner realtime notifications are restricted to loaded paid reservations', () {
+    const paidReservationIds = {'paid-owner-booking'};
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-paid',
+      'reservation_id': 'paid-owner-booking',
+    }, paidReservationIds), isTrue);
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-unpaid',
+      'reservation_id': 'unpaid-booking',
+    }, paidReservationIds), isFalse);
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-missing-reservation',
+    }, paidReservationIds), isFalse);
+    expect(ownerRealtimeEventIsVisible({
+      'reservation_id': 'paid-owner-booking',
+    }, paidReservationIds), isFalse);
+  });
+
+  test('owner grocery fulfillment event uses a readable journal label', () {
+    expect(
+      ownerReservationEventLabel('grocery_fulfillment_status_changed'),
+      'Статус выполнения заказа продуктов обновлён',
+    );
+  });
+
   test('owner reservation event types use readable labels', () {
     expect(ownerReservationEventLabel('payment_confirmed'), 'Оплата подтверждена');
     expect(ownerReservationEventLabel('owner_status_changed'), 'Статус бронирования обновлён');
@@ -20,6 +70,21 @@ void main() {
     expect(find.text('Журнал событий недоступен'), findsOneWidget);
     expect(find.textContaining('не подменяется демо-событиями'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('owner grocery fulfillment action only advances valid workflow states', () {
+    expect(ownerGroceryFulfillmentNextStatus('pending'), 'preparing');
+    expect(ownerGroceryFulfillmentNextStatus('preparing'), 'completed');
+    expect(ownerGroceryFulfillmentNextStatus('completed'), isNull);
+    expect(ownerGroceryFulfillmentNextStatus(null), isNull);
+    expect(ownerGroceryFulfillmentNextStatus('unknown'), isNull);
+  });
+
+  test('owner grocery fulfillment status labels map to persisted workflow states', () {
+    expect(ownerGroceryFulfillmentStatusLabel('pending'), 'Ожидает выполнения');
+    expect(ownerGroceryFulfillmentStatusLabel('preparing'), 'В работе');
+    expect(ownerGroceryFulfillmentStatusLabel('completed'), 'Выполнено');
+    expect(ownerGroceryFulfillmentStatusLabel(null), 'Статус выполнения не указан');
   });
 
   test('owner grocery order status reflects the persisted backend state', () {

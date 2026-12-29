@@ -8,6 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// --dart-define=SUPABASE_ANON_KEY=<public-anon-key>
 ///
 /// Never put a service-role key, payment secret, or provider credential in the app.
+/// Converts a calendar date to the UTC instant representing midnight in
+/// the app's fixed booking timezone (Asia/Tashkent, UTC+05:00). This avoids
+/// shifting the requested stay dates when the device timezone differs.
+DateTime bookingDateAtTashkentMidnightUtc(DateTime date) =>
+    DateTime.utc(date.year, date.month, date.day).subtract(const Duration(hours: 5));
+
 class BookingBackend {
   BookingBackend._();
 
@@ -281,14 +287,34 @@ class BookingBackend {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
+  static Future<String> updateOwnerGroceryFulfillmentStatus({
+    required String orderId,
+    required String status,
+  }) async {
+    await requireOwnerAccount();
+    if (!const {'pending', 'preparing', 'completed'}.contains(status)) {
+      throw ArgumentError('Недопустимый статус выполнения заказа.');
+    }
+    final result = await client.rpc('owner_update_grocery_fulfillment_status', params: {
+      'p_order_id': orderId,
+      'p_status': status,
+    });
+    if (result is! String || result != status) {
+      throw StateError('Сервер не подтвердил изменение статуса заказа.');
+    }
+    return result;
+  }
+
   static Future<Map<String, dynamic>> runShoppingPriceAgent({
     required String reservationId,
+    required String groceryOrderId,
     required List<Map<String, Object?>> items,
   }) async {
     _requireAuthenticated();
     final response = await client.functions.invoke('booking-home-price-agent', body: {
       'mode': 'shopping',
       'reservation_id': reservationId,
+      'grocery_order_id': groceryOrderId,
       'items': items,
     });
     if (response.status < 200 || response.status >= 300 || response.data is! Map) {
@@ -682,14 +708,40 @@ class BookingBackend {
       'guest_create_reservation',
       params: {
         'p_apartment_id': apartmentId,
-        'p_check_in': checkIn.toUtc().toIso8601String(),
-        'p_check_out': checkOut.toUtc().toIso8601String(),
+        'p_check_in': bookingDateAtTashkentMidnightUtc(checkIn).toIso8601String(),
+        'p_check_out': bookingDateAtTashkentMidnightUtc(checkOut).toIso8601String(),
         'p_guest_count': guestCount,
         'p_guest_note': guestNote.trim(),
       },
     );
     if (result is! String || result.isEmpty) {
       throw StateError('The booking service returned no reservation ID.');
+    }
+    return result;
+  }
+
+  static Future<String> createReservationWithServices({
+    required String apartmentId,
+    required DateTime checkIn,
+    required DateTime checkOut,
+    required int guestCount,
+    String guestNote = '',
+    required List<Map<String, dynamic>> items,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_create_reservation_with_services',
+      params: {
+        'p_apartment_id': apartmentId,
+        'p_check_in': bookingDateAtTashkentMidnightUtc(checkIn).toIso8601String(),
+        'p_check_out': bookingDateAtTashkentMidnightUtc(checkOut).toIso8601String(),
+        'p_guest_count': guestCount,
+        'p_guest_note': guestNote.trim(),
+        'p_items': items,
+      },
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The atomic booking service returned no reservation ID.');
     }
     return result;
   }
