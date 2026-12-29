@@ -250,3 +250,13 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Status: **PARTIAL** — Owner order fulfillment progress now has an implemented source path and isolated SQL proof; app-level tests/analysis, full schema migration-chain validation, real Supabase owner session/RLS, and end-to-end Owner verification remain open.
 
 - Diagnostics UI copy corrected: automatic email is now accurately described as consent-gated, authenticated, mail-provider configured, and capped at once per 24 hours; manual send/share remains the fallback. No automatic delivery policy or email destination changed.
+
+
+## 2026-12-29 — Guest + Owner combined working branch
+
+- Combined the existing Guest atomic reservation/service change from draft PR #13 with the Owner paid-order fulfillment and realtime-notification changes on `work/booking-home-premium-combined-pass`.
+- This integration branch is based on the verified Owner work branch and now contains both migrations in timestamp order: `202612290005_guest_atomic_reservation_services.sql` and `202612290006_owner_grocery_fulfillment_status.sql`.
+- Re-fetched GitHub files and verified Guest atomic RPC invocation, Owner fulfillment actions, realtime paid-reservation filter, backend methods, migrations, and tests are all present. Compare with `foundation/booking-home-platform`: 14 commits ahead, 0 behind; 6 changed files.
+- Hardened fulfillment transitions to allow only `pending → preparing → completed` (same-state request is idempotent); invalid/reverse transition rejected in isolated Neon test branch. SQL test confirmed valid sequence and final completed state.
+- No PR opened/retargeted, merge, production database migration, deploy, Flutter test run, or IPA build performed.
+- Status: **PARTIAL** — Guest/Owner code paths are combined and isolated SQL proof improved; Flutter analyzer/tests, full migration-chain application on a schema matching production, live Supabase auth/RLS, runtime UI, and remaining project requirements still need audit and validation.
