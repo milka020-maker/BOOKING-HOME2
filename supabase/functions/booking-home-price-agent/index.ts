@@ -118,6 +118,17 @@ Deno.serve(async (request: Request) => {
       run=data;
     }
     if (!run) return json(500, { error: "Shopping agent run could not be initialized" });
+    if (typeof payload.grocery_order_id !== "string")
+      return json(400,{error:"grocery_order_id is required to bind this estimate to its product order"});
+    const {data: groceryOrder,error:orderReadError}=await admin.from("reservation_grocery_orders")
+      .select("id,reservation_id,guest_id,items")
+      .eq("id",payload.grocery_order_id).eq("reservation_id",reservation.id).eq("guest_id",user.id).maybeSingle();
+    if(orderReadError || !groceryOrder) return json(404,{error:"Guest product order not found"});
+    const normalizeItems=(items:any[])=>items.map(item=>({name:String(item.name??"").trim(),quantity:Number(item.quantity)}));
+    const savedItems=normalizeItems(Array.isArray(groceryOrder.items)?groceryOrder.items:[]);
+    const agentItems=normalizeItems(Array.isArray(run.request_items)?run.request_items:[]);
+    if(JSON.stringify(savedItems)!==JSON.stringify(agentItems))
+      return json(409,{error:"Price-agent items do not match the saved product order"});
     const sources = (Deno.env.get("BOOKING_HOME_PUBLIC_SHOPPING_SOURCES") ?? "https://www.korzinka.uz/ru/catalog/,https://t.me/s/OptoGo")
       .split(",").map(s=>s.trim()).filter(Boolean);
     const findings: Array<Record<string, unknown>> = [];
@@ -170,15 +181,12 @@ Deno.serve(async (request: Request) => {
       if (["paid","refunded"].includes(currentReservation.payment_status) ||
           ["cancelled","declined","checked_out"].includes(currentReservation.status))
         return json(409,{error:"Reservation is no longer editable; price estimate saved but booking total not changed"});
-      const {data: finalTotal, error: reservationUpdateError} = await admin.rpc("apply_shopping_estimate_to_booking",{
-        p_reservation_id:reservation.id,p_guest_id:user.id,p_product_total:total
+      const {data: finalTotal, error: reservationUpdateError} = await admin.rpc("apply_shopping_estimate_to_booking_order",{
+        p_reservation_id:reservation.id,p_guest_id:user.id,p_grocery_order_id:groceryOrder.id,
+        p_supplier_subtotal:subtotal,p_product_total:total
       });
       if (reservationUpdateError || typeof finalTotal !== "number")
-        return json(409,{error:"Could not atomically apply agent estimate to reservation total"});
-      await admin.from("reservation_grocery_orders").update({
-        supplier_subtotal:subtotal,markup_percent:30.00,customer_quote_total:total,
-        quote_status:"requested",status:"requested",updated_at:new Date().toISOString()
-      }).eq("reservation_id",reservation.id).eq("guest_id",user.id);
+        return json(409,{error:"Could not atomically apply estimate to the exact product order and booking total"});
     }
     return json(200,{run_id:run.id,status,items:findings.map(f=>({requested_name:f.requested_name,quantity:f.quantity,priced:f.selected!==null})),estimated_customer_total:total,confidence,requires_owner_confirmation:false, final_booking_total:total===null?null:"server-calculated accommodation + selected services + products", price_note:"Prices are market estimates; availability and exact store price are not guaranteed."});
   }
