@@ -282,3 +282,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Status: **CODE + CI VALIDATION PASSED; RELEASE/PRODUCTION VALIDATION NOT COMPLETE**.
 
 - Additional Guest atomic RPC compatibility test: applied migration 202612290005 on isolated Neon shim branch, called the actual `guest_create_reservation_with_services` wrapper, and verified reservation creation plus service insertion (one wrapper-created service row, then a separate direct RPC test row). An invalid service raised `Service unavailable`; transaction rollback left reservation count unchanged at 6 and `rollback_residue=0`. This is shim validation, not production Supabase behavior.
+
+- Neon compatibility branch privilege catalog check: `anon` cannot execute either Owner list/update RPC; `authenticated` has EXECUTE on both. This validates grants only; a real Supabase JWT/RLS session was not tested.
