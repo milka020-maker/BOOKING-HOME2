@@ -5915,7 +5915,7 @@ class ReportsPage extends StatelessWidget {
           const SizedBox(height: 13),
           const Text('Отчёт подготовлен', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          const Text('Отчёт Booking Home готов. При подключённом сервере он отправляется автоматически; без сервера откроется системное меню отправки.',
+          const Text('Автоматическая отправка работает только при включённом согласии, авторизации и настроенном почтовом сервере — не чаще одного раза в 24 часа. В остальных случаях отчёт можно отправить вручную.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.45)),
           const SizedBox(height: 4),
           const Text(diagnosticsEmail, style: TextStyle(color: Colors.white, fontSize: 10)),
@@ -6963,7 +6963,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         ),
       ),
       const SizedBox(height: 12),
-      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.',
+      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Если условия не выполнены, отчёт можно отправить вручную через почту или системное меню.',
         style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 20),
       Row(children: [
