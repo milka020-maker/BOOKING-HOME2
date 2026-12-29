@@ -307,12 +307,14 @@ class BookingBackend {
 
   static Future<Map<String, dynamic>> runShoppingPriceAgent({
     required String reservationId,
+    required String groceryOrderId,
     required List<Map<String, Object?>> items,
   }) async {
     _requireAuthenticated();
     final response = await client.functions.invoke('booking-home-price-agent', body: {
       'mode': 'shopping',
       'reservation_id': reservationId,
+      'grocery_order_id': groceryOrderId,
       'items': items,
     });
     if (response.status < 200 || response.status >= 300 || response.data is! Map) {
