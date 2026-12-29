@@ -22,6 +22,13 @@ void main() {
     }, paidReservationIds), isFalse);
   });
 
+  test('owner grocery fulfillment event uses a readable journal label', () {
+    expect(
+      ownerReservationEventLabel('grocery_fulfillment_status_changed'),
+      'Статус выполнения заказа продуктов обновлён',
+    );
+  });
+
   test('owner reservation event types use readable labels', () {
     expect(ownerReservationEventLabel('payment_confirmed'), 'Оплата подтверждена');
     expect(ownerReservationEventLabel('owner_status_changed'), 'Статус бронирования обновлён');
