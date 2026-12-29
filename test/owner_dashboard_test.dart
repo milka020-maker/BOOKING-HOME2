@@ -4,6 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('owner realtime notifications are restricted to loaded paid reservations', () {
+    const paidReservationIds = {'paid-owner-booking'};
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-paid',
+      'reservation_id': 'paid-owner-booking',
+    }, paidReservationIds), isTrue);
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-unpaid',
+      'reservation_id': 'unpaid-booking',
+    }, paidReservationIds), isFalse);
+    expect(ownerRealtimeEventIsVisible({
+      'id': 'evt-missing-reservation',
+    }, paidReservationIds), isFalse);
+    expect(ownerRealtimeEventIsVisible({
+      'reservation_id': 'paid-owner-booking',
+    }, paidReservationIds), isFalse);
+  });
+
   test('owner reservation event types use readable labels', () {
     expect(ownerReservationEventLabel('payment_confirmed'), 'Оплата подтверждена');
     expect(ownerReservationEventLabel('owner_status_changed'), 'Статус бронирования обновлён');
