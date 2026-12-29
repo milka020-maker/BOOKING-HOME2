@@ -3999,6 +3999,7 @@ class OwnerGroceryOrdersPage extends StatefulWidget {
 
 class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   bool _loading = false;
+  final Set<String> _updatingOrderIds = <String>{};
   String? _error;
   List<Map<String, dynamic>> _orders = const [];
   List<Map<String, dynamic>> _agentRuns = const [];
@@ -4045,22 +4046,26 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   }
 
   Future<void> _setFulfillmentStatus(Map<String, dynamic> order, String nextStatus) async {
-    if (_loading) return;
+    final orderId = order['id'].toString();
+    if (_loading || _updatingOrderIds.contains(orderId)) return;
+    setState(() => _updatingOrderIds.add(orderId));
     try {
       await BookingBackend.updateOwnerGroceryFulfillmentStatus(
-        orderId: order['id'].toString(),
+        orderId: orderId,
         status: nextStatus,
       );
       AppLog.add(
         'Владелец обновил выполнение заказа продуктов',
-        'Заказ ${order['id']} · ${ownerGroceryFulfillmentStatusLabel(nextStatus)}',
+        'Заказ $orderId · ${ownerGroceryFulfillmentStatusLabel(nextStatus)}',
       );
       await _load();
     } catch (e) {
-      AppLog.add('Ошибка изменения статуса выполнения заказа продуктов', e.toString());
+      AppLog.add('Ошибка изменения статуса выполнения заказа продуктов', '$orderId · $e');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Не удалось обновить статус заказа: $e')),
       );
+    } finally {
+      if (mounted) setState(() => _updatingOrderIds.remove(orderId));
     }
   }
 
@@ -4197,14 +4202,18 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   minimumSize: const Size(0, 30),
                   color: ownerAppleGreen.withValues(alpha: .18),
-                  onPressed: _loading ? null : () => _setFulfillmentStatus(
-                    order,
-                    order['fulfillment_status'] == 'preparing' ? 'completed' : 'preparing',
-                  ),
-                  child: Text(
-                    order['fulfillment_status'] == 'preparing' ? 'Отметить выполненным' : 'Начать выполнение',
-                    style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
-                  ),
+                  onPressed: _loading || _updatingOrderIds.contains(order['id']?.toString() ?? '')
+                      ? null
+                      : () => _setFulfillmentStatus(
+                          order,
+                          order['fulfillment_status'] == 'preparing' ? 'completed' : 'preparing',
+                        ),
+                  child: _updatingOrderIds.contains(order['id']?.toString() ?? '')
+                      ? const CupertinoActivityIndicator(radius: 8)
+                      : Text(
+                          order['fulfillment_status'] == 'preparing' ? 'Отметить выполненным' : 'Начать выполнение',
+                          style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
+                        ),
                 ),
               ),
           ]),
