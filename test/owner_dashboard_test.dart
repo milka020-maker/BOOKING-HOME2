@@ -47,6 +47,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('owner grocery fulfillment action only advances valid workflow states', () {
+    expect(ownerGroceryFulfillmentNextStatus('pending'), 'preparing');
+    expect(ownerGroceryFulfillmentNextStatus('preparing'), 'completed');
+    expect(ownerGroceryFulfillmentNextStatus('completed'), isNull);
+    expect(ownerGroceryFulfillmentNextStatus(null), isNull);
+    expect(ownerGroceryFulfillmentNextStatus('unknown'), isNull);
+  });
+
   test('owner grocery fulfillment status labels map to persisted workflow states', () {
     expect(ownerGroceryFulfillmentStatusLabel('pending'), 'Ожидает выполнения');
     expect(ownerGroceryFulfillmentStatusLabel('preparing'), 'В работе');
