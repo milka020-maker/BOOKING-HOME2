@@ -52,8 +52,8 @@ async function findInternetMarketEstimate(productName: string) {
       queryUrl.searchParams.set("q", productName + " цена Узбекистан сум");
       const page = await fetchPublicPage(queryUrl);
       const text = cleanText(page);
-      const tokens = productName.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(token => token.length > 2);
-      const lines = text.split(/\\n/);
+      const tokens = productName.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(token => token.length > 2);
+      const lines = text.split(/\n/);
       const relevant = lines.filter(line =>
         tokens.length > 0 && tokens.filter(token => line.toLowerCase().includes(token)).length / tokens.length >= 0.5);
       for (const line of relevant) {
