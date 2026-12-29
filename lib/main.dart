@@ -30,6 +30,13 @@ String ownerReservationStatusLabel(Object? status) => switch (status?.toString()
   _ => status?.toString() ?? 'Статус не указан',
 };
 
+String ownerGroceryFulfillmentStatusLabel(Object? status) => switch (status?.toString()) {
+  'pending' => 'Ожидает выполнения',
+  'preparing' => 'В работе',
+  'completed' => 'Выполнено',
+  _ => 'Статус выполнения не указан',
+};
+
 String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString()) {
   'requested' => 'К исполнению',
   'quoted' => 'Расчёт подготовлен',
@@ -4039,6 +4046,26 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   }
 
   @override
+  Future<void> _setFulfillmentStatus(Map<String, dynamic> order, String nextStatus) async {
+    if (_loading) return;
+    try {
+      await BookingBackend.updateOwnerGroceryFulfillmentStatus(
+        orderId: order['id'].toString(),
+        status: nextStatus,
+      );
+      AppLog.add(
+        'Владелец обновил выполнение заказа продуктов',
+        'Заказ ${order['id']} · ${ownerGroceryFulfillmentStatusLabel(nextStatus)}',
+      );
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения статуса выполнения заказа продуктов', e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Не удалось обновить статус заказа: $e')),
+      );
+    }
+  }
+
   Widget build(BuildContext context) => Frame(child: ListView(
     padding: const EdgeInsets.all(18),
     children: [
@@ -4156,8 +4183,28 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
-            Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
+            Text('Статус заявки: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
+            const SizedBox(height: 5),
+            Text('Выполнение: ${ownerGroceryFulfillmentStatusLabel(order['fulfillment_status'])}',
+              style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600)),
+            if (order['fulfillment_status'] != 'completed')
+              Align(
+                alignment: Alignment.centerRight,
+                child: CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  minimumSize: const Size(0, 30),
+                  color: ownerAppleGreen.withValues(alpha: .18),
+                  onPressed: _loading ? null : () => _setFulfillmentStatus(
+                    order,
+                    order['fulfillment_status'] == 'preparing' ? 'completed' : 'preparing',
+                  ),
+                  child: Text(
+                    order['fulfillment_status'] == 'preparing' ? 'Отметить выполненным' : 'Начать выполнение',
+                    style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
           ]),
         );
       }),
