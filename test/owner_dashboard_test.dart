@@ -1,9 +1,18 @@
 import 'package:booking_home/main.dart';
+import 'package:booking_home/backend/booking_backend.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('booking RPC date serialization uses Tashkent midnight independent of device timezone', () {
+    final localCalendarDate = DateTime(2027, 1, 10);
+    final utcCalendarDate = DateTime.utc(2027, 1, 10);
+    final expectedTashkentMidnightUtc = DateTime.utc(2027, 1, 9, 19);
+    expect(bookingDateAtTashkentMidnightUtc(localCalendarDate), expectedTashkentMidnightUtc);
+    expect(bookingDateAtTashkentMidnightUtc(utcCalendarDate), expectedTashkentMidnightUtc);
+  });
+
   test('guest calendar allows today but rejects past dates regardless of current time', () {
     final now = DateTime(2027, 1, 10, 16, 45);
     expect(bookingDateIsSelectable(DateTime(2027, 1, 10), now), isTrue);
