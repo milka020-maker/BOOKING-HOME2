@@ -59,6 +59,10 @@ String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toStr
   'grocery_quote_created' => 'Создан расчёт продуктов',
   'grocery_quote_accepted' => 'Расчёт продуктов принят',
   'grocery_quote_rejected' => 'Расчёт продуктов отклонён',
+  'grocery_fulfillment_purchasing' => 'Начата закупка продуктов',
+  'grocery_fulfillment_purchased' => 'Продукты закуплены',
+  'grocery_fulfillment_delivered' => 'Продукты переданы гостю',
+  'grocery_fulfillment_unavailable' => 'Продукты недоступны для закупки',
   _ => eventType?.toString() ?? 'Событие',
 };
 
