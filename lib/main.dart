@@ -77,9 +77,13 @@ Future<void> openDiagnosticEmail(String subject, String body) async {
 }
 Future<bool> deliverDiagnosticReport(String report) async {
   if (BookingBackend.isInitialized && BookingBackend.currentUser != null) {
-    final emailId = await BookingBackend.sendDiagnosticReport(report);
-    AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
-    return true;
+    try {
+      final emailId = await BookingBackend.sendDiagnosticReport(report);
+      AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
+      return true;
+    } catch (e) {
+      AppLog.add('DIAGNOSTIC AUTOMATIC EMAIL FAILED', '$e · falling back to the iOS share sheet');
+    }
   }
   await openDiagnosticEmail('[BOOKING HOME] Diagnostic report', report);
   AppLog.add('DIAGNOSTIC REPORT SHARED MANUALLY', 'System share sheet opened; automatic email delivery was not performed.');
