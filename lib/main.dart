@@ -6885,8 +6885,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 20),
       Row(children: [
-        const Expanded(child: Text('Журнал действий',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
+        Expanded(child: Text(isOwnerBuild ? 'Журнал действий' : 'Последние действия',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
         if (isOwnerBuild)
           Text('${visibleEvents.length} / ${AppLog.events.length}',
             style: const TextStyle(color: muted, fontSize: 10)),
