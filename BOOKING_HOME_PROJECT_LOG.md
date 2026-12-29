@@ -262,3 +262,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Status: **PARTIAL** — Guest/Owner code paths are combined and isolated SQL proof improved; Flutter analyzer/tests, full migration-chain application on a schema matching production, live Supabase auth/RLS, runtime UI, and remaining project requirements still need audit and validation.
 
 - Owner product order card now shows the persisted markup percentage explicitly (normally 30%) alongside the markup amount, procurement subtotal, and guest total; this is display-only and does not change pricing math.
+
+- Added a readable Owner journal label for `grocery_fulfillment_status_changed` and a corresponding unit test so newly recorded fulfillment updates are not shown as raw database event keys.
