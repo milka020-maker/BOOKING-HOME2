@@ -30,7 +30,9 @@ language sql stable security definer set search_path=public as $$
   from public.reservation_grocery_orders g
   join public.reservations r on r.id=g.reservation_id
   join public.apartments a on a.id=r.apartment_id
-  where a.owner_id=(select auth.uid()) and r.payment_status='paid'
+  where a.owner_id=(select auth.uid())
+    and r.payment_status='paid'
+    and exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.role in ('owner','admin'))
   order by g.created_at desc;
 $$;
 revoke all on function public.owner_list_grocery_orders() from public, anon;
