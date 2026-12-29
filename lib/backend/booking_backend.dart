@@ -281,6 +281,24 @@ class BookingBackend {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(growable: false);
   }
 
+  static Future<String> updateOwnerGroceryFulfillmentStatus({
+    required String orderId,
+    required String status,
+  }) async {
+    await requireOwnerAccount();
+    if (!const {'pending', 'preparing', 'completed'}.contains(status)) {
+      throw ArgumentError('Недопустимый статус выполнения заказа.');
+    }
+    final result = await client.rpc('owner_update_grocery_fulfillment_status', params: {
+      'p_order_id': orderId,
+      'p_status': status,
+    });
+    if (result is! String || result != status) {
+      throw StateError('Сервер не подтвердил изменение статуса заказа.');
+    }
+    return result;
+  }
+
   static Future<Map<String, dynamic>> runShoppingPriceAgent({
     required String reservationId,
     required List<Map<String, Object?>> items,
