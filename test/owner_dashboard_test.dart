@@ -4,6 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('guest booking date range is limited to 30 nights in the calendar', () {
+    final checkIn = DateTime(2027, 1, 1);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 1, 2)), isTrue);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 1, 31)), isTrue);
+    expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 2, 1)), isFalse);
+    expect(bookingStayWithinMaximumNights(checkIn, checkIn), isFalse);
+    expect(bookingStayWithinMaximumNights(DateTime(2027, 1,2), checkIn), isFalse);
+  });
+
   test('owner realtime notifications are restricted to loaded paid reservations', () {
     const paidReservationIds = {'paid-owner-booking'};
     expect(ownerRealtimeEventIsVisible({
