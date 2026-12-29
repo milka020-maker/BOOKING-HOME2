@@ -19,6 +19,14 @@ const bool isOwnerBuild = appRole == 'owner';
 const diagnosticsEmail = 'amiran.khalilov@yandex.com';
 const weatherForecastDays = 7;
 
+
+bool bookingStayWithinMaximumNights(DateTime checkIn, DateTime checkOut, {int maximumNights = 30}) {
+  final checkInDate = DateTime(checkIn.year, checkIn.month, checkIn.day);
+  final checkOutDate = DateTime(checkOut.year, checkOut.month, checkOut.day);
+  final nights = checkOutDate.difference(checkInDate).inDays;
+  return nights >= 1 && nights <= maximumNights;
+}
+
 String ownerReservationStatusLabel(Object? status) => switch (status?.toString()) {
   'confirmed' => 'Подтверждено',
   'preparing' => 'Подготовка',
@@ -2284,6 +2292,12 @@ class _BookingPageState extends State<BookingPage> {
       );
       return;
     }
+    if (!choosingStart && !bookingStayWithinMaximumNights(selectedDates.start, date)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Максимальная длительность бронирования — 30 ночей.')),
+      );
+      return;
+    }
     if (!choosingStart && _rangeContainsUnavailable(selectedDates.start, date)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Выбранный период пересекается с занятой датой.')),
@@ -2498,6 +2512,7 @@ class _BookingPageState extends State<BookingPage> {
             final inRange = date.isAfter(selectedDates.start) && date.isBefore(selectedDates.end);
             final unavailable = _isUnavailable(date);
             final canCheckout = date.isAfter(selectedDates.start) &&
+                bookingStayWithinMaximumNights(selectedDates.start, date) &&
                 !_rangeContainsUnavailable(selectedDates.start, date);
             final disabled = !date.isAfter(DateTime.now()) || (unavailable && !canCheckout);
             return Center(child: Material(
