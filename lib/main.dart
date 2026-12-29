@@ -2312,62 +2312,60 @@ class _BookingPageState extends State<BookingPage> {
         if (widget.stay.backendId == null) {
           throw StateError('Эта квартира пока не синхронизирована с серверным каталогом.');
         }
-        final reservationId = await BookingBackend.createReservation(
+        final productRequested = services.any((item) => item.toLowerCase().contains('продукт'));
+        final serviceSelections = services.where((item) => !item.toLowerCase().contains('продукт')).toList();
+        final requested = <Map<String, dynamic>>[];
+        final usedServiceIds = <String>{};
+
+        // Resolve every requested service before creating the reservation. A missing
+        // catalogue item now aborts the operation instead of leaving a partial booking.
+        if (serviceSelections.isNotEmpty) {
+          final ownerId = widget.stay.backendOwnerId;
+          if (ownerId == null) {
+            throw StateError('Не найден владелец квартиры для привязки дополнительных услуг.');
+          }
+          final catalogue = await BookingBackend.loadAvailableServices(ownerId);
+          for (final selection in serviceSelections) {
+            final name = selection.toLowerCase();
+            final candidates = name.contains('гид')
+                ? ['гид', 'экскурс', 'guide']
+                : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
+            BookingService? match;
+            for (final item in catalogue) {
+              final serviceName = item.name.toLowerCase();
+              if (!usedServiceIds.contains(item.id) && candidates.any(serviceName.contains)) {
+                match = item;
+                break;
+              }
+            }
+            if (match == null) {
+              throw StateError('Услуга «$selection» не найдена в серверном каталоге. Бронирование не создано.');
+            }
+            usedServiceIds.add(match.id);
+            requested.add({
+              'service_id': match.id,
+              'quantity': 1,
+              'details': serviceDetails.trim().isEmpty ? wishes.text.trim() : serviceDetails.trim(),
+            });
+          }
+        }
+
+        final reservationId = await BookingBackend.createReservationWithServices(
           apartmentId: widget.stay.backendId!,
           checkIn: selectedDates.start,
           checkOut: selectedDates.end,
           guestCount: guests,
           guestNote: note,
+          items: requested,
         );
-        final productRequested = services.any((item) => item.toLowerCase().contains('продукт'));
-        final serviceSelections = services.where((item) => !item.toLowerCase().contains('продукт')).toList();
-        String serviceResult = services.isEmpty ? 'не выбраны' : 'ожидают передачи';
+        String serviceResult = serviceSelections.isEmpty
+            ? 'не выбраны'
+            : 'услуги сохранены в составе заказа';
         final serviceIssues = <String>[];
-
-        if (serviceSelections.isNotEmpty && widget.stay.backendOwnerId != null) {
-          try {
-            final catalogue = await BookingBackend.loadAvailableServices(widget.stay.backendOwnerId!);
-            final requested = <Map<String, dynamic>>[];
-            final usedServiceIds = <String>{};
-            for (final selection in serviceSelections) {
-              final name = selection.toLowerCase();
-              final candidates = name.contains('гид')
-                  ? ['гид', 'экскурс', 'guide']
-                  : ['водител', 'трансфер', 'driver', 'transfer', 'авто'];
-              BookingService? match;
-              for (final item in catalogue) {
-                final serviceName = item.name.toLowerCase();
-                if (!usedServiceIds.contains(item.id) && candidates.any(serviceName.contains)) {
-                  match = item;
-                  break;
-                }
-              }
-              if (match != null) {
-                usedServiceIds.add(match.id);
-                requested.add({
-                  'service_id': match.id,
-                  'quantity': 1,
-                  'details': serviceDetails.trim().isEmpty ? wishes.text.trim() : serviceDetails.trim(),
-                });
-              }
-            }
-            if (requested.isNotEmpty) {
-              await BookingBackend.selectReservationServices(
-                reservationId: reservationId,
-                items: requested,
-              );
-              serviceResult = 'услуги сохранены в составе заказа';
-            }
-            if (requested.length != serviceSelections.length) {
-              serviceIssues.add('Не все выбранные услуги найдены в серверном каталоге.');
-            }
-          } catch (e) {
-            serviceIssues.add('Услуги: $e');
-            AppLog.add('Ошибка передачи услуг владельцу', e.toString());
-          }
-        } else if (serviceSelections.isNotEmpty) {
-          serviceIssues.add('Не найден владелец квартиры для привязки услуг.');
-        }
+        AppLog.add(
+          'Бронь и дополнительные услуги сохранены атомарно',
+          'ID: $reservationId · Услуг: ${requested.length}',
+        );
 
         if (productRequested) {
           final match = RegExp(r'Продукты к приезду:\s*([\s\S]+)', caseSensitive: false)
