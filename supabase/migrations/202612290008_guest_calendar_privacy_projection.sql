@@ -24,8 +24,8 @@ begin
   end if;
 
   -- The public endpoint is intentionally bounded to prevent unbounded scans/enumeration.
-  if p_to - p_from > 90 then
-    raise exception 'Availability range cannot exceed 90 days';
+  if p_to - p_from > 366 then
+    raise exception 'Availability range cannot exceed 366 days';
   end if;
 
   if not exists (
@@ -86,6 +86,6 @@ grant execute on function public.guest_list_apartment_unavailable_periods(uuid,d
   to anon, authenticated;
 
 comment on function public.guest_list_apartment_unavailable_periods(uuid,date,date) is
-  'Public calendar projection: returns merged occupied/blocked date ranges only; hides per-reservation boundaries and all guest/payment identifiers. Requests are limited to 90 days.';
+  'Public calendar projection: returns merged occupied/blocked date ranges only; hides per-reservation boundaries and all guest/payment identifiers. Requests are limited to 366 days.';
 
 commit;
