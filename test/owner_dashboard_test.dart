@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('guest calendar allows today but rejects past dates regardless of current time', () {
+    final now = DateTime(2027, 1, 10, 16, 45);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 10), now), isTrue);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 9), now), isFalse);
+    expect(bookingDateIsSelectable(DateTime(2027, 1, 11), now), isTrue);
+  });
+
   test('guest booking date range is limited to 30 nights in the calendar', () {
     final checkIn = DateTime(2027, 1, 1);
     expect(bookingStayWithinMaximumNights(checkIn, DateTime(2027, 1, 2)), isTrue);
