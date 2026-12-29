@@ -320,3 +320,16 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Updated draft PR #14 body to reflect the latest CI success and clearly state remaining limits: no production Supabase Auth/RLS validation, no full production-equivalent migration-chain test, no live end-to-end booking/order fulfillment, and no iPhone/iPad visual QA.
 - PR #14 remains open, draft, and unmerged. No IPA build, production migration, Edge Function deployment, or release performed.
 - Status: **LATEST CI PASS; SOURCE AUDIT AND LIVE/DEVICE VALIDATION STILL IN PROGRESS**.
+
+
+## 2026-12-29 — Product price agent exact-order + atomic totals correction
+
+- Guest checkout already creates a distinct `reservation_grocery_orders` row before invoking the shopping price agent. Source audit found the Edge Function then updated every grocery order on that reservation by reservation/guest only, so a second order could receive the first order's estimate.
+- Updated Guest backend API and call site to pass the exact `grocery_order_id` created for the product request.
+- Edge Function now validates that the order belongs to the authenticated guest and the selected reservation, and compares persisted order items to the agent run's item list before pricing. It rejects mismatched order/items instead of applying a quote to the wrong basket.
+- Added migration `202612290007_atomic_product_order_estimate.sql`: service-role-only RPC validates the supplier subtotal and exact 30% markup, locks the reservation and exact order, updates the order quote, aggregates all active estimated product orders for the booking, recomputes `product_total` and `total`, and writes a reservation audit event in one transaction.
+- Edge Function now uses the atomic RPC rather than separate reservation update + unchecked grocery-order update, removing partial-write risk.
+- Isolated Neon compatibility branch `atomic-rpc-compatibility-test` received only a test-schema compatibility column/role shim, then the new RPC definition was applied. A fixture call with supplier subtotal 1,000 UZS and customer total 1,300 UZS returned booking total 101,300 UZS; subsequent row read verified supplier subtotal 1,000, markup 30.00%, guest total 1,300, and reservation product_total/total were updated together. The test branch's hardcoded `auth.uid()` shim was temporarily set to NULL to emulate trusted service-role invocation and restored within the same SQL test transaction. **This is isolated compatibility testing, not full Supabase Auth/RLS or complete production migration-chain verification.**
+- GitHub Actions validation run #754 started on commit `29887c63d23c30371ab815bba0355f79aebf91b9`; Flutter static analysis completed successfully; widget/unit tests and remaining migration/Deno/domain/ports validation were in progress at log update time.
+- Draft PR #14 remains open/unmerged. No IPA build, production migration, Edge Function deployment, merge, or release performed.
+- Status: **EXACT ORDER + ATOMIC PRICE APPLY IMPLEMENTED; ISOLATED RPC SCENARIO PASSED; FULL CI AND LIVE SUPABASE/DEVICE QA PENDING**.
