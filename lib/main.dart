@@ -30,6 +30,13 @@ String ownerReservationStatusLabel(Object? status) => switch (status?.toString()
   _ => status?.toString() ?? 'Статус не указан',
 };
 
+String? ownerGroceryFulfillmentNextStatus(Object? status) => switch (status?.toString()) {
+  'pending' => 'preparing',
+  'preparing' => 'completed',
+  'completed' => null,
+  _ => null,
+};
+
 String ownerGroceryFulfillmentStatusLabel(Object? status) => switch (status?.toString()) {
   'pending' => 'Ожидает выполнения',
   'preparing' => 'В работе',
@@ -4202,16 +4209,23 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   minimumSize: const Size(0, 30),
                   color: ownerAppleGreen.withValues(alpha: .18),
-                  onPressed: _loading || _updatingOrderIds.contains(order['id']?.toString() ?? '')
+                  onPressed: _loading ||
+                          _updatingOrderIds.contains(order['id']?.toString() ?? '') ||
+                          ownerGroceryFulfillmentNextStatus(order['fulfillment_status']) == null
                       ? null
                       : () => _setFulfillmentStatus(
                           order,
-                          order['fulfillment_status'] == 'preparing' ? 'completed' : 'preparing',
+                          ownerGroceryFulfillmentNextStatus(order['fulfillment_status'])!,
                         ),
                   child: _updatingOrderIds.contains(order['id']?.toString() ?? '')
                       ? const CupertinoActivityIndicator(radius: 8)
                       : Text(
-                          order['fulfillment_status'] == 'preparing' ? 'Отметить выполненным' : 'Начать выполнение',
+                          switch (order['fulfillment_status']?.toString()) {
+                            'pending' => 'Начать выполнение',
+                            'preparing' => 'Отметить выполненным',
+                            'completed' => 'Выполнено',
+                            _ => 'Статус не указан',
+                          },
                           style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
                         ),
                 ),
