@@ -731,8 +731,8 @@ class BookingBackend {
       'guest_create_reservation_with_services',
       params: {
         'p_apartment_id': apartmentId,
-        'p_check_in': checkIn.toUtc().toIso8601String(),
-        'p_check_out': checkOut.toUtc().toIso8601String(),
+        'p_check_in': bookingDateAtTashkentMidnightUtc(checkIn).toIso8601String(),
+        'p_check_out': bookingDateAtTashkentMidnightUtc(checkOut).toIso8601String(),
         'p_guest_count': guestCount,
         'p_guest_note': guestNote.trim(),
         'p_items': items,
