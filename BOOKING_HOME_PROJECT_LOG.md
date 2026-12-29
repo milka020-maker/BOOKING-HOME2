@@ -260,3 +260,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Hardened fulfillment transitions to allow only `pending → preparing → completed` (same-state request is idempotent); invalid/reverse transition rejected in isolated Neon test branch. SQL test confirmed valid sequence and final completed state.
 - No PR opened/retargeted, merge, production database migration, deploy, Flutter test run, or IPA build performed.
 - Status: **PARTIAL** — Guest/Owner code paths are combined and isolated SQL proof improved; Flutter analyzer/tests, full migration-chain application on a schema matching production, live Supabase auth/RLS, runtime UI, and remaining project requirements still need audit and validation.
+
+- Owner product order card now shows the persisted markup percentage explicitly (normally 30%) alongside the markup amount, procurement subtotal, and guest total; this is display-only and does not change pricing math.
