@@ -310,3 +310,13 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Latest branch head: `1a43e2e5b0d0b8ecbe60cce290b95d33c4f68afe`. Earlier Actions #743 started on prior head `e98a1c70aa7ff25f9061036fdaf44138c7621326` and was cancelled during setup; no CI result is available for the latest head yet. No local Flutter runtime available through GitHub connector, so these newly added tests are not yet executed.
 - No IPA build, merge, deployment, or production migration performed.
 - Status: **FIX IMPLEMENTED + TESTS ADDED; CI VERIFICATION PENDING**.
+
+
+## 2026-12-29 — Guest calendar fix CI confirmation + PR audit
+
+- GitHub Actions run #745: **SUCCESS** — https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52531266645
+- Verified job steps completed successfully: checkout, Flutter setup/dependency resolution, static analysis, unit/widget tests, PostgreSQL migration syntax validation, Deno type-check for configured Edge Functions, domain package analysis/tests, ports package analysis.
+- Run #745 validates latest PR head `68e73e6dc567c6969e5713bb1ba0315b4da8c6fc`, which includes the Guest calendar date-selection and 30-night limit source/test changes plus documentation update.
+- Updated draft PR #14 body to reflect the latest CI success and clearly state remaining limits: no production Supabase Auth/RLS validation, no full production-equivalent migration-chain test, no live end-to-end booking/order fulfillment, and no iPhone/iPad visual QA.
+- PR #14 remains open, draft, and unmerged. No IPA build, production migration, Edge Function deployment, or release performed.
+- Status: **LATEST CI PASS; SOURCE AUDIT AND LIVE/DEVICE VALIDATION STILL IN PROGRESS**.
