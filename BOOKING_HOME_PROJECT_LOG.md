@@ -270,3 +270,13 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Tightened `owner_list_grocery_orders` to require an authenticated `owner/admin` profile in addition to paid reservation and apartment ownership. Isolated Neon shim verified an owner sees the test order while the same UID downgraded to guest sees zero rows; role restored after the check.
 
 - Owner grocery fulfillment buttons now use per-order in-flight state and show an activity indicator, preventing repeated taps while the RPC is pending; failures retain the order ID in the diagnostic event.
+
+
+## 2026-12-29 — Combined Guest + Owner validation result
+
+- Draft PR #14: https://github.com/amelikhalilova-ux/BOOKING-HOME2/pull/14
+- GitHub Actions validation run #735: **SUCCESS** at tested head `7c9c1f6303a8681a25432b463e8251207f160528`.
+- Passed Flutter static analysis, Flutter unit/widget tests, PostgreSQL migration syntax validation, Deno type-check for the four configured Supabase Edge Functions, and Dart domain/ports package analysis/tests.
+- Run did not create an IPA or deploy anything. It validates the current combined source/test/migration set; it does not prove production Supabase Auth/RLS or live app behavior on iPhone/iPad.
+- Remaining: production-equivalent full migration-chain application, live Supabase owner session/RLS and end-to-end booking/product fulfillment, iPhone/iPad visual QA against the approved reference, final Owner/Guest workflow verification, and later user-approved merge/production migration/IPA build. Payment integration remains deferred as previously agreed.
+- Status: **CODE + CI VALIDATION PASSED; RELEASE/PRODUCTION VALIDATION NOT COMPLETE**.
