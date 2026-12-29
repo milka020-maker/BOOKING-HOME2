@@ -236,3 +236,15 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Follow-up payment protocol correction: `booking_payment_attempts.merchant_created_at` is stored separately from Payme's provider timestamp so Payme CreateTransaction, CheckTransaction, and GetStatement return the correct merchant-side create_time. Stale provider transaction creation timestamps are rejected.
 - Latest payment Edge Function deployment: `booking-home-payments` version 4.
 - Additional migration: `202612280007_add_merchant_payment_creation_timestamp`.
+
+
+## 2026-12-29 — Owner paid grocery fulfillment + realtime event scope
+
+- Work branch: `work/owner-paid-event-realtime-filter`, based on `foundation/booking-home-platform` commit `cb362c01b3c60aa7ef5de91fde1e61bacf71bbd6`.
+- Owner realtime dashboard now accepts notifications only when the event belongs to a reservation ID currently loaded by the Owner paid-reservation query; added a pure helper and unit-test cases for paid, unrelated/unpaid, missing reservation, and missing event ID.
+- Added `fulfillment_status` (`pending / preparing / completed`) separate from guest quote/payment state. Owner Grocery Orders now exposes “Начать выполнение” and “Отметить выполненным”; changes call a server RPC that validates authenticated owner/admin role, apartment ownership, and paid reservation, updates fulfillment timestamps, and writes a reservation event.
+- Added migration `202612290006_owner_grocery_fulfillment_status.sql`, backend RPC wrapper, UI state labels/actions, and Owner dashboard test coverage.
+- Verified current GitHub files by re-fetch after writes; the helper, RPC call, migration fields/guards, and test additions are present.
+- PostgreSQL function/schema validation was performed on isolated Neon branch `atomic-rpc-compatibility-test` (`br-dark-term-bgpvychj`) after adding missing baseline columns to its shim schema. Migration DDL/RPC creation succeeded; test fixture confirmed owner update `pending → preparing`, updated timestamp, and audit event insertion. This is an isolated shim test, **not production Supabase verification** and not a full RLS/Auth integration test.
+- Flutter/Dart analyzer and unit suite have not been run in this session; no IPA build, production migration, deploy, merge, or PR creation performed.
+- Status: **PARTIAL** — Owner order fulfillment progress now has an implemented source path and isolated SQL proof; app-level tests/analysis, full schema migration-chain validation, real Supabase owner session/RLS, and end-to-end Owner verification remain open.
