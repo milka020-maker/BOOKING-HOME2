@@ -4107,6 +4107,9 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final marginAmount = run['supplier_subtotal'] is num && run['customer_estimate_total'] is num
             ? '${_groupThousands(((run['customer_estimate_total'] as num) - (run['supplier_subtotal'] as num)).toInt())} UZS'
             : 'не рассчитана';
+        final markupPercent = order['markup_percent'] is num
+            ? '${(order['markup_percent'] as num).toStringAsFixed(0)}%'
+            : 'не задана';
         final findings = (run['source_summary'] as List? ?? const [])
             .whereType<Map>()
             .toList(growable: false);
@@ -4179,7 +4182,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             }),
             const SizedBox(height: 8),
             Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
+            Text('Наценка ($markupPercent): $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
             Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
             Text('Статус заявки: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
