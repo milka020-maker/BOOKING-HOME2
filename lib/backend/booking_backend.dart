@@ -676,20 +676,22 @@ class BookingBackend {
     required DateTime checkOut,
     required int guestCount,
     String guestNote = '',
+    List<Map<String, dynamic>> serviceItems = const [],
   }) async {
     _requireAuthenticated();
     final result = await client.rpc(
-      'guest_create_reservation',
+      'guest_create_reservation_with_services',
       params: {
         'p_apartment_id': apartmentId,
         'p_check_in': checkIn.toUtc().toIso8601String(),
         'p_check_out': checkOut.toUtc().toIso8601String(),
         'p_guest_count': guestCount,
         'p_guest_note': guestNote.trim(),
+        'p_service_items': serviceItems,
       },
     );
     if (result is! String || result.isEmpty) {
-      throw StateError('The booking service returned no reservation ID.');
+      throw StateError('The atomic booking service returned no reservation ID.');
     }
     return result;
   }
