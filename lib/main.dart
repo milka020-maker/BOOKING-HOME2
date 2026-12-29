@@ -2372,7 +2372,7 @@ class _BookingPageState extends State<BookingPage> {
                 if (estimate is num) {
                   serviceResult = '$serviceResult; агент подготовил ориентировочную корзину: ${_groupThousands(estimate.toInt())} UZS';
                   AppLog.add('Ориентировочная корзина агента',
-                    'Итог с 30%: $estimate UZS · confidence: $confidence% · ориентировочная цена');
+                    'Итог: $estimate UZS · confidence: $confidence% · ориентировочная цена');
                 } else {
                   serviceIssues.add('Агент не подтвердил цены по всем позициям; повторный поиск цены требуется.');
                   AppLog.add('Агент закупок: неполная оценка', 'Бронь: $reservationId · результат: ${agent['status']}');
