@@ -288,3 +288,14 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Follow-up separated read after the Guest RPC confirmed the wrapper-created reservation `98441a58-b538-435e-b630-ec760934d915` persisted exactly one selected `Test breakfast` service row (one booking + one service), avoiding reliance on a same-statement CTE count.
 
 - Actions #735 detailed log confirms Flutter analyzer clean, 43 Flutter tests passed, all 34 SQL migrations parsed, 4 Supabase Edge Functions passed Deno checks, domain package analyzer clean with 5 tests passed, and ports package analyzer clean. Full job conclusion is SUCCESS.
+
+
+## 2026-12-29 — Latest combined Guest + Owner CI verification
+
+- Working branch: `work/booking-home-premium-combined-pass`; latest tested code commit: `ed69241d0d8d0dfb37537f137339a85bc6ede4a6`.
+- GitHub Actions run #741: **SUCCESS** — https://github.com/amelikhalilova-ux/BOOKING-HOME2/actions/runs/52527228967
+- Job `Flutter analyze and widget tests (no APK)` completed all steps successfully: Flutter analysis, Flutter unit/widget tests, PostgreSQL migration SQL syntax parsing, Deno type-check of four Supabase Edge Functions, domain package analysis/tests, and ports package analysis.
+- Latest Owner UI fix validated: terminal `completed` fulfillment orders no longer show an enabled “Начать выполнение” action; pending/preparing/completed/unknown state behavior is covered by tests.
+- Run #741 validates source/tests/migration syntax only. It does not establish production Supabase Auth/RLS, real backend operations, full production-equivalent migration chain, or iPhone/iPad visual/runtime acceptance.
+- Draft PR #14 remains open and unmerged. No production migration, deployment, merge, or IPA build performed.
+- Status: **LATEST CODE + CI PASS; LIVE BACKEND / DEVICE QA / RELEASE REMAIN OPEN**.
