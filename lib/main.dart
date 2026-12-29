@@ -40,6 +40,17 @@ String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString(
   _ => 'Статус не указан',
 };
 
+bool ownerRealtimeEventIsVisible(
+  Map<String, dynamic> event,
+  Set<String> paidReservationIds,
+) {
+  final eventId = event['id']?.toString() ?? '';
+  final reservationId = event['reservation_id']?.toString() ?? '';
+  return eventId.isNotEmpty &&
+      reservationId.isNotEmpty &&
+      paidReservationIds.contains(reservationId);
+}
+
 String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toString()) {
   'reservation_requested' => 'Создано бронирование',
   'payment_confirmed' => 'Оплата подтверждена',
@@ -3196,13 +3207,10 @@ class _OwnerPageState extends State<OwnerPage> {
             .map((reservation) => reservation['id']?.toString() ?? '')
             .where((id) => id.isNotEmpty)
             .toSet();
-        final unseen = events.where((event) {
-          final id = event['id']?.toString() ?? '';
-          final reservationId = event['reservation_id']?.toString() ?? '';
-          return id.isNotEmpty &&
-              !_seenEventIds.contains(id) &&
-              visiblePaidReservationIds.contains(reservationId);
-        }).toList(growable: false);
+        final unseen = events.where((event) =>
+          !_seenEventIds.contains(event['id']?.toString() ?? '') &&
+          ownerRealtimeEventIsVisible(event, visiblePaidReservationIds)
+        ).toList(growable: false);
         for (final event in events) {
           final id = event['id']?.toString() ?? '';
           if (id.isNotEmpty) _seenEventIds.add(id);
