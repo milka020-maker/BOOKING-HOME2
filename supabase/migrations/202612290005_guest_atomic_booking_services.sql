@@ -64,6 +64,10 @@ revoke execute on function public.guest_create_reservation(
   uuid, timestamptz, timestamptz, integer, text
 ) from public, anon, authenticated;
 
+revoke execute on function public.guest_select_reservation_services(
+  uuid, jsonb
+) from public, anon, authenticated;
+
 comment on function public.guest_create_reservation_with_services(
   uuid, timestamptz, timestamptz, integer, text, jsonb
 ) is
