@@ -268,3 +268,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - During source audit, corrected a misplaced `@override` annotation on the Owner grocery fulfillment action method before validation; the annotation now remains on the widget `build` method only.
 
 - Tightened `owner_list_grocery_orders` to require an authenticated `owner/admin` profile in addition to paid reservation and apartment ownership. Isolated Neon shim verified an owner sees the test order while the same UID downgraded to guest sees zero rows; role restored after the check.
+
+- Owner grocery fulfillment buttons now use per-order in-flight state and show an activity indicator, preventing repeated taps while the RPC is pending; failures retain the order ID in the diagnostic event.
