@@ -2414,6 +2414,7 @@ class _BookingPageState extends State<BookingPage> {
               try {
                 final agent = await BookingBackend.runShoppingPriceAgent(
                   reservationId: reservationId,
+                  groceryOrderId: orderId,
                   items: items,
                 );
                 final estimate = agent['estimated_customer_total'];
