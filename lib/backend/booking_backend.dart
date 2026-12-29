@@ -694,6 +694,32 @@ class BookingBackend {
     return result;
   }
 
+  static Future<String> createReservationWithServices({
+    required String apartmentId,
+    required DateTime checkIn,
+    required DateTime checkOut,
+    required int guestCount,
+    String guestNote = '',
+    required List<Map<String, dynamic>> items,
+  }) async {
+    _requireAuthenticated();
+    final result = await client.rpc(
+      'guest_create_reservation_with_services',
+      params: {
+        'p_apartment_id': apartmentId,
+        'p_check_in': checkIn.toUtc().toIso8601String(),
+        'p_check_out': checkOut.toUtc().toIso8601String(),
+        'p_guest_count': guestCount,
+        'p_guest_note': guestNote.trim(),
+        'p_items': items,
+      },
+    );
+    if (result is! String || result.isEmpty) {
+      throw StateError('The atomic booking service returned no reservation ID.');
+    }
+    return result;
+  }
+
   static Future<int> selectReservationServices({
     required String reservationId,
     required List<Map<String, dynamic>> items,
