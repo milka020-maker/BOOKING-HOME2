@@ -8,6 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// --dart-define=SUPABASE_ANON_KEY=<public-anon-key>
 ///
 /// Never put a service-role key, payment secret, or provider credential in the app.
+/// Converts a calendar date to the UTC instant representing midnight in
+/// the app's fixed booking timezone (Asia/Tashkent, UTC+05:00). This avoids
+/// shifting the requested stay dates when the device timezone differs.
+DateTime bookingDateAtTashkentMidnightUtc(DateTime date) =>
+    DateTime.utc(date.year, date.month, date.day).subtract(const Duration(hours: 5));
+
 class BookingBackend {
   BookingBackend._();
 
@@ -700,8 +706,8 @@ class BookingBackend {
       'guest_create_reservation',
       params: {
         'p_apartment_id': apartmentId,
-        'p_check_in': checkIn.toUtc().toIso8601String(),
-        'p_check_out': checkOut.toUtc().toIso8601String(),
+        'p_check_in': bookingDateAtTashkentMidnightUtc(checkIn).toIso8601String(),
+        'p_check_out': bookingDateAtTashkentMidnightUtc(checkOut).toIso8601String(),
         'p_guest_count': guestCount,
         'p_guest_note': guestNote.trim(),
       },
