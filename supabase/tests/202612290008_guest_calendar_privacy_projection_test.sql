@@ -24,9 +24,14 @@ begin
       'EXECUTE') is not true then
     raise exception 'Guest calendar regression: authenticated access was removed';
   end if;
-  if has_function_privilege('public',
-      'public.guest_list_apartment_unavailable_periods(uuid,date,date)'::regprocedure,
-      'EXECUTE') is true then
+  if exists (
+    select 1
+    from pg_proc p,
+         lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    where p.oid = 'public.guest_list_apartment_unavailable_periods(uuid,date,date)'::regprocedure
+      and acl.grantee = 0
+      and acl.privilege_type = 'EXECUTE'
+  ) then
     raise exception 'Calendar security regression: PUBLIC execute remains granted';
   end if;
 end;
