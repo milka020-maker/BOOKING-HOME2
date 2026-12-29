@@ -264,3 +264,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Owner product order card now shows the persisted markup percentage explicitly (normally 30%) alongside the markup amount, procurement subtotal, and guest total; this is display-only and does not change pricing math.
 
 - Added a readable Owner journal label for `grocery_fulfillment_status_changed` and a corresponding unit test so newly recorded fulfillment updates are not shown as raw database event keys.
+
+- During source audit, corrected a misplaced `@override` annotation on the Owner grocery fulfillment action method before validation; the annotation now remains on the widget `build` method only.
