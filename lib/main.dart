@@ -3676,6 +3676,9 @@ class _OwnerPageState extends State<OwnerPage> {
         _menu(context, CupertinoIcons.cube_box, 'Услуги', () {
           Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerServicesPage()));
         }),
+        _menu(context, CupertinoIcons.star, 'Отзывы гостей', () {
+          Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerReviewsPage()));
+        }),
         _menu(context, CupertinoIcons.bag, 'Заказы продуктов', () {
           Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
         }),
@@ -3693,6 +3696,133 @@ class _OwnerPageState extends State<OwnerPage> {
     ));
   }
 }
+
+class OwnerReviewsPage extends StatefulWidget {
+  const OwnerReviewsPage({super.key});
+
+  @override
+  State<OwnerReviewsPage> createState() => _OwnerReviewsPageState();
+}
+
+class _OwnerReviewsPageState extends State<OwnerReviewsPage> {
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _reviews = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!BookingBackend.isInitialized || BookingBackend.currentUser == null) {
+      if (mounted) setState(() => _error = 'Войдите в аккаунт владельца и подключите сервер.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      await BookingBackend.requireOwnerAccount();
+      _reviews = await BookingBackend.loadOwnerReviews();
+      AppLog.setIntegration('Owner reviews', 'LIVE · ${_reviews.length} REVIEWS');
+    } catch (e) {
+      _error = e.toString();
+      AppLog.setIntegration('Owner reviews', 'LOAD ERROR', _error!);
+      AppLog.add('Ошибка загрузки отзывов владельца', _error!);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _dateLabel(Object? value) {
+    final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
+    if (date == null) return 'Дата не указана';
+    return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final average = _reviews.isEmpty
+        ? '—'
+        : (_reviews.map((review) => (review['rating'] as num).toDouble()).reduce((a, b) => a + b) /
+            _reviews.length).toStringAsFixed(1);
+    return Frame(child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      children: [
+        Row(children: [
+          LiquidGlassIconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(CupertinoIcons.back),
+          ),
+          const Expanded(child: Text('Отзывы гостей', textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: isOwnerBuild ? 'Manrope' : null, fontSize: 17, fontWeight: FontWeight.w800))),
+          LiquidGlassIconButton(
+            onPressed: _loading ? null : _load,
+            tooltip: 'Обновить',
+            icon: const Icon(CupertinoIcons.refresh),
+          ),
+        ]),
+        if (_loading) const Center(child: Padding(
+          padding: EdgeInsets.all(12), child: CupertinoActivityIndicator())),
+        if (_error != null) InfoPanel('Отзывы недоступны', _error!),
+        if (_error == null && !_loading)
+          LiquidGlassSurface(
+            margin: const EdgeInsets.only(top: 10, bottom: 12),
+            padding: const EdgeInsets.all(15),
+            radius: 18, blur: 16,
+            child: Row(children: [
+              const Icon(CupertinoIcons.star_fill, color: Color(0xFFFFD36A), size: 28),
+              const SizedBox(width: 11),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(average, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                Text('${_reviews.length} отзывов по вашим апартаментам',
+                  style: const TextStyle(color: muted, fontSize: 10)),
+              ])),
+            ]),
+          ),
+        if (_error == null && !_loading && _reviews.isEmpty)
+          const InfoPanel('Отзывов пока нет',
+            'Отзывы гостей появятся здесь после завершения проживания и публикации отзыва.'),
+        ..._reviews.map((review) {
+          final rating = (review['rating'] as num?)?.toInt() ?? 0;
+          final apartment = review['apartments'];
+          final apartmentName = apartment is Map
+              ? apartment['title']?.toString() ?? 'Апартаменты'
+              : 'Апартаменты';
+          final comment = review['comment']?.toString().trim() ?? '';
+          return LiquidGlassCard(
+            margin: const EdgeInsets.only(bottom: 9),
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(apartmentName,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                Text(_dateLabel(review['created_at']),
+                  style: const TextStyle(color: muted, fontSize: 9)),
+              ]),
+              const SizedBox(height: 6),
+              Row(children: [
+                ...List.generate(5, (index) => Icon(
+                  index < rating ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                  size: 15, color: const Color(0xFFFFD36A))),
+                const SizedBox(width: 7),
+                Text('$rating/5', style: const TextStyle(color: muted, fontSize: 10)),
+              ]),
+              const SizedBox(height: 7),
+              Text(review['guest_display_name']?.toString() ?? 'Гость',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(comment.isEmpty ? 'Гость оставил оценку без комментария.' : comment,
+                style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.4)),
+            ]),
+          );
+        }),
+      ],
+    ));
+  }
+}
+
 class OwnerEventsPage extends StatefulWidget {
   const OwnerEventsPage({super.key});
 
