@@ -3132,11 +3132,96 @@ class _OwnerPageState extends State<OwnerPage> {
   List<Map<String, dynamic>> _apartments = const [];
   List<int> _reviewRatings = const [];
   List<Map<String, dynamic>> _groceryOrders = const [];
+  StreamSubscription<dynamic>? _authSubscription;
+  StreamSubscription<List<Map<String, dynamic>>>? _eventSubscription;
+  final Set<String> _seenEventIds = <String>{};
+  bool _ignoreInitialAuthEvent = true;
+  bool _hasInitialEventSnapshot = false;
+  String? _activeOwnerUserId;
 
   @override
   void initState() {
     super.initState();
+    if (BookingBackend.isInitialized) {
+      _authSubscription = BookingBackend.client.auth.onAuthStateChange.listen((_) {
+        if (_ignoreInitialAuthEvent) {
+          _ignoreInitialAuthEvent = false;
+          return;
+        }
+        final nextUserId = BookingBackend.currentUser?.id;
+        if (nextUserId == _activeOwnerUserId) return;
+        _eventSubscription?.cancel();
+        _eventSubscription = null;
+        _seenEventIds.clear();
+        _hasInitialEventSnapshot = false;
+        _activeOwnerUserId = null;
+        if (nextUserId == null) {
+          if (mounted) setState(() {
+            _rows = const [];
+            _events = const [];
+            _tasks = const [];
+            _apartments = const [];
+            _reviewRatings = const [];
+            _groceryOrders = const [];
+            _error = 'Войдите в аккаунт владельца, чтобы загрузить реальные задачи.';
+            _eventsError = null;
+            _loading = false;
+          });
+        } else {
+          _load();
+        }
+      });
+    }
     _load();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _eventSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _subscribeToOwnerEvents(String userId) async {
+    if (_eventSubscription != null) return;
+    try {
+      final stream = await BookingBackend.watchOwnerReservationEvents();
+      if (!mounted || BookingBackend.currentUser?.id != userId) return;
+      _eventSubscription = stream.listen((events) {
+        if (!mounted || BookingBackend.currentUser?.id != userId) return;
+        final unseen = events.where((event) {
+          final id = event['id']?.toString() ?? '';
+          return id.isNotEmpty && !_seenEventIds.contains(id);
+        }).toList(growable: false);
+        for (final event in events) {
+          final id = event['id']?.toString() ?? '';
+          if (id.isNotEmpty) _seenEventIds.add(id);
+        }
+        if (!_hasInitialEventSnapshot) {
+          _hasInitialEventSnapshot = true;
+          return;
+        }
+        if (unseen.isEmpty) return;
+        final actionable = unseen.where((event) =>
+          const {'payment_confirmed', 'grocery_order_requested', 'services_selected'}
+            .contains(event['event_type']?.toString())).toList(growable: false);
+        if (actionable.isNotEmpty) {
+          final event = actionable.first;
+          final label = ownerReservationEventLabel(event['event_type']);
+          final detail = event['message']?.toString() ?? '';
+          AppLog.add('Уведомление владельцу', '$label · $detail');
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(detail.isEmpty ? 'Новое событие: $label' : 'Новое событие: $label · $detail'),
+            duration: const Duration(seconds: 4),
+          ));
+        }
+        unawaited(_load());
+      }, onError: (Object error) {
+        AppLog.add('Ошибка realtime-уведомлений владельца', error.toString());
+      });
+    } catch (e) {
+      AppLog.add('Ошибка подключения realtime-уведомлений владельца', e.toString());
+    }
   }
 
   Future<void> _load() async {
@@ -3144,13 +3229,16 @@ class _OwnerPageState extends State<OwnerPage> {
       if (mounted) setState(() => _error = 'Сервер не настроен. Реальные заявки и задачи пока недоступны.');
       return;
     }
-    if (BookingBackend.currentUser == null) {
+    final userId = BookingBackend.currentUser?.id;
+    if (userId == null) {
       if (mounted) setState(() => _error = 'Войдите в аккаунт владельца, чтобы загрузить реальные задачи.');
       return;
     }
     setState(() { _loading = true; _error = null; _eventsError = null; });
     try {
       await BookingBackend.requireOwnerAccount();
+      if (!mounted || BookingBackend.currentUser?.id != userId) return;
+      _activeOwnerUserId = userId;
       final results = await Future.wait<dynamic>([
         BookingBackend.loadOwnerReservations(),
         BookingBackend.loadOwnerTasks(),
@@ -3158,6 +3246,7 @@ class _OwnerPageState extends State<OwnerPage> {
         BookingBackend.loadOwnerReviewRatings(),
         BookingBackend.loadOwnerGroceryOrders(),
       ]);
+      if (!mounted || BookingBackend.currentUser?.id != userId) return;
       final reservations = (results[0] as List).cast<Map<String, dynamic>>();
       final tasks = (results[1] as List).cast<Map<String, dynamic>>();
       final paidReservations = reservations
@@ -3181,10 +3270,13 @@ class _OwnerPageState extends State<OwnerPage> {
       _reviewRatings = (results[3] as List).cast<int>();
       _groceryOrders = (results[4] as List).cast<Map<String, dynamic>>();
       AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
+      unawaited(_subscribeToOwnerEvents(userId));
     } catch (e) {
-      _error = e.toString();
-      AppLog.setIntegration('Owner dashboard', 'LOAD ERROR', _error!);
-      AppLog.add('Ошибка загрузки кабинета владельца', _error!);
+      if (BookingBackend.currentUser?.id == userId) {
+        _error = e.toString();
+        AppLog.setIntegration('Owner dashboard', 'LOAD ERROR', _error!);
+        AppLog.add('Ошибка загрузки кабинета владельца', _error!);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
