@@ -82,6 +82,7 @@ Future<bool> deliverDiagnosticReport(String report) async {
       AppLog.add('DIAGNOSTIC EMAIL ACCEPTED', 'Email provider accepted report for $diagnosticsEmail · id=${emailId ?? 'not returned'}');
       return true;
     } catch (e) {
+      if (!isOwnerBuild) rethrow;
       AppLog.add('DIAGNOSTIC AUTOMATIC EMAIL FAILED', '$e · falling back to the iOS share sheet');
     }
   }
