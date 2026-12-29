@@ -3189,9 +3189,19 @@ class _OwnerPageState extends State<OwnerPage> {
       if (!mounted || BookingBackend.currentUser?.id != userId) return;
       _eventSubscription = stream.listen((events) {
         if (!mounted || BookingBackend.currentUser?.id != userId) return;
+        // Realtime can surface reservation events outside the dashboard's loaded
+        // paid-reservation set. Only paid bookings owned by this account belong
+        // in the Owner notification feed.
+        final visiblePaidReservationIds = _rows
+            .map((reservation) => reservation['id']?.toString() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toSet();
         final unseen = events.where((event) {
           final id = event['id']?.toString() ?? '';
-          return id.isNotEmpty && !_seenEventIds.contains(id);
+          final reservationId = event['reservation_id']?.toString() ?? '';
+          return id.isNotEmpty &&
+              !_seenEventIds.contains(id) &&
+              visiblePaidReservationIds.contains(reservationId);
         }).toList(growable: false);
         for (final event in events) {
           final id = event['id']?.toString() ?? '';
