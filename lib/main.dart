@@ -20,6 +20,12 @@ const diagnosticsEmail = 'amiran.khalilov@yandex.com';
 const weatherForecastDays = 7;
 
 
+bool bookingDateIsSelectable(DateTime date, DateTime now) {
+  final candidate = DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  return !candidate.isBefore(today);
+}
+
 bool bookingStayWithinMaximumNights(DateTime checkIn, DateTime checkOut, {int maximumNights = 30}) {
   final checkInDate = DateTime(checkIn.year, checkIn.month, checkIn.day);
   final checkOutDate = DateTime(checkOut.year, checkOut.month, checkOut.day);
@@ -2282,7 +2288,7 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   void _selectDate(DateTime date) {
-    if (!date.isAfter(DateTime.now()) ||
+    if (!bookingDateIsSelectable(date, DateTime.now()) ||
         date.month != visibleMonth.month || date.year != visibleMonth.year) return;
     final choosingStart = date.isBefore(selectedDates.start) ||
         DateUtils.isSameDay(date, selectedDates.start);
@@ -2514,7 +2520,7 @@ class _BookingPageState extends State<BookingPage> {
             final canCheckout = date.isAfter(selectedDates.start) &&
                 bookingStayWithinMaximumNights(selectedDates.start, date) &&
                 !_rangeContainsUnavailable(selectedDates.start, date);
-            final disabled = !date.isAfter(DateTime.now()) || (unavailable && !canCheckout);
+            final disabled = !bookingDateIsSelectable(date, DateTime.now()) || (unavailable && !canCheckout);
             return Center(child: Material(
               color: start || end ? appAccent : inRange ? const Color(0x554078F8) : unavailable ? const Color(0x553B4658) : Colors.transparent,
               shape: const CircleBorder(),
