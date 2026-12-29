@@ -82,6 +82,19 @@ void main() {
     expect(find.text('Мониторинг рынка'), findsOneWidget);
   });
 
+  testWidgets('owner reviews screen shows an explicit offline state without demo reviews',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: OwnerReviewsPage()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Отзывы гостей'), findsOneWidget);
+    expect(find.text('Отзывы недоступны'), findsOneWidget);
+    expect(find.textContaining('Войдите в аккаунт владельца'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('owner service catalog never substitutes demo services for server data',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
