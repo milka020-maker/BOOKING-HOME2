@@ -50,7 +50,7 @@ declare
   v_old_status text;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
-  if p_status not in ('pending','preparing','completed') then
+  if p_status is null or p_status not in ('pending','preparing','completed') then
     raise exception 'Invalid fulfillment status';
   end if;
 
@@ -70,6 +70,16 @@ begin
     where p.id=v_uid and p.role in ('owner','admin')
   ) then
     raise exception 'Owner role required';
+  end if;
+
+  if v_old_status = p_status then
+    return p_status;
+  end if;
+  if not (
+    (v_old_status = 'pending' and p_status = 'preparing') or
+    (v_old_status = 'preparing' and p_status = 'completed')
+  ) then
+    raise exception 'Invalid fulfillment status transition: % -> %', v_old_status, p_status;
   end if;
 
   update public.reservation_grocery_orders
