@@ -333,3 +333,16 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - GitHub Actions validation run #754 started on commit `29887c63d23c30371ab815bba0355f79aebf91b9`; Flutter static analysis completed successfully; widget/unit tests and remaining migration/Deno/domain/ports validation were in progress at log update time.
 - Draft PR #14 remains open/unmerged. No IPA build, production migration, Edge Function deployment, merge, or release performed.
 - Status: **EXACT ORDER + ATOMIC PRICE APPLY IMPLEMENTED; ISOLATED RPC SCENARIO PASSED; FULL CI AND LIVE SUPABASE/DEVICE QA PENDING**.
+
+
+## 2026-12-29 — Guest public calendar privacy migration isolated verification
+
+- Branch: `security/guest-calendar-privacy-audit`; migration: `supabase/migrations/202612290008_guest_calendar_privacy_projection.sql`; test: `supabase/tests/202612290008_guest_calendar_privacy_projection_test.sql`.
+- Used the existing free Neon project `booking-home-premium-test` and its already-existing isolated branch `atomic-rpc-compatibility-test` (`br-dark-term-bgpvychj`). No new paid resource or branch was created; no production Supabase resource was touched.
+- Verified the test branch has PostgreSQL 17.12, required `apartments`, `reservations`, and `apartment_blocked_dates` columns, plus `anon` and `authenticated` roles. Applied the migration function definition and grants only to this isolated test branch.
+- Executed all three DO blocks from the committed SQL test file successfully: SECURITY DEFINER + hardened search_path, 366-day guard, anon/authenticated EXECUTE grants, no PUBLIC EXECUTE, overlapping/adjacent daterange merge, reversed-range rejection, and overlong-range rejection.
+- Additional runtime assertions passed: expired `requested` reservation interval was excluded while the apartment's blocked range remained; a real fixture reservation returned only its occupied interval; a nonexistent apartment returned no rows.
+- Verified a direct call to the calendar function on the isolated branch returned `2026-12-31 → 2027-01-02` for the existing fixture. Attempting `SET ROLE anon` was denied by Neon role-membership policy, and connecting as `anon` directly was unavailable because no password is provisioned; therefore actual execution under an anon session is **not** claimed. Grants were verified through `has_function_privilege`.
+- This validates the migration logic against the isolated compatibility schema, not production Supabase Auth/JWT/RLS, the full production migration chain, or iPhone runtime behavior.
+- No GitHub Actions workflow was launched, no IPA build was started, and no production migration, deploy, merge, or release was performed.
+- Status: **ISOLATED CALENDAR MIGRATION + SQL ASSERTIONS PASSED; LIVE SUPABASE / DEVICE QA STILL OPEN**.
