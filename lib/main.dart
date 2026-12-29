@@ -6571,14 +6571,49 @@ class GlobalDiagnosticsInput extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-class DiagnosticsPage extends StatelessWidget {
+class DiagnosticsPage extends StatefulWidget {
   const DiagnosticsPage({super.key});
+
+  @override
+  State<DiagnosticsPage> createState() => _DiagnosticsPageState();
+}
+
+class _DiagnosticsPageState extends State<DiagnosticsPage> {
+  String _query = '';
+  String _filter = 'all';
+
+  bool _matchesFilter(String event) {
+    if (_filter == 'all') return true;
+    final lower = event.toLowerCase();
+    if (_filter == 'errors') {
+      return RegExp(r'ошибка|error|failed|exception|timeout').hasMatch(lower);
+    }
+    if (_filter == 'integrations') return lower.contains('integration status');
+    return !RegExp(r'ошибка|error|failed|exception|timeout').hasMatch(lower) &&
+        !lower.contains('integration status');
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final visibleEvents = isOwnerBuild
+        ? AppLog.events.where((event) =>
+            _matchesFilter(event) && event.toLowerCase().contains(_query.trim().toLowerCase()))
+            .take(1000).toList(growable: false)
+        : AppLog.events.take(40).toList(growable: false);
+
     return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-      const Text('Отчёты и диагностика', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-      const Text('Технический журнал Booking Home', style: TextStyle(color: muted)), 
+      Row(children: [
+        const Expanded(child: Text('Отчёты и диагностика',
+          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold))),
+        if (isOwnerBuild)
+          LiquidGlassIconButton(
+            onPressed: () => setState(() {}),
+            tooltip: 'Обновить журнал',
+            icon: const Icon(CupertinoIcons.refresh),
+          ),
+      ]),
+      const Text('Технический журнал Booking Home', style: TextStyle(color: muted)),
       const SizedBox(height: 16),
       InfoPanel('Устройство', AppLog.platformLabel),
       InfoPanel('Экран', '${size.width.toStringAsFixed(0)} × ${size.height.toStringAsFixed(0)} px'),
@@ -6587,43 +6622,85 @@ class DiagnosticsPage extends StatelessWidget {
       const InfoPanel('Контекст приложения', 'Записываются версия ОС, локаль, роль сборки, размер экрана, интеграционные статусы и ошибки Flutter. Визуальное и производительное тестирование выполняется отдельно на iPhone и iPad.'),
       const SizedBox(height: 12),
       LiquidGlassActionSurface(
-  child: FilledButton.icon(
-        onPressed: () { Clipboard.setData(ClipboardData(text: AppLog.report(size: size))); AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена'); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.'))); },
-        icon: const Icon(CupertinoIcons.doc_on_doc), label: const Text('Скопировать отчёт'),
-        style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.all(15)),
-      )
-),
+        child: FilledButton.icon(
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: AppLog.report(size: size)));
+            AppLog.userAction('Экспорт отчёта', 'Отчёт скопирован в буфер обмена');
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Отчёт скопирован. Его можно вставить в чат.')),
+            );
+          },
+          icon: const Icon(CupertinoIcons.doc_on_doc),
+          label: const Text('Скопировать отчёт'),
+          style: FilledButton.styleFrom(
+            backgroundColor: appAccent, foregroundColor: bg, padding: const EdgeInsets.all(15)),
+        ),
+      ),
       const SizedBox(height: 9),
       LiquidGlassActionSurface(
-  child: OutlinedButton.icon(
-        onPressed: () async {
-          final body = AppLog.report(size: size);
-          try {
-            final sent = await deliverDiagnosticReport(body);
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(sent
-                ? 'Почтовый сервис подтвердил приём отчёта.'
-                : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
-            );
-          } catch (e) {
-            AppLog.add('Ошибка почты', e.toString());
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось открыть почту: $e')));
-          }
-        },
-        icon: const Icon(CupertinoIcons.mail), label: const Text('Отправить отчёт на почту'),
-      )
-),
+        child: OutlinedButton.icon(
+          onPressed: () async {
+            final body = AppLog.report(size: size);
+            try {
+              final sent = await deliverDiagnosticReport(body);
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(sent
+                  ? 'Почтовый сервис подтвердил приём отчёта.'
+                  : 'Открылось меню отправки. Письмо нужно отправить вручную.')),
+              );
+            } catch (e) {
+              AppLog.add('Ошибка почты', e.toString());
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Не удалось открыть почту: $e')));
+            }
+          },
+          icon: const Icon(CupertinoIcons.mail),
+          label: const Text('Отправить отчёт на почту'),
+        ),
+      ),
       const SizedBox(height: 12),
-      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)), 
+      const Text('Автоматическая отправка на amiran.khalilov@yandex.com выполняется не чаще раза в 24 часа только при отдельном согласии, активной учётной записи, подключённом сервере и настроенном почтовом провайдере. Кнопка ниже позволяет отправить отчёт вручную.',
+        style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
       const SizedBox(height: 20),
-      const Text('Последние действия', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+      Row(children: [
+        const Expanded(child: Text('Журнал действий',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
+        if (isOwnerBuild)
+          Text('${visibleEvents.length} / ${AppLog.events.length}',
+            style: const TextStyle(color: muted, fontSize: 10)),
+      ]),
+      if (isOwnerBuild) ...[
+        const SizedBox(height: 9),
+        CupertinoSearchTextField(
+          placeholder: 'Поиск по действию, ID или ошибке',
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: 9),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: CupertinoSlidingSegmentedControl<String>(
+            groupValue: _filter,
+            children: const {
+              'all': Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Все')),
+              'errors': Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Ошибки')),
+              'other': Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Действия')),
+              'integrations': Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Интеграции')),
+            },
+            onValueChanged: (value) {
+              if (value != null) setState(() => _filter = value);
+            },
+          ),
+        ),
+      ],
       const SizedBox(height: 8),
-      if (AppLog.events.isEmpty) const Text('Событий пока нет.', style: TextStyle(color: muted))
-      else ...AppLog.events.take(40).map((e) => LiquidGlassSurface(
+      if (visibleEvents.isEmpty)
+        Text(isOwnerBuild ? 'По выбранному фильтру событий нет.' : 'Событий пока нет.',
+          style: const TextStyle(color: muted))
+      else ...visibleEvents.map((event) => LiquidGlassSurface(
         margin: const EdgeInsets.only(bottom: 5),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         radius: 13, blur: 12,
-        child: Text(e, style: const TextStyle(color: muted, fontSize: 10, height: 1.35)),
+        child: Text(event, style: const TextStyle(color: muted, fontSize: 10, height: 1.35)),
       )),
     ]));
   }
