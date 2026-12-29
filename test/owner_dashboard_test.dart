@@ -29,6 +29,15 @@ void main() {
     expect(ownerGroceryOrderStatusLabel('unknown'), 'Статус не указан');
   });
 
+  test('owner grocery fulfillment labels cover every persisted lifecycle state', () {
+    expect(ownerGroceryFulfillmentLabel('pending'), 'Ожидает закупки');
+    expect(ownerGroceryFulfillmentLabel('purchasing'), 'Закупка начата');
+    expect(ownerGroceryFulfillmentLabel('purchased'), 'Закуплено');
+    expect(ownerGroceryFulfillmentLabel('delivered'), 'Передано гостю');
+    expect(ownerGroceryFulfillmentLabel('unavailable'), 'Нет в наличии / не удалось купить');
+    expect(ownerGroceryFulfillmentLabel('unknown'), 'Статус исполнения не указан');
+  });
+
   testWidgets('owner dashboard does not invent operational tasks without backend data',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
