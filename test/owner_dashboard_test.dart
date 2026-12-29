@@ -40,6 +40,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('owner grocery fulfillment status labels map to persisted workflow states', () {
+    expect(ownerGroceryFulfillmentStatusLabel('pending'), 'Ожидает выполнения');
+    expect(ownerGroceryFulfillmentStatusLabel('preparing'), 'В работе');
+    expect(ownerGroceryFulfillmentStatusLabel('completed'), 'Выполнено');
+    expect(ownerGroceryFulfillmentStatusLabel(null), 'Статус выполнения не указан');
+  });
+
   test('owner grocery order status reflects the persisted backend state', () {
     expect(ownerGroceryOrderStatusLabel('requested'), 'К исполнению');
     expect(ownerGroceryOrderStatusLabel('cancelled'), 'Отменено');
