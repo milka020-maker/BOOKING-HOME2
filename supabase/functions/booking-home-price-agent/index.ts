@@ -83,7 +83,7 @@ Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL"), anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = request.headers.get("Authorization");
   if (!supabaseUrl || !anonKey || !serviceKey || !authorization) return json(401, { error: "Authenticated session and server config required" });
-  let payload: { mode?: unknown; reservation_id?: unknown; run_id?: unknown; source_id?: unknown; items?: unknown };
+  let payload: { mode?: unknown; reservation_id?: unknown; grocery_order_id?: unknown; run_id?: unknown; source_id?: unknown; items?: unknown };
   try { payload = await request.json(); } catch { return json(400, { error: "Invalid JSON" }); }
   const scheduledSecret = Deno.env.get("BOOKING_HOME_MARKET_MONITOR_SECRET");
   const isScheduledMonitor = payload.mode === "scheduled-monitor" &&
