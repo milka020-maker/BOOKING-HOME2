@@ -6413,6 +6413,18 @@ class _AuthDialogState extends State<AuthDialog> {
         }
       } else {
         await BookingBackend.signIn(email: _email.text, password: _password.text);
+        if (isOwnerBuild) {
+          try {
+            final profile = await BookingBackend.loadCurrentProfile();
+            if (profile == null || !const {'owner', 'admin'}.contains(profile.role)) {
+              await BookingBackend.signOut();
+              throw StateError('Этот аккаунт не имеет серверной роли владельца. Войдите с почтой владельца Booking Home.');
+            }
+          } catch (e) {
+            if (BookingBackend.currentUser != null) await BookingBackend.signOut();
+            rethrow;
+          }
+        }
       }
       AppLog.add('Авторизация', _createAccount ? 'Создан аккаунт' : 'Вход выполнен');
       unawaited(AppLog.sendAutomaticReportIfDue());
@@ -6421,9 +6433,11 @@ class _AuthDialogState extends State<AuthDialog> {
       final invalidCredentials =
           e.toString().toLowerCase().contains('invalid login credentials');
       setState(() {
-        _error = invalidCredentials
-            ? 'Неверная электронная почта или пароль. Проверьте адрес, раскладку клавиатуры и регистр пароля.'
-            : 'Ошибка авторизации: $e';
+        _error = e.toString().contains('серверной роли владельца')
+            ? e.toString().replaceFirst('Bad state: ', '')
+            : invalidCredentials
+                ? 'Неверная электронная почта или пароль. Проверьте адрес, раскладку клавиатуры и регистр пароля.'
+                : 'Ошибка авторизации: $e';
         _showResendConfirmation = false;
       });
       AppLog.add('Ошибка авторизации', e.toString());
@@ -6474,7 +6488,9 @@ class _AuthDialogState extends State<AuthDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _createAccount ? 'Создать аккаунт' : 'Вход в Booking Home',
+              _createAccount
+                  ? 'Создать аккаунт'
+                  : isOwnerBuild ? 'Вход владельца Booking Home' : 'Вход гостя Booking Home',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: isOwnerBuild ? 'Manrope' : null,
@@ -6539,18 +6555,19 @@ class _AuthDialogState extends State<AuthDialog> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  onPressed: _busy ? null : () => setState(() {
-                    _createAccount = !_createAccount;
-                    _error = null;
-                    _showResendConfirmation = false;
-                  }),
-                  child: Text(
-                    _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
-                    style: const TextStyle(fontSize: 12),
+                if (!isOwnerBuild)
+                  CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                    onPressed: _busy ? null : () => setState(() {
+                      _createAccount = !_createAccount;
+                      _error = null;
+                      _showResendConfirmation = false;
+                    }),
+                    child: Text(
+                      _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ),
-                ),
                 LiquidGlassActionSurface(
                   child: FilledButton(
                     onPressed: _busy ? null : _submit,
