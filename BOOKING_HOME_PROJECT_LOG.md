@@ -266,3 +266,5 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Added a readable Owner journal label for `grocery_fulfillment_status_changed` and a corresponding unit test so newly recorded fulfillment updates are not shown as raw database event keys.
 
 - During source audit, corrected a misplaced `@override` annotation on the Owner grocery fulfillment action method before validation; the annotation now remains on the widget `build` method only.
+
+- Tightened `owner_list_grocery_orders` to require an authenticated `owner/admin` profile in addition to paid reservation and apartment ownership. Isolated Neon shim verified an owner sees the test order while the same UID downgraded to guest sees zero rows; role restored after the check.
