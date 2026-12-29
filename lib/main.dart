@@ -4044,7 +4044,6 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
       if (mounted) setState(() => _loading = false);    }
   }
 
-  @override
   Future<void> _setFulfillmentStatus(Map<String, dynamic> order, String nextStatus) async {
     if (_loading) return;
     try {
@@ -4065,6 +4064,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
     }
   }
 
+  @override
   Widget build(BuildContext context) => Frame(child: ListView(
     padding: const EdgeInsets.all(18),
     children: [
