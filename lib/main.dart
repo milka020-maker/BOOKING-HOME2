@@ -40,6 +40,15 @@ String ownerGroceryOrderStatusLabel(Object? status) => switch (status?.toString(
   _ => 'Статус не указан',
 };
 
+String ownerGroceryFulfillmentLabel(Object? status) => switch (status?.toString()) {
+  'pending' => 'Ожидает закупки',
+  'purchasing' => 'Закупка начата',
+  'purchased' => 'Закуплено',
+  'delivered' => 'Передано гостю',
+  'unavailable' => 'Нет в наличии / не удалось купить',
+  _ => 'Статус исполнения не указан',
+};
+
 String ownerReservationEventLabel(Object? eventType) => switch (eventType?.toString()) {
   'reservation_requested' => 'Создано бронирование',
   'payment_confirmed' => 'Оплата подтверждена',
@@ -3978,11 +3987,51 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
   List<Map<String, dynamic>> _orders = const [];
   List<Map<String, dynamic>> _agentRuns = const [];
   List<Map<String, dynamic>> _reservations = const [];
+  final Set<String> _updatingOrderIds = <String>{};
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _updateFulfillment(Map<String, dynamic> order, String nextStatus) async {
+    final orderId = order['id']?.toString();
+    if (orderId == null || orderId.isEmpty || _updatingOrderIds.contains(orderId)) return;
+    setState(() => _updatingOrderIds.add(orderId));
+    try {
+      await BookingBackend.updateOwnerGroceryFulfillment(
+        orderId: orderId,
+        fulfillmentStatus: nextStatus,
+      );
+      AppLog.add('Статус исполнения заказа продуктов обновлён',
+        'order=$orderId · status=$nextStatus');
+      await _load();
+    } catch (e) {
+      AppLog.add('Ошибка изменения статуса заказа продуктов', 'order=$orderId · $e');
+      if (mounted) setState(() => _error = 'Не удалось обновить исполнение заказа: $e');
+    } finally {
+      if (mounted) setState(() => _updatingOrderIds.remove(orderId));
+    }
+  }
+
+  List<Widget> _fulfillmentActions(Map<String, dynamic> order) {
+    final status = order['fulfillment_status']?.toString() ?? 'pending';
+    final orderId = order['id']?.toString() ?? '';
+    final busy = _updatingOrderIds.contains(orderId);
+    final actions = switch (status) {
+      'pending' => const [('purchasing', 'Начать закупку'), ('unavailable', 'Нет в наличии')],
+      'purchasing' => const [('purchased', 'Закуплено'), ('unavailable', 'Нет в наличии')],
+      'purchased' => const [('delivered', 'Передано гостю')],
+      'unavailable' => const [('purchasing', 'Повторить закупку')],
+      _ => const <(String, String)>[],
+    };
+    return actions.map((action) => CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      minimumSize: const Size(0, 34),
+      onPressed: busy ? null : () => _updateFulfillment(order, action.$1),
+      child: Text(action.$2, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+    )).toList(growable: false);
   }
 
   Future<void> _load() async {
@@ -4139,6 +4188,13 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
             Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
+            const SizedBox(height: 5),
+            Text('Исполнение: ${ownerGroceryFulfillmentLabel(order['fulfillment_status'])}',
+              style: const TextStyle(color: ownerAppleGreen, fontWeight: FontWeight.w700, fontSize: 10)),
+            if (_fulfillmentActions(order).isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Wrap(spacing: 4, runSpacing: 2, children: _fulfillmentActions(order)),
+            ],
           ]),
         );
       }),
