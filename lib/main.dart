@@ -4431,49 +4431,71 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
 
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
-    padding: const EdgeInsets.all(18),
+    padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
     children: [
       Row(children: [
         LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Мои апартаменты', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: null, fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: null, fontSize: 18, fontWeight: FontWeight.w800))),
         LiquidGlassIconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
       if (_error != null) InfoPanel('Каталог владельца недоступен', _error!),
       if (!_loading && _error == null && _apartments.isEmpty)
         const InfoPanel('Апартаменты не найдены', 'У этого аккаунта пока нет квартир, доступных для управления.'),
-      ..._apartments.map((apartment) => LiquidGlassCard(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
-          ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(apartment['title']?.toString() ?? 'Апартаменты',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-          const SizedBox(height: 5),
-          Text('Цена: ${apartment['nightly_price']} ${apartment['currency']} · Гостей: ${apartment['max_guests']} · ${apartment['active'] == true ? 'Активна' : 'Скрыта'}',
-            style: const TextStyle(color: muted, fontSize: 10)),
-          Wrap(alignment: WrapAlignment.end, spacing: 6, children: [
-            LiquidGlassActionSurface(
-  child: TextButton.icon(
-              onPressed: () => _edit(apartment),
-              icon: const Icon(CupertinoIcons.pencil, size: 16),
-              label: const Text('Изменить данные'),
-            )
-),
-            LiquidGlassActionSurface(
-  child: TextButton.icon(
-              onPressed: () => _manageMedia(apartment),
-              icon: const Icon(CupertinoIcons.photo_on_rectangle, size: 16),
-              label: const Text('Фото и удобства'),
-            )
-),
+      ..._apartments.map((apartment) {
+        final isActive = apartment['active'] == true;
+        return LiquidGlassCard(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(apartment['title']?.toString() ?? 'Апартаменты',
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, height: 1.2)),
+            const SizedBox(height: 9),
+            Row(children: [
+              Icon(
+                isActive ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.eye_slash_fill,
+                size: 15,
+                color: isActive ? ownerAppleGreen : muted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                isActive ? 'Опубликована' : 'Скрыта от гостей',
+                style: TextStyle(
+                  color: isActive ? ownerAppleGreen : muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 7),
+            Text(
+              'Цена: ${apartment['nightly_price']} ${apartment['currency']}  ·  Максимум гостей: ${apartment['max_guests']}',
+              style: const TextStyle(color: muted, fontSize: 12, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
+              LiquidGlassActionSurface(
+                child: TextButton.icon(
+                  onPressed: () => _edit(apartment),
+                  icon: const Icon(CupertinoIcons.pencil, size: 16),
+                  label: const Text('Изменить данные', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              LiquidGlassActionSurface(
+                child: TextButton.icon(
+                  onPressed: () => _manageMedia(apartment),
+                  icon: const Icon(CupertinoIcons.photo_on_rectangle, size: 16),
+                  label: const Text('Фото и удобства', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ]),
           ]),
-        ]),
-      )),
-      const InfoPanel('Фото и удобства',
-        'Владелец может загружать фотографии в защищённое хранилище квартиры и сохранять список удобств. Для работы необходимы настроенный Supabase Storage и применённая миграция 013.'),
+        );
+      }),
+      const InfoPanel('Фотографии, удобства и публикация',
+        'Здесь отображается фактический статус публикации, полученный от сервера. Изменение статуса публикации пока не подключено на стороне backend. Фотографии и удобства доступны для управления при настроенном Supabase Storage и применённой миграции 013.'),
     ],
   ));
 }
