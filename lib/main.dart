@@ -1520,8 +1520,10 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   itemCount: gallery.length,
                   itemBuilder: (context, index) => InkWell(
                     onTap: () => _openPhotoGallery(gallery, index),
-                    child: Image(image: _apartmentImageProvider(gallery[index]),
-                    cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(), fit: BoxFit.cover,
+                    child: Image(image: ResizeImage(
+                      _apartmentImageProvider(gallery[index]),
+                      width: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
+                    ), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Center(child: Icon(CupertinoIcons.building_2_fill, size: 56, color: muted))),
                     ),
@@ -1596,8 +1598,10 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   borderRadius: BorderRadius.circular(13),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]),
-                      cacheWidth: (92 * MediaQuery.devicePixelRatioOf(context)).round(), fit: BoxFit.cover,
+                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: ResizeImage(
+                      _apartmentImageProvider(gallery[index]),
+                      width: (92 * MediaQuery.devicePixelRatioOf(context)).round(),
+                    ), fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: panel,
                         child: const Icon(CupertinoIcons.photo, color: muted)))),
                   ),
@@ -2084,10 +2088,12 @@ class StayCard extends StatelessWidget {
         onTap: onTap,
         child: Stack(fit: StackFit.expand, children: [
           Image(
-            image: _apartmentImageProvider(
-              stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
+            image: ResizeImage(
+              _apartmentImageProvider(
+                stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
+              ),
+              width: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
             ),
-            cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(color: stay.color),
           ),
