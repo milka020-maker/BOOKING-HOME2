@@ -806,6 +806,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final bool owner = isOwnerBuild;
   int tab = 0;
+  final List<Widget?> _guestPageCache = List<Widget?>.filled(5, null);
   final reservations = <String>[];
   List<Stay> _stays = stays;
   bool _catalogLoading = false;
@@ -889,7 +890,7 @@ class _HomePageState extends State<HomePage> {
             const ProfilePage(),
           ]
         : <Widget>[
-            GuestPage(
+            _guestPageCache[0] ??= GuestPage(
               wide: wide,
               items: _stays,
               loading: _catalogLoading,
@@ -900,10 +901,10 @@ class _HomePageState extends State<HomePage> {
                 setState(() => tab = 2);
               },
             ),
-            BookingListPage(items: reservations),
-            const WeatherPage(),
-            const ProfilePage(),
-            const ReportsPage(),
+            _guestPageCache[1] ??= BookingListPage(items: reservations),
+            _guestPageCache[2] ??= const WeatherPage(),
+            _guestPageCache[3] ??= const ProfilePage(),
+            _guestPageCache[4] ??= const ReportsPage(),
           ];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
@@ -1037,7 +1038,16 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
-                Expanded(child: pages[tab]),
+                Expanded(
+                  child: owner
+                      ? pages[tab]
+                      : IndexedStack(
+                          index: tab,
+                          children: _guestPageCache
+                              .map((page) => page ?? const SizedBox.shrink())
+                              .toList(growable: false),
+                        ),
+                ),
               ],
             ),
           ),
@@ -1392,13 +1402,15 @@ class GuestPage extends StatelessWidget {
                     children: items.map((stay) => SizedBox(
                       width: tileWidth,
                       height: tileHeight,
-                      child: StayCard(
+                      child: RepaintBoundary(
+                        child: StayCard(
                         stay: stay,
                         onTap: () {
                           AppLog.userAction('Нажатие карточки квартиры', stay.title);
                           onBook(stay);
                         },
                         onBook: () => onQuickBook(stay),
+                        ),
                       ),
                     )).toList(growable: false),
                   ),
@@ -2047,10 +2059,14 @@ class StayCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Stack(fit: StackFit.expand, children: [
-          Image(image: _apartmentImageProvider(
-            stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
-          ), fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: stay.color)),
+          Image(
+            image: _apartmentImageProvider(
+              stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
+            ),
+            fit: BoxFit.cover,
+            cacheWidth: 720,
+            errorBuilder: (_, __, ___) => Container(color: stay.color),
+          ),
           const DecoratedBox(decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
               colors: [Color(0x08000000), Color(0x30000000), Color(0xF0000000)],
