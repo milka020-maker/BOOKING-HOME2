@@ -3440,57 +3440,59 @@ class _OwnerPageState extends State<OwnerPage> {
       child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
-        Row(children: [
-          Expanded(child: Row(children: [
-            Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0x55303A4D),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: .14)),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 8,
+          children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 40, height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0x55303A4D),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white.withValues(alpha: .14)),
+                ),
+                child: const Icon(CupertinoIcons.house, color: Colors.white, size: 23),
               ),
-              child: const Icon(CupertinoIcons.house, color: Colors.white, size: 23),
-            ),
-            const SizedBox(width: 10),
-            const Flexible(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(width: 10),
+              const SizedBox(width: 154, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('BOOKING HOME', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontFamily: null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
                 SizedBox(height: 3),
                 Text('КАБИНЕТ ВЛАДЕЛЬЦА', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-          ])),
-          LiquidGlassContainer(
-            config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
-            child: Container(
-                decoration: const BoxDecoration(color: Color(0x100D1625)),
-                child: CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                  minimumSize: const Size(0, 35),
-                  onPressed: () {
-                    AppLog.userAction('Кабинет владельца', 'Открыт OptoGo и заказы товаров');
-                    Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
-                  },
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
-                    SizedBox(width: 5),
-                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: null, fontSize: 11, fontWeight: FontWeight.w800)),
-                  ]),
+              ])),
+            ]),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              LiquidGlassContainer(
+                config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
+                child: Container(
+                  decoration: const BoxDecoration(color: Color(0x100D1625)),
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    minimumSize: const Size(0, 35),
+                    onPressed: () {
+                      AppLog.userAction('Кабинет владельца', 'Открыт OptoGo и заказы товаров');
+                      Navigator.push(context, BookingPageRoute(builder: (_) => const OwnerGroceryOrdersPage()));
+                    },
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
+                      SizedBox(width: 5),
+                      Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: null, fontSize: 11, fontWeight: FontWeight.w800)),
+                    ]),
+                  ),
                 ),
               ),
-            ),
-          const SizedBox(width: 4),
-          LiquidGlassIconButton(
-            onPressed: _openEvents,
-            tooltip: 'События',
-            icon: const Icon(CupertinoIcons.bell, size: 20),
-          ),
-          if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
-          LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
-            icon: const Icon(CupertinoIcons.refresh, size: 19)),
-        ]),
+              const SizedBox(width: 4),
+              LiquidGlassIconButton(onPressed: _openEvents, tooltip: 'События',
+                icon: const Icon(CupertinoIcons.bell, size: 20)),
+              if (_loading) const SizedBox(width: 15, height: 15, child: CupertinoActivityIndicator(radius: 7)),
+              LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить данные',
+                icon: const Icon(CupertinoIcons.refresh, size: 19)),
+            ]),
+          ],
+        ),
         const SizedBox(height: 15),
         Text('Кабинет владельца', style: const TextStyle(fontFamily: null, fontSize: 23, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.3)),
         const SizedBox(height: 6),
@@ -3498,13 +3500,31 @@ class _OwnerPageState extends State<OwnerPage> {
         const SizedBox(height: 17),
         LiquidGlassSurface(
           padding: const EdgeInsets.all(14), radius: 22, blur: 19,
-          child: Row(children: [
-            Expanded(child: _ownerStat('Апартаменты', _error == null && !_loading ? '${_apartments.length}' : '—', CupertinoIcons.house_fill)),
-            Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Брони в этом месяце', _error == null && !_loading ? '$monthBookings' : '—', CupertinoIcons.calendar)),
-            Container(width: 1, height: 55, color: Colors.white24),
-            Expanded(child: _ownerStat('Рейтинг гостей', _error == null && !_loading ? '$averageRating' : '—', CupertinoIcons.star)),
-          ]),
+          child: LayoutBuilder(builder: (context, constraints) {
+            final values = [
+              ('Апартаменты', _error == null && !_loading ? '${_apartments.length}' : '—', CupertinoIcons.house_fill),
+              ('Брони в этом месяце', _error == null && !_loading ? '$monthBookings' : '—', CupertinoIcons.calendar),
+              ('Рейтинг гостей', _error == null && !_loading ? '$averageRating' : '—', CupertinoIcons.star),
+            ];
+            if (constraints.maxWidth < 380) {
+              return Column(children: values.map((item) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(children: [
+                  Icon(item.$3, color: ownerAppleGreen, size: 19),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(item.$1, style: const TextStyle(color: Colors.white70, fontSize: 11))),
+                  Text(item.$2, style: const TextStyle(fontFamily: null, fontSize: 18, fontWeight: FontWeight.w800)),
+                ]),
+              )).toList());
+            }
+            return Row(children: [
+              Expanded(child: _ownerStat(values[0].$1, values[0].$2, values[0].$3)),
+              Container(width: 1, height: 55, color: Colors.white24),
+              Expanded(child: _ownerStat(values[1].$1, values[1].$2, values[1].$3)),
+              Container(width: 1, height: 55, color: Colors.white24),
+              Expanded(child: _ownerStat(values[2].$1, values[2].$2, values[2].$3)),
+            ]);
+          }),
         ),
         const SizedBox(height: 16),
         LiquidGlassSurface(
