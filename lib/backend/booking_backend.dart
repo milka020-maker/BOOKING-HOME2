@@ -63,8 +63,11 @@ class BookingBackend {
     );
   }
 
-  static const String authRedirectUrl =
-      'com.bookinghome.app.guest://login-callback/';
+  static const bool isOwnerBuildRedirect =
+      bool.fromEnvironment('APP_ROLE', defaultValue: 'guest') == 'owner';
+  static const String authRedirectUrl = isOwnerBuildRedirect
+      ? 'com.bookinghome.app.owner://login-callback/'
+      : 'com.bookinghome.app.guest://login-callback/';
 
   static Future<AuthResponse> signUp({
     required String email,
