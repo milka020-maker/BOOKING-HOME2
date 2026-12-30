@@ -5,7 +5,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:booking_home/main.dart';
 
 void main() {
-  testWidgets('Guest Home renders the approved Liquid Glass hero, weather and four apartment cards',
+  testWidgets('Guest Home renders the temporary photo-first layout, weather and four apartment cards',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -27,8 +27,10 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Частные апартаменты\nв Узбекистане'), findsOneWidget);
-    expect(find.text('Комфортное проживание в Бухаре'), findsOneWidget);
+    // The approved temporary revision removes the logo and hero copy from
+    // the home screen; weather remains directly over the background photo.
+    expect(find.text('Частные апартаменты\nв Узбекистане'), findsNothing);
+    expect(find.text('Комфортное проживание в Бухаре'), findsNothing);
     expect(find.byType(HomeWeatherChip), findsOneWidget);
     expect(find.byType(StayCard), findsNWidgets(4));
     expect(find.text('Забронировать'), findsNWidgets(4));
