@@ -497,7 +497,7 @@ class BookingApp extends StatelessWidget {
       navigatorObservers: [CNTabBarRouteObserver()],
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
-          textScaler: isOwnerBuild ? const TextScaler.linear(1.08) : MediaQuery.textScalerOf(context),
+          textScaler: isOwnerBuild ? const TextScaler.linear(1.0) : MediaQuery.textScalerOf(context),
         ),
         child: CupertinoTheme(
         data: CupertinoThemeData(
@@ -6125,16 +6125,16 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.all(18), children: [
+  Widget build(BuildContext context) => Frame(child: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 100), children: [
     Row(children: [
       LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
       const Expanded(child: Text('Агент мониторинга рынка', textAlign: TextAlign.center,
-        style: TextStyle(fontFamily: null, fontSize: 17, fontWeight: FontWeight.w700))),
+        style: TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF182230), decoration: TextDecoration.none))),
       LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
     ]),
     const InfoPanel('Как работает агент',
       'Сохраняешь публичные объявления конкурентов, агент проверяет страницу и фиксирует найденную цену с датой, ссылкой и фрагментом доказательства. Он не меняет тарифы автоматически. Цена за сутки, вместимость и наличие требуют подтверждения, если источник не указывает их явно.'),
-    const Text('ДОБАВИТЬ ОБЪЯВЛЕНИЕ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+    const Text('ДОБАВИТЬ ОБЪЯВЛЕНИЕ', style: TextStyle(color: muted, fontSize: 11, height: 1.2, letterSpacing: 1.0, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
     const SizedBox(height: 8),
     TextField(controller: _name, decoration: const InputDecoration(labelText: 'Название конкурента / площадки')),
     const SizedBox(height: 8),
@@ -6154,9 +6154,9 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
         const SizedBox(height: 4),
-        Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 9)),
+        Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 12, height: 1.4, decoration: TextDecoration.none)),
         Align(alignment: Alignment.centerRight, child: LiquidGlassActionSurface(
   child: OutlinedButton.icon(
           onPressed: _loading ? null : () => _run(source),
@@ -6177,17 +6177,17 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
         Text(row['observed_price'] is num
           ? '${_groupThousands((row['observed_price'] as num).toInt())} ${row['currency']} · период: ${row['price_period']}'
           : 'Цена не распознана · требуется ручная проверка',
-          style: const TextStyle(color: muted, fontSize: 10)),
+          style: const TextStyle(color: muted, fontSize: 12, height: 1.4, decoration: TextDecoration.none)),
         Text('Достоверность парсинга: ${row['confidence']}% · ${row['observed_at']}',
           style: const TextStyle(color: muted, fontSize: 9)),
         if ((row['evidence_text']?.toString() ?? '').isNotEmpty)
           Text('Фрагмент: ${row['evidence_text']}', style: const TextStyle(color: muted, fontSize: 9)),
-        Text(row['source_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 8)),
+        Text(row['source_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 11, height: 1.4, decoration: TextDecoration.none)),
       ]),
     )),
     const SizedBox(height: 10),
     const Text('Результаты автоматического извлечения — ориентировочные. Для сопоставления рынка нужно дополнительно нормализовать локацию, число гостей, даты, тип жилья, уборку и период аренды. Рекомендация по цене и автоприменение тарифа пока не включены.',
-      style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
+      style: TextStyle(color: muted, fontSize: 12, height: 1.5, decoration: TextDecoration.none)),
   ]));
 }
 
