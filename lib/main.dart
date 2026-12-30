@@ -5030,9 +5030,9 @@ class InfoPanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(title, style: const TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
         const SizedBox(height: 7),
-        Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
+        Text(body, style: const TextStyle(color: muted, fontSize: 12, height: 1.5, decoration: TextDecoration.none)),
       ],
     ),
   );
