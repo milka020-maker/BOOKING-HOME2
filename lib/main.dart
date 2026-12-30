@@ -5437,11 +5437,18 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
     if (_loading || _updatingServiceIds.contains(serviceId)) return;
     setState(() => _updatingServiceIds.add(serviceId));
     try {
+      final rawPrice = service['price'];
+      final parsedPrice = rawPrice is num
+          ? (rawPrice.isFinite && rawPrice >= 0 ? rawPrice.toInt() : null)
+          : int.tryParse(rawPrice?.toString() ?? '');
+      if (parsedPrice == null) {
+        throw const FormatException('У услуги некорректная цена. Исправьте её перед изменением доступности.');
+      }
       await BookingBackend.updateOwnerService(
         serviceId: serviceId,
         name: service['name']?.toString() ?? '',
         description: service['description']?.toString() ?? '',
-        price: (service['price'] as num?)?.toInt() ?? 0,
+        price: parsedPrice,
         enabled: enabled,
       );
       AppLog.userAction('Услуги владельца', '${service['name']}: ${enabled ? 'включена' : 'выключена'}');
