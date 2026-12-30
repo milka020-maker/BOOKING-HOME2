@@ -20,3 +20,5 @@ Retry Guest and Owner IPA after updating the Guest Home widget test for the appr
 Run Guest IPA after aligning home weather with the madrasa arch on 2026-12-30.
 
 Retry Guest IPA after removing unsupported Image cacheWidth argument (2026-12-30).
+
+Run Guest and Owner iOS IPA builds on user request 2026-12-30.
