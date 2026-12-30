@@ -3968,13 +3968,13 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
 
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
-    padding: const EdgeInsets.all(18),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
     children: [
       Row(children: [
         LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context),
           icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Заказы продуктов', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: null, fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: null, fontSize: 18, fontWeight: FontWeight.w800))),
         LiquidGlassIconButton(onPressed: _loading ? null : _load,
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
@@ -4007,30 +4007,39 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final supplierSubtotal = run['supplier_subtotal'] is num
             ? '${_groupThousands((run['supplier_subtotal'] as num).toInt())} UZS'
             : 'нет полного расчёта';
-        final marginAmount = run['supplier_subtotal'] is num && run['customer_estimate_total'] is num
-            ? '${_groupThousands(((run['customer_estimate_total'] as num) - (run['supplier_subtotal'] as num)).toInt())} UZS'
-            : 'не рассчитана';
+        final supplierValue = run['supplier_subtotal'] is num ? (run['supplier_subtotal'] as num).toDouble() : null;
+        final guestValue = run['customer_estimate_total'] is num ? (run['customer_estimate_total'] as num).toDouble() : null;
+        final expectedGuestValue = supplierValue == null ? null : (supplierValue * 1.30).roundToDouble();
+        final actualMarkupPercent = supplierValue == null || supplierValue <= 0 || guestValue == null
+            ? null : ((guestValue - supplierValue) / supplierValue) * 100;
+        final markupMatchesThirty = expectedGuestValue != null && guestValue != null &&
+            (expectedGuestValue - guestValue).abs() <= 1;
+        final marginAmount = supplierValue != null && guestValue != null
+            ? '${_groupThousands((guestValue - supplierValue).round())} UZS' : 'не рассчитана';
+        final markupStatus = markupMatchesThirty ? '30% · подтверждено расчётом'
+            : actualMarkupPercent == null ? '30% · нет данных для проверки'
+            : 'Отклонение · фактически ${actualMarkupPercent.toStringAsFixed(1)}%';
         final findings = (run['source_summary'] as List? ?? const [])
             .whereType<Map>()
             .toList(growable: false);
         return LiquidGlassCard(
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17),
             ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Оплаченный заказ · $apartmentName',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             const SizedBox(height: 3),
             Text(
               'Бронь ${order['reservation_id']} · ${reservation['check_in'] ?? '—'} — ${reservation['check_out'] ?? '—'} · гостей ${reservation['guest_count'] ?? '—'}',
-              style: const TextStyle(color: muted, fontSize: 9),
+              style: const TextStyle(color: muted, fontSize: 11, height: 1.4),
             ),
-            const SizedBox(height: 6),
-            Text(items, style: const TextStyle(color: muted, fontSize: 11)),
             const SizedBox(height: 8),
+            Text(items, style: const TextStyle(color: muted, fontSize: 12, height: 1.4)),
+            const SizedBox(height: 10),
             const Text('ЗАКУПОЧНАЯ ЦЕНА И ИСТОЧНИКИ ПО ПОЗИЦИЯМ',
-              style: TextStyle(color: muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: muted, fontSize: 10, letterSpacing: .7, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (findings.isEmpty)
               const Text('Агент ещё не сохранил подтверждения источников по товарам.',
@@ -4066,12 +4075,12 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${finding['requested_name'] ?? 'Товар'} × ${finding['quantity'] ?? '—'}',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(unitPrice, style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w600)),
-                  Text(totalLabel, style: const TextStyle(color: muted, fontSize: 10)),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 5),
+                  Text(unitPrice, style: const TextStyle(color: ownerAppleGreen, fontSize: 12, fontWeight: FontWeight.w700)),
+                  Text(totalLabel, style: const TextStyle(color: muted, fontSize: 11)),
                   Text('Источник: $sourceName · уверенность: ${confidence is num ? confidence.toStringAsFixed(0) : '—'}%',
-                    style: const TextStyle(color: muted, fontSize: 9)),
+                    style: const TextStyle(color: muted, fontSize: 10, height: 1.35)),
                   if (sourceUrl.isNotEmpty)
                     SelectableText(sourceUrl, style: const TextStyle(color: Color(0xFFB9D6FF), fontSize: 9)),
                   if ((finding['estimate_type']?.toString() ?? '').contains('approximate'))
@@ -4081,9 +4090,12 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
               );
             }),
             const SizedBox(height: 8),
-            Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 12)),
+            Text('Наценка / разница: $marginAmount', style: const TextStyle(color: muted, fontSize: 12)),
+            Text('Проверка наценки: $markupStatus',
+              style: TextStyle(color: markupMatchesThirty ? ownerAppleGreen : const Color(0xFFFFC46B),
+                fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800))
             Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
           ]),
@@ -5326,27 +5338,27 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
 
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
     children: [
       Row(children: [
         LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Услуги владельца', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: null, fontSize: 17, fontWeight: FontWeight.w800))),
+          style: TextStyle(fontFamily: null, fontSize: 18, fontWeight: FontWeight.w800))),
         LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
-      const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 11)),
+      const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 12, height: 1.4)),
       const SizedBox(height: 12),
       if (_loading) const Center(child: CupertinoActivityIndicator()),
       if (_error != null) InfoPanel('Каталог услуг недоступен', _error!),
       if (!_loading && _error == null && _services.isEmpty)
         const InfoPanel('Ваших услуг пока нет', 'Добавьте услуги, трансфер, водителя, гида или другие предложения. Они будут сохранены на сервере и появятся у гостей после включения.'),
       ..._services.map((service) => LiquidGlassCard(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
           color: const Color(0x77303A4D),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           
         ),
         child: Row(children: [
@@ -5355,11 +5367,13 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
             child: const Icon(CupertinoIcons.sparkles, color: ownerAppleGreen, size: 19)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(service['name']?.toString() ?? 'Услуга', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(service['name']?.toString() ?? 'Услуга', style: const TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w800)),
             if ((service['description']?.toString() ?? '').isNotEmpty)
-              Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 10)),
-            Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
-              style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
+              Padding(padding: const EdgeInsets.only(top: 3),
+                child: Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12, height: 1.4))),
+            Padding(padding: const EdgeInsets.only(top: 5),
+              child: Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
+                style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800)))
           ])),
           CupertinoSwitch(
             value: service['enabled'] == true,
