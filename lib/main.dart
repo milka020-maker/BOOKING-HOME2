@@ -3266,7 +3266,19 @@ class _OwnerPageState extends State<OwnerPage> {
           .where((task) => paidIds.contains(task['reservation_id']?.toString()))
           .toList(growable: false);
       _apartments = (results[2] as List).cast<Map<String, dynamic>>();
-      _reviewRatings = (results[3] as List).cast<int>();
+      final rawRatings = results[3] as List;
+      _reviewRatings = rawRatings.map<int?>((value) {
+        if (value is num) {
+          if (!value.isFinite || value < 0 || value > 5) return null;
+          return value.round();
+        }
+        final parsed = int.tryParse(value?.toString() ?? '');
+        return parsed != null && parsed >= 0 && parsed <= 5 ? parsed : null;
+      }).whereType<int>().toList(growable: false);
+      if (_reviewRatings.length != rawRatings.length) {
+        AppLog.add('Некорректные оценки Owner',
+          'Пропущено значений: ${rawRatings.length - _reviewRatings.length}');
+      }
       _groceryOrders = (results[4] as List).cast<Map<String, dynamic>>();
       AppLog.setIntegration('Owner dashboard', 'LIVE · ${_rows.length} RESERVATIONS · ${_tasks.where((task) => task['status'] != 'done').length} OPEN TASKS');
       unawaited(_subscribeToOwnerEvents(userId));
@@ -5480,8 +5492,18 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
               Padding(padding: const EdgeInsets.only(top: 3),
                 child: Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12, height: 1.4))),
             Padding(padding: const EdgeInsets.only(top: 5),
-              child: Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
-                style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800))),
+              child: Builder(builder: (context) {
+                final rawPrice = service['price'];
+                final parsedPrice = rawPrice is num
+                    ? (rawPrice.isFinite ? rawPrice.toDouble() : null)
+                    : double.tryParse(rawPrice?.toString() ?? '');
+                return Text(
+                  parsedPrice == null || parsedPrice < 0
+                      ? 'Цена не указана'
+                      : '${_groupThousands(parsedPrice.round())} UZS',
+                  style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800),
+                );
+              })),
           ])),
           CupertinoSwitch(
             value: service['enabled'] == true,
@@ -6137,8 +6159,12 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
         Text('Достоверность парсинга: ${row['confidence']}% · ${row['observed_at']}',
           style: const TextStyle(color: muted, fontSize: 9)),
         if ((row['evidence_text']?.toString() ?? '').isNotEmpty)
-          Text('Фрагмент: ${row['evidence_text']}', style: const TextStyle(color: muted, fontSize: 9)),
-        Text(row['source_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 8)),
+          SelectableText('Фрагмент: ${row['evidence_text']}',
+            style: const TextStyle(color: muted, fontSize: 9, height: 1.35)),
+        if ((row['source_url']?.toString() ?? '').isNotEmpty)
+          SelectableText(row['source_url'].toString(),
+            maxLines: 2,
+            style: const TextStyle(color: Color(0xFFB9D6FF), fontSize: 9, height: 1.35)),
       ]),
     )),
     const SizedBox(height: 10),
