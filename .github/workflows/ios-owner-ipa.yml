@@ -43,6 +43,12 @@ jobs:
           set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM OWNER'
           set_plist_value CFBundleName 'BOOKING HOME PREMIUM OWNER'
           set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
+          # Register the Owner-specific OAuth/email confirmation callback scheme.
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.bookinghome.app.owner" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.bookinghome.app.owner" ios/Runner/Info.plist
 
       - name: Resolve dependencies
         run: flutter pub get
