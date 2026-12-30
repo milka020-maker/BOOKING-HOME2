@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'backend/booking_backend.dart';
@@ -6370,6 +6371,8 @@ class AuthDialog extends StatefulWidget {
 }
 
 class _AuthDialogState extends State<AuthDialog> {
+  StreamSubscription<AuthState>? _authSubscription;
+  bool _awaitingEmailConfirmation = false;
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _name = TextEditingController();
@@ -6379,7 +6382,26 @@ class _AuthDialogState extends State<AuthDialog> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _authSubscription = BookingBackend.client.auth.onAuthStateChange.listen((state) {
+      if (!_awaitingEmailConfirmation ||
+          state.event != AuthChangeEvent.signedIn ||
+          state.session == null) {
+        return;
+      }
+      _awaitingEmailConfirmation = false;
+      AppLog.add(
+        'Подтверждение email',
+        'Supabase сообщил об успешном входе после возврата по ссылке; окно регистрации закрывается.',
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    });
+  }
+
+  @override
   void dispose() {
+    _authSubscription?.cancel();
     _email.dispose();
     _password.dispose();
     _name.dispose();
@@ -6396,6 +6418,7 @@ class _AuthDialogState extends State<AuthDialog> {
       _busy = true;
       _error = null;
       _showResendConfirmation = false;
+      _awaitingEmailConfirmation = false;
     });
     try {
       if (_createAccount) {
@@ -6406,7 +6429,8 @@ class _AuthDialogState extends State<AuthDialog> {
         );
         if (response.session == null) {
           setState(() {
-            _error = 'Аккаунт создан. Подтвердите email по ссылке из письма. Если ссылка устарела, запросите новое письмо.';
+            _awaitingEmailConfirmation = true;
+            _error = 'Аккаунт создан. Подтвердите email по ссылке из письма. После подтверждения приложение выполнит вход автоматически.';
             _showResendConfirmation = true;
           });
           return;
