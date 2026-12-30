@@ -64,7 +64,7 @@ class BookingBackend {
   }
 
   static const bool isOwnerBuildRedirect =
-      bool.fromEnvironment('APP_ROLE', defaultValue: 'guest') == 'owner';
+      String.fromEnvironment('APP_ROLE', defaultValue: 'guest') == 'owner';
   static const String authRedirectUrl = isOwnerBuildRedirect
       ? 'com.bookinghome.app.owner://login-callback/'
       : 'com.bookinghome.app.guest://login-callback/';
