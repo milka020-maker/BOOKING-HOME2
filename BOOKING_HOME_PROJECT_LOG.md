@@ -236,3 +236,18 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Follow-up payment protocol correction: `booking_payment_attempts.merchant_created_at` is stored separately from Payme's provider timestamp so Payme CreateTransaction, CheckTransaction, and GetStatement return the correct merchant-side create_time. Stale provider transaction creation timestamps are rejected.
 - Latest payment Edge Function deployment: `booking-home-payments` version 4.
 - Additional migration: `202612280007_add_merchant_payment_creation_timestamp`.
+
+
+## 2026-12-30 — Owner visual consistency, stage 6
+
+- Пользователь повторно разрешил Owner-разработку кодом `0852`.
+- Scope: только этап 6 исходного списка Owner — единый стиль карточек, полей и кнопок; Guest-код и серверная логика не менялись.
+- В `lib/main.dart` добавлен отдельный `OwnerGlassCard`, использующий нативный `LiquidGlassContainer` и общий Guest accent.
+- В восьми местах Owner-экранов существующие `LiquidGlassCard` заменены на `OwnerGlassCard`; содержимое карточек, действия, callbacks и данные сохранены.
+- Для Owner-карточек нормализованы радиус (20 px), прозрачность материала и отсутствие жёстких рамок/теней; исходные размеры содержимого и отступы вызывающих экранов сохранены.
+- Поля ввода и Material Filled/Outlined buttons уже используют общие `InputDecorationTheme`, `FilledButtonThemeData` и `OutlinedButtonThemeData` приложения; эти общие настройки не менялись, чтобы не затронуть Guest.
+- Native Cupertino controls сохранены; действия с glass-обёртками не заменялись на имитации.
+- Git commit: `efdd432581b024da818b755f1d00b2864e088009`.
+- После записи файл `lib/main.dart` повторно получен из GitHub; SHA blob: `86cdfd390d62f221caf804053503553a6f68d544`. Проверено: определение `OwnerGlassCard` присутствует один раз, восемь применений в Owner-блоке, старых `LiquidGlassCard` в Owner-блоке не осталось.
+- Flutter analyze, тесты, iPhone runtime и визуальное сравнение не запускались; IPA build, GitHub Actions, deploy, merge и live DB changes не выполнялись.
+- Статус этапа 6: реализация карточек в коде сохранена и проверена по GitHub; для полей и кнопок использованы уже существующие общие темы приложения. Отдельная runtime/визуальная проверка остаётся в списке проверки на iPhone.
