@@ -881,31 +881,32 @@ class _HomePageState extends State<HomePage> {
       });
     }
     final wide = MediaQuery.sizeOf(context).width >= 850;
-    final pages = owner
-        ? <Widget>[
-            const OwnerPage(),
-            const OwnerReservationsPage(),
-            const OwnerServicesPage(),
-            const DiagnosticsPage(),
-            const ProfilePage(),
-          ]
-        : <Widget>[
-            _guestPageCache[0] ??= GuestPage(
-              wide: wide,
-              items: _stays,
-              loading: _catalogLoading,
-              onBook: book,
-              onQuickBook: quickBook,
-              onWeatherTap: () {
-                AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
-                setState(() => tab = 2);
-              },
-            ),
-            _guestPageCache[1] ??= BookingListPage(items: reservations),
-            _guestPageCache[2] ??= const WeatherPage(),
-            _guestPageCache[3] ??= const ProfilePage(),
-            _guestPageCache[4] ??= const ReportsPage(),
-          ];
+    if (!owner && _guestPageCache[tab] == null) {
+      _guestPageCache[tab] = switch (tab) {
+        0 => GuestPage(
+            wide: wide,
+            items: _stays,
+            loading: _catalogLoading,
+            onBook: book,
+            onQuickBook: quickBook,
+            onWeatherTap: () {
+              AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
+              setState(() => tab = 2);
+            },
+          ),
+        1 => BookingListPage(items: reservations),
+        2 => const WeatherPage(),
+        3 => const ProfilePage(),
+        _ => const ReportsPage(),
+      };
+    }
+    final pages = <Widget>[
+      const OwnerPage(),
+      const OwnerReservationsPage(),
+      const OwnerServicesPage(),
+      const DiagnosticsPage(),
+      const ProfilePage(),
+    ];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
