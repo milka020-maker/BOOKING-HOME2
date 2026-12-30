@@ -3384,7 +3384,7 @@ class _OwnerPageState extends State<OwnerPage> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
-            Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+            Text(subtitle, style: const TextStyle(color: muted, fontSize: 12)),
           ])),
           const Icon(CupertinoIcons.chevron_right, color: muted, size: 19),
         ]),
@@ -3402,7 +3402,7 @@ class _OwnerPageState extends State<OwnerPage> {
         child: Row(children: [
           Icon(icon, size: 18, color: Colors.white70), const SizedBox(width: 10),
           Expanded(child: Text(title, style: const TextStyle(
-            fontFamily: null, fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white))),
+            fontFamily: null, fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white))),
           const Icon(CupertinoIcons.chevron_right, color: muted, size: 18),
         ]),
       ),
@@ -3417,7 +3417,7 @@ class _OwnerPageState extends State<OwnerPage> {
         child: Row(children: [
           Icon(icon, color: Colors.white, size: 19), const SizedBox(width: 9),
           Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: null, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
+            style: const TextStyle(fontFamily: null, fontSize: 12, height: 1.2, fontWeight: FontWeight.w600))),
           const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
         ]),
       ),
@@ -3430,7 +3430,7 @@ class _OwnerPageState extends State<OwnerPage> {
       Icon(icon, color: ownerAppleGreen, size: 20),
       const SizedBox(height: 5),
       Text(value, style: const TextStyle(fontFamily: null, fontSize: 22, fontWeight: FontWeight.w800)),
-      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 9)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12)),
     ],
   );
 
@@ -3517,7 +3517,7 @@ class _OwnerPageState extends State<OwnerPage> {
                   style: TextStyle(fontFamily: null, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
                 SizedBox(height: 3),
                 Text('КАБИНЕТ ВЛАДЕЛЬЦА', maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: Colors.white70, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600)),
               ]),
             ),
           ])),
@@ -3535,7 +3535,7 @@ class _OwnerPageState extends State<OwnerPage> {
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(CupertinoIcons.cart, color: ownerOptoYellow, size: 16),
                     SizedBox(width: 5),
-                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: null, fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('OptoGo', style: TextStyle(color: ownerOptoYellow, fontFamily: null, fontSize: 12, fontWeight: FontWeight.w800)),
                   ]),
                 ),
               ),
@@ -3570,7 +3570,7 @@ class _OwnerPageState extends State<OwnerPage> {
           padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
           radius: 22, blur: 18,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 10))]),
+            Row(children: [const Icon(CupertinoIcons.chart_bar, color: Colors.white, size: 20), const SizedBox(width: 9), const Expanded(child: Text('Статистика', style: TextStyle(fontFamily: null, fontSize: 15, fontWeight: FontWeight.w800))), Text('Этот месяц', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 12))]),
             const SizedBox(height: 12),
             SizedBox(
               height: 108, width: double.infinity,
@@ -3578,10 +3578,10 @@ class _OwnerPageState extends State<OwnerPage> {
                 CustomPaint(painter: OwnerTrendPainter(_error == null && !_loading ? monthlyBookings : const [])),
                 if (_loading)
                   const Center(child: Text('Загрузка…',
-                    style: TextStyle(color: Colors.white54, fontSize: 10)))
+                    style: TextStyle(color: Colors.white54, fontSize: 12)))
                 else if (_error != null)
                   const Center(child: Text('Нет данных',
-                    style: TextStyle(color: Colors.white54, fontSize: 10))),
+                    style: TextStyle(color: Colors.white54, fontSize: 12))),
               ]),
             ),
           ]),
@@ -3603,7 +3603,7 @@ class _OwnerPageState extends State<OwnerPage> {
           ]),
         ),
         const SizedBox(height: 13),
-        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const Text('БЫСТРЫЕ ДЕЙСТВИЯ', style: TextStyle(color: Colors.white70, fontSize: 12, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 9),
         GridView.count(
           crossAxisCount: 2,
@@ -3627,7 +3627,7 @@ class _OwnerPageState extends State<OwnerPage> {
               padding: EdgeInsets.zero,
               minimumSize: const Size(44, 30),
               onPressed: _openEvents,
-              child: const Text('Все события', style: TextStyle(fontSize: 10, color: Colors.white70)),
+              child: const Text('Все события', style: TextStyle(fontSize: 12, color: Colors.white70)),
             ),
           ),
         ]),
@@ -3656,7 +3656,7 @@ class _OwnerPageState extends State<OwnerPage> {
         }),
         const SizedBox(height: 17),
         const Text('ЗАДАЧИ И НАПОМИНАНИЯ',
-          style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          style: TextStyle(color: muted, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (_error != null) InfoPanel('Нет данных сервера', _error!),
         if (_error == null && !_loading && newBookings.isEmpty && arrivals.isEmpty &&
@@ -3685,7 +3685,7 @@ class _OwnerPageState extends State<OwnerPage> {
         if (_tasks.any((task) => task['status'] != 'done')) ...[
           const SizedBox(height: 10),
           const Text('ПЕРСОНАЛЬНЫЕ ЗАДАЧИ', style: TextStyle(
-            color: muted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+            color: muted, fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           ..._tasks.where((task) => task['status'] != 'done').map((task) {
             final due = _localDate(task['due_at']);
@@ -3700,12 +3700,12 @@ class _OwnerPageState extends State<OwnerPage> {
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(task['title']?.toString() ?? 'Задача',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(task['details']?.toString() ?? '',
-                    style: const TextStyle(color: muted, fontSize: 9)),
+                    style: const TextStyle(color: muted, fontSize: 12)),
                   const SizedBox(height: 3),
-                  Text(dueLabel, style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+                  Text(dueLabel, style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 12)),
                 ])),
                 CupertinoCheckbox(
                   value: false,
@@ -3719,7 +3719,7 @@ class _OwnerPageState extends State<OwnerPage> {
           }),
         ],
         const SizedBox(height: 13),
-        const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
+        const Text('РАЗДЕЛЫ УПРАВЛЕНИЯ', style: TextStyle(color: Colors.white70, fontSize: 12, letterSpacing: 1.15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         _menu(context, CupertinoIcons.house, 'Мои апартаменты', () {
           AppLog.userAction('Кабинет владельца', 'Открыт раздел Мои апартаменты');
@@ -4008,15 +4008,15 @@ class _OwnerEventsPageState extends State<OwnerEventsPage> {
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text('$apartmentName · $eventTime',
-                style: const TextStyle(color: muted, fontSize: 10)),
+                style: const TextStyle(color: muted, fontSize: 12)),
               if ((event['message']?.toString() ?? '').isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(event['message'].toString(),
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.4)),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4)),
               ],
               const SizedBox(height: 5),
               SelectableText('Бронь: $reservationId',
-                style: const TextStyle(color: muted, fontSize: 9)),
+                style: const TextStyle(color: muted, fontSize: 12)),
             ]),
           );
         }),
@@ -4160,21 +4160,21 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Оплаченный заказ · $apartmentName',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
             const SizedBox(height: 3),
             Text(
               'Бронь ${order['reservation_id']} · ${reservation['check_in'] ?? '—'} — ${reservation['check_out'] ?? '—'} · гостей ${reservation['guest_count'] ?? '—'}',
-              style: const TextStyle(color: muted, fontSize: 9),
+              style: const TextStyle(color: muted, fontSize: 12),
             ),
             const SizedBox(height: 6),
-            Text(items, style: const TextStyle(color: muted, fontSize: 11)),
+            Text(items, style: const TextStyle(color: muted, fontSize: 12)),
             const SizedBox(height: 8),
             const Text('ЗАКУПОЧНАЯ ЦЕНА И ИСТОЧНИКИ ПО ПОЗИЦИЯМ',
-              style: TextStyle(color: muted, fontSize: 9, letterSpacing: .7, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: muted, fontSize: 12, letterSpacing: .7, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (findings.isEmpty)
               const Text('Агент ещё не сохранил подтверждения источников по товарам.',
-                style: TextStyle(color: muted, fontSize: 10)),
+                style: TextStyle(color: muted, fontSize: 12)),
             ...findings.map((finding) {
               final selected = finding['selected'];
               final selectedMap = selected is Map ? selected : const <String, dynamic>{};
@@ -4206,29 +4206,29 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${finding['requested_name'] ?? 'Товар'} × ${finding['quantity'] ?? '—'}',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  Text(unitPrice, style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w600)),
-                  Text(totalLabel, style: const TextStyle(color: muted, fontSize: 10)),
+                  Text(unitPrice, style: const TextStyle(color: ownerAppleGreen, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(totalLabel, style: const TextStyle(color: muted, fontSize: 12)),
                   Text('Источник: $sourceName · уверенность: ${confidence is num ? confidence.toStringAsFixed(0) : '—'}%',
-                    style: const TextStyle(color: muted, fontSize: 9)),
+                    style: const TextStyle(color: muted, fontSize: 12)),
                   if (sourceUrl.isNotEmpty)
-                    SelectableText(sourceUrl, style: const TextStyle(color: Color(0xFFB9D6FF), fontSize: 9)),
+                    SelectableText(sourceUrl, style: const TextStyle(color: Color(0xFFB9D6FF), fontSize: 12)),
                   if ((finding['estimate_type']?.toString() ?? '').contains('approximate'))
                     const Text('Приблизительная рыночная оценка, не подтверждение наличия или точной цены.',
-                      style: TextStyle(color: Color(0xFFFFC46B), fontSize: 9)),
+                      style: TextStyle(color: Color(0xFFFFC46B), fontSize: 12)),
                 ]),
               );
             }),
             const SizedBox(height: 8),
-            Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Наценка ($markupPercent): $marginAmount', style: const TextStyle(color: muted, fontSize: 10)),
-            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('Закупочная сумма: $supplierSubtotal', style: const TextStyle(color: muted, fontSize: 12)),
+            Text('Наценка ($markupPercent): $marginAmount', style: const TextStyle(color: muted, fontSize: 12)),
+            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 12, fontWeight: FontWeight.w700)),
             Text('Статус заявки: ${ownerGroceryOrderStatusLabel(order['status'])}',
-              style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
+              style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 12)),
             const SizedBox(height: 5),
             Text('Выполнение: ${ownerGroceryFulfillmentStatusLabel(order['fulfillment_status'])}',
-              style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600)),
+              style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
             if (order['fulfillment_status'] != 'completed')
               Align(
                 alignment: Alignment.centerRight,
@@ -4253,7 +4253,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
                             'completed' => 'Выполнено',
                             _ => 'Статус не указан',
                           },
-                          style: const TextStyle(color: ownerAppleGreen, fontSize: 10, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: ownerAppleGreen, fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                 ),
               ),
@@ -4905,14 +4905,14 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
             Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text('Статус: ${ownerReservationStatusLabel(row['status'])}\nОплата: ${ownerPaymentStatusLabel(row['payment_status'])}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
-              style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
+              style: const TextStyle(color: muted, fontSize: 12, height: 1.5)),
             if (selectedServices.isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
                 child: Text('Услуги и детали:\n$selectedServices',
-                  style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
+                  style: const TextStyle(color: muted, fontSize: 12, height: 1.4))),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
-                child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
+                child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 12))),
             Wrap(spacing: 7, runSpacing: 4, children: [
               if (_nextStatusLabel(row['status']) != null)
                 LiquidGlassActionSurface(
@@ -5418,7 +5418,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
               CupertinoSwitch(value: enabled, onChanged: (value) => setDialogState(() => enabled = value)),
             ]),
             if (validationError != null)
-              Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11)),
+              Text(validationError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12)),
           ])),
           actions: [
             CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Отмена')),
@@ -5506,7 +5506,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
         LiquidGlassIconButton(onPressed: _loading ? null : _load, tooltip: 'Обновить',
           icon: const Icon(CupertinoIcons.refresh)),
       ]),
-      const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 11)),
+      const Text('Управляйте предложениями для гостей', style: TextStyle(color: muted, fontSize: 12)),
       const SizedBox(height: 12),
       if (_loading) const Center(child: CupertinoActivityIndicator()),
       if (_error != null) InfoPanel('Каталог услуг недоступен', _error!),
@@ -5528,9 +5528,9 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(service['name']?.toString() ?? 'Услуга', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             if ((service['description']?.toString() ?? '').isNotEmpty)
-              Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 10)),
+              Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12)),
             Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
-              style: const TextStyle(color: ownerAppleGreen, fontSize: 11, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: ownerAppleGreen, fontSize: 12, fontWeight: FontWeight.w700)),
           ])),
           CupertinoSwitch(
             value: service['enabled'] == true,
@@ -6374,8 +6374,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final user = BookingBackend.currentUser;
-    return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
-      const Text('Профиль', style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+    return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 100), children: [
+      const Text('Профиль', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 16),
       LiquidGlassCard(
         padding: const EdgeInsets.all(15),
@@ -6390,7 +6390,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ? 'Войдите, чтобы синхронизировать бронирования и услуги.'
                   : 'Локальный тестовый профиль · сервер не настроен'
               : 'Аккаунт подключён · ${user.id}',
-            style: const TextStyle(color: muted, fontSize: 10)),
+            style: const TextStyle(color: muted, fontSize: 12)),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: user == null
             ? LiquidGlassActionSurface(
@@ -6436,7 +6436,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 valueListenable: AppearanceController.mode,
                 builder: (_, mode, __) => Text(
                   mode == ThemeMode.dark ? 'Тёмная' : mode == ThemeMode.light ? 'Светлая' : 'Как на устройстве',
-                  style: const TextStyle(fontFamily: null, color: muted, fontSize: 10)),
+                  style: const TextStyle(fontFamily: null, color: muted, fontSize: 12)),
               ),
             ])),
             const Icon(CupertinoIcons.chevron_right, color: muted, size: 17),
@@ -6455,7 +6455,7 @@ class _ProfilePageState extends State<ProfilePage> {
           onChanged: (value) => AppLog.setUsageConsent(value),
           secondary: const Icon(CupertinoIcons.lock_shield),
           title: const Text('Журнал действий'),
-          subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 11)),
+          subtitle: const Text('Запись действий приложения для диагностики. Включается только с вашего согласия; координаты касаний и нажатия клавиш не собираются.', style: TextStyle(color: muted, fontSize: 12)),
         )),
         ),
       ),
@@ -6471,11 +6471,11 @@ class _ProfilePageState extends State<ProfilePage> {
           onChanged: (value) => AppLog.setAutomaticEmailConsent(value),
           secondary: const Icon(CupertinoIcons.envelope_badge),
           title: const Text('Автоматически отправлять отчёты'),
-          subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 11)),
+          subtitle: const Text('Не чаще одного раза в 24 часа после входа в аккаунт. Отправка на amiran.khalilov@yandex.com; можно отключить в любой момент.', style: TextStyle(color: muted, fontSize: 12)),
         )),
         ),
       ),
-      const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 10)),
+      const Text('Booking Home · версия 0.1.0', style: TextStyle(color: muted, fontSize: 12)),
     ]));
   }
 }
@@ -6958,10 +6958,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
             .take(1000).toList(growable: false)
         : AppLog.events.take(40).toList(growable: false);
 
-    return Frame(child: ListView(padding: const EdgeInsets.all(22), children: [
+    return Frame(child: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 100), children: [
       Row(children: [
         const Expanded(child: Text('Отчёты и диагностика',
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold))),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
         if (isOwnerBuild)
           LiquidGlassIconButton(
             onPressed: () => setState(() {}),
@@ -7023,7 +7023,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
         if (isOwnerBuild)
           Text('${visibleEvents.length} / ${AppLog.events.length}',
-            style: const TextStyle(color: muted, fontSize: 10)),
+            style: const TextStyle(color: muted, fontSize: 12)),
       ]),
       if (isOwnerBuild) ...[
         const SizedBox(height: 9),
@@ -7056,7 +7056,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         margin: const EdgeInsets.only(bottom: 5),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         radius: 13, blur: 12,
-        child: Text(event, style: const TextStyle(color: muted, fontSize: 10, height: 1.35)),
+        child: Text(event, style: const TextStyle(color: muted, fontSize: 12, height: 1.35)),
       )),
     ]));
   }
