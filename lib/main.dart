@@ -4455,7 +4455,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
             const SizedBox(height: 9),
             Row(children: [
               Icon(
-                isActive ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.eye_slash_fill,
+                isActive ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.eye_slash,
                 size: 15,
                 color: isActive ? ownerAppleGreen : muted,
               ),
