@@ -600,6 +600,59 @@ class LiquidGlassCard extends StatelessWidget {
   }
 }
 
+
+/// Consistent Owner card treatment matching the Guest glass surface system.
+/// Keeps each screen's content and callbacks intact while normalizing the
+/// card radius, translucent material and border treatment.
+class OwnerGlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxDecoration decoration;
+  final double? width;
+  final double? height;
+
+  const OwnerGlassCard({
+    super.key,
+    this.padding,
+    this.margin,
+    this.width,
+    this.height,
+    required this.decoration,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sourceColor = decoration.color ?? panel;
+    return Padding(
+      padding: margin ?? EdgeInsets.zero,
+      child: LiquidGlassContainer(
+        config: LiquidGlassConfig(
+          effect: CNGlassEffect.regular,
+          shape: CNGlassEffectShape.rect,
+          cornerRadius: 20,
+          tint: guestAccent.withValues(alpha: .09),
+          interactive: true,
+        ),
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding ?? const EdgeInsets.all(16),
+          decoration: decoration.copyWith(
+            color: sourceColor.withValues(alpha: .10),
+            borderRadius: BorderRadius.circular(20),
+            border: null,
+            boxShadow: const [],
+            gradient: null,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Reusable native Liquid Glass action control for page toolbars and inline actions.
 class LiquidGlassIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -3579,7 +3632,7 @@ class _OwnerPageState extends State<OwnerPage> {
             final due = _localDate(task['due_at']);
             final dueLabel = due == null ? 'Срок не указан' :
               '${due.day.toString().padLeft(2, '0')}.${due.month.toString().padLeft(2, '0')} · ${due.hour.toString().padLeft(2, '0')}:${due.minute.toString().padLeft(2, '0')}';
-            return LiquidGlassCard(
+            return OwnerGlassCard(
               margin: const EdgeInsets.only(bottom: 7),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(color: const Color(0x99242F43),
@@ -3736,7 +3789,7 @@ class _OwnerReviewsPageState extends State<OwnerReviewsPage> {
               ? apartment['title']?.toString() ?? 'Апартаменты'
               : 'Апартаменты';
           final comment = review['comment']?.toString().trim() ?? '';
-          return LiquidGlassCard(
+          return OwnerGlassCard(
             margin: const EdgeInsets.only(bottom: 9),
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15)),
@@ -3887,7 +3940,7 @@ class _OwnerEventsPageState extends State<OwnerEventsPage> {
           final created = DateTime.tryParse(event['created_at']?.toString() ?? '')?.toLocal();
           final eventTime = created == null ? 'Дата не указана'
               : '${created.day.toString().padLeft(2, '0')}.${created.month.toString().padLeft(2, '0')}.${created.year} · ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
-          return LiquidGlassCard(
+          return OwnerGlassCard(
             margin: const EdgeInsets.only(bottom: 9),
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15)),
@@ -4022,7 +4075,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
         final findings = (run['source_summary'] as List? ?? const [])
             .whereType<Map>()
             .toList(growable: false);
-        return LiquidGlassCard(
+        return OwnerGlassCard(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17),
@@ -4065,7 +4118,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
               final totalLabel = lineTotal is num
                   ? '${_groupThousands(lineTotal.toInt())} UZS за позицию'
                   : 'Сумма позиции не рассчитана';
-              return LiquidGlassCard(
+              return OwnerGlassCard(
                 margin: const EdgeInsets.only(bottom: 7),
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
@@ -4445,7 +4498,7 @@ class _OwnerApartmentsPageState extends State<OwnerApartmentsPage> {
         const InfoPanel('Апартаменты не найдены', 'У этого аккаунта пока нет квартир, доступных для управления.'),
       ..._apartments.map((apartment) {
         final isActive = apartment['active'] == true;
-        return LiquidGlassCard(
+        return OwnerGlassCard(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
@@ -4759,7 +4812,7 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
               final details = service['guest_details']?.toString() ?? '';
               return '${service['service_name'] ?? 'Услуга'} × ${service['quantity'] ?? 1} · $price${details.isEmpty ? '' : ' · $details'}';
             }).join('\n');
-        return LiquidGlassCard(
+        return OwnerGlassCard(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
@@ -5375,7 +5428,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
       if (_error != null) InfoPanel('Каталог услуг недоступен', _error!),
       if (!_loading && _error == null && _services.isEmpty)
         const InfoPanel('Ваших услуг пока нет', 'Добавьте услуги, трансфер, водителя, гида или другие предложения. Они будут сохранены на сервере и появятся у гостей после включения.'),
-      ..._services.map((service) => LiquidGlassCard(
+      ..._services.map((service) => OwnerGlassCard(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
