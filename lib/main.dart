@@ -474,16 +474,7 @@ class BookingApp extends StatelessWidget {
         ),
         child: GlobalDiagnosticsInput(
           child: Stack(fit: StackFit.expand, children: [
-            if (isOwnerBuild)
-              Image.asset(
-                'assets/branding/owner-background/owner-background.PNG',
-                fit: BoxFit.cover,
-                color: const Color(0x55080D16),
-                colorBlendMode: BlendMode.darken,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xCC0B1020)),
-              )
-            else
-              const ColoredBox(color: Color(0xFF252A32)),
+            const ColoredBox(color: Color(0xFF252A32)),
             child ?? const SizedBox.shrink(),
           ]),
         ),
@@ -920,13 +911,15 @@ class _HomePageState extends State<HomePage> {
         extendBody: true,
         body: Container(
           decoration: owner
-              ? const BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage('assets/branding/owner-background/owner-background.PNG'),
-                    fit: BoxFit.cover,
-                    colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
-                  ),
-                )
+              ? tab == 0
+                  ? const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/branding/owner-background/owner-background.PNG'),
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(Color(0x55080D16), BlendMode.darken),
+                      ),
+                    )
+                  : const BoxDecoration(color: Color(0xFF252A32))
               : tab == 0
                   ? const BoxDecoration(
                       image: DecorationImage(
