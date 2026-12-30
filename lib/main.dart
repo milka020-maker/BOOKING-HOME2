@@ -881,19 +881,21 @@ class _HomePageState extends State<HomePage> {
       });
     }
     final wide = MediaQuery.sizeOf(context).width >= 850;
-    if (!owner && _guestPageCache[tab] == null) {
+    if (!owner && tab == 0) {
+      // Refresh the stateless home view with the latest catalogue/loading state.
+      _guestPageCache[0] = GuestPage(
+        wide: wide,
+        items: _stays,
+        loading: _catalogLoading,
+        onBook: book,
+        onQuickBook: quickBook,
+        onWeatherTap: () {
+          AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
+          setState(() => tab = 2);
+        },
+      );
+    } else if (!owner && _guestPageCache[tab] == null) {
       _guestPageCache[tab] = switch (tab) {
-        0 => GuestPage(
-            wide: wide,
-            items: _stays,
-            loading: _catalogLoading,
-            onBook: book,
-            onQuickBook: quickBook,
-            onWeatherTap: () {
-              AppLog.userAction('Главная погода', 'Открыт прогноз погоды в Бухаре');
-              setState(() => tab = 2);
-            },
-          ),
         1 => BookingListPage(items: reservations),
         2 => const WeatherPage(),
         3 => const ProfilePage(),
