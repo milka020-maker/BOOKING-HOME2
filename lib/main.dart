@@ -6435,6 +6435,13 @@ class _AuthDialogState extends State<AuthDialog> {
           });
           return;
         }
+        if (isOwnerBuild) {
+          final profile = await BookingBackend.loadCurrentProfile();
+          if (profile == null || !const {'owner', 'admin'}.contains(profile.role)) {
+            await BookingBackend.signOut();
+            throw StateError('Сервер не подтвердил роль владельца. Доступ в Owner закрыт.');
+          }
+        }
       } else {
         await BookingBackend.signIn(email: _email.text, password: _password.text);
         if (isOwnerBuild) {
