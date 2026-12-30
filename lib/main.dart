@@ -6005,8 +6005,11 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       ]);
       _sources = results[0];
       _observations = results[1];
+      AppLog.setIntegration('Owner market monitor',
+        'LIVE · ${_sources.length} SOURCES · ${_observations.length} OBSERVATIONS');
     } catch (e) {
       _error = e.toString();
+      AppLog.setIntegration('Owner market monitor', 'LOAD ERROR', _error!);
       AppLog.add('Ошибка загрузки мониторинга рынка', _error!);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -6087,7 +6090,9 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(source['source_name']?.toString() ?? 'Объявление', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text(source['listing_url']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 9)),
+        SelectableText(source['listing_url']?.toString() ?? '',
+           maxLines: 2,
+           style: const TextStyle(color: muted, fontSize: 9, height: 1.35)),
         Align(alignment: Alignment.centerRight, child: LiquidGlassActionSurface(
   child: OutlinedButton.icon(
           onPressed: _loading ? null : () => _run(source),
