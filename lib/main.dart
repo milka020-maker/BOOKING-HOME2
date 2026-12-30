@@ -2069,7 +2069,6 @@ class StayCard extends StatelessWidget {
               stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
             ),
             fit: BoxFit.cover,
-            cacheWidth: 720,
             errorBuilder: (_, __, ___) => Container(color: stay.color),
           ),
           const DecoratedBox(decoration: BoxDecoration(
