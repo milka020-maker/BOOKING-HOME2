@@ -106,3 +106,5 @@ jobs:
 # User-requested Owner IPA retry after aligning Guest Home widget test with approved temporary layout.
 
 # User-requested Owner IPA build after Guest home alignment: 2026-12-30
+
+# Retry Owner IPA after removing unsupported Image cacheWidth argument (2026-12-30).
