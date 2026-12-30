@@ -1174,9 +1174,12 @@ class Frame extends StatelessWidget {
   final Widget child;
   const Frame({super.key, required this.child});
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1180), child: child)),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: SafeArea(
+      child: Center(child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1180), child: child)),
+    ),
   );
 }
 
@@ -1404,7 +1407,7 @@ class GuestPage extends StatelessWidget {
           child: ConstrainedBox(
             // Reserve the area occupied by the floating Liquid Glass bottom capsule.
             // This keeps the last apartment cards fully visible above navigation.
-            constraints: BoxConstraints(minHeight: viewport.maxHeight - 94),
+            constraints: BoxConstraints(minHeight: viewport.maxHeight - MediaQuery.viewPaddingOf(context).bottom - 72),
             child: IntrinsicHeight(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
