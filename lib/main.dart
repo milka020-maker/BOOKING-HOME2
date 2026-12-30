@@ -4095,7 +4095,7 @@ class _OwnerGroceryOrdersPageState extends State<OwnerGroceryOrdersPage> {
             Text('Проверка наценки: $markupStatus',
               style: TextStyle(color: markupMatchesThirty ? ownerAppleGreen : const Color(0xFFFFC46B),
                 fontSize: 11, fontWeight: FontWeight.w700)),
-            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800))
+            Text('Итог гостя: $estimate', style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800)),
             Text('Статус: ${ownerGroceryOrderStatusLabel(order['status'])}',
               style: const TextStyle(color: Color(0xFF70D6A0), fontWeight: FontWeight.w700, fontSize: 10)),
           ]),
@@ -5373,7 +5373,7 @@ class _OwnerServicesPageState extends State<OwnerServicesPage> {
                 child: Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12, height: 1.4))),
             Padding(padding: const EdgeInsets.only(top: 5),
               child: Text('${_groupThousands((service['price'] as num?)?.toInt() ?? 0)} UZS',
-                style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800)))
+                style: const TextStyle(color: ownerAppleGreen, fontSize: 13, fontWeight: FontWeight.w800))),
           ])),
           CupertinoSwitch(
             value: service['enabled'] == true,
