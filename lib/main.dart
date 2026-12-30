@@ -1394,9 +1394,9 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 96),
+                  const SizedBox(height: 150),
                   Center(
-                    // Weather sits beneath the madrasa arch, directly over the photo.
+                    // Weather sits centered horizontally in the madrasa arch opening, directly over the photo.
                     child: HomeWeatherChip(onTap: onWeatherTap),
                   ),
                   const Spacer(),
