@@ -3272,7 +3272,7 @@ class _OwnerPageState extends State<OwnerPage> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
-            Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+            Text(subtitle, style: const TextStyle(color: muted, fontSize: 12, height: 1.35)),
           ])),
           const Icon(CupertinoIcons.chevron_right, color: muted, size: 19),
         ]),
@@ -3305,7 +3305,7 @@ class _OwnerPageState extends State<OwnerPage> {
         child: Row(children: [
           Icon(icon, color: Colors.white, size: 19), const SizedBox(width: 9),
           Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: null, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600))),
+            style: const TextStyle(fontFamily: null, fontSize: 12, height: 1.25, fontWeight: FontWeight.w600))),
           const Icon(CupertinoIcons.chevron_right, color: Colors.white70, size: 13),
         ]),
       ),
@@ -3318,7 +3318,7 @@ class _OwnerPageState extends State<OwnerPage> {
       Icon(icon, color: ownerAppleGreen, size: 20),
       const SizedBox(height: 5),
       Text(value, style: const TextStyle(fontFamily: null, fontSize: 22, fontWeight: FontWeight.w800)),
-      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 9)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 10, height: 1.2)),
     ],
   );
 
@@ -3439,7 +3439,7 @@ class _OwnerPageState extends State<OwnerPage> {
             icon: const Icon(CupertinoIcons.refresh, size: 19)),
         ]),
         const SizedBox(height: 15),
-        Text('Кабинет владельца', style: const TextStyle(fontFamily: null, fontSize: 29, height: 1.05, fontWeight: FontWeight.w800, letterSpacing: -.6)),
+        Text('Кабинет владельца', style: const TextStyle(fontFamily: null, fontSize: 23, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.3)),
         const SizedBox(height: 6),
         const Text('Ваши апартаменты и сервисы под контролем', style: TextStyle(color: Colors.white70, fontSize: 12)),
         const SizedBox(height: 17),
