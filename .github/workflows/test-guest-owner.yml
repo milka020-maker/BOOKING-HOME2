@@ -1,0 +1,65 @@
+name: BOOKING HOME PREMIUM — Guest and Owner tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - foundation/booking-home-platform
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'flutter_test_config.dart'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/test-guest-owner.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: booking-home-guest-owner-tests
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    name: Flutter static analysis (no build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/booking-home-platform
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze Dart source and tests
+        run: flutter analyze lib test --no-fatal-infos
+
+  test:
+    name: Flutter tests — ${{ matrix.app_role }}
+    runs-on: ubuntu-latest
+    needs: analyze
+    strategy:
+      fail-fast: false
+      matrix:
+        app_role: [guest, owner]
+    steps:
+      - name: Checkout foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/booking-home-platform
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Run complete test suite for ${{ matrix.app_role }}
+        run: flutter test --dart-define=APP_ROLE=${{ matrix.app_role }}
