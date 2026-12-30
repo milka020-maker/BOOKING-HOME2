@@ -902,13 +902,15 @@ class _HomePageState extends State<HomePage> {
         _ => const ReportsPage(),
       };
     }
-    final pages = <Widget>[
-      const OwnerPage(),
-      const OwnerReservationsPage(),
-      const OwnerServicesPage(),
-      const DiagnosticsPage(),
-      const ProfilePage(),
-    ];
+    final pages = owner
+        ? <Widget>[
+            const OwnerPage(),
+            const OwnerReservationsPage(),
+            const OwnerServicesPage(),
+            const DiagnosticsPage(),
+            const ProfilePage(),
+          ]
+        : const <Widget>[];
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: Scaffold(
