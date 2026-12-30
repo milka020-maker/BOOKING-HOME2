@@ -1471,7 +1471,8 @@ class _AmenityIcon extends StatelessWidget {
       ),
       child: Icon(icon, size: 28, color: Colors.white)),
     const SizedBox(height: 4),
-    Text(label, style: const TextStyle(fontSize: 8, color: Colors.white70)),
+    SizedBox(width: 64, child: Text(label, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 8, color: Colors.white70))),
   ]);
 }
 
