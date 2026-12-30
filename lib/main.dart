@@ -6372,6 +6372,17 @@ class _AuthDialogState extends State<AuthDialog> {
           password: _password.text,
           displayName: _name.text,
         );
+        if (response.user?.identities?.isEmpty == true && response.session == null) {
+          // Supabase returns an obfuscated user with no identities for an
+          // already-registered, confirmed email. Do not claim that a new
+          // account was created or that a fresh confirmation email was sent.
+          setState(() {
+            _awaitingEmailConfirmation = false;
+            _error = 'Этот email уже зарегистрирован. Нажмите «Уже есть аккаунт» и войдите. Если пароль забыли, используйте восстановление пароля.';
+            _showResendConfirmation = false;
+          });
+          return;
+        }
         if (response.session == null) {
           setState(() {
             _awaitingEmailConfirmation = true;
