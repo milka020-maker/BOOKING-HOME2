@@ -748,6 +748,7 @@ class _ReferenceGlassBottomNav extends StatelessWidget {
       ],
       iconSize: 20,
       tint: owner ? ownerAppleGreen : guestAccent,
+      backgroundColor: owner ? null : Colors.transparent,
       currentIndex: currentIndex,
       onTap: onTap,
     );
@@ -1323,7 +1324,7 @@ class GuestPage extends StatelessWidget {
           final tileWidth = columns == 1 ? contentWidth : (contentWidth - 10) / 2;
           final tileHeight = columns == 1 ? tileWidth / 1.15 : tileWidth;
           return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(horizontalPadding, 10, horizontalPadding, 86),
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 12),
           child: ConstrainedBox(
             // Reserve the area occupied by the floating Liquid Glass bottom capsule.
             // This keeps the last apartment cards fully visible above navigation.
@@ -1332,66 +1333,10 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Image.asset(
-                            'assets/branding/IMG_1190.PNG',
-                            color: Colors.white,
-                            width: 218,
-                            height: 62,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                            errorBuilder: (_, __, ___) => const Text(
-                              '⌂  BOOKING HOME  PREMIUM',
-                              style: TextStyle(fontFamily: 'Manrope', fontSize: 17,
-                                fontWeight: FontWeight.w800, letterSpacing: .5, color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Weather stays directly over the Bukhara photo: no separate
-                      // glass card or boxed background behind the inline chip.
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                        child: HomeWeatherChip(onTap: onWeatherTap),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 19),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Частные апартаменты\nв Узбекистане',
-                          textAlign: TextAlign.left,
-                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 25,
-                            height: 1.04, letterSpacing: -.55, fontWeight: FontWeight.w800, color: Colors.white)),
-                        SizedBox(height: 9),
-                        SizedBox(
-                          width: 30,
-                          height: 3,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Color(0xFF42D5F5),
-                              borderRadius: BorderRadius.all(Radius.circular(3)),
-                              boxShadow: [BoxShadow(color: Color(0x6642D5F5), blurRadius: 8)],
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text('Комфортное проживание в Бухаре',
-                          maxLines: 1,
-                          softWrap: false,
-                          textAlign: TextAlign.left,
-                          style: TextStyle(fontFamily: 'Inter', color: Color(0xD9FFFFFF), fontSize: 13, height: 1.35, fontWeight: FontWeight.w400)),
-                      ],
-                    ),
+                  const SizedBox(height: 96),
+                  Center(
+                    // Weather sits beneath the madrasa arch, directly over the photo.
+                    child: HomeWeatherChip(onTap: onWeatherTap),
                   ),
                   const Spacer(),
                   if (loading) const Padding(padding: EdgeInsets.only(bottom: 10), child: LinearProgressIndicator()),
