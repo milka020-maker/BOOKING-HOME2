@@ -1159,8 +1159,10 @@ class Frame extends StatelessWidget {
   final Widget child;
   const Frame({super.key, required this.child});
   @override
-  Widget build(BuildContext context) => Center(child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 1180), child: child));
+  Widget build(BuildContext context) => SafeArea(
+    child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1180), child: child)),
+  );
 }
 
 class HomeWeatherSnapshot {
@@ -1332,23 +1334,21 @@ class _HomeWeatherChipState extends State<HomeWeatherChip> with WidgetsBindingOb
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(emoji, style: const TextStyle(
+        child: SizedBox(width: 132, child: Stack(alignment: Alignment.center, children: [
+          Positioned(left: 0, child: Text(emoji, style: const TextStyle(
             fontSize: 26,
             shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))],
-          )),
-          const SizedBox(width: 7),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(temperatureLabel, style: const TextStyle(
-              fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white,
-              shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))],
-            )),
+          ))),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(width: 72, child: Text(temperatureLabel, textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white,
+                shadows: [Shadow(color: Color(0xAA000000), blurRadius: 8, offset: Offset(0, 2))],))),
             const Text('Бухара', style: TextStyle(
               color: Colors.white, fontSize: 10, letterSpacing: .8, fontWeight: FontWeight.w600,
               shadows: [Shadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 1))],
             )),
           ]),
-        ]),
+        ])), 
       ),
     );
   }
@@ -1394,9 +1394,9 @@ class GuestPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 150),
+                   SizedBox(height: viewport.maxHeight * 0.24),
                   Center(
-                    // Weather sits centered horizontally in the madrasa arch opening, directly over the photo.
+                    // Weather is positioned relative to the viewport/background proportion, not a fixed device pixel offset.
                     child: HomeWeatherChip(onTap: onWeatherTap),
                   ),
                   const Spacer(),
@@ -1448,10 +1448,10 @@ class _AmenityIcon extends StatelessWidget {
   const _AmenityIcon(this.icon, this.label);
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-    Container(width: 42, height: 42, decoration: BoxDecoration(
-      color: const Color(0x66313D54), borderRadius: BorderRadius.circular(14),
+    Container(width: 64, height: 64, decoration: BoxDecoration(
+      color: const Color(0x66313D54), borderRadius: BorderRadius.circular(18),
       ),
-      child: Icon(icon, size: 20, color: Colors.white)),
+      child: Icon(icon, size: 28, color: Colors.white)),
     const SizedBox(height: 4),
     Text(label, style: const TextStyle(fontSize: 8, color: Colors.white70)),
   ]);
@@ -1541,14 +1541,14 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               ]),
             ),
           )),
-          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
+          SliverPadding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
             sliver: SliverList(delegate: SliverChildListDelegate([
               LiquidGlassSurface(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 radius: 19, blur: 15,
                 child: Center(child: Wrap(
                   alignment: WrapAlignment.center, runAlignment: WrapAlignment.center,
-                  spacing: 12, runSpacing: 12,
+                  spacing: 4, runSpacing: 10,
                   children: widget.stay.amenities.isNotEmpty
                     ? widget.stay.amenities.map((item) => _AmenityIcon(
                         _amenityIconFor(item['key'] ?? ''), item['label'] ?? 'Удобства',
@@ -1619,19 +1619,18 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               ),
             ]))),
         ]))),
-        Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: LiquidGlassSurface(
-          padding: const EdgeInsets.fromLTRB(20, 13, 20, 13), radius: 0, blur: 22,
+        Positioned(left: 16, right: 16, bottom: 8, child: SafeArea(top: false, child: LiquidGlassSurface(
+          padding: const EdgeInsets.fromLTRB(16, 13, 16, 13), radius: 30, blur: 22,
           tint: const Color(0xCC141D2B),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text('от ' + widget.stay.displayPrice, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const Text('за ночь', style: TextStyle(color: muted, fontSize: 11)),
             ])),
-            LiquidGlassActionSurface(
-              child: FilledButton(onPressed: widget.onBook,
-                style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
-                child: const Text('Забронировать')),
+            FilledButton(onPressed: widget.onBook,
+              style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
+              child: const Text('Забронировать')),
             ),
           ]),
         ))),
@@ -2068,6 +2067,7 @@ class StayCard extends StatelessWidget {
             image: _apartmentImageProvider(
               stay.photoUrls.isNotEmpty ? stay.photoUrls.first : stay.imageAsset,
             ),
+            cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(color: stay.color),
           ),
@@ -2079,34 +2079,21 @@ class StayCard extends StatelessWidget {
           Positioned(
             top: 10,
             right: 10,
-            child: LiquidGlassContainer(
-              config: const LiquidGlassConfig(
-                effect: CNGlassEffect.regular,
-                shape: CNGlassEffectShape.capsule,
-                interactive: true,
+            child: Material(color: const Color(0xAA182233), borderRadius: BorderRadius.circular(18), child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: onBook,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(CupertinoIcons.calendar, size: 13, color: Colors.white),
+                  SizedBox(width: 5),
+                  Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+                ]),
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: onBook,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(CupertinoIcons.calendar, size: 13, color: Colors.white),
-                    SizedBox(width: 5),
-                    Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
-            ),
+            )), 
           ),
-          Positioned(left: 9, right: 9, bottom: 9, child: LiquidGlassContainer(
-            config: const LiquidGlassConfig(
-              effect: CNGlassEffect.regular,
-              shape: CNGlassEffectShape.rect,
-              cornerRadius: 17,
-              tint: Color(0x161A2232),
-              interactive: true,
-            ),
+          Positioned(left: 9, right: 9, bottom: 9, child: Container(
+            decoration: BoxDecoration(color: const Color(0xAA182233), borderRadius: BorderRadius.circular(17)),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
               child: Column(
@@ -2128,14 +2115,12 @@ class StayCard extends StatelessWidget {
                       const Expanded(child: Text('Рейтинг и отзывы',
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white70, fontSize: 10))),
-                    Flexible(child: LiquidGlassContainer(
-                      config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                        child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-                      ),
-                    )),
+                    Flexible(child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(color: const Color(0xCC101722), borderRadius: BorderRadius.circular(20)),
+                      child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                    )), 
                   ]),
                 ],
               ),
