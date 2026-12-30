@@ -16,3 +16,5 @@ Run Guest IPA for user-requested iPhone registration and sign-in testing on 2026
 Run Guest IPA after user-requested home screen adjustments on 2026-12-30.
 
 Retry Guest and Owner IPA after updating the Guest Home widget test for the approved temporary layout.
+
+Run Guest IPA after aligning home weather with the madrasa arch on 2026-12-30.
