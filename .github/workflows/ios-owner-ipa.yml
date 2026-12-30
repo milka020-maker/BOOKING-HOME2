@@ -98,3 +98,5 @@ jobs:
 # Retry Owner IPA after Dart compile fix
 
 # Trigger Owner IPA to verify shared email and password sign-in UI
+
+# Owner IPA rebuild trigger: use current branch HEAD containing the Owner redirect fix.
