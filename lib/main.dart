@@ -3741,10 +3741,17 @@ class _OwnerReviewsPageState extends State<OwnerReviewsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final average = _reviews.isEmpty
+    final validRatings = _reviews
+        .map((review) {
+          final value = review['rating'];
+          return value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+        })
+        .whereType<double>()
+        .where((value) => value.isFinite && value >= 0 && value <= 5)
+        .toList(growable: false);
+    final average = validRatings.isEmpty
         ? '—'
-        : (_reviews.map((review) => (review['rating'] as num).toDouble()).reduce((a, b) => a + b) /
-            _reviews.length).toStringAsFixed(1);
+        : (validRatings.reduce((a, b) => a + b) / validRatings.length).toStringAsFixed(1);
     return Frame(child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
@@ -3783,7 +3790,13 @@ class _OwnerReviewsPageState extends State<OwnerReviewsPage> {
           const InfoPanel('Отзывов пока нет',
             'Отзывы гостей появятся здесь после завершения проживания и публикации отзыва.'),
         ..._reviews.map((review) {
-          final rating = (review['rating'] as num?)?.toInt() ?? 0;
+          final rawRating = review['rating'];
+          final parsedRating = rawRating is num
+              ? rawRating.toDouble()
+              : double.tryParse(rawRating?.toString() ?? '');
+          final rating = (parsedRating != null && parsedRating.isFinite
+              ? parsedRating.round().clamp(0, 5)
+              : 0).toInt();
           final apartment = review['apartments'];
           final apartmentName = apartment is Map
               ? apartment['title']?.toString() ?? 'Апартаменты'
@@ -6068,7 +6081,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     if (_error != null) InfoPanel('Мониторинг недоступен', _error!),
     if (_sources.isEmpty && !_loading) const InfoPanel('Источники пока не добавлены',
       'Добавь ссылку на публичное объявление квартиры/отеля. Автоматический поиск по всем сайтам без источников не запускается.'),
-    ..._sources.map((source) => LiquidGlassCard(
+    ..._sources.map((source) => OwnerGlassCard(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -6086,7 +6099,7 @@ class _MarketMonitorPageState extends State<MarketMonitorPage> {
     const Text('ИСТОРИЯ НАБЛЮДЕНИЙ', style: TextStyle(color: muted, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
     if (_observations.isEmpty) const InfoPanel('Наблюдений нет',
       'После проверки источника здесь появится зафиксированная цена, время, статус парсинга и доказательный фрагмент страницы.'),
-    ..._observations.map((row) => LiquidGlassCard(
+    ..._observations.map((row) => OwnerGlassCard(
       margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14), ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
