@@ -811,6 +811,21 @@ class _HomePageState extends State<HomePage> {
   List<Stay> _stays = stays;
   bool _catalogLoading = false;
   bool _showWelcome = !isOwnerBuild;
+  bool _backgroundsPreloaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_backgroundsPreloaded) return;
+    _backgroundsPreloaded = true;
+    if (owner) {
+      unawaited(precacheImage(const AssetImage('assets/branding/owner-background/owner-background.PNG'), context));
+    } else {
+      unawaited(precacheImage(const AssetImage('Fon-Foto-test/Fon-Foto-test.PNG'), context));
+      unawaited(precacheImage(const AssetImage('assets/backgrounds/weather-background.jpg'), context));
+      unawaited(precacheImage(const AssetImage('assets/backgrounds/Welcom_gost.JPG'), context));
+    }
+  }
 
   @override
   void initState() {
@@ -1501,7 +1516,8 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   itemCount: gallery.length,
                   itemBuilder: (context, index) => InkWell(
                     onTap: () => _openPhotoGallery(gallery, index),
-                    child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
+                    child: Image(image: _apartmentImageProvider(gallery[index]),
+                    cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(), fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: panel,
                       child: const Center(child: Icon(CupertinoIcons.building_2_fill, size: 56, color: muted))),
                     ),
@@ -1548,7 +1564,7 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                 radius: 19, blur: 15,
                 child: Center(child: Wrap(
                   alignment: WrapAlignment.center, runAlignment: WrapAlignment.center,
-                  spacing: 4, runSpacing: 10,
+                  spacing: 0, runSpacing: 10,
                   children: widget.stay.amenities.isNotEmpty
                     ? widget.stay.amenities.map((item) => _AmenityIcon(
                         _amenityIconFor(item['key'] ?? ''), item['label'] ?? 'Удобства',
@@ -1576,7 +1592,8 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
                   borderRadius: BorderRadius.circular(13),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]), fit: BoxFit.cover,
+                    child: AspectRatio(aspectRatio: 1.35, child: Image(image: _apartmentImageProvider(gallery[index]),
+                      cacheWidth: (92 * MediaQuery.devicePixelRatioOf(context)).round(), fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: panel,
                         child: const Icon(CupertinoIcons.photo, color: muted)))),
                   ),
@@ -1631,7 +1648,6 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
               child: const Text('Забронировать')),
-            ),
           ]),
         ))),
       ]),
