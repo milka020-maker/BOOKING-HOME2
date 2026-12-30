@@ -108,3 +108,5 @@ jobs:
 # User-requested Owner IPA build after Guest home alignment: 2026-12-30
 
 # Retry Owner IPA after removing unsupported Image cacheWidth argument (2026-12-30).
+
+# User-requested Owner IPA build trigger: 2026-12-30, after shared Guest fixes.
