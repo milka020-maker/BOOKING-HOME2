@@ -1,0 +1,108 @@
+workflows:
+  booking-home-premium-guest:
+    name: BOOKING HOME PREMIUM — Guest iOS IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Generate iOS Flutter project
+        script: |
+          set -e
+          flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
+          set_plist_value() {
+            local key="$1" value="$2"
+            /usr/libexec/PlistBuddy -c "Set :$key '$value'" ios/Runner/Info.plist 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :$key string '$value'" ios/Runner/Info.plist
+          }
+          set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM'
+          set_plist_value CFBundleName 'BOOKING HOME PREMIUM'
+          set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleTypeRole string Editor" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.bookinghome.app.guest" ios/Runner/Info.plist
+      - name: Resolve Flutter dependencies
+        script: flutter pub get
+      - name: Generate app icons
+        script: dart run flutter_launcher_icons
+      - name: Run automated tests
+        script: flutter test
+      - name: Analyze Dart source
+        script: flutter analyze lib --no-fatal-infos
+      - name: Build unsigned Guest iOS app
+        script: |
+          set -e
+          flutter build ios --release --no-codesign \
+            --dart-define=APP_ROLE=guest \
+            --dart-define=SUPABASE_URL="${BOOKING_HOME_SUPABASE_URL:-}" \
+            --dart-define=SUPABASE_ANON_KEY="${BOOKING_HOME_SUPABASE_ANON_KEY:-}" \
+            --build-number "${BUILD_NUMBER:-1}"
+      - name: Package Guest IPA
+        script: |
+          set -e
+          mkdir -p guest/Payload
+          cp -R build/ios/iphoneos/Runner.app guest/Payload/Runner.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.guest" guest/Payload/Runner.app/Info.plist
+          cd guest
+          ditto -c -k --sequesterRsrc --keepParent Payload "$CM_BUILD_DIR/Booking-Home-Premium-Guest-iOS-unsigned.ipa"
+    artifacts:
+      - Booking-Home-Premium-Guest-iOS-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+  booking-home-premium-owner:
+    name: BOOKING HOME PREMIUM — Owner iOS IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Generate iOS Flutter project
+        script: |
+          set -e
+          flutter create . --platforms=ios --project-name=booking_home --org=com.bookinghome
+          set_plist_value() {
+            local key="$1" value="$2"
+            /usr/libexec/PlistBuddy -c "Set :$key '$value'" ios/Runner/Info.plist 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :$key string '$value'" ios/Runner/Info.plist
+          }
+          set_plist_value CFBundleDisplayName 'BOOKING HOME PREMIUM OWNER'
+          set_plist_value CFBundleName 'BOOKING HOME PREMIUM OWNER'
+          set_plist_value NSPhotoLibraryUsageDescription 'Выберите фотографии апартаментов для управления объявлением BOOKING HOME.'
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.bookinghome.app.owner" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.bookinghome.app.owner" ios/Runner/Info.plist
+      - name: Resolve Flutter dependencies
+        script: flutter pub get
+      - name: Generate app icons
+        script: dart run flutter_launcher_icons
+      - name: Run automated tests
+        script: flutter test
+      - name: Analyze Dart source
+        script: flutter analyze lib --no-fatal-infos
+      - name: Build unsigned Owner iOS app
+        script: |
+          set -e
+          flutter build ios --release --no-codesign \
+            --dart-define=APP_ROLE=owner \
+            --dart-define=SUPABASE_URL="${BOOKING_HOME_SUPABASE_URL:-}" \
+            --dart-define=SUPABASE_ANON_KEY="${BOOKING_HOME_SUPABASE_ANON_KEY:-}" \
+            --build-number "${BUILD_NUMBER:-1}"
+      - name: Package Owner IPA
+        script: |
+          set -e
+          mkdir -p owner/Payload
+          cp -R build/ios/iphoneos/Runner.app owner/Payload/Runner.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.bookinghome.app.owner" owner/Payload/Runner.app/Info.plist
+          cd owner
+          ditto -c -k --sequesterRsrc --keepParent Payload "$CM_BUILD_DIR/Booking-Home-Premium-Owner-iOS-unsigned.ipa"
+    artifacts:
+      - Booking-Home-Premium-Owner-iOS-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
