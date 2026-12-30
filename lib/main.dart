@@ -6511,17 +6511,36 @@ class _AuthDialogState extends State<AuthDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _createAccount
-                  ? 'Создать аккаунт'
-                  : isOwnerBuild ? 'Вход владельца Booking Home' : 'Вход гостя Booking Home',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: isOwnerBuild ? 'Manrope' : null,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(width: 36),
+                Expanded(
+                  child: Text(
+                    _createAccount
+                        ? (isOwnerBuild ? 'Регистрация владельца' : 'Создать аккаунт')
+                        : isOwnerBuild ? 'Вход владельца Booking Home' : 'Вход гостя Booking Home',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: isOwnerBuild ? 'Manrope' : null,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: IconButton(
+                    tooltip: 'Закрыть',
+                    padding: EdgeInsets.zero,
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+                    icon: const Icon(CupertinoIcons.xmark_circle_fill,
+                      color: Color(0xBFFFFFFF), size: 24),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             Flexible(
@@ -6579,19 +6598,19 @@ class _AuthDialogState extends State<AuthDialog> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (!isOwnerBuild)
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                    onPressed: _busy ? null : () => setState(() {
-                      _createAccount = !_createAccount;
-                      _error = null;
-                      _showResendConfirmation = false;
-                    }),
-                    child: Text(
-                      _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
-                      style: const TextStyle(fontSize: 12),
-                    ),
+                CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  onPressed: _busy ? null : () => setState(() {
+                    _createAccount = !_createAccount;
+                    _error = null;
+                    _showResendConfirmation = false;
+                    _awaitingEmailConfirmation = false;
+                  }),
+                  child: Text(
+                    _createAccount ? 'Уже есть аккаунт' : 'Создать аккаунт',
+                    style: const TextStyle(fontSize: 12),
                   ),
+                ),
                 LiquidGlassActionSurface(
                   child: FilledButton(
                     onPressed: _busy ? null : _submit,
