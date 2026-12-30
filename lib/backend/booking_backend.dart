@@ -79,7 +79,12 @@ class BookingBackend {
       email: email.trim(),
       password: password,
       emailRedirectTo: authRedirectUrl,
-      data: {'display_name': displayName.trim()},
+      data: {
+        'display_name': displayName.trim(),
+        // This is only a requested role; the database grants Owner only
+        // when the email exists in the private server-side allowlist.
+        'requested_app_role': isOwnerBuildRedirect ? 'owner' : 'guest',
+      },
     );
   }
 
