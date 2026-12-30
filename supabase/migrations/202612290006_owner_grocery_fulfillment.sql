@@ -69,7 +69,8 @@ begin
     raise exception 'Authentication required';
   end if;
 
-  if p_fulfillment_status not in ('purchasing','purchased','delivered','unavailable') then
+  if p_fulfillment_status is null
+     or p_fulfillment_status not in ('purchasing','purchased','delivered','unavailable') then
     raise exception 'Unsupported product fulfillment status';
   end if;
 
