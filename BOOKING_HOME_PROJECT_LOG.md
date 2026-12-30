@@ -331,3 +331,12 @@ The server functions and SQL were deployed; live payment, weather, email, schedu
 - Положение рассчитано относительно текущего фонового изображения `Fon-Foto-test/Fon-Foto-test.PNG`: центральная ось арки совпадает с центром изображения; погодный блок размещается ниже верхней части арочного проёма.
 - Карточки квартир, их размеры и нижняя навигация не менялись. Сборка IPA, GitHub Actions, Flutter analyze/tests, deploy, merge и live DB changes не запускались. Визуальная проверка на iPhone ещё требуется.
 - Кодовый коммит: `521acb7e268b1a14fa859cca799e3e891443b8b3`.
+
+
+## 2026-12-30 — Fix Guest and Owner IPA test compilation blocker
+
+- GitHub Actions Guest IPA #27 and Owner IPA #9 оба остановились на этапе `flutter test`: `Image` не поддерживает именованный параметр `cacheWidth` в используемом Flutter SDK. Анализ и IPA build не запускались.
+- Удалён только неподдерживаемый аргумент `cacheWidth: 720` из изображения карточки квартиры в `StayCard`; остальные настройки изображения, карточки, навигация и логика Guest/Owner сохранены.
+- Исправление общего `lib/main.dart` применяется к обеим сборкам.
+- Коммит исправления: `05a9486673dd410f67c882dcc8a5f6bfad84750e`.
+- Повторный запуск Guest/Owner IPA выполняется отдельными workflow по push; результаты проверяются после запуска.
