@@ -4700,12 +4700,12 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
 
   @override
   Widget build(BuildContext context) => Frame(child: ListView(
-    padding: const EdgeInsets.all(18),
+    padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
     children: [
       Row(children: [
         LiquidGlassIconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(CupertinoIcons.back)),
         const Expanded(child: Text('Бронирования', textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: null, fontSize: 17, fontWeight: FontWeight.w700))),
+          style: TextStyle(fontFamily: null, fontSize: 18, fontWeight: FontWeight.w700))),
         LiquidGlassIconButton(onPressed: _load, tooltip: 'Обновить', icon: const Icon(CupertinoIcons.refresh)),
       ]),
       if (_loading) const LinearProgressIndicator(),
@@ -4727,21 +4727,21 @@ class _OwnerReservationsPageState extends State<OwnerReservationsPage> {
             }).join('\n');
         return LiquidGlassCard(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16),
             ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(apartmentName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text(apartmentName, style: const TextStyle(fontSize: 16, height: 1.2, fontWeight: FontWeight.w800)), 
             const SizedBox(height: 6),
             Text('Статус: ${ownerReservationStatusLabel(row['status'])}\nОплата: ${ownerPaymentStatusLabel(row['payment_status'])}\nЗаезд: ${row['check_in']}\nВыезд: ${row['check_out']}\nГостей: ${row['guest_count']}\nСумма: ${row['total']} ${row['currency']}',
-              style: const TextStyle(color: muted, fontSize: 11, height: 1.5)),
+              style: const TextStyle(color: muted, fontSize: 12, height: 1.5)), 
             if (selectedServices.isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
                 child: Text('Услуги и детали:\n$selectedServices',
-                  style: const TextStyle(color: muted, fontSize: 10, height: 1.4))),
+                  style: const TextStyle(color: muted, fontSize: 11, height: 1.45))),
             if ((row['guest_note']?.toString() ?? '').isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 7),
-                child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 11))),
+                child: Text('Пожелания гостя: ${row['guest_note']}', style: const TextStyle(fontSize: 12, height: 1.4))),
             Wrap(spacing: 7, runSpacing: 4, children: [
               if (_nextStatusLabel(row['status']) != null)
                 LiquidGlassActionSurface(
