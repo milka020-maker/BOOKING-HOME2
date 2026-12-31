@@ -15,6 +15,7 @@ Future<void> openCatalog(WidgetTester tester) async {
 
 void main() {
   testWidgets('guest primary navigation uses the native tab bar with four destinations', (tester) async {
+    if (isOwnerBuild) return; // Owner role has a separate home/navigation contract.
     // Exercise the native Cupertino implementation instead of the host-platform blur fallback.
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -90,6 +91,7 @@ void main() {
   });
 
   testWidgets('profile opens the in-app privacy disclosure', (tester) async {
+    if (isOwnerBuild) return; // This test exercises the Guest profile tab only.
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
@@ -158,6 +160,7 @@ void main() {
   });
 
   testWidgets('guest wide navigation uses native Liquid Glass selected state', (tester) async {
+    if (isOwnerBuild) return; // Owner wide navigation is covered in role_accent_test.dart.
     tester.view.physicalSize = const Size(1024, 768);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
