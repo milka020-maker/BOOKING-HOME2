@@ -93,20 +93,4 @@ jobs:
           if-no-files-found: error
           path: Booking-Home-Premium-Owner-iOS-unsigned.ipa
 
-# Build trigger requested on 2026-12-29
-
-# Retry Owner IPA after Dart compile fix
-
-# Trigger Owner IPA to verify shared email and password sign-in UI
-
-# Owner IPA rebuild trigger: use current branch HEAD containing the Owner redirect fix.
-
-# User-requested Owner IPA build trigger: 2026-12-30
-
-# User-requested Owner IPA retry after aligning Guest Home widget test with approved temporary layout.
-
-# User-requested Owner IPA build after Guest home alignment: 2026-12-30
-
-# Retry Owner IPA after removing unsupported Image cacheWidth argument (2026-12-30).
-
-# User-requested Owner IPA build trigger: 2026-12-30, after shared Guest fixes.
+# User-approved Owner IPA build trigger: 2026-12-31
