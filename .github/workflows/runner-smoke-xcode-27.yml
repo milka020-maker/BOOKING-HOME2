@@ -1,0 +1,22 @@
+name: BOOKING HOME PREMIUM — xcode-27 Runner Smoke Test
+run-name: "Runner smoke test — xcode-27"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    name: Verify GitHub-hosted xcode-27 runner
+    runs-on: xcode-27
+    timeout-minutes: 3
+    steps:
+      - name: Report runner environment
+        run: |
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
+          sw_vers
+          xcodebuild -version
+          echo "Runner allocation and Xcode availability verified."
