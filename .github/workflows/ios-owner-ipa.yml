@@ -3,11 +3,6 @@ run-name: "BOOKING HOME PREMIUM Owner IPA #${{ github.run_number }}"
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - foundation/booking-home-platform
-    paths:
-      - '.github/workflows/ios-owner-ipa.yml'
 
 permissions:
   contents: read
@@ -92,5 +87,3 @@ jobs:
           name: booking-home-premium-owner-ios-ipa
           if-no-files-found: error
           path: Booking-Home-Premium-Owner-iOS-unsigned.ipa
-
-# User-approved Owner IPA build trigger: 2026-12-31
