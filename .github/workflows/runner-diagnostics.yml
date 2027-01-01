@@ -1,0 +1,37 @@
+name: BOOKING HOME PREMIUM — Runner Diagnostics
+run-name: "Runner diagnostics — ${{ github.run_number }}"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xcode-27:
+    name: Diagnose xcode-27 allocation
+    runs-on: xcode-27
+    timeout-minutes: 4
+    steps:
+      - name: Report runner and Xcode environment
+        run: |
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
+          echo "RUNNER_NAME=$RUNNER_NAME"
+          sw_vers
+          xcodebuild -version
+          echo "xcode-27 runner is executing."
+
+  macos-26:
+    name: Compare macos-26 allocation
+    runs-on: macos-26
+    timeout-minutes: 4
+    steps:
+      - name: Report runner and Xcode environment
+        run: |
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
+          echo "RUNNER_NAME=$RUNNER_NAME"
+          sw_vers
+          xcodebuild -version
+          echo "macos-26 runner is executing."
