@@ -62,8 +62,10 @@ jobs:
             echo "Supabase client configuration is present."
           fi
 
-      - name: Run automated tests
-        run: flutter test
+      - name: Run automated tests (Guest and Owner roles)
+        run: |
+          flutter test
+          flutter test --dart-define=APP_ROLE=owner
 
       - name: Analyze Dart source
         run: flutter analyze lib --no-fatal-infos
