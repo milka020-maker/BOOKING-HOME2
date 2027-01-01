@@ -4,12 +4,13 @@ Before making changes, inspect the repository, architecture, current branch, exi
 
 ## GitHub Actions and builds
 
-- Do not start Actions, CI, IPA builds, workflow reruns, or other jobs automatically; run them only when the user explicitly requests or approves the specific run.
-- First perform local/read-only inspection and checks; consolidate changes before an approved CI run.
-- No mandatory GitHub Actions quota, billing, spending-limit, or runner-cost pre-check is required by this repository.
-- Do not change repository visibility, GitHub plan, billing, spending limits, or payment settings unless the user separately explicitly requests that change.
+The mandatory policy is [docs/operations/GITHUB_ACTIONS_BUDGET_POLICY.md](docs/operations/GITHUB_ACTIONS_BUDGET_POLICY.md). It applies across branches, contributors, agents, and future ChatGPT conversations.
+
+- Do not start Actions, CI, IPA builds, workflow reruns, or other jobs automatically; run them only when the user explicitly approves the specific run.
+- Before an approved run, verify the current quota, billing/spending limit, reset date, storage, runner type, and expected cost. If any required billing or cost information is unavailable, report the limitation and wait for explicit confirmation.
+- First perform read-only inspection and available local checks; consolidate changes before an approved CI run.
 - Do not trigger workflows through artificial commits or trigger-file edits.
-- Do not deploy, publish, merge, or delete data without explicit approval.
+- Do not deploy, publish, merge, change billing or spending limits, or delete data without explicit approval.
 - Report only verified outcomes; a queued or started workflow is not a successful build.
 
 These rules apply across branches, contributors, agents, and future ChatGPT conversations. If chat context is unavailable, this repository policy remains authoritative.
