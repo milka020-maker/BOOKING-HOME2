@@ -57,7 +57,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.BOOKING_HOME_SUPABASE_ANON_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::warning::Supabase secrets are not configured; app will use its labelled demo/offline mode."
+            echo "::warning::GitHub Actions Supabase secrets are absent; the app currently has built-in public client configuration. Confirm backend project configuration before release."
           else
             echo "Supabase client configuration is present."
           fi
