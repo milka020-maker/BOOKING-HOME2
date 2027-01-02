@@ -1,10 +1,7 @@
 name: Build Booking Home Android and iOS Apps
-# Android-only build is triggered on main updates; iOS remains manual opt-in.
+# Android builds are no longer triggered automatically by pushes to main.
+# Manual workflow_dispatch remains available.
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'downloads/**'
   workflow_dispatch:
     inputs:
       build_ios:
