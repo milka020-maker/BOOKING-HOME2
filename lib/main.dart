@@ -1407,12 +1407,12 @@ class GuestPage extends StatelessWidget {
           child: ConstrainedBox(
             // Reserve the area occupied by the floating Liquid Glass bottom capsule.
             // This keeps the last apartment cards fully visible above navigation.
-            constraints: BoxConstraints(minHeight: viewport.maxHeight - MediaQuery.viewPaddingOf(context).bottom - 72),
+            constraints: BoxConstraints(minHeight: viewport.maxHeight - MediaQuery.viewPaddingOf(context).bottom - 19),
             child: IntrinsicHeight(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                   SizedBox(height: viewport.maxHeight * 0.24),
+                   SizedBox(height: viewport.maxHeight * 0.18),
                   Center(
                     // Weather is positioned relative to the viewport/background proportion, not a fixed device pixel offset.
                     child: HomeWeatherChip(onTap: onWeatherTap),
@@ -1652,10 +1652,12 @@ class _ApartmentDetailsPageState extends State<ApartmentDetailsPage> {
               Text('от ' + widget.stay.displayPrice, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const Text('за ночь', style: TextStyle(color: muted, fontSize: 11)),
             ])),
-            FilledButton(onPressed: widget.onBook,
-              style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
-              child: const Text('Забронировать')),
+            LiquidGlassActionSurface(
+              child: FilledButton(onPressed: widget.onBook,
+                style: FilledButton.styleFrom(backgroundColor: appAccent, foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15)),
+                child: const Text('Забронировать')),
+            ),
           ]),
         ))),
       ]),
@@ -2105,21 +2107,34 @@ class StayCard extends StatelessWidget {
           Positioned(
             top: 10,
             right: 10,
-            child: Material(color: const Color(0xAA182233), borderRadius: BorderRadius.circular(18), child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: onBook,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(CupertinoIcons.calendar, size: 13, color: Colors.white),
-                  SizedBox(width: 5),
-                  Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
-                ]),
+            child: LiquidGlassContainer(
+              config: const LiquidGlassConfig(
+                effect: CNGlassEffect.regular,
+                shape: CNGlassEffectShape.capsule,
+                interactive: true,
               ),
-            )), 
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: onBook,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(CupertinoIcons.calendar, size: 13, color: Colors.white),
+                    SizedBox(width: 5),
+                    Text('Забронировать', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+            ),
           ),
-          Positioned(left: 9, right: 9, bottom: 9, child: Container(
-            decoration: BoxDecoration(color: const Color(0xAA182233), borderRadius: BorderRadius.circular(17)),
+          Positioned(left: 9, right: 9, bottom: 9, child: LiquidGlassContainer(
+            config: const LiquidGlassConfig(
+              effect: CNGlassEffect.regular,
+              shape: CNGlassEffectShape.rect,
+              cornerRadius: 17,
+              tint: Color(0x161A2232),
+              interactive: true,
+            ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
               child: Column(
@@ -2141,12 +2156,14 @@ class StayCard extends StatelessWidget {
                       const Expanded(child: Text('Рейтинг и отзывы',
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white70, fontSize: 10))),
-                    Flexible(child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(color: const Color(0xCC101722), borderRadius: BorderRadius.circular(20)),
-                      child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-                    )), 
+                    Flexible(child: LiquidGlassContainer(
+                      config: const LiquidGlassConfig(effect: CNGlassEffect.regular, shape: CNGlassEffectShape.capsule, interactive: true),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        child: Text('от ${stay.displayPrice}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                      ),
+                    )),
                   ]),
                 ],
               ),
